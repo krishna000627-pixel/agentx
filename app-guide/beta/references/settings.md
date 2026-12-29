@@ -1,4 +1,4 @@
-# AgentX 3.0.0-beta.18 (beta, build 189) · Settings
+# AgentX 3.0.0-beta.19 (beta, build 190) · Settings
 English labels follow Settings search. Some controls depend on the device, provider, enabled agents or connection.
 Choose a language or pet before opening its editor. With Ubuntu chroot active, X11 Desktop is directly under Linux integrations.
 
@@ -80,6 +80,10 @@ Search, add, edit and remove memories
 The chat history the agents can look up: read, edit or remove it
 - Filter by title, project or agent
 - Remove all saved chats (search terms: delete clear history)
+
+## Settings → Agents → AgentX mode
+Choose the workflow mode added to every chat
+- AgentX mode — Choose the workflow mode added to every chat (search terms: mode builder deep plan unkillable beginner focus workflow)
 
 ## Settings → Agents → Antigravity
 Account & CLI, MCP servers, skills & plugins, commands & permissions
