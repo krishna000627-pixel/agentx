@@ -45,9 +45,10 @@
   ],
   "is_critical": false,
   "beta": {
-    "version_code": 185,
-    "version_name": "3.0.0-beta.14",
+    "version_code": 186,
+    "version_name": "3.0.0-beta.15",
     "changelog": [
+      "Restyled Tasks, Plans, App Hub, and Inline Plan Cards with AgentX's native Eta UI (GlassTopAppBar large serif header, SettingsCardRow grouped rounded cards, SettingsRule hairlines, SettingsChoice dropdowns, AppColors theme roles, AMOLED pure black surface)",
       "Added portable App Hub Backup & Restore (saves tracked apps, active AgentX mode, server ports 1240/1241/8769, and optional GitHub PAT to Download/AgentX/Backups/ as JSON; 1-tap restore from saved files or pasted JSON)",
       "Added apphub_export_backup and apphub_import_backup MCP tools to apphub_mcp",
       "Included .agentx/apphub/apps.json and agentx-meta.json (mode + ports) in daily rotating auto-backup & Backup Logins Only zip",

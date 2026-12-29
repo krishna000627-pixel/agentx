@@ -1,6 +1,8 @@
 package dev.agentx.ui.components
 
 import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -11,7 +13,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -19,10 +20,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.agentx.data.plans.PlanStore
+import dev.agentx.theme.AppColors
+import dev.agentx.ui.settings.components.SettingsRule
+import dev.agentx.ui.settings.components.settingsCardColor
 
 /**
- * Rich formatted inline Markdown Plan card rendered right inside normal chat messages
- * whenever an agent outputs a ```` ```plan ```` fenced block.
+ * Inline Markdown Plan card styled natively to match AgentX chat cards and Eta grouped rows.
  */
 @Composable
 internal fun InlinePlanCard(
@@ -40,53 +43,63 @@ internal fun InlinePlanCard(
     var saved by remember { mutableStateOf(false) }
 
     val doneCount = checkedStates.count { it }
+    val allDone = checkedStates.isNotEmpty() && doneCount == checkedStates.size
     val progress = if (checkedStates.isEmpty()) 0f else doneCount.toFloat() / checkedStates.size
+    val shape = RoundedCornerShape(16.dp)
 
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        tonalElevation = 1.dp,
-        modifier = modifier.fillMaxWidth().padding(vertical = 4.dp)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .clip(shape)
+            .background(settingsCardColor())
+            .border(0.5.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f), shape)
     ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(
-                Modifier.fillMaxWidth().clickable { expanded = !expanded },
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+        Row(
+            Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Icon(
+                if (allDone) Icons.Outlined.CheckCircle else Icons.Outlined.Checklist,
+                null,
+                Modifier.size(20.dp),
+                tint = if (allDone) AppColors.success else MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    parsed.title.ifBlank { "Plan" },
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 14.5.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    if (checkedStates.isEmpty()) "Markdown plan" else "$doneCount/${checkedStates.size} steps",
+                    fontSize = 11.5.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Icon(
+                if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                null,
+                Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        if (checkedStates.isNotEmpty()) {
+            LinearProgressIndicator(
+                progress = { progress },
+                modifier = Modifier.fillMaxWidth().height(2.dp),
+                color = if (allDone) AppColors.success else MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
+            )
+        }
+        if (expanded) {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Icon(
-                    if (doneCount == checkedStates.size && checkedStates.isNotEmpty()) Icons.Outlined.CheckCircle else Icons.Outlined.Checklist,
-                    null,
-                    Modifier.size(20.dp),
-                    tint = if (doneCount == checkedStates.size && checkedStates.isNotEmpty()) Color(0xFF22C55E) else MaterialTheme.colorScheme.primary
-                )
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        parsed.title.ifBlank { "Plan" },
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 14.5.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        if (checkedStates.isEmpty()) "Markdown plan" else "$doneCount/${checkedStates.size} steps done",
-                        fontSize = 11.5.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Icon(
-                    if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                    null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            if (checkedStates.isNotEmpty()) {
-                LinearProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp))
-                )
-            }
-            if (expanded) {
                 if (parsed.goal.isNotBlank()) {
                     Text(parsed.goal, fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -95,15 +108,15 @@ internal fun InlinePlanCard(
                     Row(
                         Modifier.fillMaxWidth().clickable {
                             if (i < checkedStates.size) checkedStates[i] = !checked
-                        }.padding(vertical = 3.dp),
+                        }.padding(vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
                             if (checked) Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
                             null,
-                            Modifier.size(18.dp),
-                            tint = if (checked) Color(0xFF22C55E) else MaterialTheme.colorScheme.onSurfaceVariant
+                            Modifier.size(17.dp),
+                            tint = if (checked) AppColors.success else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
                             text,
@@ -112,24 +125,23 @@ internal fun InlinePlanCard(
                         )
                     }
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(
-                        enabled = !saved,
-                        onClick = {
-                            PlanStore.create(
-                                context = context,
-                                title = parsed.title.ifBlank { "Chat Plan" },
-                                goal = parsed.goal,
-                                steps = parsed.steps.map { it.second }
-                            )
-                            saved = true
-                            Toast.makeText(context, "Saved to Plans page", Toast.LENGTH_SHORT).show()
-                        }
-                    ) {
-                        Icon(if (saved) Icons.Outlined.Check else Icons.Outlined.Save, null, Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text(if (saved) "Saved" else "Save to Plans", fontSize = 12.sp)
+            }
+            SettingsRule(start = 14.dp)
+            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) {
+                TextButton(
+                    enabled = !saved,
+                    onClick = {
+                        PlanStore.create(
+                            context = context,
+                            title = parsed.title.ifBlank { "Chat Plan" },
+                            goal = parsed.goal,
+                            steps = parsed.steps.map { it.second }
+                        )
+                        saved = true
+                        Toast.makeText(context, "Saved to Plans", Toast.LENGTH_SHORT).show()
                     }
+                ) {
+                    Text(if (saved) "Saved" else "Save to Plans", fontSize = 12.5.sp)
                 }
             }
         }
