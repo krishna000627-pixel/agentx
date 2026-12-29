@@ -1,11 +1,5 @@
 # Using AntiGem for Android
 
-## Optional usage statistics
-In official Android stable and beta releases, choose **I agree** to share daily activity or **No thanks** to keep sharing off. No thanks attempts one empty request for the public monthly decline count. Both choices give you full access.
-After an update, **Help AntiGem grow** stays open until you choose. Back leaves the prompt open. If you close the app first, it asks again next time.
-In a debug preview the choices stay on the device. No device ID, check-in, decline or deletion request is sent. The public dashboard is unavailable in preview.
-Open **Settings → Privacy & analytics** on this device. Turn **Share usage statistics** off to stop future check-ins. Turn it on and confirm to resume. To remove the device record and recent history, choose **Delete my analytics data** before uninstalling. If deletion is unconfirmed, reconnect and repeat the action. Public totals and statistical summaries remain.
-
 ## Getting around
 Open the sidebar from chat to see conversation history. The gear opens Settings. Use search there to find a page or jump to a particular control. Search follows the app language. The reference uses English. A result may point to a prerequisite when a feature is off.
 Use the navigation pills, bottom bar or page overview to switch between chat and tools. Back follows the pages you actually visited. In a floating chat, a shortcut opens in that window.
@@ -313,8 +307,8 @@ For connection problems distinguish the IDE bridge, the agent process and the pr
 
 ## Default slash commands
 Users can edit or delete these presets. Some require an MCP server for the active agent.
-- /custom_plugin — Create a custom AntiGem plugin with the plugin developer MCP
-- /mini_app — Build a mini app (an app inside AntiGem) with the Mini App Developer MCP
+- /custom_plugin — Create a custom AgentX plugin with the plugin developer MCP
+- /mini_app — Build a mini app (an app inside AgentX) with the Mini App Developer MCP
 - /playground — Build a live, interactive web page (HTML/CSS/JS) that runs right in the chat
-- /browser_mcp — Do a task in AntiGem's built-in browser with the Browser Automation MCP
+- /browser_mcp — Do a task in AgentX's built-in browser with the Browser Automation MCP
 - /automation — Control this phone (read the screen, tap, type, open apps) with the Android Automation MCP
