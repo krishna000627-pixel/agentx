@@ -17,8 +17,8 @@ import java.util.Locale
  *   (merging safely if destination already exists) and creates compatibility symlinks so old
  *   scripts/tools continue working transparently.
  * - Conversations: backs up `~/.gemini/antigravity-cli/conversation_summaries.db` and
- *   `conversations/*.db` before performing exact 10-byte-to-10-byte replacements of
- *   `/data/user/0/dev.agentx/` and `/data/data/dev.agentx/` → `dev.agentx`.
+ *   `conversations/<id>.db` before performing exact 10-byte-to-10-byte replacements of
+ *   `/data/user/0/ai.antigem/` and `/data/data/ai.antigem/` → `dev.agentx`.
  *   (Both package IDs are strictly 10 ASCII bytes, so SQLite pages and protobuf varints stay valid.)
  * - Text configs under `~/.claude`, `~/.codex`, and `~/.local/share/dsh` are updated safely.
  */
