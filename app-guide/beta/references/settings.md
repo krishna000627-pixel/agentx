@@ -1,4 +1,4 @@
-# AgentX 3.0.0-beta.11 (beta, build 182) · Settings
+# AgentX 3.0.0-beta.12 (beta, build 183) · Settings
 English labels follow Settings search. Some controls depend on the device, provider, enabled agents or connection.
 Choose a language or pet before opening its editor. With Ubuntu chroot active, X11 Desktop is directly under Linux integrations.
 
@@ -1590,6 +1590,15 @@ Alerts, sounds and vibration
 - Notification sound — Play a short chime for chat banners and phone notifications. Vibration has separate controls. (search terms: chime tone ping audio mute silent completion question permission approval)
 - Android notifications are off for AgentX.
 - Android sound and pop-up — Android's settings for these notifications (search terms: ringtone notification channel android)
+
+## Settings → Privacy & analytics
+Optional AgentX usage statistics for this installation
+- Public statistics (search terms: audience reports)
+- What we collect (search terms: id country IP version retention sponsor)
+- Delete my analytics data (search terms: forget erase remove record history retry)
+- Last successful check-in (UTC)
+- Share usage statistics — Optional AgentX usage statistics for this installation (search terms: analytics telemetry opt in out consent tracking privacy stop statistics)
+- Privacy and source code (search terms: GitHub protocol)
 
 ## Settings → Tasks
 AI members and teams: notifications, quiet hours, budget, growth, fresh chats

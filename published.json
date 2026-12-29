@@ -60,9 +60,17 @@
     }
   },
   "beta": {
-    "version_code": 182,
-    "version_name": "3.0.0-beta.11",
+    "version_code": 183,
+    "version_name": "3.0.0-beta.12",
     "changelog": [
+      "Full standalone AgentX rewire: internal Kotlin package renamed from ai.antigem.* to dev.agentx.* across all modules, buildSrc, manifests, and ProGuard rules",
+      "Rewired all URLs, netcap, RenderBundle, catalogs, Go modules (agentx/netcap, agentx-bridge), Download/AgentX, ~/.agentx & ~/.agentx_bridge, en.json strings, /agentx guide, JS globals (agentX + compat alias), and removed upstream AntiGem watcher, donate, and unused workflows",
+      "Upgraded GitHub Actions release.yml to Node 24-compatible action versions",
+      "Added safe one-time backed-up LegacyMigration (auto-migrates ~/.antigem -> ~/.agentx, ~/.antigem_bridge -> ~/.agentx_bridge, and byte-for-byte rewrites legacy /ai.antigem/ paths inside ~/.gemini SQLite DBs before agy starts) + TermuxRelocation safeguards (skips git repos and Java class names)",
+      "Added native Plan System (plan_mcp at /plan + Markdown mirror in .agentx/plans/ + Tasks | Plans tab with live checklist, progress bars, approve/complete/archive/share)",
+      "Upgraded Tasks screen: stopped borrowing Teams labels (dedicated L.common.tasks), tap any Terminal/Termux session row to inspect cwd, command, and live tail output, added Stop button on running IDE commands, and one-tap Unkillable Mode preset",
+      "Added live next-wakeup schedule countdown and active task count in the persistent foreground notification",
+      "Added daily rotating auto-backup (WorkManager) + 1-tap Backup Logins Only button in Backups, in-app AgentX CI build trigger & status card in About, and optional synthesized whip-crack sound effect",
       "Fixed migrated-chat workspace path errors: automatically remaps legacy /data/user/0/ai.antigem/ paths to /data/user/0/dev.agentx/ (falling back to $HOME) across Agy, Claude Code, Codex, OpenCode, DSH, Terminal, Git, and shell execution",
       "PetMenu now stays strictly a 6-chip (2×3) grid: Whip replaces Nap when enabled",
       "Made whip a native pet move and line in pet_create / pet_update / pet_preview with combo shake, escalating sparkles, and haptic feedback across both menu and pet_whip",
@@ -81,11 +89,11 @@
       "Fixed the Connect to PC switch ignoring taps. You can now tap anywhere on the row to turn it on or off",
       "REA now detects older JADX installations and checks that each component is installed before reporting success"
     ],
-    "published_at": "2026-12-29T14:51:23Z",
+    "published_at": "2026-12-29T15:39:14Z",
     "assets": {
-      "AgentX-v3.0.0-beta.11.apk": {
-        "size": 26472191,
-        "sha256": "a1aa8e11f984ca60a5719b768d33cd3cd3c1c5be48a5e50928bde539e9959868"
+      "AgentX-v3.0.0-beta.12.apk": {
+        "size": 26591484,
+        "sha256": "6e80dd7dd40c7086391cbcbf65cc088d948bc7cbef02ad6c3d9898d3cd4a4861"
       }
     }
   },

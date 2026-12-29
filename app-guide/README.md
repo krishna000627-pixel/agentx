@@ -1,10 +1,10 @@
 # AgentX Android app guide
 
-These are the Markdown files bundled with AgentX’s `/antigem` command. Choose the channel and version that match your app. Use stable by default when available. Beta and alpha builds may have different controls and menu paths.
+These are the Markdown files bundled with AgentX’s `/agentx` command. Choose the channel and version that match your app. Use stable by default when available. Beta and alpha builds may have different controls and menu paths.
 
 A stable guide has not been published yet. Check the version before following prerelease instructions.
 
-## Beta · 3.0.0-beta.11 (beta, build 182)
+## Beta · 3.0.0-beta.12 (beta, build 183)
 
 - [Settings and exact menu paths](beta/references/settings.md) — search for a label or keyword and read the heading above it for the full path.
 - [How to use AgentX](beta/references/app.md) — chat controls, agents, shortcuts, slash commands and troubleshooting.
