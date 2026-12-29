@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * 1-tap AgentX workflow modes inspired by AppHub's Beginner Mode & prompt presets.
+ * 1-tap AgentX workflow modes and prompt presets.
  * Swaps injected agent guardrails, power policy, and UI simplification hints.
  */
 enum class AgentXMode(
@@ -20,14 +20,14 @@ enum class AgentXMode(
     BUILDER(
         id = "builder",
         label = "Builder",
-        summary = "Full tools: Plans, AppHub CI loop, Terminal & Files",
-        promptRule = "Mode: BUILDER — full autonomy with plan_mcp, apphub_mcp, terminal, and file tools. Keep edits focused and summarize shipped commits and CI run URLs."
+        summary = "Full tools: inline plan cards, Terminal & Files",
+        promptRule = "Mode: BUILDER — full autonomy with terminal and file tools. Keep edits focused and summarize shipped commits and CI run URLs."
     ),
     DEEP_PLAN(
         id = "deep_plan",
         label = "Deep Plan",
-        summary = "Plan-first guardrail: create & update a plan before coding",
-        promptRule = "Mode: DEEP PLAN — ALWAYS create a structured plan (via plan_create or a ```plan fenced Markdown block) before modifying code, and mark each step done as you proceed."
+        summary = "Plan-first guardrail: emit an inline ```plan card before coding",
+        promptRule = "Mode: DEEP PLAN — ALWAYS emit a structured inline ```plan fenced Markdown block (`[ ]` todo, `[/]` active, `[x]` done) before modifying code, and re-emit it updated as steps progress."
     ),
     UNKILLABLE(
         id = "unkillable",
@@ -38,13 +38,13 @@ enum class AgentXMode(
     BEGINNER(
         id = "beginner",
         label = "Beginner",
-        summary = "Simplified guidance & plain-English explanations (from AppHub)",
+        summary = "Simplified guidance & plain-English explanations",
         promptRule = "Mode: BEGINNER — explain steps in plain, jargon-free English. Give one clear next action at a time, avoid unnecessary flags, and ask before destructive changes."
     ),
     FOCUS(
         id = "focus",
         label = "Focus",
-        summary = "Minimal replies & distraction-free Chat + Tasks + Plans",
+        summary = "Minimal replies & distraction-free Chat + Tasks",
         promptRule = "Mode: FOCUS — keep responses ultra-concise and action-oriented. No fluff; finish the active step cleanly."
     );
 

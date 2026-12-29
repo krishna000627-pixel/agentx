@@ -19,6 +19,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -241,17 +243,45 @@ internal fun SwitcherPageOverviewOptions(
                 PillMode.entries.forEachIndexed { index, option ->
                     if (index > 0) SettingsRule()
                     val selected = option == mode
-                    Row(Modifier.fillMaxWidth().settingsFocusRing().selectable(selected, role = Role.RadioButton) {
-                        if (!selected) scope.launch { prefs.savePageOverviewMode(option.stored) }
-                    }.heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(option.label(), fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium,
-                                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
-                            Text(option.explanation(), fontSize = 13.sp, lineHeight = 18.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .background(
+                                if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
+                                else androidx.compose.ui.graphics.Color.Transparent
+                            )
+                            .settingsFocusRing()
+                            .selectable(selected, role = Role.RadioButton) {
+                                if (!selected) scope.launch { prefs.savePageOverviewMode(option.stored) }
+                            }
+                            .heightIn(min = 56.dp)
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(
+                                option.label(),
+                                fontSize = 15.5.sp,
+                                lineHeight = 20.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                option.explanation(),
+                                fontSize = 12.5.sp,
+                                lineHeight = 17.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
-                        RadioButton(selected, null)
+                        if (selected) {
+                            Icon(
+                                Icons.Outlined.Check,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
                 }
             }

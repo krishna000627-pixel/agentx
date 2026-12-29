@@ -34,6 +34,7 @@ import exa.language_server_pb.CancelCascadeStepsRequest
 import exa.language_server_pb.CascadeBrowserActionInteraction
 import exa.language_server_pb.CascadeCommandsAutoExecution
 import exa.language_server_pb.CascadeConfig
+import exa.language_server_pb.CascadeConversationalPlannerConfig
 import exa.language_server_pb.CascadeExecutorConfig
 import exa.language_server_pb.CascadeMcpInteraction
 import exa.language_server_pb.CascadePlannerConfig
@@ -41,6 +42,7 @@ import exa.language_server_pb.CascadeReadUrlContentInteraction
 import exa.language_server_pb.CascadeToolConfig
 import exa.language_server_pb.CascadeUserInteraction
 import exa.language_server_pb.ConversationHistoryConfig
+import exa.language_server_pb.ConversationalPlannerMode
 import exa.language_server_pb.CortexTrajectorySource
 import exa.language_server_pb.CustomAgentSpec
 import exa.language_server_pb.DefaultAgentConfig
@@ -160,7 +162,9 @@ class AgyChatService {
         cloud: Boolean = false,
         // Antigravity slash commands (`/compact`, `/goal` …) as scope items: the hub runs a command only when its item
         // comes first, before any text (plain "/compact" text is just a prompt)
-        leadingItems: List<TextOrScopeItem> = emptyList()
+        leadingItems: List<TextOrScopeItem> = emptyList(),
+        // Native Antigravity Plan mode (read-only conversational planner + plan_execute)
+        planMode: Boolean = false
     ): Result<Unit> = withContext(Dispatchers.IO) {
         providerError(cloud)?.let { return@withContext Result.failure(it) }
         val resolvedModelStr = resolveModelEnum(modelEnum)
@@ -198,6 +202,10 @@ class AgyChatService {
             media = mediaItems + rawMedia,
             cascade_config = CascadeConfig(
                 planner_config = CascadePlannerConfig(
+                    conversational = CascadeConversationalPlannerConfig(
+                        planner_mode = if (planMode) ConversationalPlannerMode.CONVERSATIONAL_PLANNER_MODE_READ_ONLY
+                        else ConversationalPlannerMode.CONVERSATIONAL_PLANNER_MODE_DEFAULT
+                    ),
                     tool_config = CascadeToolConfig(
                         run_command = RunCommandToolConfig(
                             auto_command_config = AutoCommandConfig(
@@ -218,7 +226,8 @@ class AgyChatService {
                 builtin_agent = BuiltinAgentConfig(
                     default_agent = DefaultAgentConfig(
                         is_google = false,
-                        is_interactive = true
+                        is_interactive = true,
+                        plan_execute = planMode
                     )
                 )
             ),

@@ -1,13 +1,21 @@
 package dev.agentx.ui.components
 
-/** Agent memory: the ```antigem-memory blocks agents write in their replies (the bridge saves them, the chat shows a chip). */
+/** Agent memory: the ```agentx-memory (or legacy ```antigem-memory) blocks agents write in their replies. */
 object MemoryBlocks {
-    const val LANG = "antigem-memory"
+    const val LANG = "agentx-memory"
+    const val LEGACY_LANG = "antigem-memory"
 
-    private val block = Regex("(?m)^[ \\t]*```$LANG[^\\n]*\\n[\\s\\S]*?^[ \\t]*```[ \\t]*$\\n?")
+    private val block = Regex("(?m)^[ \\t]*```(?:$LANG|$LEGACY_LANG)[^\\n]*\\n[\\s\\S]*?^[ \\t]*```[ \\t]*$\\n?")
+
+    fun isMemoryLang(lang: String): Boolean =
+        lang.equals(LANG, ignoreCase = true) || lang.equals(LEGACY_LANG, ignoreCase = true)
+
+    fun containsAny(text: String): Boolean =
+        text.contains(LANG, ignoreCase = true) || text.contains(LEGACY_LANG, ignoreCase = true)
 
     /** A reply without its memory blocks. */
-    fun strip(text: String): String = if (!text.contains(LANG)) text else block.replace(text, "").replace(Regex("\\n{3,}"), "\n\n")
+    fun strip(text: String): String =
+        if (!containsAny(text)) text else block.replace(text, "").replace(Regex("\\n{3,}"), "\n\n")
 
     data class Info(
         val file: String,

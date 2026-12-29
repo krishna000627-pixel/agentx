@@ -263,8 +263,6 @@ internal fun overviewPage(id: String): OverviewPage? = when (id.lowercase()) {
     "private" -> OverviewPage("private", AppViewMode.PRIVATE_SPACE, L.privateSpace.title, Icons.Outlined.Shield)
     "network" -> OverviewPage("network", AppViewMode.NETWORK, L.netcap.ui.title, Icons.Outlined.SwapVert)
     "teams", "tasks" -> OverviewPage("tasks", AppViewMode.TEAMS, "Tasks", Icons.Outlined.TaskAlt)
-    "plans" -> OverviewPage("plans", AppViewMode.PLANS, "Plans", Icons.Outlined.Checklist)
-    "apphub" -> OverviewPage("apphub", AppViewMode.APPHUB, "App Hub", Icons.Outlined.RocketLaunch)
     else -> null
 }
 

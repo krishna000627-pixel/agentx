@@ -261,8 +261,6 @@ class MainActivity : ComponentActivity() {
                     "FILES" -> AppViewMode.FILES
                     "RUN" -> AppViewMode.RUN
                     "TEAMS", "TASKS" -> AppViewMode.TEAMS
-                    "PLANS" -> AppViewMode.PLANS
-                    "APPHUB" -> AppViewMode.APPHUB
                     "NETWORK" -> if (dev.agentx.data.netcap.NetcapFeature.isActive(this@MainActivity)) AppViewMode.NETWORK else AppViewMode.CHAT
                     else -> AppViewMode.CHAT
                 }
@@ -469,7 +467,6 @@ class MainActivity : ComponentActivity() {
                     AppViewMode.TERMINAL -> ThemeTerminal.bg
                     AppViewMode.NETWORK -> AppColors.background
                     AppViewMode.TEAMS -> if (teamsChat) scheme.material.surface else scheme.material.background
-                    AppViewMode.PLANS, AppViewMode.APPHUB -> scheme.material.background
                     AppViewMode.CHAT, AppViewMode.BROWSER, AppViewMode.FILES, AppViewMode.NOTES,
                     AppViewMode.PRIVATE_SPACE, null -> scheme.material.surface
                 }
@@ -961,28 +958,6 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
 
-                                if (history.activeMode == AppViewMode.PLANS) {
-                                    PaneBox(!showPageOverview, Modifier.fillMaxSize()
-                                        .background(pageSurface)
-                                        .padding(bottom = LocalBottomSpace.current)
-                                        .hiddenWhileOffscreen(!showPageOverview)) {
-                                        dev.agentx.ui.tasks.PlansScreen(
-                                            onClose = { if (history.activeMode == AppViewMode.PLANS) nav.back(visitId) }
-                                        )
-                                    }
-                                }
-
-                                if (history.activeMode == AppViewMode.APPHUB) {
-                                    PaneBox(!showPageOverview, Modifier.fillMaxSize()
-                                        .background(pageSurface)
-                                        .padding(bottom = LocalBottomSpace.current)
-                                        .hiddenWhileOffscreen(!showPageOverview)) {
-                                        dev.agentx.ui.apphub.AppHubScreen(
-                                            onClose = { if (history.activeMode == AppViewMode.APPHUB) nav.back(visitId) }
-                                        )
-                                    }
-                                }
-
                                 // Private Space (passwords, keys, private notes): composed only while it is the page shown, so nothing of
                                 // it exists off screen, and never pictured for the page overview (PageSnapshots skips it)
                                 if (history.activeMode == AppViewMode.PRIVATE_SPACE) {
@@ -1088,12 +1063,6 @@ class MainActivity : ComponentActivity() {
                                     },
                                     onNavigateToTeams = {
                                         nav.open(AppViewMode.TEAMS)
-                                    },
-                                    onNavigateToPlans = {
-                                        nav.open(AppViewMode.PLANS)
-                                    },
-                                    onNavigateToAppHub = {
-                                        nav.open(AppViewMode.APPHUB)
                                     },
                                     onNavigateBack = switcherNavigateBack,
                                     onPositionSaved = { x, y ->

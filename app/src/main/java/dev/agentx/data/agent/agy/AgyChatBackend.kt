@@ -164,6 +164,18 @@ class AgyChatBackend(
     private val _selectedModelId = MutableStateFlow("")
     val selectedModelId: StateFlow<String> = _selectedModelId.asStateFlow()
 
+    // Native Antigravity Plan mode (mirrors OpenCode's Build / Plan switcher)
+    private val modePrefs by lazy {
+        application.getSharedPreferences("agentx_agy_mode", android.content.Context.MODE_PRIVATE)
+    }
+    private val _planMode = MutableStateFlow(modePrefs.getBoolean("plan_mode", false))
+    val planMode: StateFlow<Boolean> = _planMode.asStateFlow()
+
+    fun setPlanMode(enabled: Boolean) {
+        _planMode.value = enabled
+        modePrefs.edit().putBoolean("plan_mode", enabled).apply()
+    }
+
     /** The model the user last picked (the saved default); new chats start on it. */
     @Volatile private var pickedModelId = ""
 
@@ -2696,7 +2708,8 @@ class AgyChatBackend(
                 deliveryStrategy = exa.language_server_pb.MessageDeliveryStrategy.MESSAGE_DELIVERY_STRATEGY_NEXT_INVOCATION,
                 clientMessageId = clientMessageId,
                 rawMedia = entry.media,
-                cloud = conv.isCloud
+                cloud = conv.isCloud,
+                planMode = _planMode.value
             )
             if (res.isSuccess) {
                 expectPromptEcho(conv.id, dev.agentx.data.remote.services.AgyChatService.clientMsgTag(clientMessageId))
@@ -3144,7 +3157,8 @@ class AgyChatBackend(
                     hubUrl = hubUrl,
                     deliveryStrategy = deliveryStrategy,
                     clientMessageId = clientMessageId,
-                    cloud = conv.isCloud
+                    cloud = conv.isCloud,
+                    planMode = _planMode.value
                 )
 
                 // A transport can lose the write response after the reader has
@@ -3181,7 +3195,8 @@ class AgyChatBackend(
                                 hubUrl = hubUrl,
                                 deliveryStrategy = deliveryStrategy,
                                 clientMessageId = clientMessageId,
-                                cloud = conv.isCloud
+                                cloud = conv.isCloud,
+                                planMode = _planMode.value
                             )
                         }
                     }

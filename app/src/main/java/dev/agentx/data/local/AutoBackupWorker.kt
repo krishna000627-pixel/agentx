@@ -79,9 +79,7 @@ class AutoBackupWorker(
                 ".codex/config.toml",
                 ".config/opencode/opencode.json",
                 ".agentx_bridge/csrf_token.txt",
-                ".agentx_bridge/agy_web.json",
-                ".agentx/plans/index.json",
-                ".agentx/apphub/apps.json"
+                ".agentx_bridge/agy_web.json"
             )
             ZipOutputStream(FileOutputStream(outZip)).use { zos ->
                 for (rel in candidates) {

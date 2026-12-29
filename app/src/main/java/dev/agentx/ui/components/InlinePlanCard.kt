@@ -1,6 +1,5 @@
 package dev.agentx.ui.components
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,39 +12,43 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.agentx.data.plans.PlanStore
 import dev.agentx.theme.AppColors
-import dev.agentx.ui.settings.components.SettingsRule
 import dev.agentx.ui.settings.components.settingsCardColor
 
 /**
- * Inline Markdown Plan card styled natively to match AgentX chat cards and Eta grouped rows.
+ * AI-owned inline Markdown Plan card shown inside chat.
+ * Status is driven strictly by the AI's Markdown markers:
+ * - `[ ]` pending
+ * - `[/]` in progress
+ * - `[x]` / `[X]` completed
+ * Users cannot toggle steps manually so the card always reflects real AI progress.
  */
 @Composable
 internal fun InlinePlanCard(
     markdown: String,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
     val parsed = remember(markdown) { parseInlinePlan(markdown) }
-    val checkedStates = remember(markdown) {
-        mutableStateListOf<Boolean>().apply {
-            addAll(parsed.steps.map { it.first })
-        }
-    }
     var expanded by remember { mutableStateOf(true) }
-    var saved by remember { mutableStateOf(false) }
 
-    val doneCount = checkedStates.count { it }
-    val allDone = checkedStates.isNotEmpty() && doneCount == checkedStates.size
-    val progress = if (checkedStates.isEmpty()) 0f else doneCount.toFloat() / checkedStates.size
+    val doneCount = parsed.steps.count { it.status == InlineStepStatus.DONE }
+    val activeCount = parsed.steps.count { it.status == InlineStepStatus.IN_PROGRESS }
+    val totalCount = parsed.steps.size
+    val allDone = totalCount > 0 && doneCount == totalCount
+    val progress = if (totalCount == 0) 0f else (doneCount + activeCount * 0.35f) / totalCount
     val shape = RoundedCornerShape(16.dp)
+
+    val subtitle = when {
+        totalCount == 0 -> "Plan"
+        allDone -> "$doneCount/$totalCount done"
+        activeCount > 0 -> "$doneCount/$totalCount done · $activeCount active"
+        else -> "$doneCount/$totalCount done"
+    }
 
     Column(
         modifier = modifier
@@ -56,15 +59,26 @@ internal fun InlinePlanCard(
             .border(0.5.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f), shape)
     ) {
         Row(
-            Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(horizontal = 14.dp, vertical = 12.dp),
+            Modifier
+                .fillMaxWidth()
+                .clickable { expanded = !expanded }
+                .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Icon(
-                if (allDone) Icons.Outlined.CheckCircle else Icons.Outlined.Checklist,
-                null,
-                Modifier.size(20.dp),
-                tint = if (allDone) AppColors.success else MaterialTheme.colorScheme.onSurfaceVariant
+                imageVector = when {
+                    allDone -> Icons.Outlined.CheckCircle
+                    activeCount > 0 -> Icons.Outlined.Autorenew
+                    else -> Icons.Outlined.Checklist
+                },
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = when {
+                    allDone -> AppColors.success
+                    activeCount > 0 -> MaterialTheme.colorScheme.primary
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                }
             )
             Column(Modifier.weight(1f)) {
                 Text(
@@ -75,9 +89,9 @@ internal fun InlinePlanCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    if (checkedStates.isEmpty()) "Markdown plan" else "$doneCount/${checkedStates.size} steps",
+                    subtitle,
                     fontSize = 11.5.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (allDone) AppColors.success else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Icon(
@@ -87,78 +101,85 @@ internal fun InlinePlanCard(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        if (checkedStates.isNotEmpty()) {
+        if (totalCount > 0) {
             LinearProgressIndicator(
-                progress = { progress },
+                progress = { progress.coerceIn(0f, 1f) },
                 modifier = Modifier.fillMaxWidth().height(2.dp),
                 color = if (allDone) AppColors.success else MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
             )
         }
-        if (expanded) {
+        if (expanded && (parsed.goal.isNotBlank() || parsed.steps.isNotEmpty())) {
             Column(
-                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
+                verticalArrangement = Arrangement.spacedBy(7.dp)
             ) {
                 if (parsed.goal.isNotBlank()) {
-                    Text(parsed.goal, fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        parsed.goal,
+                        fontSize = 12.5.sp,
+                        lineHeight = 17.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
-                parsed.steps.forEachIndexed { i, (_, text) ->
-                    val checked = checkedStates.getOrElse(i) { false }
+                parsed.steps.forEach { step ->
+                    val (icon, tint) = when (step.status) {
+                        InlineStepStatus.DONE -> Icons.Outlined.CheckCircle to AppColors.success
+                        InlineStepStatus.IN_PROGRESS -> Icons.Outlined.Pending to MaterialTheme.colorScheme.primary
+                        InlineStepStatus.TODO -> Icons.Outlined.RadioButtonUnchecked to MaterialTheme.colorScheme.onSurfaceVariant
+                    }
                     Row(
-                        Modifier.fillMaxWidth().clickable {
-                            if (i < checkedStates.size) checkedStates[i] = !checked
-                        }.padding(vertical = 2.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        Modifier.fillMaxWidth().padding(vertical = 1.dp),
+                        verticalAlignment = Alignment.Top,
+                        horizontalArrangement = Arrangement.spacedBy(9.dp)
                     ) {
                         Icon(
-                            if (checked) Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
-                            null,
-                            Modifier.size(17.dp),
-                            tint = if (checked) AppColors.success else MaterialTheme.colorScheme.onSurfaceVariant
+                            icon,
+                            contentDescription = when (step.status) {
+                                InlineStepStatus.DONE -> "Done"
+                                InlineStepStatus.IN_PROGRESS -> "In progress"
+                                InlineStepStatus.TODO -> "Pending"
+                            },
+                            modifier = Modifier.padding(top = 1.dp).size(17.dp),
+                            tint = tint
                         )
                         Text(
-                            text,
+                            step.text,
                             fontSize = 13.sp,
-                            textDecoration = if (checked) TextDecoration.LineThrough else TextDecoration.None
+                            lineHeight = 18.sp,
+                            color = when (step.status) {
+                                InlineStepStatus.DONE -> MaterialTheme.colorScheme.onSurfaceVariant
+                                InlineStepStatus.IN_PROGRESS -> MaterialTheme.colorScheme.onSurface
+                                InlineStepStatus.TODO -> MaterialTheme.colorScheme.onSurface
+                            },
+                            fontWeight = if (step.status == InlineStepStatus.IN_PROGRESS) FontWeight.Medium else FontWeight.Normal,
+                            textDecoration = if (step.status == InlineStepStatus.DONE) TextDecoration.LineThrough else TextDecoration.None
                         )
                     }
-                }
-            }
-            SettingsRule(start = 14.dp)
-            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) {
-                TextButton(
-                    enabled = !saved,
-                    onClick = {
-                        PlanStore.create(
-                            context = context,
-                            title = parsed.title.ifBlank { "Chat Plan" },
-                            goal = parsed.goal,
-                            steps = parsed.steps.map { it.second }
-                        )
-                        saved = true
-                        Toast.makeText(context, "Saved to Plans", Toast.LENGTH_SHORT).show()
-                    }
-                ) {
-                    Text(if (saved) "Saved" else "Save to Plans", fontSize = 12.5.sp)
                 }
             }
         }
     }
 }
 
+private enum class InlineStepStatus { TODO, IN_PROGRESS, DONE }
+
+private data class ParsedInlineStep(
+    val status: InlineStepStatus,
+    val text: String
+)
+
 private data class ParsedInlinePlan(
     val title: String,
     val goal: String,
-    val steps: List<Pair<Boolean, String>>
+    val steps: List<ParsedInlineStep>
 )
 
 private fun parseInlinePlan(raw: String): ParsedInlinePlan {
     var title = ""
     val goalLines = mutableListOf<String>()
-    val steps = mutableListOf<Pair<Boolean, String>>()
-    val checkRe = Regex("""^\s*(?:[-*]|\d+\.)\s+\[([ xX/])\]\s+(.+)$""")
+    val steps = mutableListOf<ParsedInlineStep>()
+    val checkRe = Regex("""^\s*(?:[-*]|\d+\.)\s+\[([ xX/~-])\]\s+(.+)$""")
     val bulletRe = Regex("""^\s*(?:[-*]|\d+\.)\s+(.+)$""")
     for (line in raw.lines()) {
         val t = line.trim()
@@ -170,12 +191,17 @@ private fun parseInlinePlan(raw: String): ParsedInlinePlan {
         }
         val mCheck = checkRe.matchEntire(line)
         if (mCheck != null) {
-            steps += (mCheck.groupValues[1].equals("x", true)) to mCheck.groupValues[2].trim()
+            val status = when (mCheck.groupValues[1]) {
+                "x", "X" -> InlineStepStatus.DONE
+                "/", "~", "-" -> InlineStepStatus.IN_PROGRESS
+                else -> InlineStepStatus.TODO
+            }
+            steps += ParsedInlineStep(status, mCheck.groupValues[2].trim())
             continue
         }
         val mBullet = bulletRe.matchEntire(line)
         if (mBullet != null) {
-            steps += false to mBullet.groupValues[1].trim()
+            steps += ParsedInlineStep(InlineStepStatus.TODO, mBullet.groupValues[1].trim())
             continue
         }
         goalLines += t

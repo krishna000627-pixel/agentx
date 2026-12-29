@@ -17,6 +17,8 @@ import dev.agentx.ui.models.groupModelsByBaseName
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Build
+import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
@@ -137,6 +139,7 @@ fun AgyControlsStrip(
     val selectedId by viewModel.selectedModelId.collectAsState()
     val isRunning by viewModel.isCurrentChatActivelyRunning.collectAsState()
     val context by viewModel.agyBackend.contextUsage.collectAsState()
+    val planMode by viewModel.agyBackend.planMode.collectAsState()
     // the presets are the hub's settings: read here once the hub answers (the Settings page reads them again when it
     // opens). A hub that just started can miss the first read, so it is tried a few times.
     LaunchedEffect(hubOnline) {
@@ -198,11 +201,25 @@ fun AgyControlsStrip(
     // Browser chip: agy's own web page for local chats (a cloud chat runs in Google's cloud)
     val browserChip = !isCloud
 
+    val modeLabel = if (planMode) "Plan" else "Default"
     AgentControlMenu(
         AgentKind.AGY,
-        indicator = preset?.takeUnless { it == AgyPreset.DEFAULT }?.let { presetColor(it) },
-        status = preset?.let { presetLabel(it) }
+        indicator = when {
+            planMode -> AgyAccent
+            else -> preset?.takeUnless { it == AgyPreset.DEFAULT }?.let { presetColor(it) }
+        },
+        status = listOfNotNull(modeLabel, preset?.let { presetLabel(it) }).joinToString(", ")
     ) {
+        Choice(
+            L.dsh.chatUi.mode,
+            if (planMode) Icons.Outlined.Checklist else Icons.Outlined.Build,
+            modeLabel,
+            AgyAccent,
+            options = listOf(false, true),
+            selected = planMode,
+            label = { if (it) "Plan" else "Default" },
+            select = { viewModel.agyBackend.setPlanMode(it) }
+        )
         preset?.let { p ->
             Choice(
                 L.common.permissions, presetIcon(p), presetLabel(p), presetColor(p),

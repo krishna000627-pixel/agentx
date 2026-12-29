@@ -19,10 +19,6 @@ enum class AppViewMode {
     PRIVATE_SPACE,
     /** The Network Interceptor: capture apps' traffic, inspect, edit and resend (kept once opened, like Run) */
     NETWORK,
-    /** Teams: AI members and their chats (docs/teams), kept once opened */
+    /** Tasks: live background tasks, wakeup timers, runs, and terminal sessions */
     TEAMS,
-    /** Dedicated standalone Plans page (separate from Tasks) */
-    PLANS,
-    /** Merged AppHub build/release/error/variables dashboard */
-    APPHUB,
 }

@@ -80,8 +80,8 @@ internal data class BottomNavigation(
 
     companion object {
         const val minPins = 3
-        val pages = listOf("chat", "tasks", "plans", "apphub", "terminal", "files", "browser", "notes", "run", "network", "private", "ide")
-        val defaultPins = listOf("chat", "tasks", "plans", "apphub", "terminal", "files")
+        val pages = listOf("chat", "tasks", "terminal", "files", "browser", "notes", "run", "network", "private", "ide")
+        val defaultPins = listOf("chat", "tasks", "terminal", "files", "browser", "notes")
 
         private fun normalizePageId(id: String): String = if (id == "teams") "tasks" else id
 

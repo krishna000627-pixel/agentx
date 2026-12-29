@@ -9,10 +9,11 @@ import dev.agentx.ui.browser.BrowserExtensionManager
  * display, so the chat shows what the user typed even after the history is reloaded from the backend.
  */
 object PromptExpansion {
-    private const val TAG = "antigem-expansion"
+    private const val TAG = "agentx-expansion"
+    private const val LEGACY_TAG = "antigem-expansion"
     // `/plu:<plugin>:` with no skill after the colon (left by the picker) counts as `/plu:<plugin>`
     private val TOKEN = Regex("(?<=^|\\s)/(plu:[A-Za-z0-9_-]+(?::[A-Za-z0-9._-]*)?|[A-Za-z0-9][A-Za-z0-9_-]{0,47})(?=\\s|$)")
-    private val BLOCK = Regex("<$TAG command=\"([^\"]*)\">[\\s\\S]*?</$TAG>")
+    private val BLOCK = Regex("<(?:$TAG|$LEGACY_TAG) command=\"([^\"]*)\">[\\s\\S]*?</(?:$TAG|$LEGACY_TAG)>")
 
     /** The rest is the user's question, including any examples of other slash commands. */
     internal fun withGuide(text: String, guide: String): String {
@@ -97,14 +98,18 @@ object PromptExpansion {
 
     /** Rewrite only the app's leading hidden instructions, leaving typed text and other expansions intact. */
     internal fun replaceInHiddenPrefix(text: String, from: String, to: String): String {
-        if (!text.startsWith("<$TAG command=\"\">")) return text
-        val end = text.indexOf("</$TAG>")
+        val tag = when {
+            text.startsWith("<$TAG command=\"\">") -> TAG
+            text.startsWith("<$LEGACY_TAG command=\"\">") -> LEGACY_TAG
+            else -> return text
+        }
+        val end = text.indexOf("</$tag>")
         if (end < 0) return text
         return text.substring(0, end).replace(from, to) + text.substring(end)
     }
 
     /** [body] goes to the model, the chat shows only [label] in its place (e.g. a one-line summary of Jarvis' events). */
-    fun labeled(label: String, body: String) = block(label, body.replace("</$TAG>", "</$TAG\u2060>"))
+    fun labeled(label: String, body: String) = block(label, body.replace("</$TAG>", "</$TAG\u2060>").replace("</$LEGACY_TAG>", "</$LEGACY_TAG\u2060>"))
 
     private fun enabledPlugin(id: String): BrowserExtension? =
         BrowserExtensionManager.instance.extensions.firstOrNull { it.isEnabled && it.id.equals(id, ignoreCase = true) }

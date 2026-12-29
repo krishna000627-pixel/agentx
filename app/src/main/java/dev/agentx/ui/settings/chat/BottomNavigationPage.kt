@@ -81,11 +81,9 @@ internal fun BottomNavigationPage(prefs: AuthPreferences) {
         }
         Column(Modifier.searchableSetting(SettingsSection.BOTTOM_NAVIGATION, L.settings.bottomNav.pins,
             hint = L.settings.bottomNav.limit, keywords = "favorites favourites reorder destinations tabs pin chat shortcut icon image picture remove")) {
-            SettingsCardRow {
-                SettingsGroupLabel(t.pins)
-                Text(t.limit, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            SettingsGroupLabel(t.pins)
+            Text(t.limit, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OrderGroups(pins, BottomNavigation.pages.filter { network || it != "network" },
                 minShown = BottomNavigation.minPins,
                 save = { order -> edit { it.withVisiblePins(order, network) } }) { id ->
@@ -103,7 +101,6 @@ internal fun BottomNavigationPage(prefs: AuthPreferences) {
                     "run" -> Modifier.searchableSetting(SettingsSection.BOTTOM_NAVIGATION, L.settings.dialog.runBuildRunCommands)
                     "private" -> Modifier.searchableSetting(SettingsSection.BOTTOM_NAVIGATION, L.privateSpace.settings.switcherLabel)
                     "teams", "tasks" -> Modifier.searchableSetting(SettingsSection.BOTTOM_NAVIGATION, L.common.tasks)
-                    "plans" -> Modifier.searchableSetting(SettingsSection.BOTTOM_NAVIGATION, L.common.plans)
                     "network" -> Modifier.searchableSetting(SettingsSection.BOTTOM_NAVIGATION, L.netcap.ui.switcherLabel)
                     else -> Modifier
                 }

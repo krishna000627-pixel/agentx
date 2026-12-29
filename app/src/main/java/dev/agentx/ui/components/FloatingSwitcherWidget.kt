@@ -167,8 +167,6 @@ fun FloatingSwitcherWidget(
     onNavigateToPrivateSpace: () -> Unit = {},
     onNavigateToNetwork: () -> Unit = {},
     onNavigateToTeams: () -> Unit = {},
-    onNavigateToPlans: () -> Unit = {},
-    onNavigateToAppHub: () -> Unit = {},
     onNavigateBack: () -> Unit = {},
     onPositionSaved: (Float, Float) -> Unit,
     onOrientationChange: (String) -> Unit = {},
@@ -247,8 +245,6 @@ fun FloatingSwitcherWidget(
             "private" -> onNavigateToPrivateSpace()
             "network" -> onNavigateToNetwork()
             "teams", "tasks" -> onNavigateToTeams()
-            "plans" -> onNavigateToPlans()
-            "apphub" -> onNavigateToAppHub()
         }
     }
     // The gesture handler lives in a long-running pointerInput(Unit); always call the latest callback.
@@ -477,8 +473,6 @@ fun FloatingSwitcherWidget(
                     "private" -> currentViewMode == AppViewMode.PRIVATE_SPACE
                     "network" -> currentViewMode == AppViewMode.NETWORK
                     "teams", "tasks" -> currentViewMode == AppViewMode.TEAMS
-                    "plans" -> currentViewMode == AppViewMode.PLANS
-                    "apphub" -> currentViewMode == AppViewMode.APPHUB
                     else -> false
                 }
                 val iconVector: ImageVector = when (id) {
@@ -492,8 +486,6 @@ fun FloatingSwitcherWidget(
                     "private" -> Icons.Outlined.Shield
                     "network" -> Icons.Outlined.SwapVert
                     "teams", "tasks" -> Icons.Outlined.TaskAlt
-                    "plans" -> Icons.Outlined.Checklist
-                    "apphub" -> Icons.Outlined.RocketLaunch
                     else -> Icons.Outlined.ChatBubbleOutline
                 }
                 val contentDesc = when (id) {
@@ -507,8 +499,6 @@ fun FloatingSwitcherWidget(
                     "private" -> L.privateSpace.title
                     "network" -> L.netcap.ui.title
                     "teams", "tasks" -> "Tasks"
-                    "plans" -> "Plans"
-                    "apphub" -> "App Hub"
                     else -> itemId
                 }
                 FloatingSwitcherItemButton(

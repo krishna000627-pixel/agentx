@@ -14031,9 +14031,7 @@
     "desktopNav.resizeSidebar": "Resize sidebar",
     "desktopNav.resizeInspector": "Resize workspace panel",
     "desktopNav.done": "Done",
-    "common.tasks": "Tasks",
-    "common.plans": "Plans",
-    "common.apphub": "App Hub"
+    "common.tasks": "Tasks"
   },
   "notes": {
     "settings.language.aiOff": "Segmented button: the agent picks its reply language",

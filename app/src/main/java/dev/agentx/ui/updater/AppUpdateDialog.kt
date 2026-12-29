@@ -137,19 +137,25 @@ fun AppUpdateDialog(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                // Version row: installed -> new
-                Row(
+                // Version row: installed -> new (kept strictly on a single line even for long beta tags)
+                BoxWithConstraints(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
                         .background(surfaceVariantColor.copy(alpha = 0.5f))
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                        .padding(horizontal = 10.dp, vertical = 9.dp),
+                    contentAlignment = Alignment.Center
                 ) {
+                    val combinedLen = updateInfo.currentVersionName.length + updateInfo.versionName.length + 2
+                    val verSize = when {
+                        maxWidth < 230.dp || combinedLen > 28 -> 10.5.sp
+                        maxWidth < 270.dp || combinedLen > 22 -> 11.5.sp
+                        else -> 12.5.sp
+                    }
                     // TalkBack: one sentence instead of "v2.0.4", "v2.0.5" with an unspoken arrow between
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
                         modifier = Modifier.clearAndSetSemantics {
                             contentDescription = L.updater.appUpdate.fromVersionToVersion(updateInfo.currentVersionName, updateInfo.versionName)
                         }
@@ -157,8 +163,10 @@ fun AppUpdateDialog(
                         Text(
                             text = "v${updateInfo.currentVersionName}",
                             color = onSurfaceVariantColor,
-                            fontSize = 12.5.sp,
-                            fontFamily = FontFamily.Monospace
+                            fontSize = verSize,
+                            fontFamily = FontFamily.Monospace,
+                            maxLines = 1,
+                            softWrap = false
                         )
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
@@ -171,9 +179,11 @@ fun AppUpdateDialog(
                         Text(
                             text = "v${updateInfo.versionName}",
                             color = primaryColor,
-                            fontSize = 12.5.sp,
+                            fontSize = verSize,
                             fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Monospace
+                            fontFamily = FontFamily.Monospace,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }

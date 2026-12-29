@@ -213,7 +213,6 @@ internal fun FloatingPillsSubScreen(
                             "private" -> Modifier.searchableSetting(SettingsSection.PILL_PAGES, L.privateSpace.settings.switcherLabel)
                             "network" -> Modifier.searchableSetting(SettingsSection.PILL_PAGES, L.netcap.ui.switcherLabel)
                             "teams", "tasks" -> Modifier.searchableSetting(SettingsSection.PILL_PAGES, L.common.tasks)
-                            "plans" -> Modifier.searchableSetting(SettingsSection.PILL_PAGES, L.common.plans)
                             else -> Modifier
                         }
                         OrderItem(itemLabel, pillPageIcon(itemId), target)
@@ -236,8 +235,6 @@ internal fun pillPageTitle(itemId: String) = when (itemId) {
     "private" -> L.privateSpace.settings.switcherLabel
     "network" -> L.netcap.ui.switcherLabel
     "teams", "tasks" -> "Tasks"
-    "plans" -> "Plans"
-    "apphub" -> "App Hub"
     else -> itemId
 }
 
@@ -252,8 +249,6 @@ internal fun pillPageIcon(itemId: String) = when (itemId) {
     "private" -> Icons.Outlined.Shield
     "network" -> Icons.Outlined.SwapVert
     "teams", "tasks" -> Icons.Outlined.TaskAlt
-    "plans" -> Icons.Outlined.Checklist
-    "apphub" -> Icons.Outlined.RocketLaunch
     else -> Icons.Outlined.ChatBubbleOutline
 }
 
@@ -263,13 +258,36 @@ private fun SymbolPicker(id: String, change: (String) -> Unit) {
     val names = listOf(L.settings.alpha.spark, L.settings.alpha.grid, L.settings.alpha.apps,
         L.settings.alpha.dashboard, L.settings.alpha.widgets, L.settings.alpha.layers,
         L.settings.alpha.hub, L.settings.alpha.drag, L.settings.alpha.arrow)
-    FlowRow(Modifier.fillMaxWidth().selectableGroup().padding(horizontal = 10.dp, vertical = 6.dp), horizontalArrangement = Arrangement.Center) {
+    FlowRow(
+        Modifier.fillMaxWidth().selectableGroup().padding(horizontal = 12.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
         dev.agentx.ui.components.FloatingSwitcherHandleIcons.forEachIndexed { i, (key, icon) ->
             val selected = id == key
-            Box(Modifier.size(54.dp).settingsFocusRing().selectable(selected, role = Role.RadioButton) { if (!selected) change(key) },
-                contentAlignment = Alignment.Center) {
-                Icon(icon, names[i], Modifier.size(24.dp), tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
-                if (selected) Icon(Icons.Outlined.Check, null, Modifier.size(15.dp).align(Alignment.BottomEnd), tint = MaterialTheme.colorScheme.primary)
+            Box(
+                Modifier
+                    .size(48.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(
+                        if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
+                    )
+                    .border(
+                        width = if (selected) 1.5.dp else 0.dp,
+                        color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                        shape = RoundedCornerShape(14.dp)
+                    )
+                    .settingsFocusRing()
+                    .selectable(selected, role = Role.RadioButton) { if (!selected) change(key) },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    icon,
+                    names[i],
+                    Modifier.size(22.dp),
+                    tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                )
             }
         }
     }
