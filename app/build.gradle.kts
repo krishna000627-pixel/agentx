@@ -67,7 +67,7 @@ val netcapAsset = (netcapPin["assets"] as? Map<*, *>)?.get(netcapArch) as? Map<*
 val netcapSha256 = netcapAsset?.get("sha256") as? String
 val netcapBinarySha256 = netcapAsset?.get("binarySha256") as? String
 val netcapSize = (netcapAsset?.get("size") as? Number)?.toLong() ?: 0L
-val netcapUrl = "https://github.com/antigem/antigem/releases/download/netcap-v$netcapVersion/netcap-$netcapVersion-android-$netcapArch.xz"
+val netcapUrl = "https://github.com/krishna000627-pixel/agentx/releases/download/netcap-v$netcapVersion/netcap-$netcapVersion-android-$netcapArch.xz"
 
 // the APK's name suffix in a release: the in-app updater downloads the file of its own kind
 val apkSuffix = when {
@@ -417,7 +417,7 @@ val buildNetcap = tasks.register<Exec>("buildNetcap") {
   } else {
     environment("CGO_ENABLED", "0")
   }
-  commandLine("go", "build", "-trimpath", "-buildvcs=false", "-ldflags=-s -w -X antigem/netcap/cli.Version=$netcapVersion-local",
+  commandLine("go", "build", "-trimpath", "-buildvcs=false", "-ldflags=-s -w -X agentx/netcap/cli.Version=$netcapVersion-local",
     "-o", rawFile.absolutePath, "./cmd/netcap")
 }
 
@@ -474,7 +474,7 @@ tasks.named("preBuild") {
 // installs don't get it. Its source stays in extensions/ for the runtime tests.
 val bundleBrowserExtensions by tasks.registering(Sync::class) {
     from(rootProject.file("extensions")) {
-        exclude("**/test/**", "**/node_modules/**", "**/.storage/**", "**/.antigem-state/**", "google-flow/**")
+        exclude("**/test/**", "**/node_modules/**", "**/.storage/**", "**/.agentx-state/**", "**/.antigem-state/**", "google-flow/**")
     }
     into(layout.buildDirectory.dir("generated/browserExtensionAssets/browser-extensions"))
 }

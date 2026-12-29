@@ -4,13 +4,13 @@
 // The app turns it on per agent and attaches the text from /api/memory/context to the first message of a chat; the
 // agents save memories by writing an ```antigem-memory block in their reply, which the app sends back with /sync.
 //
-//	~/.antigem/memory/                      readable by the agents (they never write here themselves)
+//	~/.agentx/memory/                      readable by the agents (they never write here themselves)
 //	  INDEX.md                              every memory, one line each
 //	  global/<name>.md                      memories for every project
 //	  projects/<name>-<hash8>/<name>.md     memories for one project
 //	  history/<name>-<hash8>/INDEX.md       that project's past chats, newest first
 //	  history/<name>-<hash8>/<date>_<chat>_<title>.md
-//	~/.antigem_bridge/memory/state.json     applied memory blocks (for undo) and chat → history file
+//	~/.agentx_bridge/memory/state.json     applied memory blocks (for undo) and chat → history file
 package memory
 
 import (
@@ -27,7 +27,7 @@ import (
 	"time"
 	"unicode"
 
-	"gemini-server/pkg/config"
+	"agentx-bridge/pkg/config"
 )
 
 const (
@@ -112,8 +112,8 @@ type state struct {
 
 // Manager serves /api/memory/.
 type Manager struct {
-	root      string // ~/.antigem/memory
-	statePath string // ~/.antigem_bridge/memory/state.json
+	root      string // ~/.agentx/memory
+	statePath string // ~/.agentx_bridge/memory/state.json
 
 	mu           sync.Mutex
 	st           *state
@@ -126,8 +126,8 @@ type Manager struct {
 
 func NewManager(homeDir string) *Manager {
 	return &Manager{
-		root:      filepath.Join(homeDir, ".antigem", "memory"),
-		statePath: filepath.Join(homeDir, ".antigem_bridge", "memory", "state.json"),
+		root:      filepath.Join(homeDir, ".agentx", "memory"),
+		statePath: filepath.Join(homeDir, ".agentx_bridge", "memory", "state.json"),
 	}
 }
 

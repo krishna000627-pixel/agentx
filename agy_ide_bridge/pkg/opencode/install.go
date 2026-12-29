@@ -20,8 +20,8 @@ import (
 	"sync"
 	"time"
 
-	"gemini-server/pkg/cliutil"
-	"gemini-server/pkg/procgroup"
+	"agentx-bridge/pkg/cliutil"
+	"agentx-bridge/pkg/procgroup"
 )
 
 // Installing OpenCode from the app. The official v2 installer (https://opencode.ai/v2/install) downloads the npm

@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"gemini-server/pkg/cliutil"
+	"agentx-bridge/pkg/cliutil"
 )
 
 func (m *Manager) CheckRelease(ctx context.Context) cliutil.Release {

@@ -12,9 +12,9 @@ import (
 	"strings"
 	"sync"
 
-	"gemini-server/pkg/config"
-	"gemini-server/pkg/models"
-	"gemini-server/pkg/procgroup"
+	"agentx-bridge/pkg/config"
+	"agentx-bridge/pkg/models"
+	"agentx-bridge/pkg/procgroup"
 )
 
 var (

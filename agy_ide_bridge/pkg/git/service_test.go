@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"gemini-server/pkg/models"
+	"agentx-bridge/pkg/models"
 )
 
 func TestValidateGitRef(t *testing.T) {

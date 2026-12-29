@@ -32,7 +32,7 @@ import ai.antigem.i18n.L
  * nothing of the conversation try to break it; code is written only after the user approves the design.
  *
  * Nothing of EGM ships in the APK: Install downloads EGM's own release ZIP, unchanged (or, if the user picks it, the
- * main branch at one commit, cut down to what a release holds), into ~/.antigem/egm, where every agent on this phone
+ * main branch at one commit, cut down to what a release holds), into ~/.agentx/egm, where every agent on this phone
  * can read it. The app adds three slash commands (/egm, /egm-lite, /egm-review) that
  * [PromptExpansion][ai.antigem.data.remote.PromptExpansion] turns into instructions when a message is sent:
  *
@@ -41,7 +41,7 @@ import ai.antigem.i18n.L
  *   planner task chat (or Jarvis itself). The planner writes each reviewer's prompt to a file and asks Jarvis for the
  *   reviewers; Jarvis starts them with a fixed goal and adds nothing of its own, so they stay fresh.
  *
- * The rules for the planner and the reviewers are files the app writes into ~/.antigem/egm-antigem from the settings
+ * The rules for the planner and the reviewers are files the app writes into ~/.agentx/egm-antigem from the settings
  * here, so Jarvis passes only short goals that point at them.
  */
 object EgmManager {
@@ -188,9 +188,9 @@ object EgmManager {
 
     private val home get() = LocalEnvironmentManager.getHomeDir(appContext)
     /** EGM's own files, exactly as released. */
-    val rootDir: File get() = File(home, ".antigem/egm")
+    val rootDir: File get() = File(home, ".agentx/egm")
     /** The app's rules for the planner and the reviewers of a Jarvis run (rewritten from the settings). */
-    val adapterDir: File get() = File(home, ".antigem/egm-antigem")
+    val adapterDir: File get() = File(home, ".agentx/egm-antigem")
     private val plannerFile get() = File(adapterDir, "planner.md")
     private val goldfishFile get() = File(adapterDir, "goldfish.md")
 
@@ -247,7 +247,7 @@ object EgmManager {
      */
     fun install() = runTask("install") {
         val source = _settings.value.source
-        val work = File(home, ".antigem/egm-download")
+        val work = File(home, ".agentx/egm-download")
         work.deleteRecursively()
         work.mkdirs()
         try {

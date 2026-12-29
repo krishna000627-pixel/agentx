@@ -31,10 +31,10 @@ import (
 	"sync"
 	"time"
 
-	"gemini-server/pkg/attention"
-	"gemini-server/pkg/config"
-	"gemini-server/pkg/phoneenv"
-	"gemini-server/pkg/procgroup"
+	"agentx-bridge/pkg/attention"
+	"agentx-bridge/pkg/config"
+	"agentx-bridge/pkg/phoneenv"
+	"agentx-bridge/pkg/procgroup"
 )
 
 const (

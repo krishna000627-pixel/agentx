@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"os"
 
-	"gemini-server/pkg/preview"
+	"agentx-bridge/pkg/preview"
 )
 
 // Previews of big tool results in a history page (?preview=1, the app's chat screen): a tool's output often holds a

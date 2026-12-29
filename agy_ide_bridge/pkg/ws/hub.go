@@ -10,7 +10,7 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"gemini-server/pkg/config"
+	"agentx-bridge/pkg/config"
 )
 
 var upgrader = websocket.Upgrader{

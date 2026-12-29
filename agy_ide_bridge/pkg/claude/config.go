@@ -17,9 +17,9 @@ import (
 	"sync"
 	"time"
 
-	"gemini-server/pkg/cliutil"
-	"gemini-server/pkg/config"
-	"gemini-server/pkg/procgroup"
+	"agentx-bridge/pkg/cliutil"
+	"agentx-bridge/pkg/config"
+	"agentx-bridge/pkg/procgroup"
 )
 
 // --- settings.json --------------------------------------------------------------------------------

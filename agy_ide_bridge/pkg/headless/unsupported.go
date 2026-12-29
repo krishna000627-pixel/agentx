@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"os"
 
-	"gemini-server/pkg/devicelink"
+	"agentx-bridge/pkg/devicelink"
 )
 
 func Run(context.Context, devicelink.Options) int {

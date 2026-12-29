@@ -16,10 +16,10 @@ import (
 	"testing"
 	"time"
 
-	"antigem/netcap/internal/apis"
-	"antigem/netcap/internal/flow"
-	"antigem/netcap/internal/resolve"
-	"antigem/netcap/internal/resolve/dnstest"
+	"agentx/netcap/internal/apis"
+	"agentx/netcap/internal/flow"
+	"agentx/netcap/internal/resolve"
+	"agentx/netcap/internal/resolve/dnstest"
 )
 
 func apiEcho(t *testing.T) *httptest.Server {

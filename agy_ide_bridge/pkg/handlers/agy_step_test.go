@@ -10,7 +10,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"gemini-server/pkg/hub"
+	"agentx-bridge/pkg/hub"
 )
 
 // stepsReply is a GetCascadeTrajectoryStepsResponse whose steps are the given bytes (field 1 each), with an unknown

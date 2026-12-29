@@ -13,7 +13,7 @@ import (
 )
 
 // On Windows the VS Code extension listens on a named pipe with a new random name each time
-// (\\.\pipe\antigem-browser-<random>) and writes that name to ~/.antigem/run/browser.pipe. Only this user can read their
+// (\\.\pipe\antigem-browser-<random>) and writes that name to ~/.agentx/run/browser.pipe. Only this user can read their
 // profile folder, so another user can neither learn the name in advance (to put up a pipe of the same name first) nor
 // find out where to connect; the default pipe security gives other users read access at most, never write.
 
@@ -36,7 +36,7 @@ func pipeNameFile() string {
 	if err != nil || home == "" {
 		return ""
 	}
-	return filepath.Join(home, ".antigem", "run", "browser.pipe")
+	return filepath.Join(home, ".agentx", "run", "browser.pipe")
 }
 
 // SocketPaths lists where to find VS Code: the forced pipe (or name file) alone, else the name file. The file is read

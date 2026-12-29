@@ -19,11 +19,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"antigem/netcap/internal/flow"
-	"antigem/netcap/internal/intercept"
-	"antigem/netcap/internal/redact"
-	"antigem/netcap/internal/rules"
-	"antigem/netcap/internal/view"
+	"agentx/netcap/internal/flow"
+	"agentx/netcap/internal/intercept"
+	"agentx/netcap/internal/redact"
+	"agentx/netcap/internal/rules"
+	"agentx/netcap/internal/view"
 )
 
 const editMax = 8 << 20 // bodies up to this size can be changed by rules and breakpoints

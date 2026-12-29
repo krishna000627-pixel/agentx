@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"gemini-server/pkg/attention"
+	"agentx-bridge/pkg/attention"
 
 	"github.com/klauspost/compress/zstd"
 )

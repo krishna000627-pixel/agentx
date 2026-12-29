@@ -222,7 +222,7 @@ internal fun ApiRunnerScreen(startId: String?) {
         scope.launch {
             dataFile = withContext(Dispatchers.IO) {
                 runCatching {
-                    val dir = File(ai.antigem.data.local.LocalEnvironmentManager.getHomeDir(context), ".antigem/apis/files").apply { mkdirs() }
+                    val dir = File(ai.antigem.data.local.LocalEnvironmentManager.getHomeDir(context), ".agentx/apis/files").apply { mkdirs() }
                     val name = context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null } ?: "data.csv"
                     val dst = File(dir, "data-" + name.replace(Regex("[^A-Za-z0-9._-]"), "_"))
                     context.contentResolver.openInputStream(uri)?.use { i -> dst.outputStream().use { i.copyTo(it) } }

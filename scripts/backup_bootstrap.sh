@@ -1,10 +1,10 @@
-#!/data/data/ai.antigem/files/usr/bin/bash
+#!/data/data/ai.agentx/files/usr/bin/bash
 # If invoked by a different shell or missing shebang interpreter, auto-detect and switch to bash
 if [ -z "${BASH_VERSION:-}" ]; then
     if [ -n "${PREFIX:-}" ] && [ -x "$PREFIX/bin/bash" ]; then
         exec "$PREFIX/bin/bash" "$0" "$@"
-    elif [ -x "/data/data/ai.antigem/files/usr/bin/bash" ]; then
-        exec "/data/data/ai.antigem/files/usr/bin/bash" "$0" "$@"
+    elif [ -x "/data/data/ai.agentx/files/usr/bin/bash" ]; then
+        exec "/data/data/ai.agentx/files/usr/bin/bash" "$0" "$@"
     elif command -v bash >/dev/null 2>&1; then
         exec bash "$0" "$@"
     fi
@@ -122,10 +122,10 @@ if [ "$INCLUDE_SECRETS" != 1 ]; then
         # AntiGem's own keys: ADB key, bridge token, root-exec key, provider API keys
         "home/.android/adbkey"
         "home/.android/adbkey.pub"
-        "home/.antigem_bridge/csrf_token.txt"
-        "home/.antigem_bridge/phone_tools_key.txt"
-        "home/.antigem_bridge/opencode/custom_providers.json"
-        "home/.antigem_bridge/opencode/opencode.json"
+        "home/.agentx_bridge/csrf_token.txt"
+        "home/.agentx_bridge/phone_tools_key.txt"
+        "home/.agentx_bridge/opencode/custom_providers.json"
+        "home/.agentx_bridge/opencode/opencode.json"
         "home/.config/antigem/device-access"
         "home/.claude/agy_providers*.json"
         "home/.claude/agy_providers/*.settings.json"

@@ -11,7 +11,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"gemini-server/pkg/buildinfo"
+	"agentx-bridge/pkg/buildinfo"
 	"io"
 	"net/http"
 	"net/url"
@@ -29,13 +29,13 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"gemini-server/pkg/config"
-	"gemini-server/pkg/storage"
-	"gemini-server/pkg/hub"
-	"gemini-server/pkg/models"
-	"gemini-server/pkg/procgroup"
-	"gemini-server/pkg/scanner"
-	"gemini-server/pkg/transcript"
+	"agentx-bridge/pkg/config"
+	"agentx-bridge/pkg/storage"
+	"agentx-bridge/pkg/hub"
+	"agentx-bridge/pkg/models"
+	"agentx-bridge/pkg/procgroup"
+	"agentx-bridge/pkg/scanner"
+	"agentx-bridge/pkg/transcript"
 )
 
 var (
@@ -1043,7 +1043,7 @@ func (h *Handler) getSavedProjectsPath() string {
 	if err != nil {
 		home = h.Cfg.HomeDir
 	}
-	return filepath.Join(home, ".antigem", "projects.json")
+	return filepath.Join(home, ".agentx", "projects.json")
 }
 
 func (h *Handler) loadSavedProjects() []models.ProjectSummary {
@@ -1071,7 +1071,7 @@ func (h *Handler) ProjectsHandler(w http.ResponseWriter, r *http.Request) {
 	seenPaths := make(map[string]bool)
 	var projects []models.ProjectSummary
 
-	// 1. Saved projects from ~/.antigem/projects.json
+	// 1. Saved projects from ~/.agentx/projects.json
 	saved := h.loadSavedProjects()
 	for _, p := range saved {
 		clean := filepath.Clean(expandHome(p.Path))

@@ -15,7 +15,7 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"gemini-server/pkg/procgroup"
+	"agentx-bridge/pkg/procgroup"
 )
 
 const voiceEndpoint = "wss://api.anthropic.com/api/ws/speech_to_text/voice_stream"

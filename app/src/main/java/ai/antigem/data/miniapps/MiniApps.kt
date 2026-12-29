@@ -63,7 +63,7 @@ data class MiniApp(
 /**
  * Where mini apps live and how they are found.
  * Apps: ~/mini-apps/<folder>/manifest.json. Data (outside the app folder, so the agent's edits never touch it):
- * ~/.antigem/mini-apps/<id>/ — kv.db, idb.db, files/ (the app's private "data/" folder), console.log, net-cache/.
+ * ~/.agentx/mini-apps/<id>/ — kv.db, idb.db, files/ (the app's private "data/" folder), console.log, net-cache/.
  */
 object MiniApps {
     private const val TAG = "MiniApps"
@@ -76,7 +76,7 @@ object MiniApps {
 
     fun home(context: Context): File = LocalEnvironmentManager.getHomeDir(context)
     fun appsDir(context: Context) = File(home(context), "mini-apps")
-    fun dataRoot(context: Context) = File(home(context), ".antigem/mini-apps")
+    fun dataRoot(context: Context) = File(home(context), ".agentx/mini-apps")
     fun dataDir(context: Context, id: String) = File(dataRoot(context), id)
     fun filesDir(context: Context, id: String) = File(dataDir(context, id), "files").also { it.mkdirs() }
 

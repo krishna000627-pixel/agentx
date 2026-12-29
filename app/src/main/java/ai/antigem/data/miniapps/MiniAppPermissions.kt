@@ -283,7 +283,7 @@ object MiniAppPermissions {
         val home = MiniApps.home(context).canonicalFile
         if (isStartupPath(home, f)) return true
         if (within(f, MiniApps.dataRoot(context).canonicalFile)) return true
-        if (within(f, File(home, ".antigem").canonicalFile)) return true
+        if (within(f, File(home, ".agentx").canonicalFile)) return true
         if (within(f, MiniApps.appsDir(context).canonicalFile)) return true
         if (!allowDot && isHomeDotPath(context, f)) return true
         return !within(f, home) && !within(f, sharedRoot)

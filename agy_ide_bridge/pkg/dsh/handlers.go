@@ -17,7 +17,7 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"gemini-server/pkg/cliutil"
+	"agentx-bridge/pkg/cliutil"
 )
 
 var upgrader = websocket.Upgrader{

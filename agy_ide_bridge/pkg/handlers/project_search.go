@@ -20,7 +20,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"gemini-server/pkg/procgroup"
+	"agentx-bridge/pkg/procgroup"
 )
 
 const (

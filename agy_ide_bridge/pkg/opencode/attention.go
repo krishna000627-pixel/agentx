@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"gemini-server/pkg/attention"
+	"agentx-bridge/pkg/attention"
 )
 
 // What OpenCode tells the app's attention feed (package attention): permissions and questions waiting in any session,

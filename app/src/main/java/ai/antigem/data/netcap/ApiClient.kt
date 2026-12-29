@@ -9,7 +9,7 @@ import org.json.JSONObject
 
 /**
  * The APIs tab (a Postman-style API client inside the Network page): workspaces → collections → folders → requests,
- * environments, history and the runner, all kept by the engine as plain files under ~/.antigem/apis (agents use the
+ * environments, history and the runner, all kept by the engine as plain files under ~/.agentx/apis (agents use the
  * same through network_mcp's api_* tools). Design and routes: docs/network_interceptor/10-apis.md.
  */
 object ApiClient {

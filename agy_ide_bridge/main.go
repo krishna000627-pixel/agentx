@@ -20,32 +20,32 @@ import (
 	"time"
 
 	// DNS for Android (no /etc/resolv.conf there); a package so `go build main.go` includes it too
-	"gemini-server/pkg/androiddns"
+	"agentx-bridge/pkg/androiddns"
 	// Let's Encrypt roots for Android 7.0 (its system store has none); see pkg/androidcerts
-	"gemini-server/pkg/androidcerts"
-	"gemini-server/pkg/attention"
-	"gemini-server/pkg/checkpoint"
-	"gemini-server/pkg/claude"
-	"gemini-server/pkg/cliutil"
-	"gemini-server/pkg/codex"
-	"gemini-server/pkg/config"
-	"gemini-server/pkg/devicelink"
-	"gemini-server/pkg/dsh"
-	"gemini-server/pkg/handlers"
-	"gemini-server/pkg/headless"
-	"gemini-server/pkg/hub"
-	"gemini-server/pkg/localllm"
-	"gemini-server/pkg/memory"
-	"gemini-server/pkg/nativehost"
-	"gemini-server/pkg/opencode"
-	"gemini-server/pkg/phoneenv"
-	"gemini-server/pkg/plugins"
-	"gemini-server/pkg/relocate"
-	"gemini-server/pkg/runlog"
-	"gemini-server/pkg/security"
-	"gemini-server/pkg/term"
-	"gemini-server/pkg/termuxmirrors"
-	"gemini-server/pkg/ws"
+	"agentx-bridge/pkg/androidcerts"
+	"agentx-bridge/pkg/attention"
+	"agentx-bridge/pkg/checkpoint"
+	"agentx-bridge/pkg/claude"
+	"agentx-bridge/pkg/cliutil"
+	"agentx-bridge/pkg/codex"
+	"agentx-bridge/pkg/config"
+	"agentx-bridge/pkg/devicelink"
+	"agentx-bridge/pkg/dsh"
+	"agentx-bridge/pkg/handlers"
+	"agentx-bridge/pkg/headless"
+	"agentx-bridge/pkg/hub"
+	"agentx-bridge/pkg/localllm"
+	"agentx-bridge/pkg/memory"
+	"agentx-bridge/pkg/nativehost"
+	"agentx-bridge/pkg/opencode"
+	"agentx-bridge/pkg/phoneenv"
+	"agentx-bridge/pkg/plugins"
+	"agentx-bridge/pkg/relocate"
+	"agentx-bridge/pkg/runlog"
+	"agentx-bridge/pkg/security"
+	"agentx-bridge/pkg/term"
+	"agentx-bridge/pkg/termuxmirrors"
+	"agentx-bridge/pkg/ws"
 )
 
 func printUsage() {
@@ -153,7 +153,7 @@ func formatHumanCrash(p interface{}, rawStack []byte) (reason string, location s
 	lines := strings.Split(string(rawStack), "\n")
 	for i := 0; i < len(lines); i++ {
 		line := strings.TrimSpace(lines[i])
-		if (strings.Contains(line, "gemini-server/pkg/") || strings.Contains(line, "gemini-server/main.go")) && !strings.Contains(line, "recoveryHandler") {
+		if (strings.Contains(line, "agentx-bridge/pkg/") || strings.Contains(line, "agentx-bridge/main.go")) && !strings.Contains(line, "recoveryHandler") {
 			if i+1 < len(lines) && strings.Contains(lines[i+1], ".go:") {
 				fileLoc := strings.TrimSpace(lines[i+1])
 				if idx := strings.Index(fileLoc, " +0x"); idx != -1 {

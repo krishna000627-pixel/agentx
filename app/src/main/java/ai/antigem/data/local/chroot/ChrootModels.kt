@@ -42,7 +42,7 @@ data class ChrootBind(val source: String, val target: String, val readOnly: Bool
     }
 }
 
-/** The chroot's own settings: .antigem/chroot.conf inside the rootfs (read by chrootctl.sh at every start). */
+/** The chroot's own settings: .agentx/chroot.conf inside the rootfs (read by chrootctl.sh at every start). */
 data class ChrootConfig(
     val nsMode: ChrootNsMode = ChrootNsMode.PRIVATE,
     val mountSdcard: Boolean = true,
@@ -104,7 +104,7 @@ data class ChrootInstall(
         .put("path", path).put("name", name).put("os", os).put("arch", arch).put("user", user).put("uid", uid)
         .put("source", source).put("createdAt", createdAt).put("legacy", legacy)
 
-    /** .antigem/manifest */
+    /** .agentx/manifest */
     fun toManifest(): String = buildString {
         appendLine("ANTIGEM_MANIFEST=1")
         appendLine("NAME=$name")
@@ -146,7 +146,7 @@ data class ChrootFound(
     /** Something is mounted in it (with nothing running: mounts an older launcher left behind). */
     val mounted: Boolean = running,
     val processes: Int = 0,
-    /** It carries its own settings (.antigem/chroot.conf): an AntiGem install or a backup of one. */
+    /** It carries its own settings (.agentx/chroot.conf): an AntiGem install or a backup of one. */
     val hasConf: Boolean = false
 ) {
     val hasManifest: Boolean get() = manifest["ANTIGEM_MANIFEST"] == "1"

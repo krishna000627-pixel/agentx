@@ -31,7 +31,7 @@ import (
 	"sync"
 	"time"
 
-	"gemini-server/pkg/config"
+	"agentx-bridge/pkg/config"
 )
 
 const (

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"gemini-server/pkg/models"
+	"agentx-bridge/pkg/models"
 )
 
 func treeLevel(t *testing.T, h *Handler, dir, etag string) (*httptest.ResponseRecorder, []models.FileNode) {

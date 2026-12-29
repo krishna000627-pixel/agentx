@@ -12,7 +12,7 @@ import (
 	"syscall"
 	"time"
 
-	"gemini-server/pkg/procgroup"
+	"agentx-bridge/pkg/procgroup"
 	"golang.org/x/sys/unix"
 )
 

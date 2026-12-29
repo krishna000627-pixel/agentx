@@ -23,7 +23,7 @@ import (
 	"sync"
 	"time"
 
-	"antigem/netcap/internal/flow"
+	"agentx/netcap/internal/flow"
 )
 
 // ---- the transport (the service sends and records; tests use the plain one) ----

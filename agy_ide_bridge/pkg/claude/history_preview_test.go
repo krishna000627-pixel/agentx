@@ -8,7 +8,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"gemini-server/pkg/preview"
+	"agentx-bridge/pkg/preview"
 )
 
 func TestPreviewToolResults(t *testing.T) {

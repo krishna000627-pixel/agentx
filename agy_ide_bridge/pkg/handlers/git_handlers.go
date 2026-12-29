@@ -8,9 +8,9 @@ import (
 	"strconv"
 	"strings"
 
-	"gemini-server/pkg/config"
-	"gemini-server/pkg/git"
-	"gemini-server/pkg/models"
+	"agentx-bridge/pkg/config"
+	"agentx-bridge/pkg/git"
+	"agentx-bridge/pkg/models"
 )
 
 func (h *Handler) resolveProjectDir(r *http.Request) string {

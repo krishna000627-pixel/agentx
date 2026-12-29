@@ -18,7 +18,7 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"gemini-server/pkg/procgroup"
+	"agentx-bridge/pkg/procgroup"
 )
 
 var sessionIDRe = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)

@@ -8,7 +8,7 @@ import (
 	"regexp"
 	"strings"
 
-	"gemini-server/pkg/models"
+	"agentx-bridge/pkg/models"
 )
 
 var frontmatterRegex = regexp.MustCompile(`(?s)---\s*(.*?)\s*---`)

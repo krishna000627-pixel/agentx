@@ -12,7 +12,7 @@ import (
 
 	"github.com/creack/pty"
 
-	"gemini-server/pkg/config"
+	"agentx-bridge/pkg/config"
 )
 
 type unixProc struct {

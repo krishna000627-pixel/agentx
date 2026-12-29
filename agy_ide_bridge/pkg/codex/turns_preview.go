@@ -3,7 +3,7 @@ package codex
 import (
 	"encoding/json"
 
-	"gemini-server/pkg/preview"
+	"agentx-bridge/pkg/preview"
 )
 
 // Previews of big tool outputs in a thread/turns/list answer (POST /rpc?preview=1, the app's chat screen): long

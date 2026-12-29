@@ -7,7 +7,7 @@ import java.io.File
 /** The app and its bundled am.apk must agree on the package that owns the Android UID. */
 class ReleaseConfig(project: Project) {
     companion object {
-        const val STABLE_APP_ID = "ai.antigem"
+        const val STABLE_APP_ID = "dev.agentx"
     }
 
     val versionFile = project.rootProject.file("version.json")

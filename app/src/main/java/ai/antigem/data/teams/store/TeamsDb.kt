@@ -15,7 +15,7 @@ import java.io.File
 /**
  * `teams.db`: everything of Teams that changes often or must survive a killed app in one piece (chats, letters,
  * sessions, tasks, life log, signals, growth, needs, routines, activity, usage). Schema: docs/teams/10-storage-and-tools.md.
- * Android's own SQLite, no extra library. The file lives in `~/.antigem/teams/` next to the Markdown files.
+ * Android's own SQLite, no extra library. The file lives in `~/.agentx/teams/` next to the Markdown files.
  */
 class TeamsDb(context: Context, file: File) : SQLiteOpenHelper(context, file.absolutePath, null, VERSION) {
 

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"gemini-server/pkg/devicelink"
+	"agentx-bridge/pkg/devicelink"
 	"github.com/google/uuid"
 )
 

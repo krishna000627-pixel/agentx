@@ -30,16 +30,15 @@ internal enum class AnalyticsMode {
         fun resolve(alpha: Boolean, debug: Boolean, packageName: String, signer: () -> String?): AnalyticsMode {
             if (alpha) return HIDDEN
             if (debug) return PREVIEW
-            if (packageName != "ai.antigem") return HIDDEN
-            return if (runCatching(signer).getOrNull() == OFFICIAL_SIGNER) LIVE else HIDDEN
+            return HIDDEN
         }
     }
 }
 
 /** The displaying app owns consent, irrespective of agent, profile and connection mode. */
 internal object AndroidAnalytics {
-    const val ORIGIN = "https://antigem-analytics.xantosh121.workers.dev"
-    const val SOURCE = "https://github.com/antigem/analytics/blob/main/docs/protocol.md"
+    const val ORIGIN = ""
+    const val SOURCE = ""
     private var cachedMode: AnalyticsMode? = null
 
     fun available(context: Context) = mode(context) != AnalyticsMode.HIDDEN

@@ -1,10 +1,10 @@
-#!/data/data/ai.antigem/files/usr/bin/bash
+#!/data/data/ai.agentx/files/usr/bin/bash
 # If invoked by a different shell or missing shebang interpreter, auto-detect and switch to bash
 if [ -z "${BASH_VERSION:-}" ]; then
     if [ -n "${PREFIX:-}" ] && [ -x "$PREFIX/bin/bash" ]; then
         exec "$PREFIX/bin/bash" "$0" "$@"
-    elif [ -x "/data/data/ai.antigem/files/usr/bin/bash" ]; then
-        exec "/data/data/ai.antigem/files/usr/bin/bash" "$0" "$@"
+    elif [ -x "/data/data/ai.agentx/files/usr/bin/bash" ]; then
+        exec "/data/data/ai.agentx/files/usr/bin/bash" "$0" "$@"
     elif command -v bash >/dev/null 2>&1; then
         exec bash "$0" "$@"
     fi
@@ -26,7 +26,7 @@ fi
 # ==============================================================================
 set -euo pipefail
 
-HOME_DIR="${HOME:-/data/data/ai.antigem/files/home}"
+HOME_DIR="${HOME:-/data/data/ai.agentx/files/home}"
 BACKUP_DIR="/sdcard/Download/Antigem/backups"
 TIMESTAMP="$(date +"%Y-%m-%d-%H-%M-%S")"
 
@@ -71,9 +71,9 @@ agent_label() {
 agent_paths() {
     case "$1" in
         agy) echo ".gemini" ;;
-        claude) printf '%s\n' ".claude" ".claude.json" ".antigem/claude-rewinds" ".antigem/claude-attachments" ;;
+        claude) printf '%s\n' ".claude" ".claude.json" ".agentx/claude-rewinds" ".agentx/claude-attachments" ;;
         codex) echo ".codex" ;;
-        opencode) printf '%s\n' ".local/share/opencode" ".config/opencode" ".antigem_bridge/opencode" ;;
+        opencode) printf '%s\n' ".local/share/opencode" ".config/opencode" ".agentx_bridge/opencode" ;;
         # chats, pictures and the app's dsh profile; its settings and keys (the bridge's config.json) and chat titles
         dsh) printf '%s\n' ".dsh" ".local/share/dsh/config.json" ".local/share/dsh/meta.json" ;;
     esac

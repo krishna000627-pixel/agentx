@@ -50,13 +50,13 @@ func BuildFramedHeader(token string) string {
 	return Prefix + token + Suffix
 }
 
-// getTokenFilePath returns ~/.antigem_bridge/csrf_token.txt
+// getTokenFilePath returns ~/.agentx_bridge/csrf_token.txt
 func getTokenFilePath() string {
 	home, err := os.UserHomeDir()
 	if err != nil || home == "" {
 		home = "/data/data/com.termux/files/home"
 	}
-	return filepath.Join(home, ".antigem_bridge", "csrf_token.txt")
+	return filepath.Join(home, ".agentx_bridge", "csrf_token.txt")
 }
 
 // ResolveToken determines the active token from CLI argument, file, or new generation.

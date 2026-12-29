@@ -110,7 +110,7 @@ object NetcapManager {
         if (!::appContext.isInitialized) appContext = context.applicationContext
     }
 
-    fun dataDir(context: Context): File = File(LocalEnvironmentManager.getHomeDir(context), ".antigem/netcap")
+    fun dataDir(context: Context): File = File(LocalEnvironmentManager.getHomeDir(context), ".agentx/netcap")
 
     private fun Process.alive(): Boolean = try {
         exitValue(); false

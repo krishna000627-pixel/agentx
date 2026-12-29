@@ -6,8 +6,8 @@ import (
 	"runtime"
 	"strings"
 
-	"gemini-server/pkg/cliutil"
-	"gemini-server/pkg/hub"
+	"agentx-bridge/pkg/cliutil"
+	"agentx-bridge/pkg/hub"
 )
 
 func (h *Handler) CheckAgyRelease(ctx context.Context) cliutil.Release {

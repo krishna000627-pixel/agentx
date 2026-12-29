@@ -372,7 +372,7 @@ func (a *AgentSkills) update(agent, id string) (err error) {
 //   - Codex: app-server skills/config/write {path: <SKILL.md>, enabled} ([[skills.config]] in config.toml)
 //   - OpenCode: a "skill.use" deny policy in the bridge's OpenCode config (the skill id is its folder name)
 //   - Antigravity and DeepSeek Harness have no switch: a turned-off skill is moved to
-//     ~/.antigem/disabled-skills/<agent>/<id> and back
+//     ~/.agentx/disabled-skills/<agent>/<id> and back
 
 // withState fills in Enabled of [skills] (all true from [list]) and adds Antigravity's and dsh's turned-off skills.
 func (a *AgentSkills) withState(ctx context.Context, agent string, skills []agentSkill) []agentSkill {
@@ -618,7 +618,7 @@ func (a *AgentSkills) codexSkillStates(ctx context.Context) map[string]bool {
 
 // offDir is where AntiGem keeps an agent's turned-off skills (only Antigravity, which has no switch of its own).
 func (a *AgentSkills) offDir(agent string) string {
-	return filepath.Join(a.home, ".antigem", "disabled-skills", agent)
+	return filepath.Join(a.home, ".agentx", "disabled-skills", agent)
 }
 
 // movesSkillsAside: the agent has no skill switch of its own (a turned-off skill is moved out of its folder).
@@ -1164,7 +1164,7 @@ func describeRepoSkills(snap repoSnapshot, r Repo, dirs []string, fixed map[stri
 }
 
 func (a *AgentSkills) tmpDir() (string, error) {
-	root := filepath.Join(a.home, ".antigem", "tmp")
+	root := filepath.Join(a.home, ".agentx", "tmp")
 	if err := os.MkdirAll(root, 0o755); err != nil {
 		return "", err
 	}

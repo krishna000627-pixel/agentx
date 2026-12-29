@@ -23,8 +23,8 @@ import (
 	"testing"
 	"time"
 
-	"gemini-server/pkg/devicelink"
-	"gemini-server/pkg/security"
+	"agentx-bridge/pkg/devicelink"
+	"agentx-bridge/pkg/security"
 	"github.com/google/uuid"
 )
 
@@ -192,7 +192,7 @@ func TestSupervisedService(t *testing.T) {
 	if incompatible.Wait() == nil || incompatible.ProcessState.ExitCode() != 2 || r.Health != "incompatible" || r.Ready {
 		t.Fatal("version gate")
 	}
-	if _, err := os.Stat(home + "/.antigem_bridge"); !os.IsNotExist(err) {
+	if _, err := os.Stat(home + "/.agentx_bridge"); !os.IsNotExist(err) {
 		t.Fatal("incompatible startup touched credentials")
 	}
 	child, r := start(args)

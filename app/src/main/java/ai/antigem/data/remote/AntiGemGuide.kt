@@ -16,9 +16,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /** An explicit help request. Nothing is sent to the bridge until the user invokes it. */
 internal object AntiGemGuide {
-    const val COMMAND = "antigem"
-    private const val ROOT = "skills/antigem"
-    private val command = Regex("""^\s*/antigem(?=\s|$)""", RegexOption.IGNORE_CASE)
+    const val COMMAND = "agentx"
+    private const val ROOT = "skills/agentx"
+    private val command = Regex("""^\s*/agentx(?=\s|$)""", RegexOption.IGNORE_CASE)
 
     fun question(text: String): String? {
         val match = command.find(text) ?: return null
@@ -76,7 +76,7 @@ internal object AntiGemGuide {
         save: suspend (String, String) -> Boolean
     ): String? {
         val revision = computeSha256(files.values.joinToString("\u0000")).take(20)
-        val dir = "~/.antigem/guides/$revision/antigem"
+        val dir = "~/.agentx/guides/$revision/agentx"
         for ((name, body) in files) {
             val path = "$dir/$name"
             val size = body.toByteArray().size.toLong()

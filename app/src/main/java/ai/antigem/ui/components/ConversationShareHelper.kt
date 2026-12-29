@@ -78,7 +78,7 @@ object ConversationShareHelper {
                 Pair(content.toByteArray(Charsets.UTF_8), fn)
             }
 
-            // 1. Auto-save to Downloads/AntiGem/Exports
+            // 1. Auto-save to Downloads/AgentX/Exports
             val savedFileName = saveToDownloadsExports(context, fileName, bytes)
 
             // 2. Save a copy to cache for sharing via FileProvider
@@ -164,7 +164,7 @@ object ConversationShareHelper {
                 targetFile.writeBytes(bytes)
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Failed saving to Downloads/AntiGem/Exports: ${e.message}", e)
+            Log.e(TAG, "Failed saving to Downloads/AgentX/Exports: ${e.message}", e)
         }
         return fileName
     }

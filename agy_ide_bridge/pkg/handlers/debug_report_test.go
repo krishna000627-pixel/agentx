@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"gemini-server/pkg/security"
+	"agentx-bridge/pkg/security"
 )
 
 // The agy file is read in chunks: a header that straddles two chunks must be counted once, not twice or never.

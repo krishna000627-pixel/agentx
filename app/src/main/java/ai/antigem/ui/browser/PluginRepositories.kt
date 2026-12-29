@@ -70,16 +70,13 @@ object PluginVersions {
  * top-level folders with a manifest.json) and installing a single folder are done by the IDE bridge.
  */
 object PluginRepositories {
-    const val INDEX = "antigem-plugins.json"
+    const val INDEX = "agentx-plugins.json"
     private const val PREFS = "plugin_repositories"
     /**
-     * The official repositories, each added once (for new and existing users) under its own "added" flag, so a
-     * repository added later still reaches users who already got the earlier ones. A removed one stays removed.
-     * This is also the order they are shown in, always first, before the repositories the user added.
+     * Default plugin repositories added once (user-removed ones stay removed).
      */
     private val DEFAULT_REPOS = listOf(
-        "antigem/antigem_plugins" to "default_repo_added_santoshkurmi",
-        "dipeshkrydv/antigem_plugins" to "default_repo_added"
+        "krishna000627-pixel/agentx-plugins" to "default_repo_added_agentx"
     )
     private val NAME = "[A-Za-z0-9_.-]+"
 

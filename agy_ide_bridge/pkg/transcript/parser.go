@@ -9,7 +9,7 @@ import (
 	"regexp"
 	"strings"
 
-	"gemini-server/pkg/models"
+	"agentx-bridge/pkg/models"
 )
 
 var (

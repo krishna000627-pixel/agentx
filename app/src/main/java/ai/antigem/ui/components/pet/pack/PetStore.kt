@@ -24,8 +24,8 @@ import java.util.concurrent.TimeUnit
  * Lists are fetched only when the store opens (or Refresh), and kept for offline viewing.
  */
 object PetStore {
-    const val DEFAULT_REPO = "antigem/antigem_pets"
-    /** The built-in store's name before it moved to the antigem organization: pets installed then saved this one. */
+    const val DEFAULT_REPO = "krishna000627-pixel/agentx-pets"
+    /** Legacy store name kept only for matching previously installed pets. */
     private const val OLD_DEFAULT_REPO = "SantoshKurmi/antigem_pets"
     private const val INDEX_FORMAT = "antigem-pet-index"
     private const val MAX_INDEX = 4L * 1024 * 1024

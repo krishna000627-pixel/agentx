@@ -6,7 +6,7 @@ import (
 	"path"
 	"strings"
 
-	"gemini-server/pkg/attention"
+	"agentx-bridge/pkg/attention"
 )
 
 // What dsh tells the app's attention feed (package attention; the app's notifications, in-app banner and floating pet):

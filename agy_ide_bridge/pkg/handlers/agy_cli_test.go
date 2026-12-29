@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"gemini-server/pkg/config"
-	"gemini-server/pkg/hub"
+	"agentx-bridge/pkg/config"
+	"agentx-bridge/pkg/hub"
 )
 
 func TestAgyUninstallKeepAndDeleteData(t *testing.T) {

@@ -15,8 +15,8 @@ import (
 
 	"golang.org/x/net/websocket"
 
-	"antigem/netcap/internal/mcp"
-	"antigem/netcap/internal/service"
+	"agentx/netcap/internal/mcp"
+	"agentx/netcap/internal/service"
 )
 
 // API serves the routes.

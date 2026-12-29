@@ -8,8 +8,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"antigem/netcap/internal/flow"
-	"antigem/netcap/internal/query"
+	"agentx/netcap/internal/flow"
+	"agentx/netcap/internal/query"
 )
 
 // The GUI's live list: every change of a flow (started, response headers in, finished, edited by the user) goes to

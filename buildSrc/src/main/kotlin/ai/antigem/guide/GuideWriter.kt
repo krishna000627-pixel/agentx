@@ -118,7 +118,7 @@ object GuideWriter {
         }
         val skill = """
             ---
-            name: antigem
+            name: agentx
             description: Answer questions about AgentX for Android, find settings, explain chat controls and guide users through common workflows.
             ---
 
@@ -131,7 +131,7 @@ object GuideWriter {
             - These files describe the build. They cannot tell you the user's current values or credentials. Check prerequisites before diagnosing a missing feature. If evidence is missing, say what is uncertain instead of inventing a control.
             - Explain how to make a change unless the user asks you to perform it and you have appropriate tools. Never ask for secrets or claim to have changed settings from reading this guide.
         """.trimIndent() + "\n"
-        val root = assets.resolve("skills/antigem")
+        val root = assets.resolve("skills/agentx")
         root.resolve("references").mkdirs()
         root.resolve("references/settings.md").writeText(settings)
         root.resolve("references/app.md").writeText(app)

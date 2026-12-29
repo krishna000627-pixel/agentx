@@ -55,7 +55,7 @@ internal data class StorageLocation(val root: File, val title: String, val termu
     }
 
     companion object {
-        private val protectedHome = setOf(".ssh", ".gnupg", ".termux", ".config", ".antigem", ".antigem_bridge", ".aws", ".kube",
+        private val protectedHome = setOf(".ssh", ".gnupg", ".termux", ".config", ".agentx", ".agentx_bridge", ".aws", ".kube",
             ".netrc", ".git-credentials", ".bashrc", ".profile", ".zshrc", ".codex", ".claude", ".gemini")
 
         fun locations(ctx: Context): List<StorageLocation> = buildList {

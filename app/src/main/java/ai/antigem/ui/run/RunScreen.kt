@@ -425,7 +425,7 @@ private fun CommandsView(
                     if (folder.isBlank()) {
                         item { EmptyHint(L.run.screen.pickAFolderAboveItsCommands) }
                     } else {
-                        if (projectFileBroken) item { Banner(".antigem/run.json in this folder isn't valid JSON. Fix it (or delete it) to see its commands.", AppColors.danger) }
+                        if (projectFileBroken) item { Banner(".agentx/run.json in this folder isn't valid JSON. Fix it (or delete it) to see its commands.", AppColors.danger) }
                         if (usableProject.isEmpty() && !loading && !projectFileBroken) {
                             item {
                                 EmptyHint(
@@ -715,7 +715,7 @@ private fun CommandEditorDialog(
                     FilterPill(L.run.screen.globalAnyFolder, selected = global, role = Role.RadioButton) { global = true }
                 }
                 Text(
-                    if (global) "Kept in the app's home (~/.antigem/global-run.json); runs in the folder picked in the panel."
+                    if (global) "Kept in the app's home (~/.agentx/global-run.json); runs in the folder picked in the panel."
                     else L.run.screen.savedInTheProjectsAntigemRun,
                     fontSize = 11.5.sp, color = AppColors.editorMuted
                 )

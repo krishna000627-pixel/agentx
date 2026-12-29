@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"gemini-server/pkg/config"
+	"agentx-bridge/pkg/config"
 )
 
 func fsTestHandler(t *testing.T) (*Handler, string) {

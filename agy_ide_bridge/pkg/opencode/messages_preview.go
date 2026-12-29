@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"gemini-server/pkg/preview"
+	"agentx-bridge/pkg/preview"
 )
 
 // Previews of big tool outputs in a session's message list (GET /session/{id}/message?antigem_preview=1, the app's

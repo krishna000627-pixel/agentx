@@ -45,7 +45,7 @@ func defaultDataDir() string {
 		return d
 	}
 	home, _ := os.UserHomeDir()
-	return filepath.Join(home, ".antigem", "netcap")
+	return filepath.Join(home, ".agentx", "netcap")
 }
 
 func usage() {

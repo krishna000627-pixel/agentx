@@ -6,7 +6,7 @@ import (
 	"path"
 	"strings"
 
-	"gemini-server/pkg/attention"
+	"agentx-bridge/pkg/attention"
 )
 
 // What Codex tells the app's attention feed (package attention): approvals and questions waiting in any thread, the

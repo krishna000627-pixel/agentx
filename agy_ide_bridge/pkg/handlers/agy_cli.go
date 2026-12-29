@@ -14,9 +14,9 @@ import (
 	"sync"
 	"time"
 
-	"gemini-server/pkg/cliutil"
-	"gemini-server/pkg/hub"
-	"gemini-server/pkg/procgroup"
+	"agentx-bridge/pkg/cliutil"
+	"agentx-bridge/pkg/hub"
+	"agentx-bridge/pkg/procgroup"
 )
 
 // Installing and inspecting the Antigravity CLI (`agy`) on the machine the bridge runs on, so the app can offer
@@ -326,7 +326,7 @@ func (h *Handler) agyUninstallTargets() (info cliutil.UninstallInfo, binPaths []
 		rawData = []string{
 			filepath.Join(home, ".gemini"),
 			filepath.Join(home, ".config", "antigravity"),
-			filepath.Join(home, ".antigem_bridge", "agy_web.json"),
+			filepath.Join(home, ".agentx_bridge", "agy_web.json"),
 		}
 	}
 	dataPaths = cliutil.DedupExisting(rawData)

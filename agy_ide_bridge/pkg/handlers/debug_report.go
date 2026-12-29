@@ -18,9 +18,9 @@ import (
 	"sync"
 	"time"
 
-	"gemini-server/pkg/buildinfo"
-	"gemini-server/pkg/hub"
-	"gemini-server/pkg/security"
+	"agentx-bridge/pkg/buildinfo"
+	"agentx-bridge/pkg/hub"
+	"agentx-bridge/pkg/security"
 )
 
 // GET /api/debug/report: everything the app's Settings → Troubleshoot page shows about this bridge, read when the page

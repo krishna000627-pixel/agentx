@@ -16,11 +16,11 @@ import (
 	"testing"
 	"time"
 
-	"antigem/netcap/internal/ingress/proxy"
-	"antigem/netcap/internal/mcp"
-	"antigem/netcap/internal/resolve"
-	"antigem/netcap/internal/resolve/dnstest"
-	"antigem/netcap/internal/service"
+	"agentx/netcap/internal/ingress/proxy"
+	"agentx/netcap/internal/mcp"
+	"agentx/netcap/internal/resolve"
+	"agentx/netcap/internal/resolve/dnstest"
+	"agentx/netcap/internal/service"
 )
 
 func jsonEcho(t *testing.T) *httptest.Server {

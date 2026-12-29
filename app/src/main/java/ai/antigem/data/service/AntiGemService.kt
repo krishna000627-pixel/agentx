@@ -161,25 +161,49 @@ open class AntiGemService : Service(), LifecycleOwner, ViewModelStoreOwner, Save
         serviceScope.launch { WorkPower.status.collect { updateNotification() } }
         observeTerminalSessions()
         observeWorkingChats()
-        observeTeams()
-        serviceScope.launch(Dispatchers.IO) {
-            runCatching { ai.antigem.data.updater.UpstreamAntiGemWatcher.check(this@AntiGemService, notify = true) }
-        }
+        observeBackgroundTasks()
         ai.antigem.data.remote.AndroidLocalBridgeServer.instance.start(this)
     }
 
-    /** Teams' line: only its text changes this notification (no sound, no new notification), and only when it differs. */
-    private fun observeTeams() {
+    /** Live count of background tasks & next scheduled wakeup countdown in the ongoing notification. */
+    private var tasksLine: String? = null
+    private var scheduleTicker: kotlinx.coroutines.Job? = null
+
+    private fun observeBackgroundTasks() {
         serviceScope.launch {
-            ai.antigem.data.teams.TeamCore.version
-                .map { runCatching { ai.antigem.data.teams.TeamCore.statusLine() }.getOrNull() }
-                .distinctUntilChanged()
-                .collect { line ->
-                    if (line == teamsLine) return@collect
-                    teamsLine = line
+            ai.antigem.data.agent.BackgroundTasksTracker.tasks.collect { list ->
+                scheduleTicker?.cancel()
+                val now = System.currentTimeMillis()
+                val line = formatTasksLine(list, now)
+                if (line != tasksLine) {
+                    tasksLine = line
                     updateNotification()
                 }
+                if (list.any { it.isSchedule && it.durationSeconds != null }) {
+                    scheduleTicker = serviceScope.launch {
+                        while (true) {
+                            kotlinx.coroutines.delay(1000L)
+                            val updated = formatTasksLine(ai.antigem.data.agent.BackgroundTasksTracker.tasks.value, System.currentTimeMillis())
+                            if (updated != tasksLine) {
+                                tasksLine = updated
+                                updateNotification()
+                            }
+                        }
+                    }
+                }
+            }
         }
+    }
+
+    private fun formatTasksLine(list: List<ai.antigem.data.agent.BackgroundTasksTracker.TrackedTask>, nowMs: Long): String? {
+        if (list.isEmpty()) return null
+        val nextSched = list.filter { it.isSchedule && it.durationSeconds != null }
+            .minByOrNull { it.remainingMs(nowMs) ?: Long.MAX_VALUE }
+        val countdown = nextSched?.remainingMs(nowMs)?.let {
+            "next wake ${ai.antigem.data.agent.BackgroundTasksTracker.formatDuration(it)}"
+        }
+        val count = "${list.size} " + (if (list.size == 1) "task" else "tasks")
+        return listOfNotNull(count, countdown).joinToString(" · ")
     }
 
     private fun observeWorkingChats() {
@@ -304,7 +328,7 @@ open class AntiGemService : Service(), LifecycleOwner, ViewModelStoreOwner, Save
         val baseText = if (wakeLockHeld) L.service.antiGemService.sessiontextWakeLockHeld(sessionText) else sessionText
         val wifiTag = if (WorkPower.status.value.wifiHeld) "Wi-Fi locked" else null
         val automatic = L.settings.power.automaticActive.takeIf { WorkPower.status.value.automatic }
-        val notificationText = listOfNotNull(workingLine, automatic, wifiTag, baseText).joinToString(" · ")
+        val notificationText = listOfNotNull(workingLine, tasksLine, automatic, wifiTag, baseText).joinToString(" · ")
 
         val launchIntent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP

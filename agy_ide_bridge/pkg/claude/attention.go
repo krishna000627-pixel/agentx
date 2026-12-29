@@ -7,7 +7,7 @@ import (
 	"path"
 	"strings"
 
-	"gemini-server/pkg/attention"
+	"agentx-bridge/pkg/attention"
 )
 
 // What a session tells the app's attention feed (package attention): the approvals and questions waiting for the

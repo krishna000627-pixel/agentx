@@ -85,7 +85,7 @@ func within(root, path string) bool {
 func protected(rel string) bool {
 	first, _, _ := strings.Cut(filepath.ToSlash(rel), "/")
 	switch strings.ToLower(first) {
-	case ".", ".ssh", ".gnupg", ".termux", ".config", ".antigem", ".antigem_bridge", ".aws", ".kube",
+	case ".", ".ssh", ".gnupg", ".termux", ".config", ".agentx", ".agentx_bridge", ".aws", ".kube",
 		".netrc", ".git-credentials", ".bashrc", ".profile", ".zshrc", ".codex", ".claude", ".gemini", ".antigem-recycle",
 		"appdata", "library", "ntuser.dat":
 		return true
@@ -109,7 +109,7 @@ func (h *Host) writable(path string) bool {
 	return true
 }
 
-func (h *Host) private() string { return filepath.Join(h.Home, ".antigem_bridge", "storage") }
+func (h *Host) private() string { return filepath.Join(h.Home, ".agentx_bridge", "storage") }
 
 func (h *Host) allowed(path string) bool {
 	if !filepath.IsAbs(path) || within(h.private(), path) {

@@ -561,11 +561,13 @@ private fun installBlockBridge(view: WebView, context: Context, origin: String) 
         }
         androidx.webkit.WebViewCompat.addDocumentStartJavaScript(
             view,
-            "window.antiGemini={showToast:function(t){__agBlock.postMessage(JSON.stringify({m:'toast',t:String(t)}))}," +
-                "copyToClipboard:function(t){__agBlock.postMessage(JSON.stringify({m:'copy',t:String(t)}))}};",
+            "window.agentX={showToast:function(t){__agBlock.postMessage(JSON.stringify({m:'toast',t:String(t)}))}," +
+                "copyToClipboard:function(t){__agBlock.postMessage(JSON.stringify({m:'copy',t:String(t)}))}};" +
+                "window.antiGemini=window.agentX;",
             rule
         )
     } else {
+        view.addJavascriptInterface(bridge, "agentX")
         view.addJavascriptInterface(bridge, "antiGemini")
     }
 }

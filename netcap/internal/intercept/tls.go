@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"antigem/netcap/internal/flow"
-	"antigem/netcap/internal/sniff"
-	"antigem/netcap/internal/tlsx"
+	"agentx/netcap/internal/flow"
+	"agentx/netcap/internal/sniff"
+	"agentx/netcap/internal/tlsx"
 )
 
 func (e *Engine) handleTLS(ctx context.Context, pc *sniff.Conn, t *Target, m Meta) {

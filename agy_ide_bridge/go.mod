@@ -1,4 +1,4 @@
-module gemini-server
+module agentx-bridge
 
 go 1.26.12
 

@@ -22,9 +22,9 @@ import (
 
 	"golang.org/x/net/websocket"
 
-	"antigem/netcap/internal/httpapi"
-	"antigem/netcap/internal/rules"
-	"antigem/netcap/internal/service"
+	"agentx/netcap/internal/httpapi"
+	"agentx/netcap/internal/rules"
+	"agentx/netcap/internal/service"
 )
 
 // ---- helpers: the GUI's JSON API over real HTTP ----

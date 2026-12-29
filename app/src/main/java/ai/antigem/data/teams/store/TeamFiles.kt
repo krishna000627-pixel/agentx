@@ -7,7 +7,7 @@ import ai.antigem.data.teams.TeamJson
 import java.io.File
 
 /**
- * The Markdown and JSON files of Teams under `~/.antigem/teams/` (docs/teams/10-storage-and-tools.md § Files). Everything
+ * The Markdown and JSON files of Teams under `~/.agentx/teams/` (docs/teams/10-storage-and-tools.md § Files). Everything
  * a person may read or edit is a plain file; every write goes through a temp file + rename, so a killed app never leaves
  * half a file.
  */
@@ -84,8 +84,8 @@ class TeamFiles(val root: File) {
     private fun readText(f: File): String = if (f.isFile) runCatching { f.readText() }.getOrDefault("") else ""
 
     companion object {
-        /** Folder for `~/.antigem/teams` under the app's home ([home] = LocalEnvironmentManager.getHomeDir). */
-        fun under(home: File) = TeamFiles(File(home, ".antigem/teams"))
+        /** Folder for `~/.agentx/teams` under the app's home ([home] = LocalEnvironmentManager.getHomeDir). */
+        fun under(home: File) = TeamFiles(File(home, ".agentx/teams"))
 
         /** Ids become folder names: letters, digits, '-' and '_' only. */
         fun safeId(id: String): String = id.filter { it.isLetterOrDigit() || it == '-' || it == '_' }.take(64).ifEmpty { "_" }

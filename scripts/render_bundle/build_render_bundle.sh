@@ -3,7 +3,7 @@
 #
 #   bash scripts/render_bundle/build_render_bundle.sh
 #
-# Output: scripts/render_bundle/out/antigem-render-bundle-v1.zip (+ .sha256), git-ignored.
+# Output: scripts/render_bundle/out/agentx-render-bundle-v1.zip (+ .sha256), git-ignored.
 # Upload that zip to a GitHub release with the tag in BUNDLE_TAG (same file name), then put the printed
 # SHA-256 in RenderBundle.BUNDLE_SHA256 (app/src/main/java/ai/antigem/data/render/RenderBundle.kt).
 #
@@ -115,4 +115,4 @@ SIZE="$(wc -c < "$OUT/$ZIP_NAME" | tr -d ' ')"
 echo
 echo "Bundle:  $OUT/$ZIP_NAME  ($SIZE bytes)"
 echo "SHA-256: $SHA"
-echo "Upload it to: https://github.com/antigem/antigem/releases/tag/$BUNDLE_TAG (asset name $ZIP_NAME)"
+echo "Upload it to: https://github.com/krishna000627-pixel/agentx/releases/tag/$BUNDLE_TAG (asset name $ZIP_NAME)"

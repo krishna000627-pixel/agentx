@@ -75,7 +75,7 @@ internal fun ServerDraft.Paths() {
                             modifier = Modifier.searchableSetting(SettingsSection.SERVER_PATHS, L.settings.serversSettings.bridgeFolderInTheServerHome).fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(10.dp))
                 TextButton(onClick = {
                     remoteBridgeBin = ""; remoteAgyBin = ""; remoteClaudeBin = ""
-                    remoteOpenCodeBin = ""; remoteCodexBin = ""; remoteInstallDir = ".antigem"
+                    remoteOpenCodeBin = ""; remoteCodexBin = ""; remoteInstallDir = ".agentx"
                     saveFeedback = L.settings.serversSettings.agentPathsResetToTheDefaults
                     saveIsError = false
                 }, modifier = Modifier.searchableSetting(SettingsSection.SERVER_PATHS, L.settings.connections.clearFields)) {

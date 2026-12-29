@@ -48,7 +48,7 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"gemini-server/pkg/security"
+	"agentx-bridge/pkg/security"
 )
 
 const (
@@ -70,7 +70,7 @@ var (
 	errWebNoPort = errors.New("no free port for browser access")
 )
 
-// webConfig is saved in ~/.antigem_bridge/agy_web.json (0600).
+// webConfig is saved in ~/.agentx_bridge/agy_web.json (0600).
 type webConfig struct {
 	Enabled bool `json:"enabled"`
 	// Port: picked once and kept, the browser's cookie is bound to it
@@ -97,7 +97,7 @@ type webLogin struct {
 	used    bool
 }
 
-// NewWebProxy reads the saved settings from dir (the bridge's private folder, ~/.antigem_bridge).
+// NewWebProxy reads the saved settings from dir (the bridge's private folder, ~/.agentx_bridge).
 func NewWebProxy(dir string) *WebProxy {
 	p := &WebProxy{file: filepath.Join(dir, "agy_web.json"), logins: map[[sha256.Size]byte]webLogin{}, sockets: map[*websocket.Conn]struct{}{}}
 	if b, err := os.ReadFile(p.file); err == nil {
@@ -112,7 +112,7 @@ func DefaultWebProxyDir() string {
 	if err != nil || home == "" {
 		home = "/data/data/com.termux/files/home"
 	}
-	return filepath.Join(home, ".antigem_bridge")
+	return filepath.Join(home, ".agentx_bridge")
 }
 
 // Attach links the hub manager and starts the proxy when browser access was left on.

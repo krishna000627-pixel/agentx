@@ -135,7 +135,7 @@ object MiniAppPackages {
         return p
     }
 
-    /** Where signed packages go: ~/mini-apps-dist (the agent and the file explorer see it). Key backups go to Download/AntiGem. */
+    /** Where signed packages go: ~/mini-apps-dist (the agent and the file explorer see it). Key backups go to Download/AgentX. */
     fun distDir(context: Context) = File(MiniApps.home(context), "mini-apps-dist").also { it.mkdirs() }
 
     fun share(context: Context, file: File, mime: String) {
@@ -354,7 +354,7 @@ private fun BackupKeyDialog(afterCreate: Boolean, onResult: (String?) -> Unit) {
 }
 
 /**
- * The developer key: create it, back it up (password-protected .agkey in Download/AntiGem + share sheet, for a new
+ * The developer key: create it, back it up (password-protected .agkey in Download/AgentX + share sheet, for a new
  * phone, after reinstalling, or agapp.mjs on a PC), import one. Losing it means the apps signed with it can never be
  * updated (as with an Android keystore). [startWith] "backup" opens straight at the backup (the developer MCP).
  */

@@ -15,7 +15,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"gemini-server/pkg/buildinfo"
+	"agentx-bridge/pkg/buildinfo"
 )
 
 // The composition root supplies read-only adapters. No HTTP handlers, clients,

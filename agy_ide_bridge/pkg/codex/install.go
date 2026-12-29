@@ -20,7 +20,7 @@ import (
 	"sync"
 	"time"
 
-	"gemini-server/pkg/cliutil"
+	"agentx-bridge/pkg/cliutil"
 )
 
 // Installing Codex from the app:

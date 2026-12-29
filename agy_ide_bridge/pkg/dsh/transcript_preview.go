@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 
-	"gemini-server/pkg/preview"
+	"agentx-bridge/pkg/preview"
 )
 
 // Previews of big tool results in a transcript page (GET /transcript?…&preview=1, the app's chat screen): a

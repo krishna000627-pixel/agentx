@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"gemini-server/pkg/config"
-	"gemini-server/pkg/procgroup"
+	"agentx-bridge/pkg/config"
+	"agentx-bridge/pkg/procgroup"
 )
 
 // controlProc is a short-lived `claude` process used only for control requests (login, usage, model info,

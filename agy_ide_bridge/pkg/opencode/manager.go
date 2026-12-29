@@ -31,10 +31,10 @@ import (
 	"sync"
 	"time"
 
-	"gemini-server/pkg/commands"
-	"gemini-server/pkg/config"
-	"gemini-server/pkg/phoneenv"
-	"gemini-server/pkg/procgroup"
+	"agentx-bridge/pkg/commands"
+	"agentx-bridge/pkg/config"
+	"agentx-bridge/pkg/phoneenv"
+	"agentx-bridge/pkg/procgroup"
 )
 
 // startTimeout: how long a cold `opencode serve` may take to answer (it is a ~250 MB Bun binary; a phone is slow).
@@ -87,7 +87,7 @@ func NewManager(homeDir, workspaceDir, binPath string) *Manager {
 }
 
 // dataDir holds the bridge's OpenCode files (custom providers and the generated config).
-func (m *Manager) dataDir() string { return filepath.Join(m.HomeDir, ".antigem_bridge", "opencode") }
+func (m *Manager) dataDir() string { return filepath.Join(m.HomeDir, ".agentx_bridge", "opencode") }
 
 func (m *Manager) configPath() string { return filepath.Join(m.dataDir(), "opencode.json") }
 

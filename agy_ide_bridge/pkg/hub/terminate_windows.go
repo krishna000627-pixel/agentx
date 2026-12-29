@@ -5,7 +5,7 @@ package hub
 import (
 	"os/exec"
 
-	"gemini-server/pkg/procgroup"
+	"agentx-bridge/pkg/procgroup"
 )
 
 // askHubTreeToStop: Windows has no SIGTERM for a console program started without a console, so the tree is ended at

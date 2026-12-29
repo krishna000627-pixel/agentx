@@ -68,7 +68,7 @@ object ImageDownloadHelper {
     }
 
     /**
-     * Saves a video (local path, file://, content:// or http(s) URL) to Downloads/AntiGem, streaming it to disk.
+     * Saves a video (local path, file://, content:// or http(s) URL) to Downloads/AgentX, streaming it to disk.
      */
     fun downloadVideo(context: Context, videoSource: String, title: String, coroutineScope: CoroutineScope) {
         if (videoSource.isBlank()) {

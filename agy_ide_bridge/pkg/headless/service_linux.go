@@ -15,14 +15,14 @@ import (
 	"path/filepath"
 	"time"
 
-	"gemini-server/pkg/claude"
-	"gemini-server/pkg/codex"
-	"gemini-server/pkg/config"
-	"gemini-server/pkg/devicelink"
-	"gemini-server/pkg/dsh"
-	"gemini-server/pkg/hub"
-	"gemini-server/pkg/opencode"
-	"gemini-server/pkg/security"
+	"agentx-bridge/pkg/claude"
+	"agentx-bridge/pkg/codex"
+	"agentx-bridge/pkg/config"
+	"agentx-bridge/pkg/devicelink"
+	"agentx-bridge/pkg/dsh"
+	"agentx-bridge/pkg/hub"
+	"agentx-bridge/pkg/opencode"
+	"agentx-bridge/pkg/security"
 )
 
 type manager interface {

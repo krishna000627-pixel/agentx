@@ -8,7 +8,7 @@ import (
 	"runtime"
 	"strings"
 
-	"gemini-server/pkg/cliutil"
+	"agentx-bridge/pkg/cliutil"
 )
 
 const claudeWrapperMarker = "# Claude Code launcher written by AntiGem"

@@ -1133,10 +1133,10 @@ class AuthPreferences(private val context: Context) {
     }
 
     /** Where on the server the app keeps the bridge it uploads and starts (relative to the SSH user's home). */
-    fun getRemoteInstallDirSync(): String = syncPrefs.getString("remote_install_dir", ".antigem") ?: ".antigem"
+    fun getRemoteInstallDirSync(): String = syncPrefs.getString("remote_install_dir", ".agentx") ?: ".agentx"
 
     fun saveRemoteInstallDirSync(dir: String) {
-        syncPrefs.edit().putString("remote_install_dir", dir.trim().ifBlank { ".antigem" }).apply()
+        syncPrefs.edit().putString("remote_install_dir", dir.trim().ifBlank { ".agentx" }).apply()
     }
 
     suspend fun saveAgyHubUrl(url: String) {

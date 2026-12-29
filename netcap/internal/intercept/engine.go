@@ -17,11 +17,11 @@ import (
 
 	"golang.org/x/net/http2"
 
-	"antigem/netcap/internal/flow"
-	"antigem/netcap/internal/netsim"
-	"antigem/netcap/internal/sniff"
-	"antigem/netcap/internal/tlsx"
-	"antigem/netcap/internal/view"
+	"agentx/netcap/internal/flow"
+	"agentx/netcap/internal/netsim"
+	"agentx/netcap/internal/sniff"
+	"agentx/netcap/internal/tlsx"
+	"agentx/netcap/internal/view"
 )
 
 // Meta describes where a connection comes from.

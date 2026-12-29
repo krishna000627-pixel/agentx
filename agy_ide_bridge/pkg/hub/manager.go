@@ -20,10 +20,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"gemini-server/pkg/config"
-	"gemini-server/pkg/phoneenv"
-	"gemini-server/pkg/procgroup"
-	"gemini-server/pkg/security"
+	"agentx-bridge/pkg/config"
+	"agentx-bridge/pkg/phoneenv"
+	"agentx-bridge/pkg/procgroup"
+	"agentx-bridge/pkg/security"
 )
 
 var (
@@ -747,11 +747,11 @@ func (m *HubManager) start(recoverExited bool) error {
 	}
 	// files the app copied from the phone for its chats: readable even when outside-workspace access asks first
 	if home, err := os.UserHomeDir(); !m.Headless && err == nil && home != "" {
-		if uploads := filepath.Join(home, ".antigem", "uploads"); os.MkdirAll(uploads, 0o700) == nil {
+		if uploads := filepath.Join(home, ".agentx", "uploads"); os.MkdirAll(uploads, 0o700) == nil {
 			args = append(args, "--add-dir="+uploads)
 		}
 		// Agent memory: memory files and past chats the agent reads when the app tells it about them
-		if mem := filepath.Join(home, ".antigem", "memory"); os.MkdirAll(mem, 0o700) == nil {
+		if mem := filepath.Join(home, ".agentx", "memory"); os.MkdirAll(mem, 0o700) == nil {
 			args = append(args, "--add-dir="+mem)
 		}
 	}

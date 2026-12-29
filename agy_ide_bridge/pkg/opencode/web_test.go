@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"gemini-server/pkg/security"
+	"agentx-bridge/pkg/security"
 )
 
 func TestWebLinkRequiresBridgeAuthAndUsesManagedServer(t *testing.T) {

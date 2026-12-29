@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.update
 
 /**
  * Settings → Agents → Agent memory: memories the agents keep across chats, and a cleaned copy of every chat they can
- * look up. The IDE bridge keeps both next to the agents (~/.antigem/memory, its pkg/memory), so it works the same with
+ * look up. The IDE bridge keeps both next to the agents (~/.agentx/memory, its pkg/memory), so it works the same with
  * the bridge on this phone or on a server. On by default; it can be turned off, also for single agents.
  *
  * - A chat's first message (and, after Claude compacted a chat, its next one) carries the memory text the bridge

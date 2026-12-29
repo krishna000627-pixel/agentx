@@ -212,62 +212,117 @@ internal fun AppInformation() {
                 ))
             }
         }
-        UpstreamAntiGemCard()
+        AgentXCiBuildCard()
     }
 }
 
 @Composable
-private fun UpstreamAntiGemCard() {
+private fun AgentXCiBuildCard() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val state by ai.antigem.data.updater.UpstreamAntiGemWatcher.state.collectAsState()
-    var expanded by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        ai.antigem.data.updater.UpstreamAntiGemWatcher.loadCached(context)
-        if (state.stable == null && state.beta == null) {
-            ai.antigem.data.updater.UpstreamAntiGemWatcher.check(context, notify = false)
-        }
+    var statusText by remember { mutableStateOf("Tap Check to view latest GitHub Actions build") }
+    var busy by remember { mutableStateOf(false) }
+    var latestUrl by remember { mutableStateOf("https://github.com/krishna000627-pixel/agentx/actions") }
+    var ghToken by remember {
+        mutableStateOf(
+            context.getSharedPreferences("agentx_ci", android.content.Context.MODE_PRIVATE)
+                .getString("gh_token", "").orEmpty()
+        )
     }
-    val latest = listOfNotNull(state.beta, state.stable).maxByOrNull { it.versionCode }
-    ConnectionCard {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Icon(Icons.Outlined.NewReleases, null, tint = if (state.hasNew) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
-            Column(Modifier.weight(1f)) {
-                Text("Upstream AntiGem Updates", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                Text(
-                    when {
-                        state.checking -> "Checking upstream AntiGem…"
-                        state.error != null -> "Check failed: ${state.error}"
-                        latest != null -> "Latest: v${latest.versionName} (${latest.channel})" +
-                            (if (latest.publishedAt.isNotBlank()) " · ${latest.publishedAt}" else "")
-                        else -> "Tracks official AntiGem changelog (read-only)"
-                    },
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+    var showTokenField by remember { mutableStateOf(false) }
+
+    fun checkLatest() {
+        busy = true
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val result = runCatching {
+                val conn = java.net.URL("https://api.github.com/repos/krishna000627-pixel/agentx/actions/runs?per_page=1")
+                    .openConnection() as java.net.HttpURLConnection
+                conn.setRequestProperty("Accept", "application/vnd.github+json")
+                if (ghToken.isNotBlank()) conn.setRequestProperty("Authorization", "Bearer $ghToken")
+                conn.connectTimeout = 10_000
+                conn.readTimeout = 10_000
+                val body = conn.inputStream.bufferedReader().use { it.readText() }
+                conn.disconnect()
+                val run = org.json.JSONObject(body).optJSONArray("workflow_runs")?.optJSONObject(0)
+                if (run != null) {
+                    val status = run.optString("status")
+                    val conclusion = run.optString("conclusion").ifBlank { status }
+                    val url = run.optString("html_url").ifBlank { "https://github.com/krishna000627-pixel/agentx/actions" }
+                    val title = run.optString("display_title")
+                    Triple("$conclusion · $title", url, true)
+                } else Triple("No CI runs found", latestUrl, true)
             }
-            TextButton(
-                enabled = !state.checking,
-                onClick = { scope.launch { ai.antigem.data.updater.UpstreamAntiGemWatcher.check(context, notify = true) } }
-            ) { Text("Check") }
-        }
-        if (latest != null && latest.changelog.isNotEmpty()) {
-            TextButton(onClick = {
-                expanded = !expanded
-                if (state.hasNew) ai.antigem.data.updater.UpstreamAntiGemWatcher.markSeen(context)
-            }) {
-                Text(if (expanded) "Hide what they added" else "See what they added (${latest.changelog.size})")
-            }
-            if (expanded) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    latest.changelog.forEach { line ->
-                        Text("• $line", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                busy = false
+                result.onSuccess { (txt, url, _) ->
+                    statusText = txt
+                    latestUrl = url
+                }.onFailure { err ->
+                    statusText = "Check failed: ${err.message}"
                 }
             }
         }
+    }
+
+    fun triggerBuild() {
+        if (ghToken.isBlank()) {
+            showTokenField = true
+            statusText = "Add a GitHub PAT (actions:write) to dispatch builds"
+            return
+        }
+        busy = true
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val res = runCatching {
+                val conn = java.net.URL("https://api.github.com/repos/krishna000627-pixel/agentx/actions/workflows/release.yml/dispatches")
+                    .openConnection() as java.net.HttpURLConnection
+                conn.requestMethod = "POST"
+                conn.doOutput = true
+                conn.setRequestProperty("Accept", "application/vnd.github+json")
+                conn.setRequestProperty("Authorization", "Bearer $ghToken")
+                conn.setRequestProperty("Content-Type", "application/json")
+                conn.outputStream.use { it.write("""{"ref":"main"}""".toByteArray()) }
+                val code = conn.responseCode
+                conn.disconnect()
+                code
+            }
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                busy = false
+                res.onSuccess { code ->
+                    statusText = if (code in 200..299) "Build dispatched! Tap Check in a moment."
+                    else "Dispatch returned HTTP $code"
+                }.onFailure { statusText = "Dispatch failed: ${it.message}" }
+            }
+        }
+    }
+
+    ConnectionCard {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Icon(Icons.Outlined.CloudUpload, null, tint = MaterialTheme.colorScheme.primary)
+            Column(Modifier.weight(1f)) {
+                Text("AgentX CI Builds", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text(statusText, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(enabled = !busy, onClick = { checkLatest() }) { Text("Check") }
+            TextButton(enabled = !busy, onClick = { triggerBuild() }) { Text("Trigger Build") }
+            TextButton(onClick = { showTokenField = !showTokenField }) { Text(if (showTokenField) "Hide Token" else "Token") }
+        }
+        if (showTokenField) {
+            OutlinedTextField(
+                value = ghToken,
+                onValueChange = {
+                    ghToken = it.trim()
+                    context.getSharedPreferences("agentx_ci", android.content.Context.MODE_PRIVATE)
+                        .edit().putString("gh_token", ghToken).apply()
+                },
+                label = { Text("GitHub PAT (actions:write)") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
         TextButton(onClick = {
-            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/antigem/antigem/releases"))) }
-        }) { Text("Open upstream AntiGem releases") }
+            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(latestUrl))) }
+        }) { Text("Open Actions in browser") }
     }
 }

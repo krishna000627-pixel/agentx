@@ -6,17 +6,17 @@ body:
   - type: markdown
     attributes:
       value: |
-        Many agent problems come from the provider, not from AntiGem (an expired key, no quota, a model the provider removed, a region block).
-        Please check that your account / key works **outside AntiGem** first, and tell us below.
+        Many agent problems come from the provider, not from AgentX (an expired key, no quota, a model the provider removed, a region block).
+        Please check that your account / key works **outside AgentX** first, and tell us below.
 
   - type: checkboxes
     id: checks
     attributes:
       label: Before you start
       options:
-        - label: I read the [issue guide](https://github.com/antigem/antigem/blob/main/ISSUE_GUIDE.md). I understand that missing app versions cause immediate closure and I have 7 days to reply to a request for details.
+        - label: I read the [issue guide](https://github.com/krishna000627-pixel/agentx/blob/main/ISSUE_GUIDE.md). I understand that missing app versions cause immediate closure and I have 7 days to reply to a request for details.
           required: true
-        - label: I searched the [existing issues](https://github.com/antigem/antigem/issues?q=is%3Aissue) and this is not a duplicate.
+        - label: I searched the [existing issues](https://github.com/krishna000627-pixel/agentx/issues?q=is%3Aissue) and this is not a duplicate.
           required: true
         - label: I removed every API key, token and password from what I paste here.
           required: true
@@ -25,7 +25,7 @@ body:
     id: app_version
     attributes:
       label: App version
-      description: "Enter the AntiGem version from Settings → About & Info, the crash report or the release you tried to install. Missing versions and answers like 'latest' are closed immediately."
+      description: "Enter the AgentX version from Settings → About & Info, the crash report or the release you tried to install. Missing versions and answers like 'latest' are closed immediately."
       placeholder: "2.0.9 (169)"
     validations:
       required: true
@@ -84,19 +84,19 @@ body:
       options:
         - On this phone (default)
         - Server mode (SSH tunnel or domain)
-        - Connected to a PC (AntiGem for VS Code)
+        - Connected to a PC (AgentX for VS Code)
     validations:
       required: true
 
   - type: dropdown
     id: works_elsewhere
     attributes:
-      label: Does the same account / key / model work outside AntiGem?
+      label: Does the same account / key / model work outside AgentX?
       description: For example the same CLI on a PC, the provider's website, or a curl request.
       options:
-        - Yes, it works on PC / elsewhere, only AntiGem fails
+        - Yes, it works on PC / elsewhere, only AgentX fails
         - No, it fails there too
-        - I haven't tested it outside AntiGem
+        - I haven't tested it outside AgentX
     validations:
       required: true
 

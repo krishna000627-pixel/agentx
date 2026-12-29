@@ -419,7 +419,7 @@ private suspend fun importPicked(context: android.content.Context, uri: android.
         val name = context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
             if (c.moveToFirst()) c.getString(0) else null
         } ?: "file.bin"
-        val dir = File(ai.antigem.data.local.LocalEnvironmentManager.getHomeDir(context), ".antigem/apis/files").apply { mkdirs() }
+        val dir = File(ai.antigem.data.local.LocalEnvironmentManager.getHomeDir(context), ".agentx/apis/files").apply { mkdirs() }
         val dst = File(dir, System.currentTimeMillis().toString(36) + "-" + name.replace(Regex("[^A-Za-z0-9._-]"), "_"))
         context.contentResolver.openInputStream(uri)?.use { input -> dst.outputStream().use { input.copyTo(it) } } ?: return@runCatching null
         dst.absolutePath

@@ -12,7 +12,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"gemini-server/pkg/config"
+	"agentx-bridge/pkg/config"
 )
 
 // A restore writes whatever it is given to disk, so the size is checked before anything is unpacked. Both checks

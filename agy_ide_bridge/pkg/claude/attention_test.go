@@ -3,7 +3,7 @@ package claude
 import (
 	"testing"
 
-	"gemini-server/pkg/attention"
+	"agentx-bridge/pkg/attention"
 )
 
 func attnChat(t *testing.T, id string) attention.Chat {

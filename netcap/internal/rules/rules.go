@@ -16,7 +16,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"antigem/netcap/internal/query"
+	"agentx/netcap/internal/query"
 )
 
 // Action of a rule.

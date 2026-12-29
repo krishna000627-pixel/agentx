@@ -15,8 +15,8 @@ import ai.antigem.domain.model.ChatAttachment
  */
 object AttachedFiles {
     /** Where files from Android's picker are copied on the bridge machine, one folder per file: `<id>/<name>`. */
-    const val UPLOADS_DIR = "~/.antigem/uploads"
-    private const val UPLOADS_MARK = "/.antigem/uploads/"
+    const val UPLOADS_DIR = "~/.agentx/uploads"
+    private const val UPLOADS_MARK = "/.agentx/uploads/"
     private const val OCTET = "application/octet-stream"
     private const val ORIGINAL_NOTE = "full-size original of an image attached above"
 

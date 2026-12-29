@@ -17,7 +17,7 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"gemini-server/pkg/security"
+	"agentx-bridge/pkg/security"
 )
 
 const testCsrf = "11111111-2222-3333-4444-555555555555"

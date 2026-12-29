@@ -401,7 +401,7 @@ object RemoteServerManager {
     const val DEFAULT_OPENCODE_BIN = "~/.opencode/bin/opencode"
     const val DEFAULT_CODEX_BIN = "~/.local/bin/codex"
     fun defaultBridgeBin(installDir: String): String =
-        "~/" + installDir.trim().trim('/').ifBlank { ".antigem" } + "/agy_ide_bridge"
+        "~/" + installDir.trim().trim('/').ifBlank { ".agentx" } + "/agy_ide_bridge"
 
     private fun effectiveBridgeBin(prefs: AuthPreferences): String =
         prefs.getRemoteBridgeBinSync().trim().ifBlank { defaultBridgeBin(prefs.getRemoteInstallDirSync()) }
@@ -476,7 +476,7 @@ object RemoteServerManager {
         val agyEnabled = ai.antigem.domain.model.AgentKind.AGY in enabledAgents
         val core = buildString {
             // no --token: other users on the server would see it with `ps`. The bridge reads it from the 0600 file
-            // startInternal writes first (~/.antigem_bridge/csrf_token.txt)
+            // startInternal writes first (~/.agentx_bridge/csrf_token.txt)
             append(q(bin)).append(" -f")
             append(" -p ").append(p.bridgePort)
             append(" --hub-port ").append(p.hubPort)
@@ -502,7 +502,7 @@ object RemoteServerManager {
             mkdir -p ${q(installDir)}
             ( umask 077; : > ${q(log)} )
             chmod 600 ${q(log)}
-            chmod 700 "${'$'}HOME/.antigem_bridge" 2>/dev/null
+            chmod 700 "${'$'}HOME/.agentx_bridge" 2>/dev/null
             for f in $privateFiles; do [ -f "${'$'}f" ] && chmod 600 "${'$'}f" 2>/dev/null; done
             cd "${'$'}HOME"
             tmux kill-session -t $TMUX_SESSION 2>/dev/null
@@ -850,7 +850,7 @@ object RemoteServerManager {
     }
 
     /** The bridge reads its token from here when started without --token (`security.ResolveToken`). */
-    private fun tokenDir(home: String) = "$home/.antigem_bridge"
+    private fun tokenDir(home: String) = "$home/.agentx_bridge"
     private const val TOKEN_FILE = "csrf_token.txt"
     /** The phone tools key for the plugin host on the server (next to the token, in the same 0700 folder). */
     private const val DEVICE_KEY_FILE = "phone_tools_key.txt"

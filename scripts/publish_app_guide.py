@@ -8,7 +8,7 @@ from release_version import release
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / "app/build/generated/settingsIndex/assets/skills/antigem"
+ASSETS = ROOT / "app/build/generated/settingsIndex/assets/skills/agentx"
 GUIDE = ROOT / "app-guide"
 FILES = ("SKILL.md", "references/settings.md", "references/app.md")
 
@@ -21,7 +21,7 @@ def publish():
     if (heading.encode() not in pages["SKILL.md"].splitlines()
             or not pages["references/settings.md"].startswith(f"{heading} · Settings\n".encode())
             or not pages["references/app.md"].strip()):
-        raise ValueError(f"Expected the generated /antigem guide for {heading[2:]}")
+        raise ValueError(f"Expected the generated /agentx guide for {heading[2:]}")
 
     for name, content in pages.items():
         target = GUIDE / channel / name
@@ -36,7 +36,7 @@ def write_index(guide):
     lines = [
         "# AgentX Android app guide",
         "",
-        "These are the Markdown files bundled with AgentX’s `/antigem` command. "
+        "These are the Markdown files bundled with AgentX’s `/agentx` command. "
         "Choose the channel and version that match your app. Use stable by default when available. "
         "Beta and alpha builds may have different controls and menu paths.",
         "",

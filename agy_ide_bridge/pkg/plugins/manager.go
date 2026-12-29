@@ -86,7 +86,7 @@ func NewManager(home string) *Manager {
 	if runtime.GOOS != "android" {
 		// On a server the home's parent is /home (not writable, shared by every user): keep the plugin
 		// folders and the extension host's storage in the user's own ~/.antigem instead.
-		files = filepath.Join(home, ".antigem")
+		files = filepath.Join(home, ".agentx")
 	}
 	return &Manager{
 		home:     home,

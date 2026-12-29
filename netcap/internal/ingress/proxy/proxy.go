@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"antigem/netcap/internal/intercept"
-	"antigem/netcap/internal/sniff"
+	"agentx/netcap/internal/intercept"
+	"agentx/netcap/internal/sniff"
 )
 
 // Server listens on Addr.

@@ -21,13 +21,13 @@ import (
 	"syscall"
 	"time"
 
-	"antigem/netcap/internal/dnsx"
-	"antigem/netcap/internal/flow"
-	"antigem/netcap/internal/ingress/transparent"
-	"antigem/netcap/internal/ingress/tun"
-	"antigem/netcap/internal/resolve"
-	"antigem/netcap/internal/service"
-	"antigem/netcap/internal/tlsx"
+	"agentx/netcap/internal/dnsx"
+	"agentx/netcap/internal/flow"
+	"agentx/netcap/internal/ingress/transparent"
+	"agentx/netcap/internal/ingress/tun"
+	"agentx/netcap/internal/resolve"
+	"agentx/netcap/internal/service"
+	"agentx/netcap/internal/tlsx"
 )
 
 // Tunnel addresses the app gives the VPN interface; queries to the DNS ones go to the phone's DNS servers.

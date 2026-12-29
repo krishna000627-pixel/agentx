@@ -10,11 +10,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"gemini-server/pkg/buildinfo"
-	"gemini-server/pkg/config"
-	"gemini-server/pkg/handlers"
-	"gemini-server/pkg/security"
-	"gemini-server/pkg/ws"
+	"agentx-bridge/pkg/buildinfo"
+	"agentx-bridge/pkg/config"
+	"agentx-bridge/pkg/handlers"
+	"agentx-bridge/pkg/security"
+	"agentx-bridge/pkg/ws"
 )
 
 // The optional JVM wrapper can borrow this real handler stack. No bridge

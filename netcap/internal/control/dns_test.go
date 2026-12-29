@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"antigem/netcap/internal/resolve"
-	"antigem/netcap/internal/resolve/dnstest"
-	"antigem/netcap/internal/service"
+	"agentx/netcap/internal/resolve"
+	"agentx/netcap/internal/resolve/dnstest"
+	"agentx/netcap/internal/service"
 )
 
 // TestDNSServersMessage: the app's dns_servers message (sent at connect and when the network changes) sets the

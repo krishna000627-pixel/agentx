@@ -485,7 +485,7 @@ object PcConnect {
      * shell command. Null when it cannot be read (the token from pairing is used then).
      */
     fun readToken(s: Session): String? {
-        val rel = ".antigem_bridge/csrf_token.txt"
+        val rel = ".agentx_bridge/csrf_token.txt"
         val viaSftp = runCatching {
             val sftp = s.openChannel("sftp") as ChannelSftp
             sftp.connect(10_000)
@@ -498,7 +498,7 @@ object PcConnect {
             }
         }.getOrNull()
         if (viaSftp != null && viaSftp.length == AuthPreferences.TOKEN_LENGTH) return viaSftp
-        for (cmd in listOf("cat ~/$rel", "type %USERPROFILE%\\.antigem_bridge\\csrf_token.txt")) {
+        for (cmd in listOf("cat ~/$rel", "type %USERPROFILE%\\.agentx_bridge\\csrf_token.txt")) {
             val out = runCatching { execOut(s, cmd) }.getOrNull()?.trim()
             if (out != null && out.length == AuthPreferences.TOKEN_LENGTH) return out
         }

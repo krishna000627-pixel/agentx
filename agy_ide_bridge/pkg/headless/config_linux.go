@@ -13,8 +13,8 @@ import (
 	"syscall"
 	"time"
 
-	"gemini-server/pkg/config"
-	"gemini-server/pkg/devicelink"
+	"agentx-bridge/pkg/config"
+	"agentx-bridge/pkg/devicelink"
 	"golang.org/x/sys/unix"
 )
 
@@ -50,7 +50,7 @@ func settings(o devicelink.Options) (*config.Config, error) {
 	if err != nil || int(fi.Sys().(*syscall.Stat_t).Uid) != os.Geteuid() || fi.Mode().Perm()&0022 != 0 {
 		return nil, errors.New("check HOME ownership and permissions")
 	}
-	protected := []string{o.State, filepath.Join(home, ".antigem_bridge")}
+	protected := []string{o.State, filepath.Join(home, ".agentx_bridge")}
 	if o.Identity != "" {
 		protected = append(protected, o.Identity)
 	}
@@ -67,7 +67,7 @@ func settings(o devicelink.Options) (*config.Config, error) {
 	if o.Identity != "" && (!directory(o.State, true) || !directory(o.Identity, true)) {
 		return nil, errors.New("private state and key directories must already exist and be writable")
 	}
-	for _, name := range []string{".antigem", ".gemini", ".config", ".ssh", ".claude", ".codex", ".local"} {
+	for _, name := range []string{".agentx", ".gemini", ".config", ".ssh", ".claude", ".codex", ".local"} {
 		protected = append(protected, filepath.Join(home, name))
 	}
 	workspace := ""

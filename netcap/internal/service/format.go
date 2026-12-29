@@ -7,9 +7,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"antigem/netcap/internal/flow"
-	"antigem/netcap/internal/redact"
-	"antigem/netcap/internal/view"
+	"agentx/netcap/internal/flow"
+	"agentx/netcap/internal/redact"
+	"agentx/netcap/internal/view"
 )
 
 // Size formats bytes as 312, 1.1k, 14.2k, 3.4M.

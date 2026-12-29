@@ -1477,7 +1477,7 @@ class MainActivity : ComponentActivity() {
             if (items.size == 1) {
                 val item = items.first()
                 val lower = item.name.lowercase()
-                if (lower.endsWith(".antigem")) {
+                if (lower.endsWith(".agentx")) {
                     chatViewModel.loadSharedConversationFromUri(this@MainActivity, item.uri!!, item.name)
                     return@launch
                 }

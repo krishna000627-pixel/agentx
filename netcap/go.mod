@@ -1,4 +1,4 @@
-module antigem/netcap
+module agentx/netcap
 
 go 1.26.12
 

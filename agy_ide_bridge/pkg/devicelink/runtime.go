@@ -10,7 +10,7 @@ import (
 	"os"
 	"sync"
 
-	"gemini-server/pkg/buildinfo"
+	"agentx-bridge/pkg/buildinfo"
 	"github.com/google/uuid"
 )
 

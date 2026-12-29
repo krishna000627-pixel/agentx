@@ -174,7 +174,7 @@ class MiniAppWatcher(private val root: File, private val onChange: (cssOnly: Boo
     }
 }
 
-/** Console messages of every app: a ring buffer for the native console panel, plus ~/.antigem/mini-apps/<id>/console.log for agents. */
+/** Console messages of every app: a ring buffer for the native console panel, plus ~/.agentx/mini-apps/<id>/console.log for agents. */
 object MiniAppConsole {
     data class Entry(val time: Long, val level: String, val message: String, val source: String)
 

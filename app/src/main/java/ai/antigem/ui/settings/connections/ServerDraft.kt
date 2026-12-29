@@ -175,7 +175,7 @@ internal class ServerDraft(
             sshPassphrase = o.optString("sshPassphrase")
             edgeName = o.optString("edgeName").ifBlank { AuthPreferences.DEFAULT_EDGE_HEADER_NAME }
             edgeValue = o.optString("edgeValue")
-            remoteInstallDir = o.optString("installDir").ifBlank { ".antigem" }
+            remoteInstallDir = o.optString("installDir").ifBlank { ".agentx" }
             remoteBridgeBin = custom(o.optString("bridgeBin"), RemoteServerManager.defaultBridgeBin(remoteInstallDir))
             remoteAgyBin = custom(o.optString("agyBin"), RemoteServerManager.DEFAULT_AGY_BIN)
             remoteClaudeBin = custom(o.optString("claudeBin"), RemoteServerManager.DEFAULT_CLAUDE_BIN)

@@ -14,9 +14,9 @@ import java.nio.ByteOrder
 object ChatBackups {
     enum class Agent(val id: String, val kind: AgentKind, val paths: List<String>) {
         AGY("agy", AgentKind.AGY, listOf(".gemini")),
-        CLAUDE("claude", AgentKind.CLAUDE, listOf(".claude", ".claude.json", ".antigem/claude-rewinds", ".antigem/claude-attachments")),
+        CLAUDE("claude", AgentKind.CLAUDE, listOf(".claude", ".claude.json", ".agentx/claude-rewinds", ".agentx/claude-attachments")),
         CODEX("codex", AgentKind.CODEX, listOf(".codex")),
-        OPENCODE("opencode", AgentKind.OPENCODE, listOf(".local/share/opencode", ".config/opencode", ".antigem_bridge/opencode")),
+        OPENCODE("opencode", AgentKind.OPENCODE, listOf(".local/share/opencode", ".config/opencode", ".agentx_bridge/opencode")),
         DSH("dsh", AgentKind.DSH, listOf(".dsh", ".local/share/dsh/config.json", ".local/share/dsh/meta.json"));
 
         /** The agent's main folder: without it, there is nothing of the agent to back up. */

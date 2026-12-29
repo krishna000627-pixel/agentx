@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"antigem/netcap/internal/flow"
-	"antigem/netcap/internal/service"
+	"agentx/netcap/internal/flow"
+	"agentx/netcap/internal/service"
 )
 
 // newService: a capture of com.example.app whose upstream dials are mapped by dial.

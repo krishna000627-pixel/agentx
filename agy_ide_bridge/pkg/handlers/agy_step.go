@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"gemini-server/pkg/security"
+	"agentx-bridge/pkg/security"
 )
 
 // One Antigravity step at full detail, for the app (GET /api/agy/step?cascade=<id>&index=<n>).
