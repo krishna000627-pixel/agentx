@@ -92,7 +92,7 @@ fun GlobalContextScreen(
                     Column(Modifier.weight(1f)) {
                         Text("Auto-rename chats", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         Text(
-                            "Updates chat titles automatically when the topic shifts (respects manual renames)",
+                            "Updates chat titles automatically when the topic shifts (you and the AI can both edit names anytime)",
                             fontSize = 12.sp,
                             color = muted
                         )

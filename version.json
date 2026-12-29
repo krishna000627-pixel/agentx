@@ -48,7 +48,7 @@
     "version_code": 191,
     "version_name": "3.0.0-beta.20",
     "changelog": [
-      "Added automatic chat renaming via lightweight ```agentx-title blocks (zero extra API calls, works across all 6 agents, falls back to the latest ```plan card title when unlocked, respects manual renames)",
+      "Added automatic chat renaming via lightweight ```agentx-title blocks (zero extra API calls, works across all 6 agents, falls back to the latest ```plan card title, and manual edits stay auto-renamable anytime)",
       "Added Auto-rename chats toggle and a one-tap Rename old AntiGem chat titles → AgentX button in Settings → Agents → Global context",
       "Added Global Context instruction so every chat automatically keeps a sharp 3–6 word title as its work shifts",
       "Complete AgentX rename: renamed core classes (AgentXApplication, AgentXService, AgentXFileProvider, AgentXDocumentsProvider, AgentXDeviceAdminReceiver, AgentXGuide, AgentXLiveDiagnostics), notification/chime resources, app themes, APK archive names, Manifest labels, RenderBundle header, and rewrote README.md as standalone AgentX",

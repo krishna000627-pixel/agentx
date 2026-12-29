@@ -1293,19 +1293,6 @@ fun ChatScreen(
         else if (planTitle != null) Triple(planTitle!!.first, planTitle!!.second, true)
         else null
     }
-    LaunchedEffect(convKey, latestAutoTitle?.first, latestAutoTitle?.second, isRunningOrStreaming) {
-        if (isReadOnlyChat || isRunningOrStreaming) return@LaunchedEffect
-        val convId = currentConv?.id ?: return@LaunchedEffect
-        val candidate = latestAutoTitle ?: return@LaunchedEffect
-        dev.agentx.data.agent.ChatAutoTitle.tryApply(
-            viewModel = viewModel,
-            chatId = convId,
-            currentTitle = currentConv?.title,
-            rawCandidate = candidate.second,
-            sourceKey = candidate.first,
-            fromPlanFallback = candidate.third
-        )
-    }
     val newestPrompt = remember(feedSnapshot) {
         (feedSnapshot?.rows?.lastOrNull { it is ChatFeedItem.User } as? ChatFeedItem.User)?.message?.id
     }
@@ -1484,6 +1471,19 @@ fun ChatScreen(
     val lastToolCalls = lastMsg?.toolCalls.orEmpty()
     val isRunningOrStreaming = isActivelyRunning || (lastMsg?.isStreaming == true) ||
         (teamDm?.finished == false && (teamDm.nativeId == null || lastMsg?.role == MessageRole.USER))
+    LaunchedEffect(convKey, latestAutoTitle?.first, latestAutoTitle?.second, isRunningOrStreaming) {
+        if (isReadOnlyChat || isRunningOrStreaming) return@LaunchedEffect
+        val convId = currentConv?.id ?: return@LaunchedEffect
+        val candidate = latestAutoTitle ?: return@LaunchedEffect
+        dev.agentx.data.agent.ChatAutoTitle.tryApply(
+            viewModel = viewModel,
+            chatId = convId,
+            currentTitle = currentConv?.title,
+            rawCandidate = candidate.second,
+            sourceKey = candidate.first,
+            fromPlanFallback = candidate.third
+        )
+    }
 
     // The end of a turn is one step: the working row stays until the reply's footer (tokens, actions) exists, then
     // the two cross-fade in place while the end of the chat stays pinned (no animated scroll afterwards)

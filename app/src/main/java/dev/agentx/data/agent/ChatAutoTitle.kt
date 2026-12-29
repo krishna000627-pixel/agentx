@@ -10,19 +10,17 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * Automatic chat renaming driven by lightweight ```agentx-title fenced blocks
  * (with fallback to the latest ```plan card title when no explicit title block is present).
- * Zero extra LLM calls; respects chats manually renamed by the user.
+ * Zero extra LLM calls. Both AI auto-renames and manual edits can freely overwrite each other.
  */
 object ChatAutoTitle {
     private const val PREFS = "agentx_auto_title"
     private const val KEY_ENABLED = "enabled"
-    private const val KEY_LOCKED = "locked_chats"
     private const val KEY_APPLIED = "applied_keys"
     private const val MAX_LEN = 60
 
     private val _enabled = MutableStateFlow(true)
     val enabled: StateFlow<Boolean> = _enabled.asStateFlow()
 
-    private val locked = ConcurrentHashMap.newKeySet<String>()
     private val appliedByChat = ConcurrentHashMap<String, String>()
     private var prefs: android.content.SharedPreferences? = null
 
@@ -37,7 +35,6 @@ object ChatAutoTitle {
         val p = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         prefs = p
         _enabled.value = p.getBoolean(KEY_ENABLED, true)
-        locked.addAll(p.getStringSet(KEY_LOCKED, emptySet()).orEmpty())
         p.getStringSet(KEY_APPLIED, emptySet()).orEmpty().forEach { entry ->
             val sep = entry.indexOf('\t')
             if (sep > 0) appliedByChat[entry.substring(0, sep)] = entry.substring(sep + 1)
@@ -49,15 +46,6 @@ object ChatAutoTitle {
         _enabled.value = value
         prefs?.edit()?.putBoolean(KEY_ENABLED, value)?.apply()
     }
-
-    /** Called when the user manually renames a chat so auto-rename never overwrites it. */
-    fun lockChat(chatId: String) {
-        if (chatId.isBlank()) return
-        locked.add(chatId)
-        prefs?.edit()?.putStringSet(KEY_LOCKED, locked.toSet())?.apply()
-    }
-
-    fun isLocked(chatId: String): Boolean = chatId in locked
 
     /** Cleans a raw ```agentx-title or plan header line into a crisp single-line chat title. */
     fun extractCleanTitle(raw: String): String? {
@@ -75,7 +63,7 @@ object ChatAutoTitle {
         return if (cleaned.length > MAX_LEN) cleaned.take(MAX_LEN).trimEnd() else cleaned
     }
 
-    /** Applies an automatic rename once per block key if enabled and the chat isn't manually locked. */
+    /** Applies an automatic rename once per block key when enabled (manual titles remain editable too). */
     fun tryApply(
         viewModel: ChatViewModel,
         chatId: String,
@@ -84,7 +72,7 @@ object ChatAutoTitle {
         sourceKey: String,
         fromPlanFallback: Boolean = false
     ) {
-        if (!_enabled.value || chatId.isBlank() || isLocked(chatId)) return
+        if (!_enabled.value || chatId.isBlank()) return
         val candidate = extractCleanTitle(rawCandidate) ?: return
         val signature = "$sourceKey:$candidate"
         if (appliedByChat[chatId] == signature) return
@@ -100,7 +88,7 @@ object ChatAutoTitle {
             return
         }
         rememberApplied(chatId, signature)
-        viewModel.renameConversation(chatId, candidate, fromAuto = true)
+        viewModel.renameConversation(chatId, candidate)
     }
 
     private fun rememberApplied(chatId: String, signature: String) {
@@ -117,7 +105,7 @@ object ChatAutoTitle {
             if (legacyBrandRe.containsMatchIn(old)) {
                 val updated = legacyBrandRe.replace(old, "AgentX")
                 if (updated != old) {
-                    viewModel.renameConversation(conv.id, updated, fromAuto = true)
+                    viewModel.renameConversation(conv.id, updated)
                     changed++
                 }
             }
