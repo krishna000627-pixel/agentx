@@ -2713,8 +2713,7 @@ class CodexChatBackend(
         ?.let {
             ai.antigem.data.remote.HostFileUri.remapLegacyPath(
                 it,
-                application.packageName,
-                ai.antigem.data.local.LocalEnvironmentManager.getHomeDir(application).absolutePath
+                fallbackHome = "/data/user/0/${ai.antigem.BuildConfig.APPLICATION_ID}/files/home"
             )
         }
 
