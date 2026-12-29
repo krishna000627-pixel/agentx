@@ -43,17 +43,17 @@ build commands.
 | Build | Package ID | Launcher name |
 |---|---|---|
 | Debug, arm64 | `ai.antidev` | AntiGem Dev |
-| Debug, x86_64 | `ai.antigem` | AntiGem Dev |
-| Stable release | `ai.antigem` | AntiGem |
-| Beta release | `ai.antigem` | AntiGem Beta |
+| Debug, x86_64 | `dev.agentx` | AntiGem Dev |
+| Stable release | `dev.agentx` | AntiGem |
+| Beta release | `dev.agentx` | AntiGem Beta |
 | Alpha release | `ai.antialp` | Alpha |
 
 The highest `version_code` in [version.json](../version.json) selects the release channel. Changing the ID
 or label leaves the channel unchanged. An Alpha release with a custom name still shows the tester notice
 on first launch and checks only for Alpha updates. Debug builds skip update checks.
 
-[ReleaseConfig.kt](../buildSrc/src/main/kotlin/ai/antigem/build/ReleaseConfig.kt) supplies the same ID to the
-app and its bundled `am.apk`. Keep the Kotlin namespace `ai.antigem`, manifest class names and source folders
+[ReleaseConfig.kt](../buildSrc/src/main/kotlin/dev/agentx/build/ReleaseConfig.kt) supplies the same ID to the
+app and its bundled `am.apk`. Keep the Kotlin namespace `dev.agentx`, manifest class names and source folders
 as they are. Keep the original package in `TermuxRelocation.kt` so restores can recognize stable backup paths.
 
 ### Release builds and GitHub Actions
@@ -143,7 +143,7 @@ The build selects local ports automatically. A custom release can run alongside 
 
 | Build | Bridge | Hub | Browser MCP |
 |---|---:|---:|---:|
-| Release with `ai.antigem` | 1236 | 1237 | 8767 |
+| Release with `dev.agentx` | 1236 | 1237 | 8767 |
 | Any debug build | 1238 | 1239 | 8768 |
 | Alpha or any other release ID | 1240 | 1241 | 8769 |
 
@@ -155,7 +155,7 @@ On rooted phones, the Ubuntu chroot also uses the shared base directory `/data/l
 
 Before distributing your own build, review these separately.
 
-- **Updates.** [PublishedUpdates.kt](../app/src/main/java/ai/antigem/data/updater/PublishedUpdates.kt) reads
+- **Updates.** [PublishedUpdates.kt](../app/src/main/java/dev/agentx/data/updater/PublishedUpdates.kt) reads
   AntiGem’s `published.json`. For your own updates, change the feed, release metadata and APK URLs to your
   repository. Publish only releases signed with your key and built with your ID.
 - **Links.** The Alpha notice, About page and crash reporter still link to AntiGem’s releases and issue tracker.
@@ -168,7 +168,7 @@ stable AntiGem backups and the bundled backup, restore and Git helper scripts to
 
 Some `termux-tools` scripts in a restored environment may still refer to the original app. Reinstalling
 `termux-tools` can refresh those scripts. Commands that explicitly target a class such as
-`io.mycoder.app.TermuxService` can still fail because the Android classes remain under `ai.antigem.app`.
+`io.mycoder.app.TermuxService` can still fail because the Android classes remain under `dev.agentx.app`.
 
 ## 9. Check that it works
 

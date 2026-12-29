@@ -537,7 +537,7 @@ The [baseline record](00-baseline.md) covers the existing header, composer, agen
 ### 2026-12-15 · Phase 0 status bar retest
 
 - **Fix.** In `ProbeActivity.kt`, let the scrolling layer and header fade reach the top of the window. Reserve the status bar inset for the header controls and the list’s initial padding. Keep side, keyboard and bottom insets.
-- **Checks.** Built, verified the APK signature, updated only `ai.antigem.uiprobe` on the physical Android 16 phone and launched it. Observed scrolled text soften behind the system icons in light and dark mode. Header controls stayed below the icons.
+- **Checks.** Built, verified the APK signature, updated only `dev.agentx.uiprobe` on the physical Android 16 phone and launched it. Observed scrolled text soften behind the system icons in light and dark mode. Header controls stayed below the icons.
 - **Phone check.** Scroll a message behind the clock in both themes. Check for a continuous fade and legible system icons. Awaiting user confirmation.
 
 ### 2026-12-15 · Phase 1 appearance and type

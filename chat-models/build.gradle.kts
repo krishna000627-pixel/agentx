@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "ai.antigem.chatmodels"
+    namespace = "dev.agentx.chatmodels"
     compileSdk = 37
     compileSdkMinor = 2
     defaultConfig {

@@ -16,7 +16,7 @@ import (
 )
 
 func testRewriter() *rewriter {
-	return newRewriter("com.termux", "ai.antigem", []string{".termuxam", ".x11."}, []string{"apk", "jar", "zip"})
+	return newRewriter("com.termux", "dev.agentx", []string{".termuxam", ".x11."}, []string{"apk", "jar", "zip"})
 }
 
 // reference: the same rule on a whole buffer, the simple way
@@ -26,7 +26,7 @@ func referenceRewrite(b []byte) []byte {
 		if string(out[i:i+10]) == "com.termux" {
 			rest := string(out[i+10:])
 			if !strings.HasPrefix(rest, ".termuxam") && !strings.HasPrefix(rest, ".x11.") {
-				copy(out[i:], "ai.antigem")
+				copy(out[i:], "dev.agentx")
 			}
 			i += 10
 		} else {
@@ -145,8 +145,8 @@ func TestRewriteTar(t *testing.T) {
 		if l := got["./data/data/ai.agentx/files/usr/bin/sh"].hdr.Linkname; l != "/data/data/ai.agentx/files/usr/bin/dash" {
 			t.Fatalf("%v: link target %q", format, l)
 		}
-		newLong := strings.ReplaceAll(long, "com.termux", "ai.antigem")
-		if e, ok := got[newLong]; !ok || e.content != "ai.antigem" {
+		newLong := strings.ReplaceAll(long, "com.termux", "dev.agentx")
+		if e, ok := got[newLong]; !ok || e.content != "dev.agentx" {
 			t.Fatalf("%v: long name entry missing or wrong: %v", format, keys(got))
 		}
 		if c := got["./data/data/ai.agentx/files/usr/share/x.apk"].content; c != "com.termux in a zip" {
@@ -232,7 +232,7 @@ func TestRelocateDeb(t *testing.T) {
 	}
 	d := read(members[2])
 	newAm := d["./data/data/ai.agentx/files/usr/bin/am"].content
-	if newAm != strings.ReplaceAll(amContent, "/data/data/com.termux", "/data/data/ai.antigem") {
+	if newAm != strings.ReplaceAll(amContent, "/data/data/com.termux", "/data/data/dev.agentx") {
 		t.Fatalf("am = %q", newAm)
 	}
 	c := read(members[1])

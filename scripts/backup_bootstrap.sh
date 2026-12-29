@@ -19,7 +19,7 @@ fi
 #
 # The zip is written as <output>.partial, tested entry by entry (unzip -t), and only then renamed to <output>:
 # a file named *.zip in the backups folder is always a complete, readable backup. Restore it in AntiGem's
-# installer ("From a ZIP file"); a backup made in the com.termux app is rewritten for ai.antigem there.
+# installer ("From a ZIP file"); a backup made in the com.termux app is rewritten for dev.agentx there.
 # Works in both apps: paths come from $PREFIX/$HOME, else from where this script is installed.
 # ==============================================================================
 set -euo pipefail

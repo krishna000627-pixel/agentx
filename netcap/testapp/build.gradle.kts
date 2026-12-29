@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "ai.antigem.netcaptest"
+    namespace = "dev.agentx.netcaptest"
     compileSdk = 37
     compileSdkMinor = 1
     defaultConfig {
-        applicationId = "ai.antigem.netcaptest"
+        applicationId = "dev.agentx.netcaptest"
         minSdk = 24
         targetSdk = 35
         versionCode = 1

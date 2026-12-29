@@ -2,7 +2,7 @@
 
 [Progress](../PROGRESS.md) · [Coverage map](acceptance.md#coverage-map) · [Return cases](navigation.md#return-cases) · [Refactoring](architecture.md)
 
-Source baseline on 16 December 2026, before 8.0A. Read paths under [ai/antigem](../../../app/src/main/java/ai/antigem/). This ledger supplements the coverage map with the old entry and state contracts. Add the destination and any moved row IDs to that map as each feature migrates. Keep the enum names and storage keys stable.
+Source baseline on 16 December 2026, before 8.0A. Read paths under [dev/agentx](../../../app/src/main/java/dev/agentx/). This ledger supplements the coverage map with the old entry and state contracts. Add the destination and any moved row IDs to that map as each feature migrates. Keep the enum names and storage keys stable.
 
 ## How to follow a route
 

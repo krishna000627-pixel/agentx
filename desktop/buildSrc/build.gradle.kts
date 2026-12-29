@@ -9,6 +9,6 @@ repositories {
 
 kotlin.sourceSets.named("main") {
     kotlin.srcDir("../../buildSrc/src/main/kotlin")
-    kotlin.include("ai/antigem/build/GenerateStringsTask.kt", "ai/antigem/build/StrictJson.kt",
-        "ai/antigem/build/ReleaseConfig.kt")
+    kotlin.include("dev/agentx/build/GenerateStringsTask.kt", "dev/agentx/build/StrictJson.kt",
+        "dev/agentx/build/ReleaseConfig.kt")
 }

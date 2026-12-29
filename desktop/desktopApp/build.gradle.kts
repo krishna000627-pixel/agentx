@@ -1,4 +1,4 @@
-import ai.antigem.build.bridgeVersion
+import dev.agentx.build.bridgeVersion
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
@@ -31,22 +31,22 @@ configurations.configureEach {
 kotlin {
     jvmToolchain(21)
     sourceSets.named("main") {
-        kotlin.srcDir("../../app/src/main/java/ai/antigem")
-        kotlin.srcDir("../../app/src/main/java/ai/antigem/data/remote/core")
-        kotlin.srcDir("../../app/src/main/java/ai/antigem/data/remote")
-        kotlin.srcDir("../../app/src/main/java/ai/antigem/data/render")
-        kotlin.srcDir("../../app/src/main/java/ai/antigem/data/memory")
-        kotlin.srcDir("../../app/src/main/java/ai/antigem/data/teams")
-        kotlin.srcDir("../../app/src/main/java/ai/antigem/ui/agents")
-        kotlin.srcDir("../../app/src/main/java/ai/antigem/data/agent")
-        kotlin.srcDir("../../app/src/main/java/ai/antigem/data/devicelink")
-        kotlin.srcDir("../../app/src/main/java/ai/antigem/theme")
-        kotlin.srcDir("../../app/src/main/java/ai/antigem/i18n")
-        kotlin.srcDir("../../app/src/main/java/ai/antigem/ui/foundation")
-        kotlin.srcDir("../../app/src/main/java/ai/antigem/ui/components")
-        kotlin.srcDir("../../app/src/main/java/ai/antigem/ui/chat")
-        kotlin.srcDir("../../app/src/main/java/ai/antigem/ui/drawer")
-        kotlin.srcDir("../../app/src/main/java/ai/antigem/ui/navigation")
+        kotlin.srcDir("../../app/src/main/java/dev/agentx")
+        kotlin.srcDir("../../app/src/main/java/dev/agentx/data/remote/core")
+        kotlin.srcDir("../../app/src/main/java/dev/agentx/data/remote")
+        kotlin.srcDir("../../app/src/main/java/dev/agentx/data/render")
+        kotlin.srcDir("../../app/src/main/java/dev/agentx/data/memory")
+        kotlin.srcDir("../../app/src/main/java/dev/agentx/data/teams")
+        kotlin.srcDir("../../app/src/main/java/dev/agentx/ui/agents")
+        kotlin.srcDir("../../app/src/main/java/dev/agentx/data/agent")
+        kotlin.srcDir("../../app/src/main/java/dev/agentx/data/devicelink")
+        kotlin.srcDir("../../app/src/main/java/dev/agentx/theme")
+        kotlin.srcDir("../../app/src/main/java/dev/agentx/i18n")
+        kotlin.srcDir("../../app/src/main/java/dev/agentx/ui/foundation")
+        kotlin.srcDir("../../app/src/main/java/dev/agentx/ui/components")
+        kotlin.srcDir("../../app/src/main/java/dev/agentx/ui/chat")
+        kotlin.srcDir("../../app/src/main/java/dev/agentx/ui/drawer")
+        kotlin.srcDir("../../app/src/main/java/dev/agentx/ui/navigation")
         kotlin.include(
             "AppViewMode.kt",
             "LinkWire.kt", "LinkOwner.kt", "Pairing.kt", "PairingReview.kt", "Nearby.kt", "PeerChannels.kt",
@@ -80,17 +80,17 @@ kotlin {
     }
     sourceSets.named("test") {
         resources.srcDir("../../app/src/test/resources")
-        val hub = "ai/antigem/data/remote/core/hubws"
+        val hub = "dev/agentx/data/remote/core/hubws"
         kotlin.srcDir("../../app/src/test/java/$hub")
-        kotlin.srcDir("../../app/src/test/java/ai/antigem/domain/model")
-        kotlin.srcDir("../../app/src/test/java/ai/antigem/domain/chat")
-        kotlin.srcDir("../../app/src/test/java/ai/antigem/data/agent/queue")
-        kotlin.srcDir("../../app/src/test/java/ai/antigem/data/devicelink")
-        kotlin.srcDir("../../app/src/test/java/ai/antigem/theme")
-        kotlin.srcDir("../../app/src/test/java/ai/antigem/ui/components")
-        kotlin.srcDir("../../app/src/test/java/ai/antigem/ui/chat")
-        kotlin.srcDir("../../app/src/test/java/ai/antigem/ui/drawer")
-        kotlin.srcDir("../../app/src/test/java/ai/antigem/ui/navigation")
+        kotlin.srcDir("../../app/src/test/java/dev/agentx/domain/model")
+        kotlin.srcDir("../../app/src/test/java/dev/agentx/domain/chat")
+        kotlin.srcDir("../../app/src/test/java/dev/agentx/data/agent/queue")
+        kotlin.srcDir("../../app/src/test/java/dev/agentx/data/devicelink")
+        kotlin.srcDir("../../app/src/test/java/dev/agentx/theme")
+        kotlin.srcDir("../../app/src/test/java/dev/agentx/ui/components")
+        kotlin.srcDir("../../app/src/test/java/dev/agentx/ui/chat")
+        kotlin.srcDir("../../app/src/test/java/dev/agentx/ui/drawer")
+        kotlin.srcDir("../../app/src/test/java/dev/agentx/ui/navigation")
         kotlin.include(
             "LinkWireTest.kt", "PairingTest.kt", "NearbyTest.kt", "PeerChannelsTest.kt", "LinkedServicesTest.kt", "HostPermissionsTest.kt",
             "MessageQueueManagerTest.kt", "QueueFilesTest.kt",
@@ -170,14 +170,14 @@ tasks.test {
 
 compose.desktop {
     application {
-        mainClass = "ai.antigem.desktop.MainKt"
+        mainClass = "dev.agentx.desktop.MainKt"
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "AntiGem"
             // Development packaging only. Desktop releases will have their own version policy.
             packageVersion = "1.0.0"
             macOS {
-                bundleID = "ai.antigem.desktop"
+                bundleID = "dev.agentx.desktop"
             }
         }
     }

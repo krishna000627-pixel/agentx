@@ -107,7 +107,7 @@ var legacyAppRoots = []string{
 	"/data/data/" + legacyAntiGemPkg + "/",
 }
 
-// RemapLegacyAndroidPath rewrites a legacy ai.antigem app path to the current Android app root
+// RemapLegacyAndroidPath rewrites a legacy dev.agentx app path to the current Android app root
 // derived from home (e.g. /data/user/0/dev.agentx/) when the old directory does not exist and
 // the remapped directory does exist.
 func RemapLegacyAndroidPath(dir, home string) string {
@@ -144,7 +144,7 @@ func RemapLegacyAndroidPath(dir, home string) string {
 	return d
 }
 
-// ResolveExistingDir returns dir (remapping legacy ai.antigem paths when present) if it exists as
+// ResolveExistingDir returns dir (remapping legacy dev.agentx paths when present) if it exists as
 // a directory, otherwise fallback.
 func ResolveExistingDir(dir, fallback string) string {
 	d := RemapLegacyAndroidPath(dir, fallback)

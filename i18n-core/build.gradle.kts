@@ -1,11 +1,11 @@
-import ai.antigem.build.GenerateStringsTask
+import dev.agentx.build.GenerateStringsTask
 
 plugins {
     alias(libs.plugins.android.library)
 }
 
 android {
-    namespace = "ai.antigem.i18ncore"
+    namespace = "dev.agentx.i18ncore"
     compileSdk = 37
     compileSdkMinor = 2
     defaultConfig {

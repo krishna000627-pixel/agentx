@@ -79,7 +79,7 @@ Proposed groups for [DL10](../device_link_guide/DL10.md) and later capability ph
 | Continuity | Offers, shared folders, rules, developer actions | One writer, no implicit agent authority |
 | Network | Manual address, fallback, relay policy, service version | No credential leakage or silent relay |
 
-## [SettingsSection](../../app/src/main/java/ai/antigem/ui/settings/SettingsSection.kt)
+## [SettingsSection](../../app/src/main/java/dev/agentx/ui/settings/SettingsSection.kt)
 
 | ID | Feature owner | Android evidence | Desktop disposition and evidence |
 |---|---|---|---|
@@ -175,12 +175,12 @@ Proposed groups for [DL10](../device_link_guide/DL10.md) and later capability ph
 | `BACKUPS` | [38](38.md) | Pending | Pending |
 | `DATA_PROTECTION` | [38](38.md) | Pending | Pending |
 | `PROJECT_CHECKPOINTS` | [29](29.md) | Pending | Pending |
-| `COMMANDS` | [24](24.md) | Global Turbo and its optional MCP rule affect the selected AGY host, environment and active profile. Require a live settings read, explicit choice and confirmed hub write. Each Android installation remembers the decision locally for that owner. Chat has the same choice on non-cloud AGY sessions. [Source](../../app/src/main/java/ai/antigem/data/agent/agy/AgySecuritySettingsManager.kt), checks pending. | Pending |
+| `COMMANDS` | [24](24.md) | Global Turbo and its optional MCP rule affect the selected AGY host, environment and active profile. Require a live settings read, explicit choice and confirmed hub write. Each Android installation remembers the decision locally for that owner. Chat has the same choice on non-cloud AGY sessions. [Source](../../app/src/main/java/dev/agentx/data/agent/agy/AgySecuritySettingsManager.kt), checks pending. | Pending |
 | `ANTIGRAVITY` | [23](23.md) | Pending | Pending |
 | `AGY_ACCOUNT` | [23](23.md) | Pending | Pending |
 | `AGY_ACCOUNTS` | [23](23.md) | Pending | Pending |
 | `AGY_PRIVACY` | [23](23.md) | Pending | Pending |
-| `AGY_RULES` | [23](23.md) | Inherits the AGY host and active profile from `COMMANDS`. Manual edits and removals take priority over the Turbo offer. Project presets and artifact review never create a global MCP grant. [Source](../../app/src/main/java/ai/antigem/data/agent/agy/AgyTurboMcp.kt), checks pending. | Pending |
+| `AGY_RULES` | [23](23.md) | Inherits the AGY host and active profile from `COMMANDS`. Manual edits and removals take priority over the Turbo offer. Project presets and artifact review never create a global MCP grant. [Source](../../app/src/main/java/dev/agentx/data/agent/agy/AgyTurboMcp.kt), checks pending. | Pending |
 | `AGY_PROJECTS` | [23](23.md) | Pending | Pending |
 | `AGY_APPROVAL` | [23](23.md) | Pending | Pending |
 | `AGY_CLI` | [23](23.md) | Pending | Pending |
@@ -265,7 +265,7 @@ Proposed groups for [DL10](../device_link_guide/DL10.md) and later capability ph
 | `CHANGELOG` | [38](38.md) | Pending | Pending |
 | `ABOUT` | [38](38.md) | Pending | Pending |
 
-## [ClaudeSettingsScreen](../../app/src/main/java/ai/antigem/ui/claude/ClaudeSettingsScreen.kt)
+## [ClaudeSettingsScreen](../../app/src/main/java/dev/agentx/ui/claude/ClaudeSettingsScreen.kt)
 
 | ID | Feature owner | Android evidence | Desktop disposition and evidence |
 |---|---|---|---|
@@ -279,7 +279,7 @@ Proposed groups for [DL10](../device_link_guide/DL10.md) and later capability ph
 | `MEMORY` | [17](17.md) | Pending | Pending |
 | `ADVANCED` | [17](17.md) | Pending | Pending |
 
-## [OpenCodeSettingsScreen](../../app/src/main/java/ai/antigem/ui/opencode/OpenCodeSettingsScreen.kt)
+## [OpenCodeSettingsScreen](../../app/src/main/java/dev/agentx/ui/opencode/OpenCodeSettingsScreen.kt)
 
 | ID | Feature owner | Android evidence | Desktop disposition and evidence |
 |---|---|---|---|
@@ -289,7 +289,7 @@ Proposed groups for [DL10](../device_link_guide/DL10.md) and later capability ph
 | `MCP` | [18](18.md) | Pending | Pending |
 | `SKILLS` | [18](18.md) | Pending | Pending |
 
-## [CodexSettingsScreen](../../app/src/main/java/ai/antigem/ui/codex/CodexSettingsScreen.kt)
+## [CodexSettingsScreen](../../app/src/main/java/dev/agentx/ui/codex/CodexSettingsScreen.kt)
 
 | ID | Feature owner | Android evidence | Desktop disposition and evidence |
 |---|---|---|---|
@@ -301,7 +301,7 @@ Proposed groups for [DL10](../device_link_guide/DL10.md) and later capability ph
 | `PLUGINS` | [10](10.md) | Pending | Pending |
 | `SKILLS` | [10](10.md) | Pending | Pending |
 
-## [DshSettingsScreen](../../app/src/main/java/ai/antigem/ui/dsh/DshSettingsScreen.kt)
+## [DshSettingsScreen](../../app/src/main/java/dev/agentx/ui/dsh/DshSettingsScreen.kt)
 
 | ID | Feature owner | Android evidence | Desktop disposition and evidence |
 |---|---|---|---|

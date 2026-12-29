@@ -43,7 +43,7 @@
 
 ## Phase 4 • Android client
 
-The [shared Kotlin source](../../analytics-core/src/main/kotlin/ai/antigem/analytics) handles consent, request construction, deduplication, backoff and deletion. [Android](../../app/src/main/java/ai/antigem/data/analytics/AndroidAnalytics.kt) owns identity and no-backup storage. Only officially signed Android stable and beta releases can send analytics. Non-alpha debug builds use a local preview. Alpha and other release builds omit the feature. Desktop needs separate foreground, local consent, identity and storage adapters. Do not enable desktop or move reporting to the bridge.
+The [shared Kotlin source](../../analytics-core/src/main/kotlin/dev/agentx/analytics) handles consent, request construction, deduplication, backoff and deletion. [Android](../../app/src/main/java/dev/agentx/data/analytics/AndroidAnalytics.kt) owns identity and no-backup storage. Only officially signed Android stable and beta releases can send analytics. Non-alpha debug builds use a local preview. Alpha and other release builds omit the feature. Desktop needs separate foreground, local consent, identity and storage adapters. Do not enable desktop or move reporting to the bridge.
 
 Consent belongs to the device displaying the app. A linked PC, remote server, chroot, Termux session, profile, workspace or agent does not get its own check-in or inherit consent. Do not reuse any authentication key. Cover clean installs, upgrades, reinstalls, private use, cancellation, retries, reset and deletion. Keep debug and test builds away from production.
 

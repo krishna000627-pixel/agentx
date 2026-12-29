@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "ai.antigem.analytics"
+    namespace = "dev.agentx.analytics"
     compileSdk = 37
     compileSdkMinor = 2
     defaultConfig { minSdk = 24 }
