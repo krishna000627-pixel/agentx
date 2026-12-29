@@ -1244,6 +1244,19 @@ fun ChatScreen(
     val workRows = rememberWorkRows(convKey, feedSnapshot, groupAgentSteps, groupStepsMin,
         expandedStepGroups, isActivelyRunning)
     val feedItems = workRows.items
+    // Keep only the latest live card per inline ```plan title so long chats never accumulate duplicates.
+    val latestPlanKeyByTitle = remember(feedItems) {
+        val map = HashMap<String, String>()
+        for (item in feedItems) {
+            if (item is ChatFeedItem.AssistantBlock) {
+                val b = item.block
+                if (b is MarkdownBlock.Code && b.language.trim().equals("plan", ignoreCase = true)) {
+                    map[dev.agentx.ui.components.inlinePlanTitleKey(b.code)] = item.key
+                }
+            }
+        }
+        map
+    }
     val newestPrompt = remember(feedSnapshot) {
         (feedSnapshot?.rows?.lastOrNull { it is ChatFeedItem.User } as? ChatFeedItem.User)?.message?.id
     }
@@ -3335,6 +3348,12 @@ fun ChatScreen(
                                     }
                                 }
                                 is ChatFeedItem.AssistantBlock -> {
+                                    val planBlock = feedItem.block as? MarkdownBlock.Code
+                                    val supersededPlan = planBlock != null &&
+                                        planBlock.language.trim().equals("plan", ignoreCase = true) &&
+                                        latestPlanKeyByTitle[dev.agentx.ui.components.inlinePlanTitleKey(planBlock.code)]
+                                            ?.let { it != feedItem.key } == true
+                                    if (!supersededPlan) {
                                     val motion = answerMotion?.takeIf { it.id == feedItem.messageId && !it.ready }
                                     val reveal = if (motion != null && feedItem.block.isFeedText &&
                                         feedItem.block !is MarkdownBlock.Details) {
@@ -3377,6 +3396,7 @@ fun ChatScreen(
                                         ) {
                                             blockView()
                                         }
+                                    }
                                     }
                                 }
                                 // with the working animation on, the working row below replaces these dots

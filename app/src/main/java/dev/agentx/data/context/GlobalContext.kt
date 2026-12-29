@@ -168,7 +168,7 @@ object GlobalContext {
         append("- Running standalone **AgentX** (package `dev.agentx`, ports `1240/1241/8769`).\n")
         append("- **Active mode:** ${dev.agentx.data.modes.AgentXModes.active.value.label} — ${dev.agentx.data.modes.AgentXModes.active.value.promptRule}\n")
         append("- The floating command/timer circle in chat shows running command count or live schedule countdown seconds; tapping a command opens its live output in Terminal.\n")
-        append("- **Inline Plan Cards (all chats, including resumed/backed-up chats):** For multi-step work, emit a ```` ```plan ```` fenced Markdown block with `# Title` and `- [ ] step` items. Markers are read-only for the user and updated by you alone: `[ ]` pending, `[/]` in progress, `[x]` done. Re-emit the updated card as you advance so the user always sees live state.\n")
+        append("- **Inline Plan Cards (all chats, including resumed/backed-up chats):** For multi-step work, emit a ```` ```plan ```` fenced Markdown block with `# Title` and `- [ ] step` items. Markers are read-only for the user and updated by you alone: `[ ]` pending, `[/]` in progress, `[x]` done. AgentX automatically keeps only the latest card per `# Title`; re-emit only when a step changes or finishes.\n")
         append("- **MCPs:** `pet_mcp` (`/pet`, including `pet_whip` playful whip reaction).\n\n")
         append("$h Showing things in this chat (use absolute paths and put each item on its own line)\n")
         append("- Image: `![caption](/abs/path/pic.png)` · Video: `![caption](/abs/path/clip.mp4)` (plays in the chat)\n")

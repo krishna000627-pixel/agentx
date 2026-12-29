@@ -45,9 +45,11 @@
   ],
   "is_critical": false,
   "beta": {
-    "version_code": 188,
-    "version_name": "3.0.0-beta.17",
+    "version_code": 189,
+    "version_name": "3.0.0-beta.18",
     "changelog": [
+      "Inline Plan Cards now keep only one live card per plan title in chat: older copies automatically collapse away as updated plans arrive",
+      "Updated agent instructions so inline plan cards are only re-emitted when a step changes or finishes",
       "Removed the standalone Tasks page from navigation, bottom bar, floating pills, page overview, and Settings home while keeping the floating command/timer circle in chat",
       "Upgraded the floating command/timer circle to show live schedule countdown seconds (e.g. 42s) when timers are waiting, command count when commands are running, and exact live status inside the popup",
       "Added 1-tap open in Terminal on running commands: streams the real live command log via tail -n 200 -f (remapped to dev.agentx) or displays buffered stdout/stderr and matching processes if no log file exists yet",

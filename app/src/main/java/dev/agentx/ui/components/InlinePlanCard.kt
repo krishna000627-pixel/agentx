@@ -175,6 +175,20 @@ private data class ParsedInlinePlan(
     val steps: List<ParsedInlineStep>
 )
 
+/** Normalized key used by chat to show only the latest live card for each plan title. */
+internal fun inlinePlanTitleKey(raw: String): String {
+    for (line in raw.lines()) {
+        val t = line.trim()
+        if (t.isEmpty()) continue
+        if (t.startsWith("#")) {
+            val h = t.trimStart('#').trim().lowercase().replace(Regex("""\s+"""), " ")
+            if (h.isNotEmpty()) return h
+        }
+        break
+    }
+    return "__default__"
+}
+
 private fun parseInlinePlan(raw: String): ParsedInlinePlan {
     var title = ""
     val goalLines = mutableListOf<String>()
