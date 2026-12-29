@@ -33,7 +33,7 @@ internal fun chatAlertDelivery(
 
 /** Keep the channel URI stable across APK updates, including debug and release package IDs. */
 private fun chimeUri(context: Context): Uri =
-    Uri.parse("${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/raw/antigem_chat_chime")
+    Uri.parse("${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/raw/agentx_chat_chime")
 
 private val notificationAudio by lazy {
     AudioAttributes.Builder()
@@ -121,7 +121,7 @@ internal object BannerChime {
                             playPending()
                         }
                     }
-                    if (player.load(context, R.raw.antigem_chat_chime, 1) == 0) release()
+                    if (player.load(context, R.raw.agentx_chat_chime, 1) == 0) release()
                 }.onFailure { release() }
             }
         }

@@ -868,7 +868,7 @@ private fun CallLogPanel(log: List<String>, onClose: () -> Unit) {
                 Text(
                     L.common.copy, color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp, fontWeight = FontWeight.Medium,
                     modifier = Modifier.clip(RoundedCornerShape(50)).clickable(role = Role.Button) {
-                        if (dev.agentx.data.clipboard.SafeClipboard.copy(context, "Voice call log", "AntiGem voice call log\n" + log.joinToString("\n")))
+                        if (dev.agentx.data.clipboard.SafeClipboard.copy(context, "Voice call log", "AgentX voice call log\n" + log.joinToString("\n")))
                             dev.agentx.ui.components.AppToastHelper.showToast(L.voice.agyVoiceCallUi.callLogCopied, dev.agentx.ui.components.ChatToastType.SUCCESS)
                     }.padding(horizontal = 8.dp, vertical = 4.dp)
                 )

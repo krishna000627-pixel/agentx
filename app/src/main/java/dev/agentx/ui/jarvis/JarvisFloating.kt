@@ -88,7 +88,7 @@ import kotlin.math.hypot
 import dev.agentx.i18n.L
 
 /**
- * Floating Jarvis (Settings → Jarvis → Screen & look → Float over other apps, off by default): outside AntiGem the
+ * Floating Jarvis (Settings → Jarvis → Screen & look → Float over other apps, off by default): outside AgentX the
  * orb floats over any app. Tap it to talk, long-press it for the Jarvis panel. While Jarvis works the status pill
  * shows at the bottom of the screen; while it listens or speaks, the card with the waves, the transcript and the send
  * buttons. The panel and the quick settings open as a sheet on the lower part of the screen (it takes the keyboard
@@ -96,7 +96,7 @@ import dev.agentx.i18n.L
  *
  * Dragging the orb shows a ✕ at the bottom: dropped there, the orb hides until the user talks to Jarvis in the app
  * again (the card still shows while Jarvis listens or speaks, e.g. from the tile). Talking goes through
- * [JarvisLauncher.launch]. Nothing floats while AntiGem is on screen (its own orb is there) or during an
+ * [JarvisLauncher.launch]. Nothing floats while AgentX is on screen (its own orb is there) or during an
  * Antigravity voice call.
  */
 object JarvisFloating : LifecycleOwner, SavedStateRegistryOwner, OnBackPressedDispatcherOwner {

@@ -1,5 +1,4 @@
 <resources>
-    <string name="discord_invite_url" translatable="false">https://discord.gg/pJvvTDTc6G</string>
     <string name="anti_term_name">AgentX Term</string>
     <string name="interceptor_name">AgentX Interceptor</string>
     <string name="termux_name">AgentX Shell</string>

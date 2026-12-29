@@ -175,6 +175,28 @@ private data class ParsedInlinePlan(
     val steps: List<ParsedInlineStep>
 )
 
+internal data class LivePlanSummary(
+    val feedIndex: Int,
+    val key: String,
+    val title: String,
+    val done: Int,
+    val active: Int,
+    val total: Int
+)
+
+/** Summarize an inline ```plan block for the compact live progress chip in chat. */
+internal fun summarizeInlinePlan(feedIndex: Int, key: String, raw: String): LivePlanSummary {
+    val parsed = parseInlinePlan(raw)
+    return LivePlanSummary(
+        feedIndex = feedIndex,
+        key = key,
+        title = parsed.title.ifBlank { "Plan" },
+        done = parsed.steps.count { it.status == InlineStepStatus.DONE },
+        active = parsed.steps.count { it.status == InlineStepStatus.IN_PROGRESS },
+        total = parsed.steps.size
+    )
+}
+
 /** Normalized key used by chat to show only the latest live card for each plan title. */
 internal fun inlinePlanTitleKey(raw: String): String {
     for (line in raw.lines()) {

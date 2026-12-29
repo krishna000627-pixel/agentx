@@ -12,7 +12,7 @@ import dev.agentx.data.localllm.LocalLlmEngine
 import dev.agentx.data.localllm.LocalLlmModel
 import dev.agentx.data.localllm.LocalLlm
 import dev.agentx.data.localllm.LocalLlmStatus
-import dev.agentx.data.remote.AntiGemGuide
+import dev.agentx.data.remote.AgentXGuide
 import dev.agentx.domain.model.AgentKind
 import dev.agentx.domain.model.AiModel
 import dev.agentx.domain.model.ChatMessage
@@ -533,9 +533,9 @@ class LocalChatBackend(
     private suspend fun generate(c: LocalChat, model: LocalLlmModel, s: LocalLlmStatus, settings: LocalChatSettings): Outcome {
         val (summary, visible) = c.visible()
         val last = visible.lastOrNull()?.takeIf { it.role == "user" }
-        val input = if (last == null) visible else AntiGemGuide.question(last.content)?.let { question ->
+        val input = if (last == null) visible else AgentXGuide.question(last.content)?.let { question ->
             // Only enrich this inference. The user's original text stays editable and compactable.
-            val guide = AntiGemGuide.local(application, question, model.context.coerceIn(600, 2600))
+            val guide = AgentXGuide.local(application, question, model.context.coerceIn(600, 2600))
             visible.dropLast(1) + last.copy(content = "Active AgentX agent: On-device.\n$guide\n\n$question")
         } ?: visible
         val req = LocalLlmEngine.Request(

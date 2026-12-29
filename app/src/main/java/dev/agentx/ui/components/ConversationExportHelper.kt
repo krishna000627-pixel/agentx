@@ -162,7 +162,7 @@ object ConversationExportHelper {
 
                 return Triple(itemUri, mimeType, fileName)
             } else {
-                val downloadsDir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "AntiGem/Exports")
+                val downloadsDir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "AgentX/Exports")
                 if (!downloadsDir.exists()) downloadsDir.mkdirs()
                 val targetFile = File(downloadsDir, fileName)
                 targetFile.writeBytes(bytes)
@@ -175,7 +175,7 @@ object ConversationExportHelper {
                 return Triple(fileUri, mimeType, fileName)
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Failed saving to AntiGem/Exports: ${e.message}", e)
+            Log.e(TAG, "Failed saving to AgentX/Exports: ${e.message}", e)
             return Triple(null, mimeType, fileName)
         }
     }

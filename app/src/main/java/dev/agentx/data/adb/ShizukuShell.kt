@@ -33,7 +33,7 @@ import kotlin.coroutines.resume
 
 /**
  * Shizuku mode: commands run as the shell user (or root, when Shizuku was started with root) through Shizuku, with no
- * adb pairing. AntiGem asks Shizuku for permission once; then Shizuku starts [DeviceShellService] (from this APK) in a
+ * adb pairing. AgentX asks Shizuku for permission once; then Shizuku starts [DeviceShellService] (from this APK) in a
  * process of its own, which runs the commands.
  *
  * Shizuku itself has to be running: without root it stops at every reboot and is started again in the Shizuku app.

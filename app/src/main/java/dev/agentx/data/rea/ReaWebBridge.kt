@@ -43,7 +43,7 @@ import kotlin.concurrent.thread
 import dev.agentx.i18n.L
 
 /**
- * The loopback DevTools server of AntiGem's browser (127.0.0.1:[DEFAULT_PORT]), with two users that switch it on, and a
+ * The loopback DevTools server of AgentX's browser (127.0.0.1:[DEFAULT_PORT]), with two users that switch it on, and a
  * token for each (any app on the phone can reach a loopback port, so nothing is served without one):
  * - REA ([REA], Settings → REA → Websites): REA's website tools (list_browser_targets, inspect_web_page,
  *   capture_web_screenshot…) analyze the browser's tabs. REA's client only takes a literal loopback URL without a

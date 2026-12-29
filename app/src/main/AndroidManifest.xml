@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- sharedUserId: AntiGem's own Termux:API and Termux:X11 apps (same signing key) share its files. Adding or removing it
+<!-- sharedUserId: AgentX's own Termux:API and Termux:X11 apps (same signing key) share its files. Adding or removing it
      later would force users to reinstall, so it stays. Each application ID gets its own shared user. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
@@ -53,7 +53,7 @@
     <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
 
     <application
-        android:name=".AntiGemApplication"
+        android:name=".AgentXApplication"
         android:allowBackup="false"
         android:largeHeap="true"
         android:hasFragileUserData="true"
@@ -65,7 +65,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Gemini">
-        <!-- WorkManager sets itself up on first use from AntiGemApplication.workManagerConfiguration, not from the
+        <!-- WorkManager sets itself up on first use from AgentXApplication.workManagerConfiguration, not from the
              startup provider: Android may create the app without running providers first (it crashed then). Only
              WorkManager's entry is removed; the provider's other startup entries stay. -->
         <provider
@@ -213,7 +213,7 @@
         </activity-alias>
 
         <!-- "Interceptor": the Network Interceptor's page in its own window (own task), also the source of its
-             picture-in-picture window when AntiGem may not draw over other apps -->
+             picture-in-picture window when AgentX may not draw over other apps -->
         <!-- The virtual screen's live preview (docs/vscreen/04-preview-ui.md) -->
         <activity
             android:name="dev.agentx.ui.vscreen.VScreenActivity"
@@ -285,7 +285,7 @@
         <activity
             android:name=".ui.bubble.FloatingChatActivity"
             android:exported="false"
-            android:theme="@style/Theme.AntiGem.FloatingTranslucent"
+            android:theme="@style/Theme.AgentX.FloatingTranslucent"
             android:windowSoftInputMode="stateHidden|adjustResize"
             android:excludeFromRecents="true"
             android:noHistory="true"
@@ -483,7 +483,7 @@
             </intent-filter>
         </activity>
 
-        <!-- "AntiGem script" in the launcher's widgets/shortcuts list (like Termux:Widget's): pick a script of
+        <!-- "AgentX script" in the launcher's widgets/shortcuts list (like Termux:Widget's): pick a script of
              ~/.shortcuts, the launcher gets its signed shortcut back. Exported: launchers start it. -->
         <activity
             android:name="dev.agentx.ui.homescreen.ScriptShortcutActivity"
@@ -576,7 +576,7 @@
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
         <provider
-            android:name="dev.agentx.data.files.AntiGemFileProvider"
+            android:name="dev.agentx.data.files.AgentXFileProvider"
             android:authorities="${applicationId}.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
@@ -585,10 +585,10 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
-        <!-- AntiGem's home (and the Ubuntu chroot's) in Android's file picker and Files app. Only the system picker
+        <!-- AgentX's home (and the Ubuntu chroot's) in Android's file picker and Files app. Only the system picker
              (MANAGE_DOCUMENTS) can browse it; Settings → Files in other apps disables this component. -->
         <provider
-            android:name="dev.agentx.data.files.AntiGemDocumentsProvider"
+            android:name="dev.agentx.data.files.AgentXDocumentsProvider"
             android:authorities="${applicationId}.documents"
             android:exported="true"
             android:grantUriPermissions="true"
@@ -603,16 +603,16 @@
         <activity
             android:name="dev.agentx.ui.miniapps.MiniAppsActivity"
             android:exported="true"
-            android:theme="@style/Theme.AntiGem.MiniApp"
+            android:theme="@style/Theme.AgentX.MiniApp"
             android:configChanges="uiMode|orientation|screenSize|screenLayout|smallestScreenSize" />
-        <!-- "Get apps": the mini apps of AntiGem's GitHub catalog -->
+        <!-- "Get apps": the mini apps of AgentX's GitHub catalog -->
         <activity
             android:name="dev.agentx.ui.miniapps.MiniAppStoreActivity"
             android:exported="false"
-            android:theme="@style/Theme.AntiGem.MiniApp"
+            android:theme="@style/Theme.AgentX.MiniApp"
             android:configChanges="uiMode|orientation|screenSize|screenLayout|smallestScreenSize" />
         <!-- The mini app installer (like Android's for .apk): opening an .agapp from any app (WhatsApp, Telegram, Gmail,
-             Files, a browser's downloads, AntiGem's file explorer) shows the install / update screen over that app -->
+             Files, a browser's downloads, AgentX's file explorer) shows the install / update screen over that app -->
         <activity
             android:name="dev.agentx.ui.miniapps.MiniAppInstallActivity"
             android:exported="true"
@@ -621,7 +621,7 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden">
-            <!-- the package type (AntiGem shares packages with it, servers can send it) -->
+            <!-- the package type (AgentX shares packages with it, servers can send it) -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -672,13 +672,13 @@
             android:name="dev.agentx.ui.miniapps.MiniAppActivity"
             android:exported="false"
             android:documentLaunchMode="intoExisting"
-            android:theme="@style/Theme.AntiGem.MiniApp"
+            android:theme="@style/Theme.AgentX.MiniApp"
             android:windowSoftInputMode="stateHidden|adjustResize"
             android:configChanges="uiMode|orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|density|fontScale" />
         <activity
             android:name="dev.agentx.ui.miniapps.MiniAppPageActivity"
             android:exported="false"
-            android:theme="@style/Theme.AntiGem.MiniApp"
+            android:theme="@style/Theme.AgentX.MiniApp"
             android:windowSoftInputMode="stateHidden|adjustResize"
             android:configChanges="uiMode|orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|density|fontScale" />
         <!-- Mini app home-screen shortcuts and notification taps: bring the app forward as it was (or start it) -->
@@ -717,7 +717,7 @@
         <receiver
             android:name="dev.agentx.data.miniapps.MiniAppNotificationReceiver"
             android:exported="false" />
-        <!-- Teams routines: wakes the routine clock while AntiGem runs in the background (never starts Teams) -->
+        <!-- Teams routines: wakes the routine clock while AgentX runs in the background (never starts Teams) -->
         <receiver
             android:name="dev.agentx.data.teams.timers.RoutineAlarmReceiver"
             android:exported="false" />
@@ -748,7 +748,7 @@
         <activity
             android:name="dev.agentx.ui.settings.ManageSpaceActivity"
             android:exported="true"
-            android:label="AntiGem Space Manager"
+            android:label="AgentX Space Manager"
             android:theme="@style/Theme.Gemini">
             <intent-filter>
                 <action android:name="android.intent.action.MANAGE_SPACE" />
@@ -758,7 +758,7 @@
 
         <!-- Device Admin Receiver for Accidental Uninstall Protection -->
         <receiver
-            android:name="dev.agentx.data.admin.AntiGemDeviceAdminReceiver"
+            android:name="dev.agentx.data.admin.AgentXDeviceAdminReceiver"
             android:permission="android.permission.BIND_DEVICE_ADMIN"
             android:exported="true">
             <meta-data

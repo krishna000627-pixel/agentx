@@ -1,6 +1,6 @@
 package dev.agentx.ui.files
 
-import dev.agentx.data.files.AntiGemDocumentsProvider
+import dev.agentx.data.files.AgentXDocumentsProvider
 import dev.agentx.data.local.LocalEnvironmentManager
 import dev.agentx.data.local.chroot.ChrootManager
 import android.widget.Toast
@@ -55,15 +55,15 @@ import dev.agentx.ui.components.mergedIntoRow
 import dev.agentx.ui.components.toggleRowSemantics
 
 /**
- * Settings → Files in other apps: AntiGem's home and the Ubuntu chroot's home in Android's file picker
- * (see [AntiGemDocumentsProvider]).
+ * Settings → Files in other apps: AgentX's home and the Ubuntu chroot's home in Android's file picker
+ * (see [AgentXDocumentsProvider]).
  */
 @Composable
 fun FilePickerSettingsCard(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    var enabled by remember { mutableStateOf(AntiGemDocumentsProvider.isEnabled(context)) }
-    var chrootShown by remember { mutableStateOf(AntiGemDocumentsProvider.isChrootShown(context)) }
-    var hiddenShown by remember { mutableStateOf(AntiGemDocumentsProvider.isHiddenShown(context)) }
+    var enabled by remember { mutableStateOf(AgentXDocumentsProvider.isEnabled(context)) }
+    var chrootShown by remember { mutableStateOf(AgentXDocumentsProvider.isChrootShown(context)) }
+    var hiddenShown by remember { mutableStateOf(AgentXDocumentsProvider.isHiddenShown(context)) }
     remember { runCatching { ChrootManager.init(context) } }
     val installs by ChrootManager.installs.collectAsState()
     val activePath by ChrootManager.activePath.collectAsState()
@@ -75,13 +75,13 @@ fun FilePickerSettingsCard(modifier: Modifier = Modifier) {
     var homeReady by remember { mutableStateOf(homeDir.isDirectory) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         homeReady = homeDir.isDirectory
-        enabled = AntiGemDocumentsProvider.isEnabled(context)
-        hiddenShown = AntiGemDocumentsProvider.isHiddenShown(context)
-        chrootShown = AntiGemDocumentsProvider.isChrootShown(context)
+        enabled = AgentXDocumentsProvider.isEnabled(context)
+        hiddenShown = AgentXDocumentsProvider.isHiddenShown(context)
+        chrootShown = AgentXDocumentsProvider.isChrootShown(context)
     }
 
     fun open(rootId: String, documentId: String) {
-        if (!AntiGemDocumentsProvider.openInFilesApp(context, rootId, documentId)) {
+        if (!AgentXDocumentsProvider.openInFilesApp(context, rootId, documentId)) {
             Toast.makeText(
                 context,
                 L.files.filePickerSettings.thisPhoneHasNoFilesApp,
@@ -131,14 +131,14 @@ fun FilePickerSettingsCard(modifier: Modifier = Modifier) {
             SearchableSetting(SettingsSection.FILE_PICKER, L.files.filePickerSettings.showAntigemInTheFilePicker, keywords = "documents provider other apps saf") {
                 SwitchLine(L.files.filePickerSettings.showAntigemInTheFilePicker, null, enabled) {
                     enabled = it
-                    AntiGemDocumentsProvider.setEnabled(context, it)
+                    AgentXDocumentsProvider.setEnabled(context, it)
                 }
             }
             SettingsRule()
             SearchableSetting(SettingsSection.FILE_PICKER, L.files.filePickerSettings.showHiddenFolders, hint = L.files.filePickerSettings.sshClaudeBashrcAndOtherDot, keywords = "dotfiles dot files") {
                 SwitchLine(L.files.filePickerSettings.showHiddenFolders, L.files.filePickerSettings.sshClaudeBashrcAndOtherDot, hiddenShown && enabled, enabled = enabled) {
                     hiddenShown = it
-                    AntiGemDocumentsProvider.setHiddenShown(context, it)
+                    AgentXDocumentsProvider.setHiddenShown(context, it)
                 }
             }
         }
@@ -154,7 +154,7 @@ fun FilePickerSettingsCard(modifier: Modifier = Modifier) {
                 }
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(
-                    onClick = { open(AntiGemDocumentsProvider.ROOT_HOME, "${AntiGemDocumentsProvider.ROOT_HOME}:") },
+                    onClick = { open(AgentXDocumentsProvider.ROOT_HOME, "${AgentXDocumentsProvider.ROOT_HOME}:") },
                     enabled = enabled && homeReady,
                     modifier = Modifier.padding(horizontal = 16.dp).searchableSetting(SettingsSection.FILE_PICKER, L.files.filePickerSettings.openInFiles)
                 ) {
@@ -166,7 +166,7 @@ fun FilePickerSettingsCard(modifier: Modifier = Modifier) {
         }
 
         if (chroot != null) {
-            val home = AntiGemDocumentsProvider.chrootHome(chroot.user.ifBlank { "ubuntu" })
+            val home = AgentXDocumentsProvider.chrootHome(chroot.user.ifBlank { "ubuntu" })
             Section(Icons.Outlined.Terminal, L.common.ubuntuChroot) {
                 Hint(L.settings.systemPages.ubuntuFiles)
                 Spacer(Modifier.height(6.dp))
@@ -175,12 +175,12 @@ fun FilePickerSettingsCard(modifier: Modifier = Modifier) {
                 SearchableSetting(SettingsSection.FILE_PICKER, L.files.filePickerSettings.showUbuntusHome, hint = L.files.filePickerSettings.asAntigemUbuntuInThePicker, keywords = "chroot folder") {
                     SwitchLine(L.files.filePickerSettings.showUbuntusHome, L.files.filePickerSettings.asAntigemUbuntuInThePicker, chrootShown && enabled, enabled = enabled) {
                         chrootShown = it
-                        AntiGemDocumentsProvider.setChrootShown(context, it)
+                        AgentXDocumentsProvider.setChrootShown(context, it)
                     }
                 }
                 Spacer(Modifier.height(4.dp))
                 OutlinedButton(
-                    onClick = { open(AntiGemDocumentsProvider.ROOT_CHROOT, "${AntiGemDocumentsProvider.ROOT_CHROOT}:$home") },
+                    onClick = { open(AgentXDocumentsProvider.ROOT_CHROOT, "${AgentXDocumentsProvider.ROOT_CHROOT}:$home") },
                     enabled = enabled && chrootShown,
                     modifier = Modifier.padding(horizontal = 16.dp).searchableSetting(SettingsSection.FILE_PICKER, L.settings.systemPages.openUbuntu)
                 ) {

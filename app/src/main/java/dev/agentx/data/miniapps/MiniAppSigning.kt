@@ -43,7 +43,7 @@ object MiniAppSigning {
     const val DIGEST = "META-INF/AGAPP.json"
     const val CERT = "META-INF/AGAPP.CERT.json"
     const val SIG = "META-INF/AGAPP.SIG"
-    /** The type .agapp files are shared and opened with (AntiGem's file provider reports it for *.agapp). */
+    /** The type .agapp files are shared and opened with (AgentX's file provider reports it for *.agapp). */
     const val MIME = "application/vnd.antigem.agapp"
 
     /** A zip with a signed file list: what to treat as a package before verifying it. */
@@ -273,9 +273,9 @@ object MiniAppSigning {
 }
 
 /**
- * Backups of the developer key. The key itself lives in AntiGem's private storage, which is wiped when AntiGem is
+ * Backups of the developer key. The key itself lives in AgentX's private storage, which is wiped when AgentX is
  * uninstalled or its data is cleared: without a backup every app signed with it could never be updated again. A backup
- * is the password-protected .agkey, saved to the phone's public Download/AgentX folder (it outlives AntiGem) and offered
+ * is the password-protected .agkey, saved to the phone's public Download/AgentX folder (it outlives AgentX) and offered
  * to the share sheet (Drive, email…). The password is typed only on the phone.
  */
 object MiniAppKeyBackup {
@@ -323,7 +323,7 @@ object MiniAppKeyBackup {
             val real = r.query(uri, arrayOf(android.provider.MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null } ?: name
             "Download/AgentX/$real"
         } else {
-            val dir = File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "AntiGem").also { it.mkdirs() }
+            val dir = File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "AgentX").also { it.mkdirs() }
             var f = File(dir, name); var n = 1
             while (f.exists()) f = File(dir, name.removeSuffix(".agkey") + " (${n++}).agkey")
             f.writeBytes(bytes)

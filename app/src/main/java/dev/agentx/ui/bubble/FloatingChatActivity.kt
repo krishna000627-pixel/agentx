@@ -30,7 +30,7 @@ import dev.agentx.AppViewMode
 import dev.agentx.MainActivity
 import dev.agentx.data.daemon.IdeDaemonManager
 import dev.agentx.data.homescreen.HomeLinks
-import dev.agentx.data.service.AntiGemService
+import dev.agentx.data.service.AgentXService
 import dev.agentx.data.service.BackgroundRecovery
 import dev.agentx.theme.GeminiTheme
 import dev.agentx.theme.isSystemInDarkThemeRobust
@@ -66,7 +66,7 @@ class FloatingChatActivity : SafeComponentActivity() {
     override fun onStart() {
         super.onStart()
         dev.agentx.data.local.LocalServerManager.onChatVisible(applicationContext)
-        AntiGemService.startForChatScreen(this)
+        AgentXService.startForChatScreen(this)
     }
 
     @Suppress("DEPRECATION")

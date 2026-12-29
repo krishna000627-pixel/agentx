@@ -184,7 +184,7 @@ internal fun BackupsSubScreen(openSetup: () -> Unit, onStopServer: () -> Unit) {
         listOf(
             "AgentX" to StoragePaths.defaultBackupDir,
             "Documents" to StoragePaths.documentsBackupDir,
-            "Legacy AntiGem" to StoragePaths.legacyBackupDir
+            "Legacy AgentX" to StoragePaths.legacyBackupDir
         )
     }
 

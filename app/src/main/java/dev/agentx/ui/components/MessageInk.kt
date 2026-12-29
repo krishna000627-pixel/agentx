@@ -1,5 +1,5 @@
 // Adapted from Mangi-11/Eta 0fbbd4b, MarkdownStyle.kt and MarkdownContent.kt,
-// GPL-3.0, 2026-12-15. AntiGem keeps one lazy item per parsed block.
+// GPL-3.0, 2026-12-15. AgentX keeps one lazy item per parsed block.
 package dev.agentx.ui.components
 
 import dev.agentx.theme.ChatType

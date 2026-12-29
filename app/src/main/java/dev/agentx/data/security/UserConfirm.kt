@@ -22,7 +22,7 @@ import java.util.concurrent.atomic.AtomicLong
 /**
  * Asks the user on screen before an agent, Jarvis or a mini app does something only the user should decide (looser
  * approval modes, the AI reply language…). [ask] waits for a tap on [dev.agentx.ui.components.UserConfirmHost] (shown
- * over the app and over mini apps); nothing answered in time counts as "no". When no AntiGem screen is in front, a
+ * over the app and over mini apps); nothing answered in time counts as "no". When no AgentX screen is in front, a
  * notification opens the app, where the question waits.
  */
 object UserConfirm {
@@ -86,7 +86,7 @@ object UserConfirm {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val n = NotificationCompat.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_notif_antigem)
+            .setSmallIcon(R.drawable.ic_notif_agentx)
             .setContentTitle(L.security.userConfirm.antigemNeedsYourOk)
             .setContentText(L.security.userConfirm.openAntigemToAnswerTitle(title))
             .setPriority(NotificationCompat.PRIORITY_HIGH)

@@ -8,7 +8,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
 
-class AntiGemGuideTest {
+class AgentXGuideTest {
     private val docs = linkedMapOf(
         "references/app.md" to "## Chat\nChoose a model in the composer.",
         "references/settings.md" to """
@@ -22,15 +22,15 @@ class AntiGemGuideTest {
 
     @Test fun onlyALeadingCommandLoadsTheGuideAndPreservesTheDraft() {
         val typed = "  /AntiGem How do I use /compact?\nKeep \"this\" & <that>."
-        assertEquals("How do I use /compact?\nKeep \"this\" & <that>.", AntiGemGuide.question(typed))
+        assertEquals("How do I use /compact?\nKeep \"this\" & <that>.", AgentXGuide.question(typed))
         val outgoing = PromptExpansion.withGuide(typed, "Read ~/guide/SKILL.md")
         assertTrue(outgoing.contains("Read ~/guide/SKILL.md"))
         assertTrue(outgoing.contains("How do I use /compact?"))
         assertEquals(typed, PromptExpansion.collapse(outgoing))
         assertEquals(listOf(2..9), PromptExpansion.commandRanges(typed))
-        assertEquals("", AntiGemGuide.question("/antigem"))
+        assertEquals("", AgentXGuide.question("/antigem"))
         for (other in listOf("What is /antigem", "/antigem-test", "/antigem/project", "x/antigem", "/antigem:other")) {
-            assertNull(AntiGemGuide.question(other))
+            assertNull(AgentXGuide.question(other))
         }
     }
 
@@ -38,7 +38,7 @@ class AntiGemGuideTest {
         val old = CustomSlashCommand("antigem", expansion = "old command")
         CustomSlashCommands.commands.add(old)
         try {
-            assertNull(AntiGemGuide.question("/antigem hello"))
+            assertNull(AgentXGuide.question("/antigem hello"))
             assertTrue(PromptExpansion.expand("/antigem hello").contains(old.expansion))
         } finally {
             CustomSlashCommands.commands.remove(old)
@@ -46,7 +46,7 @@ class AntiGemGuideTest {
     }
 
     @Test fun offlineAnswerIncludesTheCorrectAgentPathWithinBudget() {
-        val excerpt = AntiGemGuide.excerpts(docs, "Where is the Codex sandbox?", 275)
+        val excerpt = AgentXGuide.excerpts(docs, "Where is the Codex sandbox?", 275)
         assertTrue(excerpt.contains("Settings → Agents → Codex → Permissions"))
         assertTrue(excerpt.contains("Permission mode"))
         assertFalse(excerpt.contains("Claude Code"))
@@ -54,18 +54,18 @@ class AntiGemGuideTest {
     }
 
     @Test fun documentsAndVerifiedPathsLastOnlyForThisProcessAndHost() = runBlocking {
-        val cache = AntiGemGuide.ProcessCache()
+        val cache = AgentXGuide.ProcessCache()
         assertSame(docs, cache.files { docs })
         assertSame(docs, cache.files { error("assets already loaded") })
         assertEquals("phone", cache.path("phone") { "phone" })
         assertEquals("pc", cache.path("pc") { "pc" })
         assertEquals("phone", cache.path("phone") { error("already published") })
-        val restarted = AntiGemGuide.ProcessCache()
+        val restarted = AgentXGuide.ProcessCache()
         assertEquals("updated", restarted.path("phone") { "updated" })
     }
 
     @Test fun overlappingRequestsShareTheFirstSuccessfulSync() = runBlocking {
-        val cache = AntiGemGuide.ProcessCache()
+        val cache = AgentXGuide.ProcessCache()
         val ready = CompletableDeferred<String>()
         val first = async(start = CoroutineStart.UNDISPATCHED) { cache.path("pc") { ready.await() } }
         val second = async(start = CoroutineStart.UNDISPATCHED) { cache.path("pc") { error("duplicate sync") } }
@@ -75,7 +75,7 @@ class AntiGemGuideTest {
     }
 
     @Test fun failedAndCancelledSyncsCanBeRetried() = runBlocking {
-        val cache = AntiGemGuide.ProcessCache()
+        val cache = AgentXGuide.ProcessCache()
         assertNull(cache.path("pc") { null })
         val pending = async(start = CoroutineStart.UNDISPATCHED) {
             cache.path("pc") { kotlinx.coroutines.awaitCancellation() }
@@ -87,7 +87,7 @@ class AntiGemGuideTest {
     @Test fun publishReusesFilesRepairsMissingReferencesAndIsolatesVersions() = runBlocking {
         val disk = mutableMapOf<String, String>()
         var writes = 0
-        suspend fun sync() = AntiGemGuide.publish(docs, { path, _ -> disk[path] }) { path, text ->
+        suspend fun sync() = AgentXGuide.publish(docs, { path, _ -> disk[path] }) { path, text ->
             writes++
             disk[path] = text
             true
@@ -105,8 +105,8 @@ class AntiGemGuideTest {
     }
 
     @Test fun neverAdvertiseAnUnreadableOrConflictingPath() = runBlocking {
-        assertNull(AntiGemGuide.publish(docs, { _, _ -> null }) { _, _ -> true })
-        assertNull(AntiGemGuide.publish(docs, { _, _ -> null }) { _, _ -> false })
-        assertNull(AntiGemGuide.publish(docs, { _, _ -> "other data" }) { _, _ -> error("must not overwrite") })
+        assertNull(AgentXGuide.publish(docs, { _, _ -> null }) { _, _ -> true })
+        assertNull(AgentXGuide.publish(docs, { _, _ -> null }) { _, _ -> false })
+        assertNull(AgentXGuide.publish(docs, { _, _ -> "other data" }) { _, _ -> error("must not overwrite") })
     }
 }

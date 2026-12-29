@@ -17,7 +17,7 @@ import dev.agentx.data.daemon.IdeDaemonManager
 import dev.agentx.data.preferences.AuthPreferences
 import dev.agentx.data.power.WorkPower
 import dev.agentx.data.remote.AgyHubClient
-import dev.agentx.data.remote.AntiGemGuide
+import dev.agentx.data.remote.AgentXGuide
 import dev.agentx.data.remote.PromptExpansion
 import dev.agentx.domain.model.AgentKind
 import dev.agentx.domain.model.AiModel
@@ -864,7 +864,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             }
             QueueDecision.SEND -> Unit
         }
-        val question = AntiGemGuide.question(content)
+        val question = AgentXGuide.question(content)
         if (_contextSend.value != null || (memoryWait != null && (question != null || PromptVariables.config.value.enabled) && delivery == null)) {
             if (delivery == null) {
                 dev.agentx.ui.components.AppToastHelper.showToast(L.chat.screen.preparingContext, dev.agentx.ui.components.ChatToastType.INFO)
@@ -895,7 +895,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         if (question != null && destination != null) {
             val cloud = currentConversation.value?.isCloud == true
             prepareContextSend(destination, content, attachments, delivery, prepare = {
-                AntiGemGuide.prepare(getApplication(), question, cloud)
+                AgentXGuide.prepare(getApplication(), question, cloud)
             }) { guide ->
                 val typed = PromptExpansion.withGuide(content, "Active AgentX agent: ${destination.agent.label()}.\n$guide")
                 withSendAttachments(attachments, delivery) {
@@ -2780,7 +2780,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     val sharedBytes = _sharedBytes.asStateFlow()
 
     /**
-     * A chat file another app opened or shared with AntiGem. It is imported only after the user agrees (a planted chat
+     * A chat file another app opened or shared with AgentX. It is imported only after the user agrees (a planted chat
      * is a prompt injection waiting for "continue"), and replaces a chat with the same id only after a second yes.
      */
     fun loadSharedConversationFromUri(context: Context, uri: Uri, name: String? = null) {

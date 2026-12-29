@@ -29,7 +29,8 @@ internal fun AgentDestination(
     CompositionLocalProvider(LocalAgentEditor provides owner) {
         when (section) {
             AGENT_SELECTION -> AgentsSettingsPage(vm.enabledAgents.homeValue(), vm.isApplyingAgents.homeValue(), vm::applyAgents)
-            GLOBAL_CONTEXT -> GlobalContextScreen()
+            GLOBAL_CONTEXT -> GlobalContextScreen(onOpenMode = { nav.open(AGENTX_MODE) })
+            AGENTX_MODE -> AgentXModeScreen()
             ENVIRONMENT -> EnvironmentPage(nav::open)
             AGENT_MEMORY -> AgentMemoryScreen(nav::open)
             MEMORY_LIST -> ManageMemories()

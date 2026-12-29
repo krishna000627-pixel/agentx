@@ -79,7 +79,7 @@ object CrashHandler {
             // the Ubuntu chroot is the runtime right now (a chroot APK can run the normal Termux one too)
             val chrootOn = runCatching { ChrootManager.isActive(context).toString() }.getOrDefault("unknown")
             appendLine("isChrootEnabled: $chrootOn")
-            // app_webview, or a spare one while an old AntiGem process stuck closing holds it (WebViewDataDir)
+            // app_webview, or a spare one while an old AgentX process stuck closing holds it (WebViewDataDir)
             appendLine("WebView folder: ${dev.agentx.ui.browser.WebViewDataDir.folder}")
             appendLine("Package: ${context.packageName}")
             appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")

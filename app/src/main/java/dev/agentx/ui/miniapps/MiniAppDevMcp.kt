@@ -29,7 +29,7 @@ import kotlin.coroutines.resume
 
 /**
  * The Mini App Developer MCP (`/mini_app_developer`, like the plugin developer MCP): an agent builds, runs, debugs,
- * signs and installs mini apps on this phone. The guide is served from this AntiGem version itself (miniapp_guide).
+ * signs and installs mini apps on this phone. The guide is served from this AgentX version itself (miniapp_guide).
  *
  * Boundaries:
  *  - files, eval, screenshot, console, data and permission tools only touch development apps (~/mini-apps). An
@@ -40,7 +40,7 @@ import kotlin.coroutines.resume
  */
 object MiniAppDevMcp {
     const val INSTRUCTIONS =
-        "Build, run, debug, sign and install AntiGem mini apps (HTML/CSS/JS apps with a native AntiGem.* SDK) on this phone. " +
+        "Build, run, debug, sign and install AgentX mini apps (HTML/CSS/JS apps with a native AgentX.* SDK) on this phone. " +
             "Start with miniapp_guide: it serves the guide bundled with this AgentX version (topic README, then getting-started, manifest " +
             "and the API pages you need). Follow it instead of assuming browser, PWA or Cordova behaviour. " +
             "Loop: miniapp_create → miniapp_write_files → miniapp_validate → miniapp_open → miniapp_console / miniapp_eval / miniapp_screenshot → fix " +
@@ -69,7 +69,7 @@ object MiniAppDevMcp {
 
     fun tools(): JSONArray = JSONArray().apply {
         put(tool("miniapp_guide",
-            "START HERE. The mini app guide bundled with this AntiGem version: architecture, manifest, permissions, every AntiGem.* API, " +
+            "START HERE. The mini app guide bundled with this AgentX version: architecture, manifest, permissions, every AgentX.* API, " +
                 "UI kit, signing, shared data, this MCP. No topic: the README with the table of contents. Use query to search all pages.",
             emptyList(), true,
             "topic" to prop("string", "Page name, e.g. README, getting-started, manifest, permissions, api-reference, storage, files, network, ui, notifications, background, intents, threads, shared-data, signing-and-distribution, developer-mcp, troubleshooting."),
@@ -81,7 +81,7 @@ object MiniAppDevMcp {
                 "shared_id group, open pages, broken manifests and id conflicts. Also says whether developer mode is on and if the developer key is backed up.",
             emptyList(), true))
         put(tool("miniapp_create",
-            "Create a development app from a small working template (manifest.json, index.html, app.js, style.css using the UI kit and AntiGem.storage) " +
+            "Create a development app from a small working template (manifest.json, index.html, app.js, style.css using the UI kit and AgentX.storage) " +
                 "in ~/mini-apps/<folder>. Then edit it with miniapp_write_files.",
             listOf("id", "name"), false,
             "id" to prop("string", "Unique reverse-domain id, e.g. com.alex.budget. Letters, digits, '.', '_' or '-'. Data is stored under it: don't change it later."),
@@ -125,7 +125,7 @@ object MiniAppDevMcp {
             "since" to prop("integer", "Only entries after this time (ms), e.g. the \"now\" of a previous call."),
             "clear" to prop("boolean", "Clear the buffer after reading.")))
         put(tool("miniapp_eval",
-            "Run JavaScript in the development app's page on screen and return the result: read the DOM, click buttons, call AntiGem.* APIs, check state. " +
+            "Run JavaScript in the development app's page on screen and return the result: read the DOM, click buttons, call AgentX.* APIs, check state. " +
                 "The code is the body of an async function (use return / await); a bare expression returns its value. " +
                 "Console lines printed meanwhile are returned too. Opens the app first if needed.",
             listOf("app_id", "code"), false, appIdProp,
@@ -150,7 +150,7 @@ object MiniAppDevMcp {
             listOf("developer"), false,
             "developer" to prop("string", "Developer or team name shown to people who install the apps.")))
         put(tool("miniapp_key_backup",
-            "Open the key backup on the phone: the user types a password there and the key is saved to Download/AgentX (kept even if AntiGem is uninstalled) " +
+            "Open the key backup on the phone: the user types a password there and the key is saved to Download/AgentX (kept even if AgentX is uninstalled) " +
                 "and can be shared to Drive or email. You never see the key or the password.",
             emptyList(), false))
         put(tool("miniapp_sign",
@@ -347,23 +347,23 @@ object MiniAppDevMcp {
             </html>
         """.trimIndent() + "\n")
         File(dir, "app.js").writeText("""
-            // AntiGem.storage is native and synchronous: it survives restarts and app updates.
+            // AgentX.storage is native and synchronous: it survives restarts and app updates.
             const countEl = document.getElementById('count');
-            let count = AntiGem.storage.get('count', 0);
+            let count = AgentX.storage.get('count', 0);
             const show = () => { countEl.textContent = count; };
 
             document.getElementById('add').addEventListener('click', () => {
               count++;
-              AntiGem.storage.set('count', count);
+              AgentX.storage.set('count', count);
               show();
             });
 
             document.getElementById('reset').addEventListener('click', async () => {
-              if (await AntiGem.ui.confirm('Reset the counter?')) {
+              if (await AgentX.ui.confirm('Reset the counter?')) {
                 count = 0;
-                AntiGem.storage.set('count', 0);
+                AgentX.storage.set('count', 0);
                 show();
-                AntiGem.ui.toast('Reset');
+                AgentX.ui.toast('Reset');
               }
             });
 
@@ -529,7 +529,7 @@ object MiniAppDevMcp {
         if (args.optBoolean("clear")) MiniAppConsole.clear(a.id)
         val out = JSONObject().put("app", a.id).put("now", now).put("entries", lines)
         if (entries.isEmpty() && since == 0L) {
-            // nothing in memory (AntiGem restarted): the log file keeps the last runs
+            // nothing in memory (AgentX restarted): the log file keeps the last runs
             val f = File(MiniApps.dataDir(context, a.id), "console.log")
             if (f.isFile) out.put("from_log_file", JSONArray(f.readLines().takeLast(limit)))
         }

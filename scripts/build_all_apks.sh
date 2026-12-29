@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # -----------------------------------------------------------------------------
-# AntiGem APK Build & Output Packager
+# AgentX APK Build & Output Packager
 # --app-id <10-byte package> and --app-name <label> override this variant's defaults.
 # --x86_64 builds the x86_64 APK instead of the arm64 one (gradle -Pabi=x86_64);
 # --chroot builds the arm64 APK with the Ubuntu chroot's Linux bridge (gradle -Pchroot=true). The normal arm64 release
@@ -49,21 +49,21 @@ while (( $# )); do
 done
 # file names: the arm64 build has none of these suffixes (the in-app updater asks for the name of its own build)
 SUFFIX=""
-ARCHIVE="antiGem"
+ARCHIVE="agentX"
 BRIDGE_ARCH="arm64"
 GRADLE_ARGS+=(-Pabi="${ABI}")
 if [[ "${ABI}" == "x86_64" ]]; then
     SUFFIX="-x86_64"
-    ARCHIVE="antiGem-x86_64"
+    ARCHIVE="agentX-x86_64"
     BRIDGE_ARCH="amd64"
 elif [[ "${CHROOT}" == "true" ]]; then
     SUFFIX="-chroot"
-    ARCHIVE="antiGem-chroot"
+    ARCHIVE="agentX-chroot"
     GRADLE_ARGS+=(-Pchroot=true)
 fi
 
 echo "================================================================="
-echo "🚀 Building AntiGem Packages in [${MODE^^}] mode for ${ABI}${SUFFIX:+ (${SUFFIX#-})}"
+echo "🚀 Building AgentX Packages in [${MODE^^}] mode for ${ABI}${SUFFIX:+ (${SUFFIX#-})}"
 echo "================================================================="
 
 # The highest version_code in version.json determines the APK name for every channel.

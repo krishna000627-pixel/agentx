@@ -122,7 +122,7 @@ import dev.agentx.ui.settings.search.SearchableSetting
 import dev.agentx.ui.settings.search.searchableSetting
 
 /**
- * Settings → Home screen: AntiGem's widgets, shortcuts (pages, new chats, one chat, scripts), the app icon's menu and
+ * Settings → Home screen: AgentX's widgets, shortcuts (pages, new chats, one chat, scripts), the app icon's menu and
  * how the widgets look.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -704,7 +704,7 @@ private fun ChatPickerDialog(title: String, chats: List<HomeChat>?, onDismiss: (
 }
 
 /**
- * Picks a script anywhere in the home (AntiGem's, or the Ubuntu chroot's) and puts a link to it in ~/.shortcuts, or in
+ * Picks a script anywhere in the home (AgentX's, or the Ubuntu chroot's) and puts a link to it in ~/.shortcuts, or in
  * ~/.shortcuts/tasks to run in the background: the script stays where it is, no copy.
  */
 @Composable

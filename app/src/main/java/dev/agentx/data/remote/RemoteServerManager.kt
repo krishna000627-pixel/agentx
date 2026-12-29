@@ -665,7 +665,7 @@ object RemoteServerManager {
     }
 
     /**
-     * Connect to PC: the bridge on the PC belongs to AntiGem in VS Code. Only connect (SSH, tunnels, token) and check
+     * Connect to PC: the bridge on the PC belongs to AgentX in VS Code. Only connect (SSH, tunnels, token) and check
      * that it answers; never install, start or stop anything there.
      */
     private suspend fun attachToPc() {

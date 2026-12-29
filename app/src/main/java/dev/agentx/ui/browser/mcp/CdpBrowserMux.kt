@@ -37,7 +37,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 import kotlin.math.roundToInt
 
-/** WebSocket framing for AntiGem's DevTools endpoint: whole messages in, single frames out. */
+/** WebSocket framing for AgentX's DevTools endpoint: whole messages in, single frames out. */
 internal object Ws {
     const val MUX_LIMIT = 32L shl 20
     class Message(val opcode: Int, val data: ByteArray)
@@ -156,7 +156,7 @@ internal object Ws {
     }
 }
 
-/** A WebSocket from AntiGem to one of the WebView's DevTools sockets (a page, or the browser), with its own reader thread. */
+/** A WebSocket from AgentX to one of the WebView's DevTools sockets (a page, or the browser), with its own reader thread. */
 internal class UpstreamSocket private constructor(private val socket: LocalSocket, val path: String) {
     private val input = BufferedInputStream(socket.inputStream, 64 * 1024)
     private val output = socket.outputStream
@@ -220,7 +220,7 @@ internal class UpstreamSocket private constructor(private val socket: LocalSocke
     }
 }
 
-/** The browser tabs AntiGem's DevTools endpoint shows, and what it does to them. */
+/** The browser tabs AgentX's DevTools endpoint shows, and what it does to them. */
 internal object CdpTabs {
     private val manager get() = BrowserSessionManager.instance
 
@@ -327,7 +327,7 @@ internal object CdpTabs {
 }
 
 /**
- * The browser-wide DevTools socket of AntiGem's endpoint (ws://127.0.0.1:PORT/<token>/devtools/browser): what Playwright's
+ * The browser-wide DevTools socket of AgentX's endpoint (ws://127.0.0.1:PORT/<token>/devtools/browser): what Playwright's
  * connectOverCDP and puppeteer.connect attach to.
  *
  * The WebView has a browser socket of its own, but it shows every WebView of the app (chat, mini apps, Google sign-in)
@@ -649,7 +649,7 @@ internal class CdpBrowserMux(
                     .put("jsVersion", v.optString("V8-Version")))
             }
             "Browser.close" -> {
-                // Leaves AntiGem's browser as it is: only this connection ends
+                // Leaves AgentX's browser as it is: only this connection ends
                 reply(id, JSONObject())
                 shutdown()
             }

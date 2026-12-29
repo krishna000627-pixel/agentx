@@ -1,5 +1,5 @@
 // Adapted from Mangi-11/Eta 0fbbd4b, AgentAppShell.kt and AgentModelPicker.kt,
-// 2026-12-15, GPL-3.0. AntiGem keeps project, status, shortcuts and nested chats.
+// 2026-12-15, GPL-3.0. AgentX keeps project, status, shortcuts and nested chats.
 package dev.agentx.ui.chat
 
 import dev.agentx.data.homescreen.HomeShortcuts

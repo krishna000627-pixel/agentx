@@ -35,7 +35,7 @@ include(":app")
 include(":wire-proto")
 include(":analytics-core")
 include(":i18n-core", ":chat-models", ":chat-engine", ":pet-engine")
-// Keep the upstream Termux source and AntiGem's Gradle/NDK configuration in separate directories.
+// Keep the upstream Termux source and AgentX's Gradle/NDK configuration in separate directories.
 include(":termux-terminal-emulator")
 project(":termux-terminal-emulator").projectDir = file("termux-terminal-emulator-build")
 // am.apk (the `am` command's Java code) from the termux-am submodule (termux/TermuxAm), built for dev.agentx

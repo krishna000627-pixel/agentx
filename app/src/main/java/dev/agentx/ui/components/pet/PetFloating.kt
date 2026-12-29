@@ -103,8 +103,8 @@ internal fun outsidePetSettings(prefs: AuthPreferences) =
     }
 
 /**
- * The pet over other apps (Settings → Pets → Outside AntiGem, off by default): once AntiGem leaves the screen the pet
- * floats on over the home screen and other apps ("Display over other apps"). Back in AntiGem the in-app pet
+ * The pet over other apps (Settings → Pets → Outside AgentX, off by default): once AgentX leaves the screen the pet
+ * floats on over the home screen and other apps ("Display over other apps"). Back in AgentX the in-app pet
  * (FloatingMascot) takes over at the same place ([PetHandover]), so there are never two.
  *
  * Small windows instead of one full-screen layer (that would block the phone, and Android 12+ also blocks taps that
@@ -116,7 +116,7 @@ internal fun outsidePetSettings(prefs: AuthPreferences) =
  *  - the menu: the long-press menu; a tap anywhere else closes it
  *
  * "While an agent works": out while any chat of any agent works, gone a few seconds after the last one finished
- * (after its celebration). Hide on its menu: hidden until AntiGem is opened again.
+ * (after its celebration). Hide on its menu: hidden until AgentX is opened again.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 object PetFloating : LifecycleOwner, SavedStateRegistryOwner {
@@ -146,7 +146,7 @@ object PetFloating : LifecycleOwner, SavedStateRegistryOwner {
 
     /** The app's chat state (null once that screen is gone for good): tells whether an agent works. */
     private val chat = MutableStateFlow<ChatViewModel?>(null)
-    /** Hidden from its menu: out of sight until AntiGem is opened again. */
+    /** Hidden from its menu: out of sight until AgentX is opened again. */
     private val hiddenOutside = MutableStateFlow(false)
 
     /** Any chat of any agent works: the sidebar's running dot (as ChatCompletionMonitor reads it), or the chat on screen. */
@@ -292,7 +292,7 @@ object PetFloating : LifecycleOwner, SavedStateRegistryOwner {
         } catch (e: RuntimeException) {
             Log.w(TAG, "Could not observe overlay permission", e)
         }
-        // hidden from its menu: back once AntiGem is opened
+        // hidden from its menu: back once AgentX is opened
         scope.launch { VoiceCallLauncher.appVisible.collect { if (it) hiddenOutside.value = false } }
         // turned or resized: start again at the same share of the screen
         a.registerComponentCallbacks(object : ComponentCallbacks {
@@ -575,7 +575,7 @@ object PetFloating : LifecycleOwner, SavedStateRegistryOwner {
         scope.launch { runCatching { dev.agentx.data.jarvis.JarvisDriver.stop(c.id) }.onFailure { Log.w(TAG, "stop: ${it.message}") } }
     }
 
-    /** Opens AntiGem on Settings → Pets (the pet's menu). */
+    /** Opens AgentX on Settings → Pets (the pet's menu). */
     private fun openSettings() {
         val a = app ?: return
         chat.value?.let {

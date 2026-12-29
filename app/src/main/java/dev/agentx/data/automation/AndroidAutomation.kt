@@ -248,7 +248,7 @@ object AndroidAutomation {
         put(tool("android_force_stop_app", "Force-stop an app. Needs shell access (ADB, Shizuku or root).", listOf("package"),
             "package" to prop("string", "Package name")
         ))
-        put(tool("android_adb_shell", "Run a shell command on this phone (pm, am, settings, dumpsys, input, cmd, svc, wm…) through the access the user picked in AntiGem: ADB or Shizuku run it as the shell user, Root as root. android_get_status says which one.",
+        put(tool("android_adb_shell", "Run a shell command on this phone (pm, am, settings, dumpsys, input, cmd, svc, wm…) through the access the user picked in AgentX: ADB or Shizuku run it as the shell user, Root as root. android_get_status says which one.",
             listOf("command"),
             "command" to prop("string", "Shell command"),
             "timeout_seconds" to prop("integer", "Default 30, max 300")
@@ -273,7 +273,7 @@ object AndroidAutomation {
     suspend fun call(context: Context, name: String, args: JSONObject): JSONObject {
         notReadyMessage(context)?.let { return error(it) }
         val svc = AutomationAccessibilityService.instance ?: return error(notReadyMessage(context) ?: "Accessibility service not running")
-        // AntiGem's Private Space on screen (on its own or beside another app): tools may not read, picture or work the screen
+        // AgentX's Private Space on screen (on its own or beside another app): tools may not read, picture or work the screen
         if (name !in allowedWhilePrivateSpace && dev.agentx.data.privatespace.PrivateSpace.pageOpen) {
             return error("AgentX's Private Space is open on screen (maybe beside another app). While it is visible, phone-control tools can't read, capture or control the screen or run shell commands. Ask the user to leave the Private Space page first.")
         }

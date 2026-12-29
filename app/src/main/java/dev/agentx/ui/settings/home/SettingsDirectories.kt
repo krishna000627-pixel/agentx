@@ -81,7 +81,8 @@ internal fun SettingsDirectory(
             ),
             null to agentLinks(),
             L.settings.home.shared to listOf(
-                link(GLOBAL_CONTEXT, Icons.Outlined.Subject), link(ENVIRONMENT, Icons.Outlined.DataObject),
+                link(GLOBAL_CONTEXT, Icons.Outlined.Subject), link(AGENTX_MODE, Icons.Outlined.Tune),
+                link(ENVIRONMENT, Icons.Outlined.DataObject),
                 link(AGENT_MEMORY, Icons.Outlined.History),
                 link(EGM, Icons.Outlined.Groups), link(MESSAGE_QUEUE, SettingsHomeIcons.Clock),
                 link(NOTIFICATIONS, SettingsHomeIcons.Alerts)

@@ -208,7 +208,7 @@ fun OnboardingHost(
 
                             SetupStep.PERMISSIONS -> PermissionsStep {
                                 // as when the old permissions screen closed: the background service may run now
-                                dev.agentx.data.service.AntiGemService.start(context, fromForeground = true)
+                                dev.agentx.data.service.AgentXService.start(context, fromForeground = true)
                                 dev.agentx.data.local.LocalServerManager.autoStartOnAppLaunch(context)
                                 go(SetupStep.LINUX)
                             }

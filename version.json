@@ -45,9 +45,14 @@
   ],
   "is_critical": false,
   "beta": {
-    "version_code": 189,
-    "version_name": "3.0.0-beta.18",
+    "version_code": 190,
+    "version_name": "3.0.0-beta.19",
     "changelog": [
+      "Complete AgentX rename: renamed core classes (AgentXApplication, AgentXService, AgentXFileProvider, AgentXDocumentsProvider, AgentXDeviceAdminReceiver, AgentXGuide, AgentXLiveDiagnostics), notification/chime resources, app themes, APK archive names, Manifest labels, RenderBundle header, and rewrote README.md as standalone AgentX",
+      "Removed remaining AntiGem Discord links from About and Crash screens (Crash screen now links to AgentX GitHub Issues) and added the AgentX repo URL (krishna000627-pixel/agentx) to built-in Global Context",
+      "Added a simple AgentX mode picker subpage under Settings → Agents → AgentX mode (also linked from Global Context) to switch between Builder, Deep Plan, Unkillable, Beginner, and Focus",
+      "Upgraded the floating command/timer circle: shows both command count and live schedule countdown seconds together when both are active, reuses existing Terminal tabs for the same running command, and prints clear completion markers",
+      "Added a compact pinned Inline Plan progress chip (e.g. 3/5 done · 1 active) at the top of chat while a plan is unfinished — tap to jump to the live card, auto-hides when complete",
       "Inline Plan Cards now keep only one live card per plan title in chat: older copies automatically collapse away as updated plans arrive",
       "Updated agent instructions so inline plan cards are only re-emitted when a step changes or finishes",
       "Removed the standalone Tasks page from navigation, bottom bar, floating pills, page overview, and Settings home while keeping the floating command/timer circle in chat",

@@ -37,7 +37,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * The capture VPN: only the chosen apps go through it (addAllowedApplication), so the rest of the phone and AntiGem
+ * The capture VPN: only the chosen apps go through it (addAllowedApplication), so the rest of the phone and AgentX
  * itself (agents, the engine's own connections) stay outside. The tunnel goes to the engine ([NetcapManager.sendTun]).
  * In root mode ([NetcapRootCapture], "Root (no VPN)") it runs as a plain foreground service without a tunnel: it keeps
  * the app alive and shows the notification, while iptables sends the apps to the engine.
@@ -288,7 +288,7 @@ class NetcapVpnService : VpnService() {
             // a tap opens the Network page (in the main app, or the Interceptor window when that was used last)
             val open = PendingIntent.getActivity(context, 0, dev.agentx.ui.netcap.NetFloating.openIntent(context), pendingFlags())
             return NotificationCompat.Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_notif_antigem)
+                .setSmallIcon(R.drawable.ic_notif_agentx)
                 .setContentTitle(if (paused) L.netcap.ui.notifPaused else if (root) L.netcap.service.capturingRoot else L.netcap.service.capturing)
                 .setContentText(L.netcap.service.status(list.joinToString(", ").ifEmpty { "…" }, flows))
                 .setOngoing(true)

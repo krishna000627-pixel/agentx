@@ -49,7 +49,7 @@ import androidx.compose.ui.semantics.contentDescription
  * entries, each sent in the first message of a chat or with every message, and to Jarvis only when allowed.
  */
 @Composable
-fun GlobalContextScreen() {
+fun GlobalContextScreen(onOpenMode: (() -> Unit)? = null) {
     val builtInOn by GlobalContext.builtInEnabled.collectAsState()
     val entries by GlobalContext.entries.collectAsState()
     var showBuiltIn by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
@@ -58,6 +58,19 @@ fun GlobalContextScreen() {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
 
     Column(Modifier.fillMaxSize().settingsScroll(rememberScrollState()).padding(16.dp)) {
+        if (onOpenMode != null) {
+            SettingsRowGroup(
+                listOf(
+                    SettingsRowItem(
+                        Icons.Outlined.Tune,
+                        MaterialTheme.colorScheme.onSurfaceVariant,
+                        L.settings.dialog.agentxMode,
+                        onClick = onOpenMode
+                    )
+                )
+            )
+            Spacer(Modifier.height(12.dp))
+        }
         dev.agentx.ui.settings.agents.AgentCard {
             var expanded by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
             Text(L.settings.globalContext.addedHiddenInFrontOfYour, style = MaterialTheme.typography.bodySmall)

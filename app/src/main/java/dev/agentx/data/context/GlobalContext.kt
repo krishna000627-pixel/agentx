@@ -122,11 +122,11 @@ object GlobalContext {
             else -> RunPlace.ANTIGEM
         }
 
-    /** The bridge runs on this phone: AntiGem's built-in environment or the Ubuntu chroot. */
+    /** The bridge runs on this phone: AgentX's built-in environment or the Ubuntu chroot. */
     val runsOnPhone: Boolean
         get() = runPlace == RunPlace.ANTIGEM || runPlace == RunPlace.CHROOT
 
-    /** The agents can read files in the app's own folder: only in AntiGem's built-in environment (not the chroot, a server or a PC). */
+    /** The agents can read files in the app's own folder: only in AgentX's built-in environment (not the chroot, a server or a PC). */
     val canReadAppFiles: Boolean
         get() = runPlace == RunPlace.ANTIGEM
 
@@ -165,7 +165,7 @@ object GlobalContext {
             }
         }
         append("$h AgentX tools & environment\n")
-        append("- Running standalone **AgentX** (package `dev.agentx`, ports `1240/1241/8769`).\n")
+        append("- Running standalone **AgentX** (package `dev.agentx`, repo `krishna000627-pixel/agentx`, ports `1240/1241/8769`).\n")
         append("- **Active mode:** ${dev.agentx.data.modes.AgentXModes.active.value.label} — ${dev.agentx.data.modes.AgentXModes.active.value.promptRule}\n")
         append("- The floating command/timer circle in chat shows running command count or live schedule countdown seconds; tapping a command opens its live output in Terminal.\n")
         append("- **Inline Plan Cards (all chats, including resumed/backed-up chats):** For multi-step work, emit a ```` ```plan ```` fenced Markdown block with `# Title` and `- [ ] step` items. Markers are read-only for the user and updated by you alone: `[ ]` pending, `[/]` in progress, `[x]` done. AgentX automatically keeps only the latest card per `# Title`; re-emit only when a step changes or finishes.\n")

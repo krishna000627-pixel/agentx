@@ -428,7 +428,7 @@ object GitLabManager {
         }
         val signedIn = glabInstalled && (value("AUTH") == "1" || statusOk || tokenSource != null)
 
-        // If the user hasn't picked a host in AntiGem yet and signed into a self-hosted instance in the terminal, follow it.
+        // If the user hasn't picked a host in AgentX yet and signed into a self-hosted instance in the terminal, follow it.
         val cliDefaultHost = value("DEFHOST")?.let(::normalizeHost)
         if (allowAdoptDefaultHost && glabInstalled && !signedIn && savedHost == null &&
             cliDefaultHost != null && !cliDefaultHost.equals(host, true)

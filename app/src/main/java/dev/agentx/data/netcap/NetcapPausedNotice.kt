@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 import org.json.JSONObject
 
 /**
- * A request or response waits at a breakpoint while no AntiGem window is on screen: a heads-up notification with
+ * A request or response waits at a breakpoint while no AgentX window is on screen: a heads-up notification with
  * Continue, Drop and Open, so it isn't missed (the app under test waits until the breakpoint's time runs out). The
  * engine tells the app on the control channel (`{"type":"paused","count":N,"items":[…]}`, newest first).
  */
@@ -45,7 +45,7 @@ object NetcapPausedNotice {
         update(context, m.optInt("count", items.size), alert = fresh)
     }
 
-    /** Shows / updates / removes the notification; nothing while an AntiGem window shows the page itself. */
+    /** Shows / updates / removes the notification; nothing while an AgentX window shows the page itself. */
     fun update(context: Context, count: Int = last.size, alert: Boolean = false) {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
         val first = last.firstOrNull()
@@ -64,7 +64,7 @@ object NetcapPausedNotice {
         val open = PendingIntent.getActivity(context, 33, dev.agentx.ui.netcap.NetFloating.openIntent(context, pausedId = first.id), flags)
         val title = if (first.phase == "response") L.netcap.ui.pausedResponse else L.netcap.ui.pausedRequest
         val n = NotificationCompat.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_notif_antigem)
+            .setSmallIcon(R.drawable.ic_notif_agentx)
             .setContentTitle(if (count > 1) L.netcap.ui.pausedNoticeMany(count) else title)
             .setContentText("${first.method} ${first.url}".trim())
             .setStyle(NotificationCompat.BigTextStyle().bigText("${first.method} ${first.url}".trim() +

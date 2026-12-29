@@ -9,7 +9,7 @@ import androidx.compose.ui.ComposeUiFlags
 import androidx.compose.ui.ExperimentalComposeUiApi
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-class AntiGemApplication : Application(), coil.ImageLoaderFactory, androidx.work.Configuration.Provider {
+class AgentXApplication : Application(), coil.ImageLoaderFactory, androidx.work.Configuration.Provider {
     /**
      * WorkManager sets itself up from this on its first use (its startup provider entry is removed in the manifest).
      * Android sometimes creates the app without running the startup providers first (seen when it started the
@@ -79,7 +79,7 @@ class AntiGemApplication : Application(), coil.ImageLoaderFactory, androidx.work
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base)
-        // before anything can start WebView: the folder it keeps its data in, so an old AntiGem process that is stuck
+        // before anything can start WebView: the folder it keeps its data in, so an old AgentX process that is stuck
         // closing (still holding WebView's lock) can't make WebView fail to start
         dev.agentx.ui.browser.WebViewDataDir.choose(this)
     }
@@ -156,7 +156,7 @@ class AntiGemApplication : Application(), coil.ImageLoaderFactory, androidx.work
         dev.agentx.data.adb.DeviceAccess.init(this)
         // the rooted Ubuntu chroot runtime: its installs and which one is in use (no root call here)
         dev.agentx.data.local.chroot.ChrootManager.init(this)
-        // the normal APK installed over the chroot one: back to AntiGem's environment (the chroot can't run here)
+        // the normal APK installed over the chroot one: back to AgentX's environment (the chroot can't run here)
         dev.agentx.data.local.chroot.ChrootManager.leaveIfNotInThisBuild(this)
         dev.agentx.data.ssh.SshSessionFactory.init(this)
         // Connect to PC: the paired PCs and the one in use (AuthPreferences reads the latter on its own too)

@@ -25,7 +25,7 @@ import java.util.Locale
 import java.util.TimeZone
 
 /**
- * jarvis_mcp: lets the model drive the AntiGem app directly (no tapping or scrolling): its voice, tasks it manages in their
+ * jarvis_mcp: lets the model drive the AgentX app directly (no tapping or scrolling): its voice, tasks it manages in their
  * own chats, chats of both agents, models and chat settings, approvals, screens and settings pages, the IDE's projects and
  * files, app help and configuration, usage, and Jarvis' own memory. Served by AndroidLocalBridgeServer at /jarvis. All
  * state is read and changed through the app's own objects.
@@ -226,7 +226,7 @@ object JarvisMcp {
             "Where the user is and what is going on: the screen, the IDE project and open files, the chat on screen, tasks, running chats, " +
                 "approvals waiting, and Jarvis' own mode. The context note of each message already has most of this."))
         put(tool("jarvis_app_guide",
-            "How to use AntiGem: where a setting is, how to add an MCP server, sign in, use the terminal, IDE, git, browser, notes, plugins, " +
+            "How to use AgentX: where a setting is, how to add an MCP server, sign in, use the terminal, IDE, git, browser, notes, plugins, " +
                 "server mode, Jarvis' own features, troubleshooting. Give a topic or the user's words.",
             listOf("topic"), "topic" to prop("string", "A topic (overview, settings, agents, claude, antigravity, mcp, plugins, terminal, ide, browser, notes, appearance, backups, server_mode, jarvis, tasks, troubleshooting) or words")))
         put(tool("jarvis_get_config",

@@ -41,7 +41,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import dev.agentx.i18n.L
 
-open class AntiGemService : Service(), LifecycleOwner, ViewModelStoreOwner, SavedStateRegistryOwner {
+open class AgentXService : Service(), LifecycleOwner, ViewModelStoreOwner, SavedStateRegistryOwner {
 
     private val lifecycleRegistry = LifecycleRegistry(this)
     private val store = ViewModelStore()
@@ -62,11 +62,11 @@ open class AntiGemService : Service(), LifecycleOwner, ViewModelStoreOwner, Save
     private val serviceScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
     companion object {
-        private const val TAG = "AntiGemService"
+        private const val TAG = "AgentXService"
         private const val CHANNEL_ID = "antigem_termux_service_channel"
         private const val NOTIFICATION_ID = 1337
         private const val ACTION_RESTORE_AFTER_BOOT = "dev.agentx.service_restore_after_boot"
-        private val foreground = MutableStateFlow<AntiGemService?>(null)
+        private val foreground = MutableStateFlow<AgentXService?>(null)
 
         const val ACTION_WAKE_LOCK = "dev.agentx.service_wake_lock"
         const val ACTION_WAKE_UNLOCK = "dev.agentx.service_wake_unlock"
@@ -80,7 +80,7 @@ open class AntiGemService : Service(), LifecycleOwner, ViewModelStoreOwner, Save
         }
 
         /**
-         * [fromForeground]: called while an AntiGem screen is up. Then a plain startService() is used: onCreate still
+         * [fromForeground]: called while an AgentX screen is up. Then a plain startService() is used: onCreate still
          * makes it a foreground service, but without startForegroundService()'s deadline (5 s on Android 8.x), which a
          * slow phone misses while the first screen is still being built (the service's onCreate waits behind it on
          * the main thread) and Android ends the app.
@@ -100,7 +100,7 @@ open class AntiGemService : Service(), LifecycleOwner, ViewModelStoreOwner, Save
                     startInBackground(context, intent)
                 }
             } catch (e: RuntimeException) {
-                Log.w(TAG, "Could not start the foreground service from an AntiGem screen", e)
+                Log.w(TAG, "Could not start the foreground service from an AgentX screen", e)
             }
         }
 
@@ -156,7 +156,7 @@ open class AntiGemService : Service(), LifecycleOwner, ViewModelStoreOwner, Save
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
 
         // A restart after a Recents swipe can deliver onTaskRemoved without onStartCommand.
-        serviceScope.launch { PetFloating.attach(this@AntiGemService) }
+        serviceScope.launch { PetFloating.attach(this@AgentXService) }
         WorkPower.serviceStarted(true)
         serviceScope.launch { WorkPower.status.collect { updateNotification() } }
         observeTerminalSessions()
@@ -331,7 +331,7 @@ open class AntiGemService : Service(), LifecycleOwner, ViewModelStoreOwner, Save
         val notificationText = listOfNotNull(workingLine, tasksLine, automatic, wifiTag, baseText).joinToString(" · ")
 
         val launchIntent = Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         val pendingIntent = PendingIntent.getActivity(
             this, 0, launchIntent,
@@ -372,7 +372,7 @@ open class AntiGemService : Service(), LifecycleOwner, ViewModelStoreOwner, Save
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("AgentX")
             .setContentText(notificationText)
-            .setSmallIcon(R.drawable.ic_notif_antigem)
+            .setSmallIcon(R.drawable.ic_notif_agentx)
             .setContentIntent(pendingIntent)
             .setOngoing(true)
             .setShowWhen(false)
@@ -419,10 +419,10 @@ open class AntiGemService : Service(), LifecycleOwner, ViewModelStoreOwner, Save
             Log.w(TAG, "Error applying the chroot exit setting: ${e.message}")
         }
         try {
-            // An Exit from the notification can happen while an AntiGem activity is on screen.
+            // An Exit from the notification can happen while an AgentX activity is on screen.
             getSystemService(ActivityManager::class.java)?.appTasks?.forEach { it.finishAndRemoveTask() }
         } catch (e: RuntimeException) {
-            Log.w(TAG, "Could not finish AntiGem tasks during Exit", e)
+            Log.w(TAG, "Could not finish AgentX tasks during Exit", e)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             stopForeground(STOP_FOREGROUND_REMOVE)

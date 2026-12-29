@@ -35,7 +35,7 @@ class MiniAppShareActivity : SafeComponentActivity() {
         @Suppress("DEPRECATION")
         val stream: Uri? = if (intent.action == Intent.ACTION_SEND_MULTIPLE) intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)?.firstOrNull()
             else intent.getParcelableExtra(Intent.EXTRA_STREAM)
-        // AntiGem's own private files are never copied into a mini app for another app
+        // AgentX's own private files are never copied into a mini app for another app
         if (stream != null && !dev.agentx.data.files.IncomingUriGuard.allowed(this, intent, stream)) {
             dev.agentx.data.files.IncomingUriGuard.toastRefused(this)
             finish()

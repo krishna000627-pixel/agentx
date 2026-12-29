@@ -1257,6 +1257,21 @@ fun ChatScreen(
         }
         map
     }
+    val activePlan = remember(feedItems, latestPlanKeyByTitle) {
+        var latest: dev.agentx.ui.components.LivePlanSummary? = null
+        for (i in feedItems.indices) {
+            val item = feedItems[i]
+            if (item is ChatFeedItem.AssistantBlock) {
+                val b = item.block as? MarkdownBlock.Code ?: continue
+                if (!b.language.trim().equals("plan", ignoreCase = true)) continue
+                val key = dev.agentx.ui.components.inlinePlanTitleKey(b.code)
+                if (latestPlanKeyByTitle[key] != item.key) continue
+                val summary = dev.agentx.ui.components.summarizeInlinePlan(i, item.key, b.code)
+                if (summary.total > 0 && summary.done < summary.total) latest = summary
+            }
+        }
+        latest
+    }
     val newestPrompt = remember(feedSnapshot) {
         (feedSnapshot?.rows?.lastOrNull { it is ChatFeedItem.User } as? ChatFeedItem.User)?.message?.id
     }
@@ -2002,7 +2017,7 @@ fun ChatScreen(
                 }
             }
 
-            // `/plu:` browses custom AntiGem plugins and their skills; custom commands join the normal list
+            // `/plu:` browses custom AgentX plugins and their skills; custom commands join the normal list
             val customCommands = dev.agentx.data.remote.CustomSlashCommands.commands.toList()
             val installedPlugins = dev.agentx.ui.browser.BrowserExtensionManager.instance.extensions.toList()
             val slashSuggestions = remember(scopeKey, slashQuery, effectiveSlashCommands, isSlashActive, slash?.nothingBefore, customCommands, installedPlugins) {
@@ -3464,6 +3479,42 @@ fun ChatScreen(
                                 }
                         }
                         }
+                }
+            }
+
+            if (activePlan != null && windowVisible && !drawerState.revealed) {
+                Surface(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = edges.contentPadding.calculateTopPadding() + 6.dp)
+                        .clickable {
+                            scope.launch { listState.animateScrollToItem(activePlan.feedIndex) }
+                        },
+                    shape = RoundedCornerShape(999.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
+                    shadowElevation = 2.dp,
+                    border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    Row(
+                        Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            Icons.Outlined.Checklist,
+                            contentDescription = null,
+                            modifier = Modifier.size(14.dp),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            "${activePlan.done}/${activePlan.total} done" +
+                                if (activePlan.active > 0) " · ${activePlan.active} active" else "",
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1
+                        )
+                    }
                 }
             }
 

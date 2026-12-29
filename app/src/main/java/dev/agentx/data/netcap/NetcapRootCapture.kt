@@ -75,7 +75,7 @@ object NetcapRootCapture {
     }
 
     /**
-     * The chosen packages by uid. Refuses AntiGem itself and Android's system uids (below 10000: root, system, phone…),
+     * The chosen packages by uid. Refuses AgentX itself and Android's system uids (below 10000: root, system, phone…),
      * whose traffic is too risky to redirect; VPN mode still takes those.
      */
     fun groups(c: Context, apps: List<String>): List<Group> {
@@ -308,7 +308,7 @@ object NetcapRootCapture {
             [ "§(stat -c %u /proc/§PID)" = "§SELF" ] || fail "pid §PID is not AgentX's engine"
             if ip6tables -w -t nat -S OUTPUT >/dev/null 2>&1; then V6NAT=1; else V6NAT=0; fi
             echo "Adding the rules (chain §CH)"
-            # loopback and the engine itself (AntiGem's uid) are never redirected: no loops
+            # loopback and the engine itself (AgentX's uid) are never redirected: no loops
             iptables -w -t nat -N §CH || fail "iptables: cannot make the chain (nat table)"
             iptables -w -t nat -A §CH -o lo -j RETURN || fail "iptables failed"
             iptables -w -t nat -A §CH -d 127.0.0.0/8 -j RETURN || fail "iptables failed"

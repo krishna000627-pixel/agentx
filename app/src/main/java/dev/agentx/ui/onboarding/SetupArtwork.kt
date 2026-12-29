@@ -1,5 +1,5 @@
 // Mode preview layout adapted from Mangi-11/Eta 0fbbd4b,
-// screens/settings/AppearanceSettingsScreen.kt (GPL-3.0). Original AntiGem artwork.
+// screens/settings/AppearanceSettingsScreen.kt (GPL-3.0). Original AgentX artwork.
 package dev.agentx.ui.onboarding
 
 import dev.agentx.i18n.L

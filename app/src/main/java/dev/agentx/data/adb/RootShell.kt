@@ -16,7 +16,7 @@ import dev.agentx.data.local.waitForCompat
 
 /**
  * Root mode: commands run as root through the phone's own `su` (Magisk, KernelSU, APatch). The first `su` makes the
- * root manager ask the user to allow AntiGem; the answer is remembered by the root manager, not here.
+ * root manager ask the user to allow AgentX; the answer is remembered by the root manager, not here.
  */
 object RootShell {
     private const val PREFS = "adb_connect"
@@ -62,7 +62,7 @@ object RootShell {
     fun notReadyMessage(): String? = when (_state.value.check) {
         Check.GRANTED -> null
         Check.NO_SU -> "This phone has no su (not rooted, or the root manager hides su from AgentX)."
-        Check.DENIED -> "Root was denied to AntiGem. Allow AntiGem in the root manager (Magisk / KernelSU / APatch), then tap Check root in AntiGem → Settings → ADB Connect → Root."
+        Check.DENIED -> "Root was denied to AgentX. Allow AgentX in the root manager (Magisk / KernelSU / APatch), then tap Check root in AgentX → Settings → ADB Connect → Root."
         else -> "Root hasn't been checked yet. Open AgentX → Settings → ADB Connect → Root and tap Check root."
     }
 

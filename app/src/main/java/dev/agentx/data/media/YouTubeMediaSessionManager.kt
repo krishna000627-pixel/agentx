@@ -1015,7 +1015,7 @@ object YouTubeMediaSessionManager {
         }
 
         builder
-            .setSmallIcon(R.drawable.ic_notif_antigem)
+            .setSmallIcon(R.drawable.ic_notif_agentx)
             .setContentTitle(activeTitle)
             .setContentText(activeArtist)
             .setSubText(if (isBrowserMedia) L.common.browser else L.common.antigravity)

@@ -44,14 +44,14 @@ data class QuickUnlockState(
     val pinEnabled: Boolean = false,
     val pinLength: Int = 0,
     val pinTriesLeft: Int = 0,
-    /** PIN tries the security chip counted but AntiGem's PIN pad didn't make (something called the key itself). */
+    /** PIN tries the security chip counted but AgentX's PIN pad didn't make (something called the key itself). */
     val pinOutsideTries: Int = 0,
     /** The master password is due ([masterEveryDays] since it was last typed): fingerprint and PIN wait for it. */
     val masterDue: Boolean = false,
     val masterEveryDays: Int = PrivateSpace.MASTER_EVERY_DEFAULT,
     /** Shown until dismissed: why a quick unlock was turned off, or a warning about something else on the phone. */
     val notice: QuickNotice? = null,
-    /** The number [notice] is about (PIN tries made outside AntiGem). */
+    /** The number [notice] is about (PIN tries made outside AgentX). */
     val noticeCount: Int = 0
 )
 
@@ -60,7 +60,7 @@ enum class QuickNotice {
     PIN_LOCKED_OUT,
     /** A chip key under a Private Space name wasn't one Private Space made: fingerprint and PIN were turned off. */
     KEYS_TAMPERED,
-    /** The chip counted PIN tries that weren't typed on AntiGem's PIN pad. */
+    /** The chip counted PIN tries that weren't typed on AgentX's PIN pad. */
     PIN_OUTSIDE_TRIES
 }
 
@@ -131,7 +131,7 @@ object PrivateSpace {
     private val _needsNewPassword = MutableStateFlow(false)
     val needsNewPassword: StateFlow<Boolean> = _needsNewPassword.asStateFlow()
 
-    /** The Private Space page is on screen (AndroidAutomation won't read or picture AntiGem's screen then). */
+    /** The Private Space page is on screen (AndroidAutomation won't read or picture AgentX's screen then). */
     @Volatile var pageOpen: Boolean = false
         private set
 
@@ -312,7 +312,7 @@ object PrivateSpace {
         val recorded = p.optInt("tries", SpaceHardwareKeys.PIN_TRIES)
         val chip = SpaceHardwareKeys.pinUsesLeft(alias)
         if (chip == SpaceHardwareKeys.UNLIMITED) {
-            // Private Space never makes a PIN key without a try limit: it was replaced outside AntiGem
+            // Private Space never makes a PIN key without a try limit: it was replaced outside AgentX
             keysTampered()
             return@withContext PinResult.Unavailable
         }
@@ -366,7 +366,7 @@ object PrivateSpace {
      * the terminal) replaced it. Fingerprint and PIN both turn off, so only the master password opens the space.
      */
     private fun keysTampered() {
-        Log.w(TAG, "A Private Space key was replaced outside AntiGem: fingerprint and PIN turned off")
+        Log.w(TAG, "A Private Space key was replaced outside AgentX: fingerprint and PIN turned off")
         SpaceHardwareKeys.deleteAll()
         synchronized(lock) {
             device.remove("pin")
@@ -377,7 +377,7 @@ object PrivateSpace {
         }
     }
 
-    /** The PIN's tries are used up. [outside]: how many of them weren't typed on AntiGem's PIN pad (then that is the notice). */
+    /** The PIN's tries are used up. [outside]: how many of them weren't typed on AgentX's PIN pad (then that is the notice). */
     private fun pinLockedOut(p: JSONObject, outside: Int) {
         SpaceHardwareKeys.deletePinKey(p.optString("alias"))
         synchronized(lock) {
@@ -662,7 +662,7 @@ object PrivateSpace {
         val due = System.currentTimeMillis() - last > every * 24L * 3600 * 1000
         val pin = device.optJSONObject("pin")
         val recorded = pin?.optInt("tries", SpaceHardwareKeys.PIN_TRIES) ?: 0
-        // tries left as the security chip counts them (Android 12+), so tries made past AntiGem's PIN pad show too;
+        // tries left as the security chip counts them (Android 12+), so tries made past AgentX's PIN pad show too;
         // a count above what a fresh key has means this phone doesn't report it, then the app's own count is used
         val chip = pin?.optString("alias")?.takeIf { it.isNotBlank() }
             ?.let { SpaceHardwareKeys.pinUsesLeft(it) }
@@ -1003,8 +1003,8 @@ object PrivateSpace {
     private var clipClear: Runnable? = null
 
     /**
-     * Whether the clipboard holds a secret copied from Private Space. AntiGem's own ways for other code to read the
-     * clipboard (the terminal's clipboard command, mini apps) return nothing for it: while AntiGem is in front, an
+     * Whether the clipboard holds a secret copied from Private Space. AgentX's own ways for other code to read the
+     * clipboard (the terminal's clipboard command, mini apps) return nothing for it: while AgentX is in front, an
      * agent could otherwise read every password the user copies.
      */
     fun isPrivateClip(description: ClipDescription?): Boolean =

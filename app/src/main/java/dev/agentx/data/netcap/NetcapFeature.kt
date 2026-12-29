@@ -114,7 +114,7 @@ object NetcapFeature {
             "tools/list" -> out.put("result", org.json.JSONObject().put("tools", org.json.JSONArray()))
             "ping" -> out.put("result", org.json.JSONObject())
             else -> out.put("error", org.json.JSONObject().put("code", -32601)
-                .put("message", "The Network Interceptor is turned off. The user can turn it on in AntiGem: Settings → Network Interceptor."))
+                .put("message", "The Network Interceptor is turned off. The user can turn it on in AgentX: Settings → Network Interceptor."))
         }
         return Triple(200, "application/json", out.toString())
     }

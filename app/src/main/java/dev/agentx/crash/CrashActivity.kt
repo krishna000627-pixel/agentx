@@ -78,7 +78,7 @@ class CrashActivity : SafeComponentActivity() {
                             onReport = { reportOnGitHub(report, summary.replace('\n', ' ')) },
                             onJoinDiscord = {
                                 runCatching {
-                                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.discord_invite_url))))
+                                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/krishna000627-pixel/agentx/issues")))
                                 }.onFailure { toast(L.settings.dialog.pageUnavailable) }
                             },
                             onCopy = { if (copy(report)) toast(L.crash.activity.reportCopied) },
@@ -126,7 +126,7 @@ class CrashActivity : SafeComponentActivity() {
     }
 
     private fun copy(text: String): Boolean =
-        dev.agentx.data.clipboard.SafeClipboard.copy(this, "AntiGem crash report", text)
+        dev.agentx.data.clipboard.SafeClipboard.copy(this, "AgentX crash report", text)
 
     private fun share(text: String) {
         runCatching {
@@ -280,7 +280,7 @@ private fun CrashReportCard(
         SettingsRule()
         TextButton(onClick = onJoinDiscord, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
             ButtonIcon(Icons.Outlined.Forum)
-            Text(strings.joinDiscord, textAlign = TextAlign.Center)
+            Text("GitHub Issues", textAlign = TextAlign.Center)
         }
     }
 }

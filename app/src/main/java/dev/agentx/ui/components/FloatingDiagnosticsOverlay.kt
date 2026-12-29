@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import dev.agentx.data.remote.core.AntiGemLiveDiagnostics
+import dev.agentx.data.remote.core.AgentXLiveDiagnostics
 import kotlin.math.roundToInt
 import dev.agentx.i18n.L
 
@@ -37,7 +37,7 @@ fun FloatingDiagnosticsOverlay(
     modifier: Modifier = Modifier,
     onDismiss: (() -> Unit)? = null
 ) {
-    val snapshot by AntiGemLiveDiagnostics.snapshot.collectAsState()
+    val snapshot by AgentXLiveDiagnostics.snapshot.collectAsState()
 
     var isExpanded by remember { mutableStateOf(false) }
     var isVisible by remember { mutableStateOf(true) }

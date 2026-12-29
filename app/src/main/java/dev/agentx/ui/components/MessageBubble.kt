@@ -423,7 +423,7 @@ fun UserMessageBubble(
     var previewImageUrl by remember { mutableStateOf<String?>(null) }
     // the prompt as it was sent, hidden parts included (for debugging)
     var showFullPrompt by remember { mutableStateOf(false) }
-    // how many hidden blocks AntiGem added to this prompt (memory, app context, an expanded command)
+    // how many hidden blocks AgentX added to this prompt (memory, app context, an expanded command)
     // (a plain search, no regex: a prompt with its context can be long, and this runs each time the bubble comes
     // back on screen)
     val contextBlocks = remember(message.sentContent) { message.sentContent?.let { countContextBlocks(it) } ?: 0 }
@@ -734,7 +734,7 @@ fun UserMessageBubble(
                     Icon(
                         imageVector = Icons.Outlined.Visibility,
                         contentDescription = L.components.messageBubble.viewFullPrompt,
-                        // coloured when AntiGem added context to this prompt
+                        // coloured when AgentX added context to this prompt
                         tint = if (contextBlocks > 0) ClaudeTerracotta else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
                         modifier = Modifier.size(16.dp)
                     )

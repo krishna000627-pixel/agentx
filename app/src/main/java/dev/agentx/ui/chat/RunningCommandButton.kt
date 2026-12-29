@@ -102,11 +102,12 @@ internal fun RunningCommandButton(
         rows.isNotEmpty() -> L.chat.commands.running(rows.size)
         else -> "${schedules.size} schedule timer${if (schedules.size == 1) "" else "s"}"
     }
+    val showDualTimer = rows.isNotEmpty() && soonestRemainingMs != null
 
     Box(
         Modifier.widthIn(max = 820.dp)
             .jumpPlacement(config.copy(position = side, sideOffsetDp = 10))
-            .size(48.dp)
+            .size(width = 52.dp, height = if (showDualTimer) 62.dp else 48.dp)
             .chatAnchor(anchor, 24.dp)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() }, indication = null,
@@ -116,7 +117,7 @@ internal fun RunningCommandButton(
                 contentDescription = headerLabel
                 liveRegion = LiveRegionMode.Polite
             },
-        contentAlignment = Alignment.Center
+        contentAlignment = if (showDualTimer) Alignment.TopCenter else Alignment.Center
     ) {
         Box(
             Modifier.size(40.dp).shadow(2.dp, CircleShape)
@@ -134,6 +135,25 @@ internal fun RunningCommandButton(
                 autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 16.sp),
                 maxLines = 1
             )
+        }
+        if (showDualTimer) {
+            Box(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .shadow(1.dp, CircleShape)
+                    .chatGlass(CircleShape, ChatSurface.FLOATING)
+                    .padding(horizontal = 6.dp, vertical = 1.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    formatCompactCountdown(soonestRemainingMs!!),
+                    fontSize = 10.sp,
+                    lineHeight = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1
+                )
+            }
         }
     }
 
@@ -302,6 +322,16 @@ private fun CommandRows(
 }
 
 private fun openCommandInTerminal(context: Context, command: RunningCommand, onOpenTerminal: () -> Unit) {
+    val label = command.command.lineSequence().firstOrNull()?.trim()?.take(24).orEmpty().ifBlank { "cmd" }
+    val sessionTitle = "Live: $label"
+    // Reuse an already-open live tab for the same command instead of creating duplicate tabs.
+    val existing = LocalTerminalManager.sessions.value.firstOrNull { it.title.value == sessionTitle }
+    if (existing != null) {
+        LocalTerminalManager.selectSession(existing.id, context)
+        onOpenTerminal()
+        return
+    }
+
     val home = LocalEnvironmentManager.getHomeDir(context).absolutePath
     val rawPath = command.logUri
         ?.let { HostFileUri.toPath(it) }
@@ -309,14 +339,15 @@ private fun openCommandInTerminal(context: Context, command: RunningCommand, onO
         ?.let { HostFileUri.remapLegacyPath(it, context.packageName, home) }
 
     fun sq(s: String) = "'" + s.replace("'", "'\\''") + "'"
-    val label = command.command.lineSequence().firstOrNull()?.trim()?.take(24).orEmpty().ifBlank { "cmd" }
     val initCmd = if (rawPath != null) {
         val qp = sq(rawPath)
         val qc = sq(command.command.take(200))
         "clear; echo \"=== AgentX Live Command ===\"; echo \"CMD: \" $qc; echo \"LOG: \" $qp; echo; " +
+            "trap 'echo; echo \"=== Command viewer stopped ===\"' INT; " +
             "if [ -f $qp ]; then tail -n 200 -f $qp; " +
             "else echo \"Waiting for output log file...\"; " +
-            "while [ ! -f $qp ]; do sleep 1; done; tail -n 200 -f $qp; fi"
+            "while [ ! -f $qp ]; do sleep 1; done; tail -n 200 -f $qp; fi; " +
+            "echo; echo \"=== Command finished ===\""
     } else {
         val qc = sq(command.command.take(200))
         val qid = sq(command.id)
@@ -325,18 +356,18 @@ private fun openCommandInTerminal(context: Context, command: RunningCommand, onO
             val qb = sq(buffered)
             "clear; echo \"=== AgentX Live Command (Buffered) ===\"; echo \"ID:  \" $qid; echo \"CMD: \" $qc; echo; " +
                 "printf '%s\\n' $qb; echo; " +
-                "echo \"--- Matching processes ---\"; ps -ef 2>/dev/null | grep -F -- $qc | grep -v grep || echo \"(none found)\""
+                "echo \"--- Matching processes ---\"; ps -ef 2>/dev/null | grep -F -- $qc | grep -v grep || echo \"(none found — command may have finished)\""
         } else {
             "clear; echo \"=== AgentX Command Inspector ===\"; echo \"ID:  \" $qid; echo \"CMD: \" $qc; echo; " +
                 "echo \"No live log file or buffered output reported by agy yet.\"; echo; " +
-                "echo \"Matching processes:\"; ps -ef 2>/dev/null | grep -F -- $qc | grep -v grep || echo \"(none found)\""
+                "echo \"Matching processes:\"; ps -ef 2>/dev/null | grep -F -- $qc | grep -v grep || echo \"(none found — command may have finished)\""
         }
     }
     LocalTerminalManager.createNewSession(
         context = context,
         workingDir = home,
         initialCommand = initCmd,
-        sessionTitle = "Live: $label"
+        sessionTitle = sessionTitle
     )
     onOpenTerminal()
 }

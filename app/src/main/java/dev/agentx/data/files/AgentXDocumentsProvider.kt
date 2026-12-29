@@ -56,11 +56,11 @@ import java.util.concurrent.TimeUnit
 import dev.agentx.i18n.L
 
 /**
- * Shows AntiGem's folders in Android's file picker and Files app (the Storage Access Framework), like Termux does:
+ * Shows AgentX's folders in Android's file picker and Files app (the Storage Access Framework), like Termux does:
  *
- * - "AntiGem": the built-in environment's home (files/home), read and written directly. Its `storage` folder (links
+ * - "AgentX": the built-in environment's home (files/home), read and written directly. Its `storage` folder (links
  *   to the shared storage, which the picker lists already) is left out.
- * - "AntiGem Ubuntu": the rooted Ubuntu chroot's home (/home/<user>). The app cannot read the rootfs (root-owned
+ * - "AgentX Ubuntu": the rooted Ubuntu chroot's home (/home/<user>). The app cannot read the rootfs (root-owned
  *   folders under /data/local, SELinux), so everything goes through the chroot's IDE bridge on this phone, which runs
  *   inside Ubuntu as its user: Linux paths, links and owners stay right. It works while that bridge runs; otherwise
  *   the picker shows a message instead of the files.
@@ -71,7 +71,7 @@ import dev.agentx.i18n.L
  * Nothing here may crash the app: provider calls only throw the exception types a client understands, and the
  * threads it starts (file reads, uploads after a save) catch everything.
  */
-class AntiGemDocumentsProvider : DocumentsProvider() {
+class AgentXDocumentsProvider : DocumentsProvider() {
 
     companion object {
         private const val TAG = "AntiGemDocs"
@@ -106,14 +106,14 @@ class AntiGemDocumentsProvider : DocumentsProvider() {
 
         fun authority(context: Context) = context.packageName + ".documents"
 
-        private fun component(context: Context) = ComponentName(context, AntiGemDocumentsProvider::class.java)
+        private fun component(context: Context) = ComponentName(context, AgentXDocumentsProvider::class.java)
 
         /** On unless the user turned it off (the manifest enables it). */
         fun isEnabled(context: Context): Boolean = runCatching {
             context.packageManager.getComponentEnabledSetting(component(context)) != PackageManager.COMPONENT_ENABLED_STATE_DISABLED
         }.getOrDefault(true)
 
-        /** Adds or removes every AntiGem location in the picker (Android refreshes the picker on its own). */
+        /** Adds or removes every AgentX location in the picker (Android refreshes the picker on its own). */
         fun setEnabled(context: Context, on: Boolean) {
             runCatching {
                 context.packageManager.setComponentEnabledSetting(
@@ -603,7 +603,7 @@ class AntiGemDocumentsProvider : DocumentsProvider() {
     override fun moveDocument(sourceDocumentId: String?, sourceParentDocumentId: String?, targetParentDocumentId: String?): String =
         transfer(sourceDocumentId, targetParentDocumentId, move = true)
 
-    /** Copies or moves inside one location; between AntiGem and Ubuntu the picker copies the bytes itself. */
+    /** Copies or moves inside one location; between AgentX and Ubuntu the picker copies the bytes itself. */
     private fun transfer(sourceId: String?, targetParentId: String?, move: Boolean): String = guard(if (move) "moveDocument" else "copyDocument") {
         val src = sourceId ?: throw FileNotFoundException("No document")
         val dst = targetParentId ?: throw FileNotFoundException("No folder")
@@ -655,7 +655,7 @@ class AntiGemDocumentsProvider : DocumentsProvider() {
         newId
     }
 
-    // =================================================================== AntiGem home (direct)
+    // =================================================================== AgentX home (direct)
 
     private fun homeDir(context: Context): File = LocalEnvironmentManager.getHomeDir(context)
 
@@ -856,7 +856,7 @@ class AntiGemDocumentsProvider : DocumentsProvider() {
             val raw = r.body?.string().orEmpty()
             val o = runCatching { JSONObject(raw) }.getOrNull()
             when {
-                r.code == 401 || r.code == 403 -> throw FileNotFoundException("Ubuntu's IDE bridge refused AntiGem (security token). Restart it from AntiGem.")
+                r.code == 401 || r.code == 403 -> throw FileNotFoundException("Ubuntu's IDE bridge refused AgentX (security token). Restart it from AgentX.")
                 r.code != 200 -> throw FileNotFoundException(o?.optString("error")?.ifBlank { null } ?: "Ubuntu's IDE bridge answered ${r.code}")
                 o == null -> throw FileNotFoundException("Ubuntu's IDE bridge sent an unexpected answer")
                 else -> o
@@ -894,9 +894,9 @@ class AntiGemDocumentsProvider : DocumentsProvider() {
             listCache[dir]?.let { (at, list) -> if (System.currentTimeMillis() - at < LIST_CACHE_MILLIS) return list }
         }
         val o = bridgeGet(ch, "/api/fs/browse?dir=${enc(dir)}")
-        // a bridge whose home is under /data is AntiGem's own (Termux), not Ubuntu's
+        // a bridge whose home is under /data is AgentX's own (Termux), not Ubuntu's
         if (o.optString("homePath").startsWith("/data/")) {
-            throw FileNotFoundException("Ubuntu is not running (AntiGem's own bridge answered). Start the Ubuntu chroot in AntiGem.")
+            throw FileNotFoundException("Ubuntu is not running (AgentX's own bridge answered). Start the Ubuntu chroot in AgentX.")
         }
         val arr = o.optJSONArray("items") ?: JSONArray()
         val list = (0 until arr.length()).map { parseRemote(arr.getJSONObject(it)) }.filter { it.name.isNotEmpty() }
@@ -953,7 +953,7 @@ class AntiGemDocumentsProvider : DocumentsProvider() {
     }
 
     /**
-     * Writing a chroot file: the app writes a file in AntiGem's cache (seeking works, which many apps need), and once
+     * Writing a chroot file: the app writes a file in AgentX's cache (seeking works, which many apps need), and once
      * it closes it the file goes to Ubuntu. A failed upload shows a message, since the app that saved has moved on.
      */
     private fun openRemoteWrite(ch: Chroot, path: String, mode: String, documentId: String): ParcelFileDescriptor {

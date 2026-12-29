@@ -7251,6 +7251,8 @@
     "settings.dialog.runAntigravityClaudeCodeOpencodeCodex": "Run Antigravity, Claude Code, OpenCode, Codex or several",
     "settings.dialog.globalContext": "Global context",
     "settings.dialog.whatEveryChatIsToldAbout": "What every chat is told about this app, and your own instructions",
+    "settings.dialog.agentxMode": "AgentX mode",
+    "settings.dialog.agentxModeSubtitle": "Choose the workflow mode added to every chat",
     "settings.dialog.agentMemoryHistory": "Agent memory & history",
     "settings.dialog.memoriesEveryAgentKeepsAcrossChats": "Memories every agent keeps across chats, and past chats they can look up",
     "settings.dialog.savedChats": "Saved chats",

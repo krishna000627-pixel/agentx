@@ -133,7 +133,7 @@ object TeamShare {
         }
         val front = t.substringAfter("antigem-team:", "").substringBefore('\n').trim().toIntOrNull()
         val plan = TeamJson.decodeFromString(TeamPlan.serializer(), json)
-        check((front ?: plan.version) <= 1) { "This team file is from a newer AntiGem. Update the app first." }
+        check((front ?: plan.version) <= 1) { "This team file is from a newer AgentX. Update the app first." }
         require(plan.members.isNotEmpty()) { "The file has no members." }
         plan
     }

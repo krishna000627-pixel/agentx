@@ -44,7 +44,7 @@ enum class AgentXMode(
     FOCUS(
         id = "focus",
         label = "Focus",
-        summary = "Minimal replies & distraction-free Chat + Tasks",
+        summary = "Minimal replies & distraction-free Chat",
         promptRule = "Mode: FOCUS — keep responses ultra-concise and action-oriented. No fluff; finish the active step cleanly."
     );
 

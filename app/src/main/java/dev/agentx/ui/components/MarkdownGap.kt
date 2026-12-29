@@ -1,5 +1,5 @@
 // Adapted from Mangi-11/Eta 0fbbd4b, MarkdownStyle.kt and MarkdownContent.kt,
-// GPL-3.0, 2026-12-15. AntiGem keeps one lazy item per parsed block.
+// GPL-3.0, 2026-12-15. AgentX keeps one lazy item per parsed block.
 package dev.agentx.ui.components
 
 import dev.agentx.theme.ChatType
@@ -86,7 +86,7 @@ internal fun Density.markdownGap(previous: MarkdownBlock?, current: MarkdownBloc
     return gap.sp.toDp()
 }
 
-// Keep AntiGem's selectable marker text and draw a consistent geometric mark over it.
+// Keep AgentX's selectable marker text and draw a consistent geometric mark over it.
 internal fun Modifier.bullet(ink: MessageInk, depth: Int) =
     padding(end = 6.dp).widthIn(min = 14.dp).drawBehind {
         val diameter = (if (ink.thinking) 4.dp else 5.dp).toPx()

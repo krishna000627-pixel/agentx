@@ -1,5 +1,5 @@
 // Theme preview approach adapted from Mangi-11/Eta 0fbbd4b,
-// screens/settings/AppearanceSettingsScreen.kt (GPL-3.0). Original AntiGem landscape.
+// screens/settings/AppearanceSettingsScreen.kt (GPL-3.0). Original AgentX landscape.
 package dev.agentx.ui.settings.home
 
 import dev.agentx.i18n.L

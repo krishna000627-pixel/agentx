@@ -115,7 +115,7 @@ open class TermuxOpenReceiver : BroadcastReceiver() {
             }
 
             val finalIntent = if (useChooser) {
-                // AntiGem's own screens would refuse its own file from a chooser: they are left out
+                // AgentX's own screens would refuse its own file from a chooser: they are left out
                 dev.agentx.data.files.IncomingUriGuard.chooser(context, openIntent, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             } else {
                 openIntent
@@ -204,7 +204,7 @@ open class TermuxOpenReceiver : BroadcastReceiver() {
                     }
 
                     val notif = NotificationCompat.Builder(context, CHANNEL_ID)
-                        .setSmallIcon(R.drawable.ic_notif_antigem)
+                        .setSmallIcon(R.drawable.ic_notif_agentx)
                         .setContentTitle(title)
                         .setContentText(description)
                         .setContentIntent(pendingIntent)

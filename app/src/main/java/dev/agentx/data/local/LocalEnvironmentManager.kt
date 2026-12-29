@@ -127,7 +127,7 @@ object LocalEnvironmentManager {
             val builder = NotificationCompat.Builder(context, NOTIFICATION_CHANNEL_ID)
                 .setContentTitle(title)
                 .setContentText(content)
-                .setSmallIcon(R.drawable.ic_notif_antigem)
+                .setSmallIcon(R.drawable.ic_notif_agentx)
                 .setOngoing(ongoing)
                 .setOnlyAlertOnce(true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -218,7 +218,7 @@ object LocalEnvironmentManager {
 
         try {
             val hook = File(prefix, "etc/termux-login.sh").canonicalFile
-            val marker = "# AntiGem: use Android app paths for the login environment"
+            val marker = "# AgentX: use Android app paths for the login environment"
             val existing = if (hook.exists()) hook.readText() else ""
             if (existing.lineSequence().any { it == marker }) return
 
@@ -308,7 +308,7 @@ object LocalEnvironmentManager {
             val etc = File(getPrefixDir(context), "etc")
             if (!File(getBinDir(context), "zsh").exists() || !etc.isDirectory) return
             val zshenv = File(etc, "zshenv")
-            val marker = "# AntiGem: combining characters"
+            val marker = "# AgentX: combining characters"
             val existing = if (zshenv.exists()) zshenv.readText() else ""
             if (existing.contains(marker)) return
             val block = "$marker (marks like the Bangla hasanta drawn on their letter, not as <09cd>)\n" +
@@ -385,7 +385,7 @@ object LocalEnvironmentManager {
                 |    done
                 |fi
                 |if [ -z "${'$'}TARGET" ]; then
-                |    echo "Claude Code is not installed. Install it in AntiGem: Settings > Claude Code > Account & CLI." >&2
+                |    echo "Claude Code is not installed. Install it in AgentX: Settings > Claude Code > Account & CLI." >&2
                 |    exit 127
                 |fi
                 |if [ ! -x "${'$'}LOADER" ]; then
@@ -468,7 +468,7 @@ object LocalEnvironmentManager {
                 |GLIBC_LIB="$prefix/glibc/lib"
                 |LOADER="${'$'}GLIBC_LIB/$GLIBC_LOADER"
                 |if [ ! -f "${'$'}TARGET" ]; then
-                |    echo "OpenCode is not installed. Install it in AntiGem: Settings > OpenCode." >&2
+                |    echo "OpenCode is not installed. Install it in AgentX: Settings > OpenCode." >&2
                 |    exit 127
                 |fi
                 |if [ ! -x "${'$'}LOADER" ]; then
@@ -519,9 +519,9 @@ object LocalEnvironmentManager {
     }
 
     const val PREF_TERMUX_API_PROVIDER = "termux_api_provider"
-    /** The termux-* commands are handled by AntiGem itself (the default). */
+    /** The termux-* commands are handled by AgentX itself (the default). */
     const val TERMUX_API_PROVIDER_BUILTIN = "builtin"
-    /** The termux-* commands all go to AntiGem's Termux:API app ([termuxApiAppPackage]). */
+    /** The termux-* commands all go to AgentX's Termux:API app ([termuxApiAppPackage]). */
     const val TERMUX_API_PROVIDER_EXTERNAL = "external"
     private const val PREF_TERMUX_API_PACKAGE_INSTALLED = "termux_api_package_auto_installed"
     private const val PREF_RIPGREP_PACKAGE_INSTALLED = "ripgrep_package_auto_installed"
@@ -546,7 +546,7 @@ object LocalEnvironmentManager {
         }
     }
 
-    /** AntiGem's Termux:API companion app: this app's package name + ".api", sharing its UID (sharedUserId). */
+    /** AgentX's Termux:API companion app: this app's package name + ".api", sharing its UID (sharedUserId). */
     fun termuxApiAppPackage(context: Context): String = "${context.packageName}.api"
 
     fun isTermuxApiAppInstalled(context: Context): Boolean = try {
@@ -560,7 +560,7 @@ object LocalEnvironmentManager {
     fun isTermuxApiPackageInstalled(context: Context): Boolean =
         File(getPrefixDir(context), "var/lib/dpkg/info/termux-api.list").isFile
 
-    /** The package's real binary was overwritten by older AntiGem versions, which wrote their dispatcher through its symlink. */
+    /** The package's real binary was overwritten by older AgentX versions, which wrote their dispatcher through its symlink. */
     private fun isTermuxApiPackageDamaged(context: Context): Boolean {
         val broadcast = File(getPrefixDir(context), "libexec/termux-api-broadcast")
         return broadcast.isFile && try {
@@ -569,7 +569,7 @@ object LocalEnvironmentManager {
     }
 
     /**
-     * Writes AntiGem's dispatcher at libexec/termux-api, which every termux-* command runs. The termux-api package's
+     * Writes AgentX's dispatcher at libexec/termux-api, which every termux-* command runs. The termux-api package's
      * own one there (a symlink to termux-api-broadcast, which sends to the companion app) is moved to
      * termux-api.distrib with dpkg-divert, so neither overwrites the other: package updates go to .distrib, and
      * nothing is ever written through the symlink. The script holds the mode and whether the app is installed, so it
@@ -598,7 +598,7 @@ object LocalEnvironmentManager {
     /**
      * The packages every built-in environment gets: termux-api (the termux-* commands) and ripgrep (`rg`, which the
      * agents search code with). Each one is installed when it is missing, once: a user who removes it later keeps it
-     * removed. termux-api is also repaired when older AntiGem versions damaged it. All missing ones go in one apt run,
+     * removed. termux-api is also repaired when older AgentX versions damaged it. All missing ones go in one apt run,
      * in the background; it needs the network (without it, tried again at the next start). When nothing is missing
      * this is only a file check per package.
      */
@@ -645,7 +645,7 @@ object LocalEnvironmentManager {
 
     /**
      * The dispatcher (see [ensureTermuxApiDispatcher]): every call goes to the one handler of the chosen mode.
-     * [external]: AntiGem's Termux:API app ([appInstalled]: whether it is installed now); else AntiGem's receiver.
+     * [external]: AgentX's Termux:API app ([appInstalled]: whether it is installed now); else AgentX's receiver.
      */
     internal fun termuxApiDispatcherScript(pkg: String, external: Boolean, appInstalled: Boolean): String {
         val prefix = "/data/data/$pkg/files/usr"
@@ -654,28 +654,28 @@ object LocalEnvironmentManager {
         val settings = "Settings → Termux Support → Termux:API"
         val header = """
             |#!$prefix/bin/bash
-            |# Written by AntiGem (edits are overwritten). The termux-* commands (termux-api package) run this with an API
-            |# method. $settings chooses who handles them: AntiGem itself (built-in) or AntiGem's Termux:API app.
+            |# Written by AgentX (edits are overwritten). The termux-* commands (termux-api package) run this with an API
+            |# method. $settings chooses who handles them: AgentX itself (built-in) or AgentX's Termux:API app.
             |""".trimMargin()
         if (external) {
             val route = if (appInstalled) """
-                |# Mode: AntiGem's Termux:API app ($apiApp). Every call goes to it, through the termux-api package's own
+                |# Mode: AgentX's Termux:API app ($apiApp). Every call goes to it, through the termux-api package's own
                 |# binary (termux-api.distrib: moved there with dpkg-divert, so it and this file never overwrite each other).
                 |exec '$prefix/libexec/termux-api.distrib' "${'$'}@"
                 |""" else """
-                |# Mode: AntiGem's Termux:API app, which isn't installed (the app checks when it writes this file).
+                |# Mode: AgentX's Termux:API app, which isn't installed (the app checks when it writes this file).
                 |echo "termux-api: AgentX's Termux:API app ($apiApp) isn't installed. Install it, or choose Built-in in $settings." >&2
                 |exit 1
                 |"""
             return header + "\n" + route.trimMargin() + "\n"
         }
         val body = """
-            |# Mode: built-in. Only the methods AntiGem's receiver handles (TermuxApiReceiver.BUILT_IN_METHODS).
+            |# Mode: built-in. Only the methods AgentX's receiver handles (TermuxApiReceiver.BUILT_IN_METHODS).
             |METHOD="${'$'}1"
             |case "${'$'}METHOD" in
             |    $builtin) ;;
             |    *)
-            |        echo "termux-api: ${'$'}METHOD isn't built into AntiGem. Install AntiGem's Termux:API app and choose it in $settings." >&2
+            |        echo "termux-api: ${'$'}METHOD isn't built into AgentX. Install AgentX's Termux:API app and choose it in $settings." >&2
             |        exit 1
             |        ;;
             |esac
@@ -2194,7 +2194,7 @@ object LocalEnvironmentManager {
         val bashrc = File(homeDir, ".bashrc")
         if (restoring && !bashrc.exists()) {
             bashrc.writeText(
-                """# AntiGem Local Linux Environment
+                """# AgentX Local Linux Environment
 $pathExports
 export TERM="xterm-256color"
 export COLORTERM="truecolor"

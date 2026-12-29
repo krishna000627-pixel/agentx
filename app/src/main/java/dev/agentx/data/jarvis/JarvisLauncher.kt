@@ -42,7 +42,7 @@ internal fun jarvisTalkRoute(
  * Talking to Jarvis from the Quick Settings tile, app shortcut, floating orb or pet. [talkOutside] starts
  * the microphone service while [JarvisTalkActivity] or an overlay is visible. The service stops again
  * once Jarvis has been idle a while, unless hands-free is on. When Jarvis then wants
- * to show something in the app (a chat, the IDE, settings), AntiGem comes to the front.
+ * to show something in the app (a chat, the IDE, settings), AgentX comes to the front.
  */
 object JarvisLauncher {
     private const val TAG = "JarvisLauncher"
@@ -85,7 +85,7 @@ object JarvisLauncher {
             }
         }
 
-        // Jarvis wants to show something in the app (a chat, the IDE, settings): bring AntiGem to the front
+        // Jarvis wants to show something in the app (a chat, the IDE, settings): bring AgentX to the front
         scope.launch {
             combine(JarvisController.settingsRequest, JarvisController.vm.requestedViewMode) { s, m -> s != null || m != null }
                 .collect { wanted -> if (wanted && usedFromOutside()) openApp(a) }

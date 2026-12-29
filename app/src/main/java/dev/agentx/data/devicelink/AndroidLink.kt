@@ -1,6 +1,6 @@
 package dev.agentx.data.devicelink
 
-import dev.agentx.AntiGemApplication
+import dev.agentx.AgentXApplication
 import dev.agentx.crash.CrashHandler
 import dev.agentx.data.local.LocalServerManager
 import android.content.ContentResolver
@@ -32,7 +32,7 @@ internal fun hostWindowActive(): Boolean {
 internal suspend fun <T> ComponentActivity.withDeviceLink(
     selection: StateFlow<LinkBinding?>, port: Int, bind: String = "127.0.0.1", use: suspend LinkSession.() -> T,
 ): T = withContext(Dispatchers.Main.immediate) {
-    val app = application as AntiGemApplication
+    val app = application as AgentXApplication
     if (CrashHandler.isCrashProcess(app) || lifecycle.currentState == Lifecycle.State.DESTROYED) {
         throw LinkFailure(LinkFault.UNAVAILABLE)
     }

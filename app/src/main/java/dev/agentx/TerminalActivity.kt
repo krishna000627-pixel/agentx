@@ -21,7 +21,7 @@ class TerminalActivity : SafeComponentActivity() {
         if (redirectToAlphaPreview()) return
         enableEdgeToEdge()
         showTermuxIconInRecents()
-        dev.agentx.data.service.AntiGemService.start(this, fromForeground = true)
+        dev.agentx.data.service.AgentXService.start(this, fromForeground = true)
 
         setContent {
             androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
@@ -45,7 +45,7 @@ class TerminalActivity : SafeComponentActivity() {
     }
 
     /**
-     * Recents shows this activity's own icon (the AntiGem one) for the terminal task, even when it was opened from the
+     * Recents shows this activity's own icon (the AgentX one) for the terminal task, even when it was opened from the
      * Termux-style launcher icon. When that style is on, give the task the Termux icon and name instead. It must be a
      * bitmap: the Pixel launcher's Recents ignores a task icon given as a resource id.
      */

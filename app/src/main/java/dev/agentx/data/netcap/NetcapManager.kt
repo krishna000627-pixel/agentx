@@ -455,13 +455,13 @@ object NetcapManager {
                 val (uid, app) = owner(m.optString("proto"), m.optString("src"), m.optString("dst"))
                 reply(id) { put("uid", uid); put("app", app) }
             }
-            // a breakpoint holds requests: a notification while no AntiGem window shows them
+            // a breakpoint holds requests: a notification while no AgentX window shows them
             "paused" -> kotlinx.coroutines.withContext(Dispatchers.Main) { NetcapPausedNotice.onMessage(appContext, m) }
             "cert_status" -> reply(id) { put("text", NetcapCert.statusText(appContext)) }
             // an agent asking: installing a system certificate needs the user's OK, like starting a capture
             "cert_install", "cert_remove" -> {
                 if (!Prefs.agentsMayStart(appContext)) {
-                    reply(id) { put("error", "The user has not allowed agents to change the certificate. Ask them to use the buttons in AntiGem: Settings → Network Interceptor → Certificate.") }
+                    reply(id) { put("error", "The user has not allowed agents to change the certificate. Ask them to use the buttons in AgentX: Settings → Network Interceptor → Certificate.") }
                     return
                 }
                 val r = if (m.optString("type") == "cert_install") NetcapCert.install(appContext) else NetcapCert.remove(appContext)

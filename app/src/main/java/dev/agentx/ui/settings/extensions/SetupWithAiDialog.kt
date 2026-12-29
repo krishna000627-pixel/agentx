@@ -53,7 +53,7 @@ import dev.agentx.i18n.L
 import dev.agentx.ui.components.LocalTalkBackOn
 import dev.agentx.ui.components.a11yMinTouchTarget
 
-/** What the user wants out of a repository AntiGem could not install by itself. */
+/** What the user wants out of a repository AgentX could not install by itself. */
 enum class RepoSetupKind(private val labelText: () -> String) { ALL({ L.settings.setupWithAi.all }), SKILLS({ L.common.skills }), PLUGINS({ L.settings.setupWithAi.pluginMarketplace }) ;
     val label: String get() = labelText()
 }
@@ -155,7 +155,7 @@ fun repoSetupPrompt(source: String, agent: AgentKind, kind: RepoSetupKind): Stri
 // i18n: on
 
 /**
- * Shown when AntiGem could not add a repository by itself (no skills, no plugin or marketplace it can read): the
+ * Shown when AgentX could not add a repository by itself (no skills, no plugin or marketplace it can read): the
  * request to paste into an AI agent, which reads the README and sets it up. Nothing opens by itself: the user copies
  * it into the chat they want. [agent]: the agent whose settings page this came from (picked first).
  */

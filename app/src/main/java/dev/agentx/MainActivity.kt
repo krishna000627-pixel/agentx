@@ -142,10 +142,10 @@ class MainActivity : ComponentActivity() {
             android.webkit.WebView.enableSlowWholeDocumentDraw()
         } catch (_: Exception) {
         }
-        // web data in a spare folder because an old AntiGem process is stuck closing: says so once
+        // web data in a spare folder because an old AgentX process is stuck closing: says so once
         dev.agentx.ui.browser.WebViewDataDir.noticeIfSpare(this)
 
-        dev.agentx.data.service.AntiGemService.startForChatScreen(this)
+        dev.agentx.data.service.AgentXService.startForChatScreen(this)
         dev.agentx.data.daemon.IdeDaemonManager.init(this)
         dev.agentx.ui.browser.BrowserSessionManager.instance.init(this)
         dev.agentx.data.local.LocalTerminalBridge.instance.init(this)
@@ -162,7 +162,7 @@ class MainActivity : ComponentActivity() {
         dev.agentx.data.teams.TeamCore.attach(application, chatViewModel)
         // Jarvis over other apps (Settings → Jarvis → Screen & look → Float over other apps)
         dev.agentx.ui.jarvis.JarvisFloating.attach(this)
-        // the pet over other apps (Settings → Pets → Outside AntiGem)
+        // the pet over other apps (Settings → Pets → Outside AgentX)
         dev.agentx.ui.components.pet.PetFloating.attach(this, chatViewModel)
         dev.agentx.data.agent.ChatCompletionMonitor.start(application, chatViewModel)
         // Notifications and the in-app banner (Settings → Notifications & alerts)
@@ -225,7 +225,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val app = application as AntiGemApplication
+        val app = application as AgentXApplication
         if (!app.waitingForAlpha) prepareMain(savedInstanceState)
 
         setContent {
@@ -398,9 +398,9 @@ class MainActivity : ComponentActivity() {
 
             LaunchedEffect(isFloatingDiagnosticsEnabled) {
                 if (isFloatingDiagnosticsEnabled) {
-                    dev.agentx.data.remote.core.AntiGemLiveDiagnostics.start()
+                    dev.agentx.data.remote.core.AgentXLiveDiagnostics.start()
                 } else {
-                    dev.agentx.data.remote.core.AntiGemLiveDiagnostics.stop()
+                    dev.agentx.data.remote.core.AgentXLiveDiagnostics.stop()
                 }
             }
 
@@ -531,7 +531,7 @@ class MainActivity : ComponentActivity() {
                         dev.agentx.ui.components.AppPermissionsDialog(
                             onDismissOrCompleted = {
                                 showPermissionsDialog = false
-                                dev.agentx.data.service.AntiGemService.start(context, fromForeground = true)
+                                dev.agentx.data.service.AgentXService.start(context, fromForeground = true)
                                 dev.agentx.data.local.LocalServerManager.autoStartOnAppLaunch(context)
                             }
                         )
@@ -1200,7 +1200,7 @@ class MainActivity : ComponentActivity() {
                                 // another chat needs you or has finished: a small banner at the top
                                 dev.agentx.ui.attention.AttentionBanner()
 
-                                // the "Is AntiGem being good to you?" ask (Settings → Donate): after a reply finishes, days
+                                // the "Is AgentX being good to you?" ask (Settings → Donate): after a reply finishes, days
                                 // into using the app, at most twice in all; nothing at start-up
                                 dev.agentx.ui.donate.DonateAskHost(
                                     prefs = chatViewModel.authPreferences,
@@ -1381,8 +1381,8 @@ class MainActivity : ComponentActivity() {
             recreate()
             return
         }
-        dev.agentx.data.service.AntiGemService.startForChatScreen(this)
-        // the chroot's DNS: a network switch the callback missed while AntiGem was in the background (no root call when unchanged)
+        dev.agentx.data.service.AgentXService.startForChatScreen(this)
+        // the chroot's DNS: a network switch the callback missed while AgentX was in the background (no root call when unchanged)
         val chroot = dev.agentx.data.local.chroot.ChrootManager
         if (chroot.isActiveNow()) chroot.scope.launch { chroot.refreshDns(applicationContext) }
     }
@@ -1451,7 +1451,7 @@ class MainActivity : ComponentActivity() {
     private var incomingFileJob: kotlinx.coroutines.Job? = null
 
     /**
-     * Files opened with or shared to AntiGem. Shared conversations (.antigem) import directly; everything else (one file,
+     * Files opened with or shared to AgentX. Shared conversations (.antigem) import directly; everything else (one file,
      * many files, or plain text / code) asks first: open in the code editor, preview, or save to a folder.
      */
     private fun handleIncomingFileIntent(intent: Intent?) {
@@ -1461,7 +1461,7 @@ class MainActivity : ComponentActivity() {
         val share = dev.agentx.data.files.IncomingShare
         // links (OAuth callbacks, web pages) are not files
         val fileUris = share.urisOf(intent).filter { it.scheme == "content" || it.scheme == "file" }
-        // another app can't make AntiGem open AntiGem's own private files (logins, keys, settings) for it
+        // another app can't make AgentX open AgentX's own private files (logins, keys, settings) for it
         val uris = fileUris.filter { dev.agentx.data.files.IncomingUriGuard.allowed(this, intent, it) }
         if (uris.size < fileUris.size) dev.agentx.data.files.IncomingUriGuard.toastRefused(this)
         if (fileUris.isNotEmpty() && uris.isEmpty()) return
@@ -1484,11 +1484,11 @@ class MainActivity : ComponentActivity() {
                     chatViewModel.loadSharedConversationFromUri(this@MainActivity, item.uri!!, item.name)
                     return@launch
                 }
-                // a mini app package opened with / shared to "AntiGem" instead of "Mini app installer": install it
+                // a mini app package opened with / shared to "AgentX" instead of "Mini app installer": install it
                 if (lower.endsWith(".agapp") || intent.type == dev.agentx.data.miniapps.MiniAppSigning.MIME) {
                     val install = Intent(this@MainActivity, dev.agentx.ui.miniapps.MiniAppInstallActivity::class.java).setAction(Intent.ACTION_VIEW)
                         .setDataAndType(item.uri, dev.agentx.data.miniapps.MiniAppSigning.MIME).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    // a private uri got here only from AntiGem itself (checked above): the installer may open it too
+                    // a private uri got here only from AgentX itself (checked above): the installer may open it too
                     if (dev.agentx.data.files.IncomingUriGuard.isAntiGemPrivate(this@MainActivity, item.uri!!)) dev.agentx.data.files.IncomingUriGuard.signOwn(this@MainActivity, install)
                     startActivity(install)
                     return@launch

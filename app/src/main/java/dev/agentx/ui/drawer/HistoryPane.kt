@@ -1,4 +1,4 @@
-// Material drawer behavior from AntiGem b57fddc7. The sidebar contents keep the
+// Material drawer behavior from AgentX b57fddc7. The sidebar contents keep the
 // Phase 6 design, with their own safe insets and solid controls.
 package dev.agentx.ui.drawer
 

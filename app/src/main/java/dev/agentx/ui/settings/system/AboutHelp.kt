@@ -206,7 +206,6 @@ internal fun AppInformation() {
             Column {
                 SettingsGroupLabel(details.resourcesRepository)
                 SettingsRowGroup(listOf(
-                    link(details.discordCommunity, stringResource(R.string.discord_invite_url), Icons.Outlined.Forum),
                     link("AgentX Repository (updates)", "https://github.com/krishna000627-pixel/agentx", Icons.Outlined.Code),
                     link("AgentX Releases", "https://github.com/krishna000627-pixel/agentx/releases", Icons.Outlined.History)
                 ))

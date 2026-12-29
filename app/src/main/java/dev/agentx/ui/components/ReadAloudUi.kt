@@ -1,5 +1,5 @@
 // Adapted from Mangi-11/Eta 0fbbd4b, SpeechControls.kt and ChatMessageItem.kt,
-// 2026-12-16, GPL-3.0. AntiGem also supports selection playback, speed and seeking.
+// 2026-12-16, GPL-3.0. AgentX also supports selection playback, speed and seeking.
 package dev.agentx.ui.components
 
 import dev.agentx.data.audio.ChatReadAloud

@@ -18,7 +18,7 @@ object PromptExpansion {
     /** The rest is the user's question, including any examples of other slash commands. */
     internal fun withGuide(text: String, guide: String): String {
         val start = text.indexOf('/')
-        val end = start + 1 + AntiGemGuide.COMMAND.length
+        val end = start + 1 + AgentXGuide.COMMAND.length
         return text.substring(0, start) + labeled(text.substring(start, end), guide) + text.substring(end)
     }
 
@@ -72,9 +72,9 @@ object PromptExpansion {
     /** Where [text] (as the user typed it) has a command that expands: an enabled plugin's `/plu:` or a custom command. For highlighting. */
     fun commandRanges(text: String): List<IntRange> {
         if (!text.contains('/')) return emptyList()
-        if (AntiGemGuide.question(text) != null) {
+        if (AgentXGuide.question(text) != null) {
             val start = text.indexOf('/')
-            return listOf(start..start + AntiGemGuide.COMMAND.length)
+            return listOf(start..start + AgentXGuide.COMMAND.length)
         }
         return TOKEN.findAll(text).filter { match ->
             val token = match.groupValues[1]
@@ -171,8 +171,8 @@ object PromptExpansion {
 
     /** The `/plu` entry point, the EGM commands (when installed) and the user's custom commands, shown in the normal `/` list. */
     fun baseSlashItems(atStart: Boolean = true): List<SlashCommandItem> = buildList {
-        if (atStart && CustomSlashCommands.find(AntiGemGuide.COMMAND) == null) {
-            add(SlashCommandItem(AntiGemGuide.COMMAND, "/antigem", dev.agentx.i18n.L.chat.appGuide.description,
+        if (atStart && CustomSlashCommands.find(AgentXGuide.COMMAND) == null) {
+            add(SlashCommandItem(AgentXGuide.COMMAND, "/antigem", dev.agentx.i18n.L.chat.appGuide.description,
                 "skill", argumentHint = dev.agentx.i18n.L.chat.appGuide.question, pinned = true))
         }
         add(SlashCommandItem("plu", "/plu:", "Use a custom AgentX plugin and its skills", "plugin"))

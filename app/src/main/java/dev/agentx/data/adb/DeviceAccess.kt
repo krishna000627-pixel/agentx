@@ -27,7 +27,7 @@ import kotlin.concurrent.schedule
 import kotlin.concurrent.thread
 
 /**
- * How AntiGem gets shell-level access to this phone, picked in Settings → ADB Connect:
+ * How AgentX gets shell-level access to this phone, picked in Settings → ADB Connect:
  *  - ADB: the terminal's adb, connected over Wireless debugging ([AdbConnectManager]).
  *  - Shizuku: commands run through Shizuku as the shell user, no pairing ([ShizukuShell]).
  *  - Root: commands run through the phone's su ([RootShell]).
@@ -330,8 +330,8 @@ object DeviceAccess {
             "PORT=${port()}\nTOKEN=${token()}\n"
 
     /**
-     * Writes `rish` into AntiGem's own environment ($PREFIX/bin) and its settings file (~/.config/antigem/device-access).
-     * A `rish` not written by AntiGem (e.g. Shizuku's own, exported there) is left alone. Cheap: only writes what changed.
+     * Writes `rish` into AgentX's own environment ($PREFIX/bin) and its settings file (~/.config/antigem/device-access).
+     * A `rish` not written by AgentX (e.g. Shizuku's own, exported there) is left alone. Cheap: only writes what changed.
      */
     fun ensureTerminalCommands(context: Context) {
         if (!::appContext.isInitialized) init(context)
@@ -362,7 +362,7 @@ object DeviceAccess {
         val config = configText()
         val key = "${install.path}|${install.user}|${rish.hashCode()}|${su.hashCode()}|${config.hashCode()}"
         if (chrootWritten == key) return
-        // commands as root (a rish that isn't AntiGem's stays), the settings file as the user (never through their links as root)
+        // commands as root (a rish that isn't AgentX's stays), the settings file as the user (never through their links as root)
         val b = { s: String -> Base64.encodeToString(s.toByteArray(), Base64.NO_WRAP) }
         val rootScript = "set -e\n" +
             "w() { if [ -e \"\$1\" ] && ! grep -q '$MARKER' \"\$1\"; then return 0; fi; " +
@@ -399,7 +399,7 @@ object DeviceAccess {
         return """
             |#!$bash
             |# $name: runs commands on this Android phone as $who.
-            |# $MARKER (Settings > ADB Connect); edits are overwritten. AntiGem must be running.
+            |# $MARKER (Settings > ADB Connect); edits are overwritten. AgentX must be running.
             |NAME=$name
             |MODE=${mode.key}
             |CONF="${d}HOME/.config/antigem/device-access"

@@ -15,7 +15,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** An explicit help request. Nothing is sent to the bridge until the user invokes it. */
-internal object AntiGemGuide {
+internal object AgentXGuide {
     const val COMMAND = "agentx"
     private const val ROOT = "skills/agentx"
     private val command = Regex("""^\s*/agentx(?=\s|$)""", RegexOption.IGNORE_CASE)

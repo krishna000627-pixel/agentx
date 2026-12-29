@@ -155,6 +155,7 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
     AGENTS({ L.settings.dialog.agents }, { L.settings.dialog.runAntigravityClaudeCodeOpencodeCodex }),
     ENVIRONMENT({ L.settings.environment.title }, { L.settings.environment.hint }),
     GLOBAL_CONTEXT({ L.settings.dialog.globalContext }, { L.settings.dialog.whatEveryChatIsToldAbout }),
+    AGENTX_MODE({ L.settings.dialog.agentxMode }, { L.settings.dialog.agentxModeSubtitle }),
     MESSAGE_QUEUE({ L.queue.title }, { L.queue.subtitle }),
     AGENT_MEMORY({ L.settings.dialog.agentMemoryHistory }, { L.settings.dialog.memoriesEveryAgentKeepsAcrossChats }),
     AGENT_HISTORY({ L.settings.dialog.savedChats }, { L.settings.dialog.theChatHistoryTheAgentsCan }),
@@ -303,7 +304,7 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
         GITHUB_ACCOUNT, GITHUB_IDENTITY, GITHUB_REPOS -> GITHUB
         GITLAB_ACCOUNT, GITLAB_IDENTITY, GITLAB_REPOS -> GITLAB
         APP_RESET -> DATA_RECOVERY
-        GLOBAL_CONTEXT, ENVIRONMENT, AGENT_MEMORY, EGM -> AGENTS
+        GLOBAL_CONTEXT, AGENTX_MODE, ENVIRONMENT, AGENT_MEMORY, EGM -> AGENTS
         MEMORY_LIST, AGENT_HISTORY -> AGENT_MEMORY
         EGM_SETUP, EGM_REVIEW, EGM_REPORTS, EGM_INSTRUCTIONS -> EGM
         CHANGELOG -> ABOUT_HELP

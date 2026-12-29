@@ -14,7 +14,7 @@ import org.json.JSONObject
  */
 object TeamMcp {
 
-    const val INSTRUCTIONS = "Your tools as a member of the user's AI company in AntiGem: who your colleagues are, your tasks, and " +
+    const val INSTRUCTIONS = "Your tools as a member of the user's AI company in AgentX: who your colleagues are, your tasks, and " +
         "your memory and conversation history. Only for team members; other chats are refused."
 
     private const val PROTOCOL = "2025-06-18"
