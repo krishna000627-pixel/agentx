@@ -424,6 +424,98 @@ object AppHubStore {
         postCode in 200..299
     }
 
+    /** Exports a portable backup of AppHub apps, active AgentX mode, server ports, and optional GitHub PAT. */
+    fun exportBackup(context: Context, includeToken: Boolean = false): File {
+        init(context)
+        val dir = dev.agentx.data.local.AutoBackupWorker.backupDir()
+        val ts = java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(java.util.Date())
+        val out = File(dir, "agentx-apphub-backup-$ts.json")
+        val appsArr = JSONArray()
+        for (a in _apps.value) {
+            appsArr.put(
+                JSONObject()
+                    .put("id", a.id)
+                    .put("name", a.name)
+                    .put("repo", a.repo)
+                    .put("branch", a.branch)
+                    .put("workflow", a.workflow)
+                    .put("type", a.type.key)
+                    .put("pinned", a.pinned)
+                    .put("installedTag", a.installedTag)
+            )
+        }
+        val payload = JSONObject()
+            .put("format", "agentx-apphub-backup")
+            .put("version", 1)
+            .put("exportedAt", ts)
+            .put("activeMode", dev.agentx.data.modes.AgentXModes.active.value.id)
+            .put("ports", JSONObject()
+                .put("bridgePort", dev.agentx.BuildConfig.BRIDGE_PORT)
+                .put("hubPort", dev.agentx.BuildConfig.HUB_PORT)
+                .put("browserMcpPort", dev.agentx.BuildConfig.BROWSER_MCP_PORT))
+            .put("apps", appsArr)
+        if (includeToken) {
+            val tok = getToken(context)
+            if (tok.isNotBlank()) payload.put("githubToken", tok)
+        }
+        out.writeText(payload.toString(2))
+        return out
+    }
+
+    fun listBackupFiles(): List<File> =
+        dev.agentx.data.local.AutoBackupWorker.backupDir()
+            .listFiles { f -> f.isFile && f.name.startsWith("agentx-apphub-backup-") && f.name.endsWith(".json") }
+            ?.sortedByDescending { it.lastModified() }
+            .orEmpty()
+
+    /** Imports an AppHub backup JSON (merges apps by repo, restores mode & optional token). */
+    fun importBackupJson(context: Context, rawJson: String): Result<Int> = runCatching {
+        init(context)
+        val obj = JSONObject(rawJson.trim())
+        val arr = obj.optJSONArray("apps") ?: obj.optJSONArray("projects") ?: JSONArray()
+        val cur = _apps.value.toMutableList()
+        val indexByRepo = cur.mapIndexed { idx, it -> it.repo.lowercase() to idx }.toMap().toMutableMap()
+        var count = 0
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            val repo = o.optString("repo").trim()
+            if (repo.isBlank() || !repo.contains("/")) continue
+            val item = AppHubItem(
+                id = o.optString("id").ifBlank { UUID.randomUUID().toString().take(8) },
+                name = o.optString("name").ifBlank { repo.substringAfter('/') },
+                repo = repo,
+                branch = o.optString("branch", "main").ifBlank { "main" },
+                workflow = o.optString("workflow", "release.yml").ifBlank { "release.yml" },
+                type = AppProjectType.fromKey(o.optString("type", "APP")),
+                pinned = o.optBoolean("pinned", false),
+                installedTag = o.optString("installedTag")
+            )
+            val key = repo.lowercase()
+            val existingIdx = indexByRepo[key]
+            if (existingIdx != null) {
+                cur[existingIdx] = cur[existingIdx].copy(
+                    name = item.name,
+                    branch = item.branch,
+                    workflow = item.workflow,
+                    type = item.type,
+                    pinned = item.pinned || cur[existingIdx].pinned,
+                    installedTag = item.installedTag.ifBlank { cur[existingIdx].installedTag }
+                )
+            } else {
+                indexByRepo[key] = cur.size
+                cur += item
+            }
+            count++
+        }
+        persist(context, cur)
+        obj.optString("activeMode").takeIf { it.isNotBlank() }?.let {
+            dev.agentx.data.modes.AgentXModes.select(context, dev.agentx.data.modes.AgentXMode.fromId(it))
+        }
+        obj.optString("githubToken").takeIf { it.isNotBlank() }?.let { setToken(context, it) }
+        _message.value = "Restored $count app(s) from backup"
+        count
+    }
+
     fun buildFixErrorPrompt(app: AppHubItem): String = buildString {
         appendLine("Fix the failed GitHub Actions build for **${app.name}** (`${app.repo}`).")
         if (app.latestRunId > 0L) appendLine("- Failed run ID: `${app.latestRunId}` (${app.latestRunUrl})")

@@ -52,6 +52,7 @@ internal fun AppHubScreen(
     var filter by remember { mutableStateOf("all") }
     var showAdd by remember { mutableStateOf(false) }
     var showToken by remember { mutableStateOf(false) }
+    var showBackup by remember { mutableStateOf(false) }
     var varsApp by remember { mutableStateOf<AppHubItem?>(null) }
 
     val filtered = remember(apps, query, filter) {
@@ -95,6 +96,9 @@ internal fun AppHubScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = { showBackup = true }) {
+                        Icon(Icons.Outlined.Save, "Backup / Restore")
+                    }
                     IconButton(onClick = { showToken = true }) {
                         Icon(Icons.Outlined.Key, "GitHub Token")
                     }
@@ -212,6 +216,81 @@ internal fun AppHubScreen(
     varsApp?.let { target ->
         VarsDialog(app = target, onDismiss = { varsApp = null })
     }
+    if (showBackup) {
+        BackupRestoreDialog(onDismiss = { showBackup = false })
+    }
+}
+
+@Composable
+private fun BackupRestoreDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    var includeToken by remember { mutableStateOf(false) }
+    var pasteJson by remember { mutableStateOf("") }
+    var status by remember { mutableStateOf<String?>(null) }
+    var files by remember { mutableStateOf(AppHubStore.listBackupFiles()) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("App Hub Backup") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "Saves tracked apps, mode, and AgentX ports (${dev.agentx.BuildConfig.BRIDGE_PORT}/${dev.agentx.BuildConfig.HUB_PORT}/${dev.agentx.BuildConfig.BROWSER_MCP_PORT}) to Download/AgentX/Backups/.",
+                    fontSize = 11.5.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = includeToken, onCheckedChange = { includeToken = it })
+                    Text("Include GitHub PAT", fontSize = 12.5.sp)
+                }
+                FilledTonalButton(onClick = {
+                    runCatching {
+                        val f = AppHubStore.exportBackup(context, includeToken)
+                        files = AppHubStore.listBackupFiles()
+                        status = "Exported ${f.name}"
+                    }.onFailure { status = "Export failed: ${it.message}" }
+                }) {
+                    Text("Export Backup")
+                }
+                if (files.isNotEmpty()) {
+                    Text("Saved backups (tap to restore):", fontSize = 11.5.sp, fontWeight = FontWeight.Medium)
+                    files.take(4).forEach { f ->
+                        TextButton(onClick = {
+                            AppHubStore.importBackupJson(context, f.readText()).fold(
+                                onSuccess = { status = "Restored $it app(s) from ${f.name}" },
+                                onFailure = { status = "Failed: ${it.message}" }
+                            )
+                        }) { Text(f.name, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    }
+                }
+                OutlinedTextField(
+                    value = pasteJson,
+                    onValueChange = { pasteJson = it },
+                    label = { Text("Or paste backup JSON") },
+                    minLines = 2,
+                    maxLines = 4,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                status?.let {
+                    Text(it, fontSize = 11.5.sp, color = MaterialTheme.colorScheme.primary)
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                enabled = pasteJson.isNotBlank(),
+                onClick = {
+                    AppHubStore.importBackupJson(context, pasteJson).fold(
+                        onSuccess = {
+                            status = "Restored $it app(s)"
+                            pasteJson = ""
+                        },
+                        onFailure = { status = "Invalid JSON: ${it.message}" }
+                    )
+                }
+            ) { Text("Restore JSON") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } }
+    )
 }
 
 @Composable

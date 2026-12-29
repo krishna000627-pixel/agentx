@@ -53,6 +53,10 @@ object AppHubMcp {
         put(tool("apphub_list_vars", "List GitHub Actions Variables for a tracked repo (requires stored PAT).",
             listOf("repo"),
             "repo" to prop("string", "owner/name repo")))
+        put(tool("apphub_export_backup", "Export AppHub apps, mode, and server ports to Download/AgentX/Backups/ as JSON."))
+        put(tool("apphub_import_backup", "Restore AppHub apps, mode, and optional token from a backup JSON string.",
+            listOf("json"),
+            "json" to prop("string", "AppHub backup JSON string")))
     }
 
     private fun text(msg: String, isError: Boolean = false) = JSONObject().apply {
@@ -125,6 +129,16 @@ object AppHubMcp {
                     vars.forEach { put(JSONObject().put("name", it.name).put("value", it.value)) }
                 }
                 text(arr.toString(2))
+            }
+            "apphub_export_backup" -> {
+                val f = AppHubStore.exportBackup(context, includeToken = false)
+                text("Saved backup: ${f.absolutePath}")
+            }
+            "apphub_import_backup" -> {
+                AppHubStore.importBackupJson(context, args.optString("json")).fold(
+                    onSuccess = { text("Restored $it app(s)") },
+                    onFailure = { text("Import failed: ${it.message}", true) }
+                )
             }
             else -> text("Unknown apphub tool: $name", true)
         }

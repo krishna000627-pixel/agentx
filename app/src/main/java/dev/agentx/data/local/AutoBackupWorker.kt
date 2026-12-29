@@ -80,7 +80,8 @@ class AutoBackupWorker(
                 ".config/opencode/opencode.json",
                 ".agentx_bridge/csrf_token.txt",
                 ".agentx_bridge/agy_web.json",
-                ".agentx/plans/index.json"
+                ".agentx/plans/index.json",
+                ".agentx/apphub/apps.json"
             )
             ZipOutputStream(FileOutputStream(outZip)).use { zos ->
                 for (rel in candidates) {
@@ -91,6 +92,15 @@ class AutoBackupWorker(
                         zos.closeEntry()
                     }
                 }
+                val meta = org.json.JSONObject()
+                    .put("activeMode", dev.agentx.data.modes.AgentXModes.active.value.id)
+                    .put("bridgePort", dev.agentx.BuildConfig.BRIDGE_PORT)
+                    .put("hubPort", dev.agentx.BuildConfig.HUB_PORT)
+                    .put("browserMcpPort", dev.agentx.BuildConfig.BROWSER_MCP_PORT)
+                    .toString(2)
+                zos.putNextEntry(ZipEntry("agentx-meta.json"))
+                zos.write(meta.toByteArray(Charsets.UTF_8))
+                zos.closeEntry()
             }
             // Rotate old logins backups beyond keepCount.
             val archives = dir.listFiles { f -> f.isFile && f.name.startsWith("agentx-logins-") && f.name.endsWith(".zip") }
