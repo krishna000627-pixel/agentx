@@ -281,6 +281,40 @@ internal fun BackupsSubScreen(openSetup: () -> Unit, onStopServer: () -> Unit) {
                 hint = "Track last backup date so you remember before updates",
                 horizontalPadding = 0.dp
             )
+            var rotatingEnabled by remember {
+                mutableStateOf(
+                    context.getSharedPreferences(AutoBackupWorker.PREFS, Context.MODE_PRIVATE)
+                        .getBoolean(AutoBackupWorker.KEY_ENABLED, false)
+                )
+            }
+            var loginsStatus by remember { mutableStateOf<String?>(null) }
+            SettingsSwitch(
+                "Daily rotating logins backup",
+                rotatingEnabled,
+                {
+                    rotatingEnabled = it
+                    AutoBackupWorker.setScheduled(context, it)
+                },
+                hint = "Keeps the last 5 login/token snapshots in Download/AgentX/Backups",
+                horizontalPadding = 0.dp
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FilledTonalButton(onClick = {
+                    runCatching {
+                        val zip = AutoBackupWorker.createLoginsBackup(context)
+                        markBackupStarted()
+                        loginsStatus = "Saved ${zip.name}"
+                    }.onFailure { loginsStatus = "Failed: ${it.message}" }
+                }) {
+                    Text("Backup Logins Only")
+                }
+                loginsStatus?.let {
+                    Text(it, fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
             envBackupDirError?.let { Text(it, fontSize = 12.sp, color = ai.antigem.theme.AppColors.danger) }
         }
 

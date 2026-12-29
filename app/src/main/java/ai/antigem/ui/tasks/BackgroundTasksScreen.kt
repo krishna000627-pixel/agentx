@@ -7,6 +7,7 @@ import ai.antigem.data.power.WorkPower
 import ai.antigem.data.run.RunManager
 import ai.antigem.data.run.RunStatus
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -56,6 +57,8 @@ internal fun BackgroundTasksScreen(
     val schedules = remember(tasks) { tasks.filter { it.isSchedule } }
     val otherTasks = remember(tasks) { tasks.filterNot { it.isSchedule } }
     val runningCmds = remember(runs) { runs.filter { it.status == RunStatus.RUNNING } }
+    var selectedTab by remember { mutableIntStateOf(0) } // 0 = Tasks, 1 = Plans
+    var expandedSessionId by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -64,7 +67,7 @@ internal fun BackgroundTasksScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Text("Background Tasks", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+                        Text(if (selectedTab == 0) "Tasks" else "Plans", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
                         val activeCount = tasks.size + runningCmds.size
                         Text(
                             if (activeCount == 0) "Idle · ${sessions.size} terminal(s)"
@@ -82,8 +85,26 @@ internal fun BackgroundTasksScreen(
             )
         }
     ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            TabRow(selectedTabIndex = selectedTab) {
+                Tab(
+                    selected = selectedTab == 0,
+                    onClick = { selectedTab = 0 },
+                    text = { Text("Tasks") },
+                    icon = { Icon(Icons.Outlined.Bolt, null, Modifier.size(18.dp)) }
+                )
+                Tab(
+                    selected = selectedTab == 1,
+                    onClick = { selectedTab = 1 },
+                    text = { Text("Plans") },
+                    icon = { Icon(Icons.Outlined.Checklist, null, Modifier.size(18.dp)) }
+                )
+            }
+            if (selectedTab == 1) {
+                PlansTabContent(modifier = Modifier.weight(1f))
+            } else {
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier.fillMaxWidth().weight(1f),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -94,6 +115,11 @@ internal fun BackgroundTasksScreen(
                     transport = transport,
                     unrestricted = unrestricted,
                     onToggleWakeLock = { WorkPower.setManual(!power.manual) },
+                    onEnableUnkillable = {
+                        WorkPower.setManual(true)
+                        NetworkKeepAlive.set(context, true)
+                        if (!unrestricted) NetworkKeepAlive.requestIgnoreBatteryOptimizations(context)
+                    },
                     onRequestUnrestricted = {
                         NetworkKeepAlive.requestIgnoreBatteryOptimizations(context)
                     }
@@ -145,6 +171,12 @@ internal fun BackgroundTasksScreen(
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.SemiBold
                             )
+                            IconButton(
+                                onClick = { RunManager.stop(run.id) },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(Icons.Outlined.StopCircle, "Stop", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp))
+                            }
                         }
                     }
                 }
@@ -152,7 +184,7 @@ internal fun BackgroundTasksScreen(
 
             if (sessions.isNotEmpty()) {
                 item {
-                    SectionHeader(Icons.Outlined.Terminal, "Terminal Sessions (${sessions.size})")
+                    SectionHeader(Icons.Outlined.Terminal, "Terminal Sessions (${sessions.size}) · Tap to inspect")
                 }
                 item {
                     Surface(
@@ -160,17 +192,94 @@ internal fun BackgroundTasksScreen(
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             sessions.forEachIndexed { idx, s ->
                                 val title by s.title.collectAsState()
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Box(Modifier.size(8.dp).clip(CircleShape).background(Color(0xFF22C55E)))
-                                    Text(
-                                        title.ifBlank { "Terminal ${idx + 1}" },
-                                        fontSize = 13.sp,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
+                                val exited by s.isExited.collectAsState()
+                                val isExpanded = expandedSessionId == s.id
+                                Column(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .clickable { expandedSessionId = if (isExpanded) null else s.id }
+                                        .padding(vertical = 4.dp, horizontal = 4.dp)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Box(
+                                            Modifier.size(8.dp).clip(CircleShape)
+                                                .background(if (exited) MaterialTheme.colorScheme.onSurfaceVariant else Color(0xFF22C55E))
+                                        )
+                                        Text(
+                                            title.ifBlank { "Terminal ${idx + 1}" },
+                                            fontSize = 13.5.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        Icon(
+                                            if (isExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                                            null,
+                                            Modifier.size(18.dp),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    if (isExpanded) {
+                                        val tail = remember(s.id, nowMs) {
+                                            runCatching {
+                                                s.terminalSession.emulator?.screen?.getTranscriptText()
+                                                    ?.lines()
+                                                    ?.filter { it.isNotBlank() }
+                                                    ?.takeLast(12)
+                                                    ?.joinToString("\n")
+                                                    .orEmpty()
+                                            }.getOrDefault("")
+                                        }
+                                        Spacer(Modifier.height(6.dp))
+                                        Surface(
+                                            shape = RoundedCornerShape(10.dp),
+                                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                                Text(
+                                                    "cwd: ${s.workingDirectory}",
+                                                    fontFamily = FontFamily.Monospace,
+                                                    fontSize = 10.5.sp,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                                if (!s.initialCommand.isNullOrBlank()) {
+                                                    Text(
+                                                        "$ ${s.initialCommand}",
+                                                        fontFamily = FontFamily.Monospace,
+                                                        fontSize = 11.sp,
+                                                        color = MaterialTheme.colorScheme.primary
+                                                    )
+                                                }
+                                                if (tail.isNotBlank()) {
+                                                    Text(
+                                                        tail,
+                                                        fontFamily = FontFamily.Monospace,
+                                                        fontSize = 10.5.sp,
+                                                        lineHeight = 14.sp,
+                                                        color = MaterialTheme.colorScheme.onSurface
+                                                    )
+                                                } else {
+                                                    Text(
+                                                        if (exited) "(session exited)" else "(no output yet)",
+                                                        fontFamily = FontFamily.Monospace,
+                                                        fontSize = 10.5.sp,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -202,6 +311,8 @@ internal fun BackgroundTasksScreen(
                 }
             }
         }
+        }
+        }
     }
 }
 
@@ -212,10 +323,16 @@ private fun PowerStatusCard(
     transport: String,
     unrestricted: Boolean,
     onToggleWakeLock: () -> Unit,
+    onEnableUnkillable: () -> Unit,
     onRequestUnrestricted: () -> Unit
 ) {
     val active = power.manual || power.automatic
-    val accent = if (active) Color(0xFF22C55E) else MaterialTheme.colorScheme.onSurfaceVariant
+    val unkillable = power.manual && power.wifiHeld && unrestricted
+    val accent = when {
+        unkillable -> Color(0xFF22C55E)
+        active -> Color(0xFF38BDF8)
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
     Surface(
         shape = RoundedCornerShape(18.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -242,8 +359,15 @@ private fun PowerStatusCard(
                     }
                     Text(sub, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                FilledTonalButton(onClick = onToggleWakeLock) {
-                    Text(if (power.manual) "Release" else "Hold")
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (!unkillable) {
+                        FilledTonalButton(onClick = onEnableUnkillable) {
+                            Text("Unkillable", fontSize = 12.sp)
+                        }
+                    }
+                    OutlinedButton(onClick = onToggleWakeLock) {
+                        Text(if (power.manual) "Release" else "Hold", fontSize = 12.sp)
+                    }
                 }
             }
             if (!unrestricted) {

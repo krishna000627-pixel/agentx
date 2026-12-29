@@ -163,6 +163,7 @@ object PetMcp {
                 val intensity = args.optInt("intensity", 2).coerceIn(1, 3)
                 val ms = (args.optDouble("seconds", 4.0) * 1000).toLong()
                 PackRemote.play("whip", ms)
+                ai.antigem.ui.components.pet.PetWhipSound.playIfEnabled(context, intensity)
                 val msg = if (reason != null) "CRACK! $reason ⚡" else when (intensity) {
                     1 -> "Tap! Gentle nudge to focus ⚡"
                     3 -> "CRACK!! Turbo mode engaged! 🔥"
