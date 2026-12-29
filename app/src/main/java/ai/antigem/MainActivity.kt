@@ -952,14 +952,8 @@ class MainActivity : ComponentActivity() {
                                                 if (history.stack.none { it.id == teamsVisit.id }) teamStates.removeState(teamsVisit.id)
                                             }
                                         }
-                                        ai.antigem.ui.teams.TeamsScreen(
-                                            vm = chatViewModel,
-                                            visit = teamsVisit,
-                                            isVisible = visibleMode == AppViewMode.TEAMS,
-                                            onClose = { nav.back(teamsVisit.id) },
-                                            onShowChat = { target ->
-                                                if (nav.visitId == teamsVisit.id) nav.open(AppViewMode.CHAT, chat = target)
-                                            }
+                                        ai.antigem.ui.tasks.BackgroundTasksScreen(
+                                            onClose = { nav.back(teamsVisit.id) }
                                         )
                                     }
                                 }

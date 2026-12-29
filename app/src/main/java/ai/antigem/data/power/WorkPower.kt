@@ -6,7 +6,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
@@ -20,19 +19,25 @@ import kotlinx.coroutines.flow.asStateFlow
 internal object WorkPower {
     private lateinit var app: Context
     private val policy = WorkPowerPolicy()
-    private val manual = CpuLock("AntiGem:manual")
-    private val automatic = CpuLock("AntiGem:work")
-    private val wifi = WifiPerformanceLock("AntiGem:work-wifi")
+    private val manual = CpuLock("AgentX:manual")
+    private val automatic = CpuLock("AgentX:work")
+    private val wifi = WifiPerformanceLock("AgentX:work-wifi")
     private val handler = Handler(Looper.getMainLooper())
     private val expire = Runnable { refresh() }
     private val windows = mutableSetOf<Any>()
     private var work = emptySet<String>()
     private var service = false
-    private val _options = MutableStateFlow(PowerOptions())
+    private val _options = MutableStateFlow(PowerOptions(manualMinutes = 240))
     val options = _options.asStateFlow()
     private val _display = MutableStateFlow(false)
     val display = _display.asStateFlow()
-    data class Status(val manual: Boolean = false, val automatic: Boolean = false)
+    data class Status(
+        val manual: Boolean = false,
+        val automatic: Boolean = false,
+        val wifiHeld: Boolean = false,
+        val manualRemainingMs: Long = 0L,
+        val autoRemainingMs: Long = 0L
+    )
     private var lastPlan: WorkPowerPolicy.Plan? = null
     private val _status = MutableStateFlow(Status())
     val status = _status.asStateFlow()
@@ -43,7 +48,7 @@ internal object WorkPower {
     fun init(context: Context) {
         if (::app.isInitialized) return
         app = context.applicationContext
-        val defaults = PowerOptions()
+        val defaults = PowerOptions(manualMinutes = 240)
         with(prefs) {
             _options.value = PowerOptions(
                 getBoolean("auto", defaults.automatic),
@@ -58,6 +63,7 @@ internal object WorkPower {
             override fun onReceive(context: Context, intent: Intent) = refresh()
         }, IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_SCREEN_ON) },
             ContextCompat.RECEIVER_NOT_EXPORTED)
+        NetworkKeepAlive.set(app, true)
     }
 
     fun save(value: PowerOptions) {
@@ -92,6 +98,10 @@ internal object WorkPower {
         refresh()
     }
 
+    fun refreshNow() {
+        if (::app.isInitialized) refresh()
+    }
+
     private fun refresh() {
         handler.removeCallbacks(expire)
         val visible = windows.isNotEmpty() && (app.getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive
@@ -100,15 +110,22 @@ internal object WorkPower {
         automatic.until(app, plan.automaticUntil.takeIf { service })
         manual.until(app, plan.manualUntil.takeIf { service })
         if (!manual.held) policy.stopManual()
-        val locks = Status(manual.held, automatic.held)
-        val backgroundWifi = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q && (locks.automatic || locks.manual)
-        val foregroundWifi = visible && (locks.manual || options.value.automatic && work.isNotEmpty())
-        wifi.set(app, service && plan.wifi && (foregroundWifi || backgroundWifi))
-        // Correlate with bridge timestamps after a suspension. Never log chat IDs, titles or audio.
+        // Keep Wi-Fi + network callback alive in the background whenever ANY wake lock is held (including Android 10+).
+        val anyHeld = manual.held || automatic.held
+        val keepWifi = service && plan.wifi && (anyHeld || (visible && options.value.automatic && work.isNotEmpty()))
+        wifi.set(app, keepWifi)
+        NetworkKeepAlive.set(app, service || keepWifi)
+        val locks = Status(
+            manual = manual.held,
+            automatic = automatic.held,
+            wifiHeld = wifi.held,
+            manualRemainingMs = manual.remainingMs,
+            autoRemainingMs = automatic.remainingMs
+        )
         if (plan != lastPlan || locks != _status.value) {
             Log.i("WorkPower", "elapsedMs=${SystemClock.elapsedRealtime()} visible=$visible service=$service " +
                 "jobs=${work.size} autoHeld=${locks.automatic} manualHeld=${locks.manual} " +
-                "wifiRequested=${wifi.held} display=${plan.display} nextChangeMs=${plan.nextChange}")
+                "wifiHeld=${locks.wifiHeld} display=${plan.display} nextChangeMs=${plan.nextChange}")
             lastPlan = plan
         }
         _status.value = locks

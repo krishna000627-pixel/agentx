@@ -18,7 +18,7 @@ from release_version import release
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SUFFIXES = ("", "-chroot", "-x86_64")
+SUFFIXES = ("",)
 
 
 def read(path):

@@ -154,7 +154,7 @@ fun FilePickerSettingsCard(modifier: Modifier = Modifier) {
                 }
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(
-                    onClick = { open(AntiGemDocumentsProvider.ROOT_HOME, "${AgentXDocumentsProvider.ROOT_HOME}:") },
+                    onClick = { open(AntiGemDocumentsProvider.ROOT_HOME, "${AntiGemDocumentsProvider.ROOT_HOME}:") },
                     enabled = enabled && homeReady,
                     modifier = Modifier.padding(horizontal = 16.dp).searchableSetting(SettingsSection.FILE_PICKER, L.files.filePickerSettings.openInFiles)
                 ) {
@@ -180,7 +180,7 @@ fun FilePickerSettingsCard(modifier: Modifier = Modifier) {
                 }
                 Spacer(Modifier.height(4.dp))
                 OutlinedButton(
-                    onClick = { open(AntiGemDocumentsProvider.ROOT_CHROOT, "${AgentXDocumentsProvider.ROOT_CHROOT}:$home") },
+                    onClick = { open(AntiGemDocumentsProvider.ROOT_CHROOT, "${AntiGemDocumentsProvider.ROOT_CHROOT}:$home") },
                     enabled = enabled && chrootShown,
                     modifier = Modifier.padding(horizontal = 16.dp).searchableSetting(SettingsSection.FILE_PICKER, L.settings.systemPages.openUbuntu)
                 ) {

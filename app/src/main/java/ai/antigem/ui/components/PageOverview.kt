@@ -67,6 +67,7 @@ import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material3.Icon
@@ -259,7 +260,7 @@ internal fun overviewPage(id: String): OverviewPage? = when (id.lowercase()) {
     "run" -> OverviewPage("run", AppViewMode.RUN, L.common.run, Icons.Outlined.PlayCircle)
     "private" -> OverviewPage("private", AppViewMode.PRIVATE_SPACE, L.privateSpace.title, Icons.Outlined.Shield)
     "network" -> OverviewPage("network", AppViewMode.NETWORK, L.netcap.ui.title, Icons.Outlined.SwapVert)
-    "teams" -> OverviewPage("teams", AppViewMode.TEAMS, L.common.teams, Icons.Outlined.Groups)
+    "teams" -> OverviewPage("teams", AppViewMode.TEAMS, "Tasks", Icons.Outlined.TaskAlt)
     else -> null
 }
 

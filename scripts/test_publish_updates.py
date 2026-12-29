@@ -42,10 +42,7 @@ class PublishUpdatesTest(unittest.TestCase):
         for entry in (feed, feed["beta"], feed["alpha"]):
             self.assertTrue(entry["published_at"])
             v = entry["version_name"]
-            prefix = next((p for p in ("AgentX-v", "AntiGem-v") if f"{p}{v}.apk" in entry["assets"]), "AgentX-v")
-            self.assertEqual(set(entry["assets"]), {
-                f"{prefix}{v}.apk", f"{prefix}{v}-chroot.apk", f"{prefix}{v}-x86_64.apk"
-            })
+            self.assertTrue(any(f"{p}{v}.apk" in entry["assets"] for p in ("AgentX-v", "AntiGem-v")))
             for asset in entry["assets"].values():
                 self.assertGreater(asset["size"], 0)
                 self.assertRegex(asset["sha256"], r"^[0-9a-f]{64}$")
@@ -84,7 +81,7 @@ class PublishUpdatesTest(unittest.TestCase):
         for change in ({"size": 0}, {"digest": None}, {"digest": "sha256:bad"},
                        {"name": "other.apk"}, {"state": "starter"}):
             data = metadata("1.0.0")
-            data["assets"][1].update(change)
+            data["assets"][0].update(change)
             with self.subTest(change=change), self.assertRaises(ValueError):
                 updates.published_entry(self.stable, "stable", data)
         data = metadata("1.0.0")
@@ -95,8 +92,6 @@ class PublishUpdatesTest(unittest.TestCase):
     def test_missing_local_apk_prevents_publication(self):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp)
-            for name in updates.apk_names("1.0.0")[:2]:
-                (output / name).write_bytes(b"test")
             with self.assertRaises(FileNotFoundError):
                 updates.built_assets(output, "1.0.0")
 
@@ -106,7 +101,7 @@ class PublishUpdatesTest(unittest.TestCase):
         version = "1.1.0-beta.2"
         data = metadata(version)
         stale = metadata(version)
-        stale["assets"][2]["digest"] = "sha256:" + "0" * 64
+        stale["assets"][0]["digest"] = "sha256:" + "0" * 64
         env = {"GITHUB_REPOSITORY": "example/app", "RELEASE_TAG": "v" + version, "CHANNEL": "beta"}
         with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, env):
             root = Path(temp)

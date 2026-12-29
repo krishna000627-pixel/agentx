@@ -71,9 +71,7 @@ internal fun CompactAgentPicker(
         if (onNewJarvisChat != null) {
             add(AgentChoice("jarvis", L.common.jarvis, false, { JarvisBotIcon(it.dp, Cyan) }, pick = onNewJarvisChat))
         }
-        if (onOpenTeams != null) {
-            add(AgentChoice("teams", L.common.teams, teamsSelected, { TeamsEmblemIcon(it.dp, TeamsAccent) }, pick = onOpenTeams))
-        }
+        // Teams replaced by Background Tasks; hide from New Chat picker.
     }
     val current = choices.firstOrNull { it.active } ?: choices.firstOrNull() ?: return
     val canSwitch = choices.size > 1

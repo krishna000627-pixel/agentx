@@ -616,7 +616,7 @@ internal fun ChatHistoryDrawer(
                     HistoryRow.Controls -> Column(Modifier.fillMaxWidth()) {
                         HistoryShortcuts(accounts, pcButton)
                         ChatHistoryFilters(
-                            agents = visibleAgents, jarvisEnabled = jarvisEnabled, teamsEnabled = teamsEnabled,
+                            agents = visibleAgents, jarvisEnabled = jarvisEnabled, teamsEnabled = false,
                             teamsHasUnread = teamsHasUnread, folders = folders, filter = filter,
                             onFilter = state::changeFilter, grouped = grouped, archived = archived,
                             onToggleGrouping = {
@@ -635,7 +635,7 @@ internal fun ChatHistoryDrawer(
                             if (jarvisEnabled && jarvisFilter && onNewJarvisChat != null) {
                                 JarvisNewChatRow(visibleAgents, onNewJarvisChat)
                             }
-                            if (teamsEnabled && teamsFilter) {
+                            if (false && teamsEnabled && teamsFilter) {
                                 TeamsDrawerQuickActions(onNewGroupChat, onNewMemberChat, onOpenTeamsHub)
                             }
                         }

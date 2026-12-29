@@ -142,20 +142,7 @@ internal fun AgentIconRow(
                 JarvisBotIcon(28.dp, if (monochrome) ink else Cyan, jarvisTint(monochrome))
             }
         }
-        if (onOpenTeams != null) {
-            val teamsAccent = if (monochrome) ink else ai.antigem.ui.teams.TeamsAccent
-            val description = L.common.teams
-            ChatPickerBadge(
-                label = L.common.teams,
-                background = pickerFill(teamsAccent, monochrome, teamsSelected),
-                selectionColor = teamsAccent.takeIf { teamsSelected },
-                modifier = Modifier
-                    .clickable(role = Role.Button, onClick = onOpenTeams)
-                    .semantics { contentDescription = description }
-            ) {
-                ai.antigem.ui.teams.TeamsEmblemIcon(26.dp, teamsAccent)
-            }
-        }
+        // Teams replaced by Background Tasks; hide from New Chat picker.
     }
 }
 

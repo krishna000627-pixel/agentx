@@ -162,6 +162,9 @@ open class AntiGemService : Service(), LifecycleOwner, ViewModelStoreOwner, Save
         observeTerminalSessions()
         observeWorkingChats()
         observeTeams()
+        serviceScope.launch(Dispatchers.IO) {
+            runCatching { ai.antigem.data.updater.UpstreamAntiGemWatcher.check(this@AntiGemService, notify = true) }
+        }
         ai.antigem.data.remote.AndroidLocalBridgeServer.instance.start(this)
     }
 
@@ -299,8 +302,9 @@ open class AntiGemService : Service(), LifecycleOwner, ViewModelStoreOwner, Save
         val sessionText = "$currentSessionCount " + (if (currentSessionCount == 1) "session" else "sessions") +
             (if (currentRunCount > 0) " · $currentRunCount running" else "")
         val baseText = if (wakeLockHeld) L.service.antiGemService.sessiontextWakeLockHeld(sessionText) else sessionText
+        val wifiTag = if (WorkPower.status.value.wifiHeld) "Wi-Fi locked" else null
         val automatic = L.settings.power.automaticActive.takeIf { WorkPower.status.value.automatic }
-        val notificationText = listOfNotNull(workingLine, teamsLine, automatic, baseText).joinToString(" · ")
+        val notificationText = listOfNotNull(workingLine, automatic, wifiTag, baseText).joinToString(" · ")
 
         val launchIntent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP

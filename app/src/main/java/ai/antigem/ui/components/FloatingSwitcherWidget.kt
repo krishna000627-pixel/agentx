@@ -41,6 +41,7 @@ import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Terminal
@@ -482,7 +483,7 @@ fun FloatingSwitcherWidget(
                     "run" -> Icons.Outlined.PlayCircle
                     "private" -> Icons.Outlined.Shield
                     "network" -> Icons.Outlined.SwapVert
-                    "teams" -> Icons.Outlined.Groups
+                    "teams" -> Icons.Outlined.TaskAlt
                     else -> Icons.Outlined.ChatBubbleOutline
                 }
                 val contentDesc = when (id) {
@@ -495,7 +496,7 @@ fun FloatingSwitcherWidget(
                     "run" -> L.common.run
                     "private" -> L.privateSpace.title
                     "network" -> L.netcap.ui.title
-                    "teams" -> L.common.teams
+                    "teams" -> "Tasks"
                     else -> itemId
                 }
                 FloatingSwitcherItemButton(

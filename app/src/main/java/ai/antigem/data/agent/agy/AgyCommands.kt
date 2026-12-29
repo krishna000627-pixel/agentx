@@ -1,5 +1,6 @@
 package ai.antigem.data.agent.agy
 
+import ai.antigem.data.agent.BackgroundTasksTracker
 import ai.antigem.data.agent.CommandState
 import ai.antigem.data.agent.RunningCommand
 import ai.antigem.data.agent.RunningCommandKillScope
@@ -22,6 +23,7 @@ internal class AgyCommands {
     private var revision = 0L
     private val foreground = mutableMapOf<Int, RunningCommand>()
     private val background = mutableMapOf<String, RunningCommand>()
+    private val trackedAll = mutableMapOf<String, BackgroundTasksTracker.TrackedTask>()
     private val slots = mutableMapOf<Int, String>()
 
     @Synchronized fun select(id: String?) {
@@ -30,6 +32,7 @@ internal class AgyCommands {
         revision++
         foreground.clear()
         background.clear()
+        trackedAll.clear()
         slots.clear()
         current.value = emptyList()
     }
@@ -54,7 +57,9 @@ internal class AgyCommands {
             revision++
             foreground.clear()
             background.clear()
+            trackedAll.clear()
             slots.clear()
+            BackgroundTasksTracker.clearChat(id)
             publish()
             return null
         }
@@ -103,16 +108,19 @@ internal class AgyCommands {
             if (full) slots.clear()
             slots.keys.removeAll { it >= delta.total_length }
             val incoming = mutableMapOf<String, RunningCommand>()
+            val incomingTracked = mutableMapOf<String, BackgroundTasksTracker.TrackedTask>()
             delta.background_tasks.forEachIndexed { i, row ->
                 val slot = delta.indices.getOrNull(i) ?: i
                 val task = row.task_snapshot
                 slots[slot] = task?.task_id.orEmpty()
                 if (task != null) {
+                    task.tracked(id, row.step, previousSteps[task.step_index])?.let { incomingTracked[it.id] = it }
                     task.command(id, row.step, previousSteps[task.step_index])?.let { incoming[it.id] = it }
                 }
             }
             if (slots.size == delta.total_length) {
                 background.keys.retainAll(slots.values.toSet())
+                trackedAll.keys.retainAll(slots.values.toSet())
                 foreground.values.removeAll { it.isBackground }
                 refresh = false
             } else {
@@ -120,6 +128,8 @@ internal class AgyCommands {
                 refresh = true
             }
             background.putAll(incoming)
+            trackedAll.putAll(incomingTracked)
+            BackgroundTasksTracker.replaceForChat(id, trackedAll.values.toList())
         }
         publish()
         if (!refresh) return null
@@ -130,10 +140,51 @@ internal class AgyCommands {
     @Synchronized fun snapshot(id: String, token: Long, tasks: List<TaskSnapshot>) {
         if (id != chat || token != revision) return
         val next = tasks.mapNotNull { it.command(id, null) }
+        val nextTracked = tasks.mapNotNull { it.tracked(id, null) }
         background.clear()
+        trackedAll.clear()
         foreground.values.removeAll { it.isBackground }
         for (command in next) background[command.id] = command
+        for (t in nextTracked) trackedAll[t.id] = t
+        BackgroundTasksTracker.replaceForChat(id, trackedAll.values.toList())
         publish()
+    }
+
+    private fun TaskSnapshot.tracked(chatId: String, step: Step?, handoff: RunningCommand? = null): BackgroundTasksTracker.TrackedTask? {
+        if (task_id.isBlank()) return null
+        val prev = trackedAll[task_id]
+        val start = prev?.takeUnless { it.startTimeEstimated }?.startedAtMs
+            ?: step?.metadata?.started_at.ms()
+            ?: start_time.ms()
+            ?: handoff?.startedAtMs
+        val tool = tool_name.ifBlank { step?.metadata?.tool_call?.name.orEmpty() }.ifBlank { "task" }
+        val lower = tool.lowercase()
+        val isSchedule = lower == "schedule" || description.contains("schedule", ignoreCase = true) ||
+            description.contains("timer", ignoreCase = true) || tool_summary.contains("timer", ignoreCase = true)
+        val rawArgs = step?.generic?.args?.get("DurationSeconds").orEmpty()
+        val prompt = step?.generic?.args?.get("Prompt").orEmpty()
+        val title = tool_summary.ifBlank { step?.metadata?.tool_summary.orEmpty() }
+            .ifBlank { step?.label().orEmpty() }
+            .ifBlank { description.ifBlank { tool } }
+        val desc = prompt.ifBlank { description.ifBlank { step?.label().orEmpty() } }
+        val dur = BackgroundTasksTracker.parseDurationSeconds(
+            if (rawArgs.isNotBlank()) "DurationSeconds:$rawArgs" else "",
+            description,
+            tool_summary,
+            prompt
+        ) ?: prev?.durationSeconds
+        return BackgroundTasksTracker.TrackedTask(
+            id = task_id,
+            chatId = chatId,
+            toolName = tool,
+            title = title,
+            description = desc,
+            startedAtMs = start ?: prev?.startedAtMs ?: System.currentTimeMillis(),
+            isSchedule = isSchedule,
+            durationSeconds = dur,
+            stepIndex = step_index,
+            startTimeEstimated = start == null && prev?.startTimeEstimated != false
+        )
     }
 
     private fun publish() {

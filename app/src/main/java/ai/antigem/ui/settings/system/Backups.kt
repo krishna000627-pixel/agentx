@@ -25,6 +25,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.os.StatFs
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -32,12 +33,16 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.*
-import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 internal fun UbuntuBackupLink(open: () -> Unit) {
@@ -55,11 +60,25 @@ internal fun BackupUnavailable(open: () -> Unit) {
     }
 }
 
-// The folder the Linux environment backup is saved in, when the user picked one
 private const val BACKUP_PREFS = "backups"
 private const val KEY_ENV_BACKUP_DIR = "env_backup_dir"
+private const val KEY_AUTO_FOLDER = "auto_folder_fallback"
+private const val KEY_AUTO_REMINDER = "auto_backup_reminder"
+private const val KEY_LAST_BACKUP_MS = "last_backup_ms"
 
-@OptIn(ExperimentalMaterial3Api::class)
+private fun formatBytesShort(bytes: Long): String = when {
+    bytes >= 1_073_741_824L -> "%.1f GB".format(bytes / 1_073_741_824.0)
+    bytes >= 1_048_576L -> "%.0f MB".format(bytes / 1_048_576.0)
+    else -> "${(bytes / 1024L).coerceAtLeast(0L)} KB"
+}
+
+private fun availableBytesAt(path: String): Long? = runCatching {
+    var cur = File(path)
+    while (!cur.exists() && cur.parentFile != null) cur = cur.parentFile!!
+    StatFs(cur.absolutePath).availableBytes
+}.getOrNull()
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun BackupsSubScreen(openSetup: () -> Unit, onStopServer: () -> Unit) {
     val context = LocalContext.current
@@ -70,30 +89,51 @@ internal fun BackupsSubScreen(openSetup: () -> Unit, onStopServer: () -> Unit) {
     var showServerRunningAlert by remember { mutableStateOf<String?>(null) }
 
     var showChatsBackupDialog by remember { mutableStateOf(false) }
-    // Linux environment backup: asks whether SSH keys and sign-ins go in too (off unless the user ticks it)
     var showEnvBackupDialog by remember { mutableStateOf(false) }
-    var envBackupIncludeSecrets by remember { mutableStateOf(false) }
-    // where the Linux environment backup is saved: a folder of the phone's storage the user picked (remembered)
+    var envBackupIncludeSecrets by remember { mutableStateOf(true) }
+
     val backupPrefs = remember { context.getSharedPreferences(BACKUP_PREFS, Context.MODE_PRIVATE) }
-    var envBackupDir by remember { mutableStateOf(backupPrefs.getString(KEY_ENV_BACKUP_DIR, null) ?: StoragePaths.defaultBackupDir) }
+    var envBackupDir by remember {
+        mutableStateOf(backupPrefs.getString(KEY_ENV_BACKUP_DIR, null) ?: StoragePaths.defaultBackupDir)
+    }
+    var autoFolderFallback by remember {
+        mutableStateOf(backupPrefs.getBoolean(KEY_AUTO_FOLDER, true))
+    }
+    var autoReminder by remember {
+        mutableStateOf(backupPrefs.getBoolean(KEY_AUTO_REMINDER, true))
+    }
+    var lastBackupMs by remember {
+        mutableLongStateOf(backupPrefs.getLong(KEY_LAST_BACKUP_MS, 0L))
+    }
     var envBackupDirError by remember { mutableStateOf<String?>(null) }
+
+    fun setBackupDir(path: String) {
+        val clean = path.trimEnd('/')
+        if (autoFolderFallback) runCatching { File(clean).mkdirs() }
+        envBackupDir = clean
+        envBackupDirError = null
+        backupPrefs.edit().putString(KEY_ENV_BACKUP_DIR, clean).apply()
+    }
+
+    fun markBackupStarted() {
+        val now = System.currentTimeMillis()
+        lastBackupMs = now
+        backupPrefs.edit().putLong(KEY_LAST_BACKUP_MS, now).apply()
+    }
+
     val envBackupDirPicker = rememberFilePickerLauncher(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
         if (uri == null) return@rememberFilePickerLauncher
         val path = StoragePaths.treeUriToPath(uri)
         if (path == null) {
             envBackupDirError = L.settings.dialog.pickAFolderOnThisPhones
         } else {
-            envBackupDirError = null
-            envBackupDir = path
-            backupPrefs.edit().putString(KEY_ENV_BACKUP_DIR, path).apply()
+            setBackupDir(path)
         }
     }
 
     var showRestoreChatsDialog by remember { mutableStateOf(false) }
-
     var showProjectsBackupRestoreDialog by remember { mutableStateOf(false) }
 
-    // Android 10 and older: the storage permission is asked for here; the action runs once it is granted
     var pendingStorageAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     val legacyStoragePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         val action = pendingStorageAction
@@ -127,65 +167,209 @@ internal fun BackupsSubScreen(openSetup: () -> Unit, onStopServer: () -> Unit) {
             legacyStoragePermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
         }
     }
+
     val t = L.settings.dialog
     fun stopped(action: String, proceed: () -> Unit) {
         if (ai.antigem.data.remote.AgyBridgeService.instance.systemConnectionState.value !is ai.antigem.data.remote.SystemConnectionState.Offline) {
             showServerRunningAlert = action
         } else proceed()
     }
+
+    val freeSpace = remember(envBackupDir) { availableBytesAt(envBackupDir) }
+    val lastBackupLabel = remember(lastBackupMs) {
+        if (lastBackupMs <= 0L) "Never backed up"
+        else "Last: " + SimpleDateFormat("MMM d, HH:mm", Locale.getDefault()).format(Date(lastBackupMs))
+    }
+    val presets = remember {
+        listOf(
+            "AgentX" to StoragePaths.defaultBackupDir,
+            "Documents" to StoragePaths.documentsBackupDir,
+            "Legacy AntiGem" to StoragePaths.legacyBackupDir
+        )
+    }
+
     ConnectionColumn {
         if (isAnyServerRunning) ConnectionCard {
-            Text(t.serverIsRunning, style = MaterialTheme.typography.titleMedium)
-            Text(t.stopItBeforeBackingUpOr)
-            TextButton(onClick = onStopServer, modifier = Modifier.searchableSetting(SettingsSection.BACKUPS,
-                L.settings.dialog.stopServer)) { Text(t.stopServer) }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(Icons.Outlined.PauseCircle, null, tint = ai.antigem.theme.AppColors.warning)
+                Column(Modifier.weight(1f)) {
+                    Text(t.serverIsRunning, style = MaterialTheme.typography.titleMedium)
+                    Text(t.stopItBeforeBackingUpOr, fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            TextButton(
+                onClick = onStopServer,
+                modifier = Modifier.searchableSetting(SettingsSection.BACKUPS, L.settings.dialog.stopServer)
+            ) { Text(t.stopServer) }
         }
+
+        // Restyled Backup Vault / Folder Card with auto-change & quick presets
         ConnectionCard {
-            Text(t.linuxEnvironment, Modifier.searchableSetting(SettingsSection.BACKUPS, L.settings.dialog.linuxEnvironment), style = MaterialTheme.typography.titleMedium)
-            Text(t.aFullPortableCopyOfThe)
-            Text(envBackupDir, fontFamily = FontFamily.Monospace)
-            TextButton(onClick = {
-                stopped(t.backupRootfs) { envBackupDirError = null; envBackupIncludeSecrets = false; showEnvBackupDialog = true }
-            }, modifier = Modifier.searchableSetting(SettingsSection.BACKUPS, L.settings.dialog.backUpEnvironment,
-                hint = L.settings.dialog.installedPackagesBinariesAndYourHome, keywords = "linux rootfs packages zip save")) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier.size(40.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Outlined.FolderSpecial, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                    }
+                }
+                Column(Modifier.weight(1f)) {
+                    Text("Backup Folder", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        lastBackupLabel + (freeSpace?.let { " · ${formatBytesShort(it)} free" } ?: ""),
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                TextButton(onClick = { envBackupDirPicker.launch(StoragePaths.initialUri(envBackupDir)) }) {
+                    Text(L.common.change)
+                }
+            }
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(Icons.Outlined.Folder, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                    Text(
+                        StoragePaths.shortPath(envBackupDir),
+                        fontSize = 12.sp,
+                        fontFamily = FontFamily.Monospace,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                presets.forEach { (label, path) ->
+                    val selected = envBackupDir.trimEnd('/') == path.trimEnd('/')
+                    FilterChip(
+                        selected = selected,
+                        onClick = { setBackupDir(path) },
+                        label = { Text(label, fontSize = 12.sp) }
+                    )
+                }
+            }
+            SettingsSwitch(
+                "Auto-create & fallback folder",
+                autoFolderFallback,
+                {
+                    autoFolderFallback = it
+                    backupPrefs.edit().putBoolean(KEY_AUTO_FOLDER, it).apply()
+                },
+                hint = "Automatically create the folder or switch to AgentX default if missing",
+                horizontalPadding = 0.dp
+            )
+            SettingsSwitch(
+                "Auto-backup reminder",
+                autoReminder,
+                {
+                    autoReminder = it
+                    backupPrefs.edit().putBoolean(KEY_AUTO_REMINDER, it).apply()
+                },
+                hint = "Track last backup date so you remember before updates",
+                horizontalPadding = 0.dp
+            )
+            envBackupDirError?.let { Text(it, fontSize = 12.sp, color = ai.antigem.theme.AppColors.danger) }
+        }
+
+        // Environment Backup Card
+        ConnectionCard {
+            BackupSectionHeader(
+                icon = Icons.Outlined.Storage,
+                tint = Color(0xFF38BDF8),
+                title = t.linuxEnvironment,
+                subtitle = t.aFullPortableCopyOfThe,
+                modifier = Modifier.searchableSetting(SettingsSection.BACKUPS, L.settings.dialog.linuxEnvironment)
+            )
+            TextButton(
+                onClick = {
+                    stopped(t.backupRootfs) {
+                        envBackupDirError = null
+                        envBackupIncludeSecrets = true
+                        showEnvBackupDialog = true
+                    }
+                },
+                modifier = Modifier.searchableSetting(
+                    SettingsSection.BACKUPS, L.settings.dialog.backUpEnvironment,
+                    hint = L.settings.dialog.installedPackagesBinariesAndYourHome, keywords = "linux rootfs packages zip save"
+                )
+            ) {
                 Text(t.backUpEnvironment)
             }
         }
+
+        // Agent Chats (Google & CLI logins) Card
         ConnectionCard {
-            Text(t.agentChats, Modifier.searchableSetting(SettingsSection.BACKUPS, L.settings.dialog.agentChats), style = MaterialTheme.typography.titleMedium)
-            Text(t.chatsSettingsSkillsPluginsAndSign)
-            Text(ai.antigem.data.local.ChatBackups.Agent.entries.joinToString { it.label })
-            TextButton(onClick = { stopped(t.backupChats) { showChatsBackupDialog = true } },
-                modifier = Modifier.searchableSetting(SettingsSection.BACKUPS, L.settings.dialog.backUpChats,
-                    hint = L.settings.dialog.antigravityClaudeCodeCodexAndOpencode, keywords = "agent history export save zip")) { Text(t.backUpChats) }
-            SettingsRule()
-            TextButton(onClick = { stopped(t.restoreChats2) { showRestoreChatsDialog = true } },
-                modifier = Modifier.searchableSetting(SettingsSection.BACKUPS, L.settings.dialog.restoreChats,
-                    hint = L.settings.dialog.fromAChatsBackupZip, keywords = "agent history import zip")) { Text(t.restoreChats) }
+            BackupSectionHeader(
+                icon = Icons.Outlined.Forum,
+                tint = Color(0xFFA78BFA),
+                title = t.agentChats,
+                subtitle = "Includes chats, settings, skills, Google & agent logins",
+                modifier = Modifier.searchableSetting(SettingsSection.BACKUPS, L.settings.dialog.agentChats)
+            )
+            Text(
+                ai.antigem.data.local.ChatBackups.Agent.entries.joinToString { it.label },
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(
+                    onClick = { stopped(t.backupChats) { showChatsBackupDialog = true } },
+                    modifier = Modifier.searchableSetting(
+                        SettingsSection.BACKUPS, L.settings.dialog.backUpChats,
+                        hint = L.settings.dialog.antigravityClaudeCodeCodexAndOpencode, keywords = "agent history export save zip"
+                    )
+                ) { Text(t.backUpChats) }
+                TextButton(
+                    onClick = { stopped(t.restoreChats2) { showRestoreChatsDialog = true } },
+                    modifier = Modifier.searchableSetting(
+                        SettingsSection.BACKUPS, L.settings.dialog.restoreChats,
+                        hint = L.settings.dialog.fromAChatsBackupZip, keywords = "agent history import zip"
+                    )
+                ) { Text(t.restoreChats) }
+            }
         }
+
+        // Projects Card
         ConnectionCard {
-            Text(L.common.projects, Modifier.searchableSetting(SettingsSection.BACKUPS, L.common.projects), style = MaterialTheme.typography.titleMedium)
-            Text(t.pickProjectsFromTheIdeAnd)
-            TextButton(onClick = { showProjectsBackupRestoreDialog = true },
-                modifier = Modifier.searchableSetting(SettingsSection.BACKUPS, L.settings.dialog.manageProjects,
-                    hint = L.settings.dialog.backUpOrRestoreSelectedProjects, keywords = "ide agy workspace backup restore")) { Text(t.manageProjects) }
+            BackupSectionHeader(
+                icon = Icons.Outlined.Code,
+                tint = Color(0xFF34D399),
+                title = L.common.projects,
+                subtitle = t.pickProjectsFromTheIdeAnd,
+                modifier = Modifier.searchableSetting(SettingsSection.BACKUPS, L.common.projects)
+            )
+            TextButton(
+                onClick = { showProjectsBackupRestoreDialog = true },
+                modifier = Modifier.searchableSetting(
+                    SettingsSection.BACKUPS, L.settings.dialog.manageProjects,
+                    hint = L.settings.dialog.backUpOrRestoreSelectedProjects, keywords = "ide agy workspace backup restore"
+                )
+            ) { Text(t.manageProjects) }
         }
-        ConnectionCard { Text(t.backupsHoldTheLinuxEnvironment) }
+
+        ConnectionCard { Text(t.backupsHoldTheLinuxEnvironment, fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         DirectoryLinks(SettingsSection.SERVERS to Icons.Outlined.Dns) { openSetup() }
     }
 
-    // Explicit stop never starts a pending backup automatically.
     showServerRunningAlert?.let { actionName ->
         AlertDialog(
             onDismissRequest = { showServerRunningAlert = null },
             icon = { Icon(Icons.Outlined.Info, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             title = { Text(L.settings.dialog.stopTheServerFirst, fontWeight = FontWeight.SemiBold) },
-            text = {
-                SettingsDialogText(
-                    L.settings.dialog.theAgyIdeBridgeAndHub(actionName),
-                    fontSize = 13.sp
-                )
-            },
+            text = { SettingsDialogText(L.settings.dialog.theAgyIdeBridgeAndHub(actionName), fontSize = 13.sp) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -193,21 +377,13 @@ internal fun BackupsSubScreen(openSetup: () -> Unit, onStopServer: () -> Unit) {
                         showServerRunningAlert = null
                         Toast.makeText(context, L.settings.dialog.stoppingServerPleaseReRunActionname(actionName), Toast.LENGTH_SHORT).show()
                     },
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)
-                ) {
-                    Text(L.settings.dialog.stopServer, fontWeight = FontWeight.SemiBold)
-                }
+                    shape = RoundedCornerShape(10.dp)
+                ) { Text(L.settings.dialog.stopServer, fontWeight = FontWeight.SemiBold) }
             },
-            dismissButton = {
-                TextButton(onClick = { showServerRunningAlert = null }) {
-                    Text(L.common.cancel)
-                }
-            }
+            dismissButton = { TextButton(onClick = { showServerRunningAlert = null }) { Text(L.common.cancel) } }
         )
     }
 
-    // Chats backup: which agents, optional password
     if (showChatsBackupDialog) {
         ChatsBackupDialog(
             onDismiss = { showChatsBackupDialog = false },
@@ -215,6 +391,7 @@ internal fun BackupsSubScreen(openSetup: () -> Unit, onStopServer: () -> Unit) {
                 requestStoragePermission {
                     stopped(t.backupChats) {
                         showChatsBackupDialog = false
+                        markBackupStarted()
                         activeScriptExecution = executionInfo
                     }
                 }
@@ -234,9 +411,7 @@ internal fun BackupsSubScreen(openSetup: () -> Unit, onStopServer: () -> Unit) {
                         fontSize = 12.5.sp,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
                     )
-                    // what it holds and what it doesn't: people expect "backup" to mean the whole app
                     BackupNote(L.settings.dialog.thisSavesOnlyTheLinuxSide, icon = Icons.Outlined.Info)
-                    // the folder it is saved in: any folder of the phone's storage or SD card
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -261,9 +436,11 @@ internal fun BackupsSubScreen(openSetup: () -> Unit, onStopServer: () -> Unit) {
                         }
                     }
                     envBackupDirError?.let { Text(it, fontSize = 12.sp, color = ai.antigem.theme.AppColors.danger) }
-                    SettingsCheckbox(L.settings.dialog.includeSshKeysAndSignIns, envBackupIncludeSecrets,
+                    SettingsCheckbox(
+                        L.settings.dialog.includeSshKeysAndSignIns, envBackupIncludeSecrets,
                         { envBackupIncludeSecrets = it }, hint = L.settings.dialog.sshKeysAgentAndGithubLogins,
-                        horizontalPadding = 0.dp)
+                        horizontalPadding = 0.dp
+                    )
                     if (envBackupIncludeSecrets) {
                         BackupNote(L.settings.dialog.neverShareThisBackupWithAnyone)
                     }
@@ -273,11 +450,16 @@ internal fun BackupsSubScreen(openSetup: () -> Unit, onStopServer: () -> Unit) {
                 Button(
                     onClick = {
                         val includeSecrets = envBackupIncludeSecrets
-                        val folder = envBackupDir.trimEnd('/') + "/"
+                        val targetDir = envBackupDir.trimEnd('/')
+                        val resolved = if (autoFolderFallback && !File(targetDir).exists() && !File(targetDir).mkdirs()) {
+                            StoragePaths.defaultBackupDir.also { runCatching { File(it).mkdirs() } }
+                        } else targetDir
+                        val folder = resolved.trimEnd('/') + "/"
                         requestStoragePermission {
                             stopped(t.backupRootfs) {
                                 showEnvBackupDialog = false
                                 envBackupDirError = null
+                                markBackupStarted()
                                 activeScriptExecution = ScriptExecutionInfo(
                                     title = L.settings.dialog.rootfsSystemPackager,
                                     scriptName = "backup_bootstrap",
@@ -287,19 +469,13 @@ internal fun BackupsSubScreen(openSetup: () -> Unit, onStopServer: () -> Unit) {
                         }
                     },
                     enabled = envBackupDirError == null,
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)
-                ) {
-                    Text(L.settings.dialog.startBackup, fontWeight = FontWeight.SemiBold)
-                }
+                    shape = RoundedCornerShape(10.dp)
+                ) { Text(L.settings.dialog.startBackup, fontWeight = FontWeight.SemiBold) }
             },
-            dismissButton = {
-                TextButton(onClick = { showEnvBackupDialog = false }) { Text(L.common.cancel) }
-            }
+            dismissButton = { TextButton(onClick = { showEnvBackupDialog = false }) { Text(L.common.cancel) } }
         )
     }
 
-    // Chats restore: the backup file, which of its agents, its password
     if (showRestoreChatsDialog) {
         ChatsRestoreDialog(
             onDismiss = { showRestoreChatsDialog = false },
@@ -312,26 +488,51 @@ internal fun BackupsSubScreen(openSetup: () -> Unit, onStopServer: () -> Unit) {
         )
     }
 
-    // Live script execution
     activeScriptExecution?.let { executionInfo ->
-        ScriptExecutionDialog(
-            info = executionInfo,
-            onDismiss = { activeScriptExecution = null }
-        )
+        ScriptExecutionDialog(info = executionInfo, onDismiss = { activeScriptExecution = null })
     }
 
-    // Projects backup and restore
     if (showProjectsBackupRestoreDialog) {
         ProjectsBackupRestoreDialog(
             onDismiss = { showProjectsBackupRestoreDialog = false },
             onRequestStoragePermission = requestStoragePermission,
             onExecuteScript = { executionInfo ->
+                markBackupStarted()
                 activeScriptExecution = executionInfo
             }
         )
     }
 }
-/** Small neutral note row (icon + text): the "keep this file private" hint (lock) or what a backup leaves out (info). */
+
+@Composable
+private fun BackupSectionHeader(
+    icon: ImageVector,
+    tint: Color,
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Surface(
+            shape = RoundedCornerShape(10.dp),
+            color = tint.copy(alpha = 0.14f),
+            modifier = Modifier.size(36.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = tint, modifier = Modifier.size(20.dp))
+            }
+        }
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(subtitle, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
 @Composable
 internal fun BackupNote(text: String, icon: ImageVector = Icons.Outlined.Lock) {
     Row(

@@ -209,7 +209,7 @@ internal fun ChatSettingsContent(
                 STEM_RENDERING, STEM_BUNDLE, STEM_INSTRUCTIONS -> StemRenderingScreen(section, nav::open)
                 TEAMS, TEAMS_HISTORY, TEAMS_FRESH, TEAMS_NOTIFICATIONS,
                 TEAMS_BUDGET, TEAMS_KNOWLEDGE, TEAMS_RULE, TEAMS_CARRY ->
-                    ai.antigem.ui.teams.TeamsSettingsContent(vm, visit, nav, onOpenTeams)
+                    ai.antigem.ui.tasks.BackgroundTasksScreen(onClose = { nav.back() })
                 JARVIS, JARVIS_AGENT, JARVIS_PERSONALITY, JARVIS_SETUP,
                 JARVIS_WAKE, JARVIS_LISTEN, JARVIS_VOICE, JARVIS_TASKS,
                 JARVIS_APPROVALS, JARVIS_SCREEN, JARVIS_CHAT, JARVIS_SEND,

@@ -207,10 +207,67 @@ internal fun AppInformation() {
                 SettingsGroupLabel(details.resourcesRepository)
                 SettingsRowGroup(listOf(
                     link(details.discordCommunity, stringResource(R.string.discord_invite_url), Icons.Outlined.Forum),
-                    link(details.githubRepository, "https://github.com/krishna000627-pixel/agentx", Icons.Outlined.Code),
-                    link(details.releaseChangelogs, "https://github.com/krishna000627-pixel/agentx/releases", Icons.Outlined.History)
+                    link("AgentX Repository (updates)", "https://github.com/krishna000627-pixel/agentx", Icons.Outlined.Code),
+                    link("AgentX Releases", "https://github.com/krishna000627-pixel/agentx/releases", Icons.Outlined.History)
                 ))
             }
         }
+        UpstreamAntiGemCard()
+    }
+}
+
+@Composable
+private fun UpstreamAntiGemCard() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val state by ai.antigem.data.updater.UpstreamAntiGemWatcher.state.collectAsState()
+    var expanded by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        ai.antigem.data.updater.UpstreamAntiGemWatcher.loadCached(context)
+        if (state.stable == null && state.beta == null) {
+            ai.antigem.data.updater.UpstreamAntiGemWatcher.check(context, notify = false)
+        }
+    }
+    val latest = listOfNotNull(state.beta, state.stable).maxByOrNull { it.versionCode }
+    ConnectionCard {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Icon(Icons.Outlined.NewReleases, null, tint = if (state.hasNew) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(Modifier.weight(1f)) {
+                Text("Upstream AntiGem Updates", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text(
+                    when {
+                        state.checking -> "Checking upstream AntiGem…"
+                        state.error != null -> "Check failed: ${state.error}"
+                        latest != null -> "Latest: v${latest.versionName} (${latest.channel})" +
+                            (if (latest.publishedAt.isNotBlank()) " · ${latest.publishedAt}" else "")
+                        else -> "Tracks official AntiGem changelog (read-only)"
+                    },
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            TextButton(
+                enabled = !state.checking,
+                onClick = { scope.launch { ai.antigem.data.updater.UpstreamAntiGemWatcher.check(context, notify = true) } }
+            ) { Text("Check") }
+        }
+        if (latest != null && latest.changelog.isNotEmpty()) {
+            TextButton(onClick = {
+                expanded = !expanded
+                if (state.hasNew) ai.antigem.data.updater.UpstreamAntiGemWatcher.markSeen(context)
+            }) {
+                Text(if (expanded) "Hide what they added" else "See what they added (${latest.changelog.size})")
+            }
+            if (expanded) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    latest.changelog.forEach { line ->
+                        Text("• $line", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+        TextButton(onClick = {
+            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/antigem/antigem/releases"))) }
+        }) { Text("Open upstream AntiGem releases") }
     }
 }
