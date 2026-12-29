@@ -212,7 +212,7 @@ internal fun FloatingPillsSubScreen(
                             "run" -> Modifier.searchableSetting(SettingsSection.PILL_PAGES, L.settings.dialog.runBuildRunCommands)
                             "private" -> Modifier.searchableSetting(SettingsSection.PILL_PAGES, L.privateSpace.settings.switcherLabel)
                             "network" -> Modifier.searchableSetting(SettingsSection.PILL_PAGES, L.netcap.ui.switcherLabel)
-                            "teams" -> Modifier.searchableSetting(SettingsSection.PILL_PAGES, "Tasks")
+                            "teams" -> Modifier.searchableSetting(SettingsSection.PILL_PAGES, L.common.teams)
                             else -> Modifier
                         }
                         OrderItem(itemLabel, pillPageIcon(itemId), target)
