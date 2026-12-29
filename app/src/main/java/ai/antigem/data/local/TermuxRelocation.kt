@@ -83,6 +83,8 @@ object TermuxRelocation {
         val dirs = ArrayDeque<File>().apply { add(root) }
         while (dirs.isNotEmpty()) {
             val dir = dirs.removeLast()
+            // Skip git working trees during home-folder path relocation so source repos are never rewritten.
+            if (pathsOnly && dir != root && File(dir, ".git").exists()) continue
             // a git repository (projects in a restored home): only its config may hold paths; the index ends in a
             // checksum and objects are compressed, so the rest is left alone
             val children = if (dir.name == ".git") arrayOf(File(dir, "config")) else dir.listFiles() ?: continue
@@ -142,10 +144,17 @@ object TermuxRelocation {
         }
     }
 
+    /** Whether [at] ends a filesystem path segment (not a Java/Kotlin class name like `ai.antigem.data.X`). */
+    private fun endsPathToken(buf: ByteArray, at: Int, len: Int): Boolean {
+        if (at >= len) return true
+        val c = buf[at].toInt().toChar()
+        return c != '.'
+    }
+
     /**
      * [bytes] with every "com.termux" replaced by [newPackage], except those followed by a [KEPT_SUFFIXES] entry and,
-     * with [pathsOnly], those not right after a "/". With [releasePaths] (and [newPackage] not the release one), every
-     * "ai.antigem" right after a "/" too.
+     * with [pathsOnly], those not right after a "/" or followed by "." (Java/Kotlin class names). With [releasePaths]
+     * (and [newPackage] not the release one), every "ai.antigem" path segment right after a "/" too.
      */
     internal fun rewrite(bytes: ByteArray, newPackage: String, pathsOnly: Boolean = false, releasePaths: Boolean = false): ByteArray {
         val old = TERMUX_PACKAGE.toByteArray(Charsets.US_ASCII)
@@ -155,11 +164,13 @@ object TermuxRelocation {
         var i = 0
         while (i <= out.size - old.size) {
             if (matchesAt(out, i, old)) {
-                val inPath = !pathsOnly || (i > 0 && out[i - 1] == SLASH)
+                val inPath = !pathsOnly || (i > 0 && out[i - 1] == SLASH && endsPathToken(out, i + old.size, out.size))
                 if (inPath && !keptAt(out, i + old.size, out.size)) System.arraycopy(new, 0, out, i, new.size)
                 i += old.size
             } else if (release != null && matchesAt(out, i, release)) {
-                if (i > 0 && out[i - 1] == SLASH) System.arraycopy(new, 0, out, i, new.size)
+                if (i > 0 && out[i - 1] == SLASH && endsPathToken(out, i + release.size, out.size)) {
+                    System.arraycopy(new, 0, out, i, new.size)
+                }
                 i += release.size
             } else i++
         }
@@ -200,11 +211,11 @@ object TermuxRelocation {
                 var i = 0
                 while (i <= last) {
                     if (buf[i] == first && matchesAt(buf, i, pattern)) {
-                        val inPath = !pathsOnly || (if (i > 0) buf[i - 1] else before) == SLASH
+                        val inPath = !pathsOnly || ((if (i > 0) buf[i - 1] else before) == SLASH && endsPathToken(buf, i + n, len))
                         if (inPath && !keptAt(buf, i + n, len)) result.add(base + i)
                         i += n
                     } else if (pathPattern != null && buf[i] == pathFirst && matchesAt(buf, i, pathPattern)) {
-                        if ((if (i > 0) buf[i - 1] else before) == SLASH) result.add(base + i)
+                        if ((if (i > 0) buf[i - 1] else before) == SLASH && endsPathToken(buf, i + n, len)) result.add(base + i)
                         i += n
                     } else i++
                 }

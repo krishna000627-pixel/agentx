@@ -582,6 +582,7 @@ object LocalServerManager {
             return
         }
 
+        LegacyMigration.migrateAllBeforeHub(appContext)
         ensureBridgeBinary(appContext)
         // the bridge starts Claude Code through the app's launcher (--claude-bin)
         LocalEnvironmentManager.ensureGlibcEnvironment(appContext)
