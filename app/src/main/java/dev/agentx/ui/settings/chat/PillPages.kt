@@ -212,7 +212,6 @@ internal fun FloatingPillsSubScreen(
                             "run" -> Modifier.searchableSetting(SettingsSection.PILL_PAGES, L.settings.dialog.runBuildRunCommands)
                             "private" -> Modifier.searchableSetting(SettingsSection.PILL_PAGES, L.privateSpace.settings.switcherLabel)
                             "network" -> Modifier.searchableSetting(SettingsSection.PILL_PAGES, L.netcap.ui.switcherLabel)
-                            "teams", "tasks" -> Modifier.searchableSetting(SettingsSection.PILL_PAGES, L.common.tasks)
                             else -> Modifier
                         }
                         OrderItem(itemLabel, pillPageIcon(itemId), target)
@@ -234,7 +233,6 @@ internal fun pillPageTitle(itemId: String) = when (itemId) {
     "run" -> L.settings.dialog.runBuildRunCommands
     "private" -> L.privateSpace.settings.switcherLabel
     "network" -> L.netcap.ui.switcherLabel
-    "teams", "tasks" -> "Tasks"
     else -> itemId
 }
 
@@ -248,7 +246,6 @@ internal fun pillPageIcon(itemId: String) = when (itemId) {
     "run" -> Icons.Outlined.PlayCircle
     "private" -> Icons.Outlined.Shield
     "network" -> Icons.Outlined.SwapVert
-    "teams", "tasks" -> Icons.Outlined.TaskAlt
     else -> Icons.Outlined.ChatBubbleOutline
 }
 

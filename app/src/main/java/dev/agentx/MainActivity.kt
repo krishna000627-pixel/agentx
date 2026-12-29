@@ -260,7 +260,6 @@ class MainActivity : ComponentActivity() {
                     "NOTES" -> AppViewMode.NOTES
                     "FILES" -> AppViewMode.FILES
                     "RUN" -> AppViewMode.RUN
-                    "TEAMS", "TASKS" -> AppViewMode.TEAMS
                     "NETWORK" -> if (dev.agentx.data.netcap.NetcapFeature.isActive(this@MainActivity)) AppViewMode.NETWORK else AppViewMode.CHAT
                     else -> AppViewMode.CHAT
                 }
@@ -952,8 +951,12 @@ class MainActivity : ComponentActivity() {
                                                 if (history.stack.none { it.id == teamsVisit.id }) teamStates.removeState(teamsVisit.id)
                                             }
                                         }
-                                        dev.agentx.ui.tasks.BackgroundTasksScreen(
-                                            onClose = { nav.back(teamsVisit.id) }
+                                        dev.agentx.ui.teams.TeamsScreen(
+                                            vm = chatViewModel,
+                                            visit = teamsVisit,
+                                            isVisible = visibleMode == AppViewMode.TEAMS,
+                                            onClose = { nav.back(teamsVisit.id) },
+                                            onShowChat = { nav.openChatLink(it) }
                                         )
                                     }
                                 }

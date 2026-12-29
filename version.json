@@ -45,9 +45,12 @@
   ],
   "is_critical": false,
   "beta": {
-    "version_code": 187,
-    "version_name": "3.0.0-beta.16",
+    "version_code": 188,
+    "version_name": "3.0.0-beta.17",
     "changelog": [
+      "Removed the standalone Tasks page from navigation, bottom bar, floating pills, page overview, and Settings home while keeping the floating command/timer circle in chat",
+      "Upgraded the floating command/timer circle to show live schedule countdown seconds (e.g. 42s) when timers are waiting, command count when commands are running, and exact live status inside the popup",
+      "Added 1-tap open in Terminal on running commands: streams the real live command log via tail -n 200 -f (remapped to dev.agentx) or displays buffered stdout/stderr and matching processes if no log file exists yet",
       "Removed App Hub and Plans pages (and plan_mcp / apphub_mcp presets) while keeping Tasks and AI-checked Inline Plan Cards",
       "Made Inline Plan Cards read-only for the user and updated strictly by the AI ([ ] pending, [/] active, [x] done) across all chats including resumed and backed-up chats",
       "Added native Antigravity Plan Mode (Default / Plan) inside the composer control menu, matching OpenCode's switcher and wired to Antigravity's native planner_mode + plan_execute fields while keeping voice calling working",

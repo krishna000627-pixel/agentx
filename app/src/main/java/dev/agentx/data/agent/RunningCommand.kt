@@ -25,6 +25,8 @@ data class RunningCommand(
     val stepIndex: Int? = null,
     val state: CommandState = CommandState.RUNNING,
     val startTimeEstimated: Boolean = false,
+    val logUri: String? = null,
+    val bufferedOutput: String? = null,
 )
 
 internal val noCommands: StateFlow<List<RunningCommand>> = MutableStateFlow(emptyList())

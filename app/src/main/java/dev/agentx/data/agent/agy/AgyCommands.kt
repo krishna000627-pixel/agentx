@@ -93,11 +93,14 @@ internal class AgyCommands {
                         meta?.tool_call?.id.orEmpty().ifBlank { "${update.trajectory_id}:$index" }
                     }
                     val start = meta?.started_at.ms()
+                    val logUri = task?.log_uri?.takeIf { it.isNotBlank() } ?: old?.logUri
+                    val buffered = step.outputPreview()?.takeIf { it.isNotBlank() } ?: old?.bufferedOutput
                     foreground[index] = RunningCommand(
                         AgentKind.AGY, id, key, step.label().ifBlank { "run_command" },
                         start ?: old?.takeIf { it.id == key }?.startedAtMs ?: System.currentTimeMillis(),
                         false, RunningCommandKillScope.COMMAND, toolCallId = meta?.tool_call?.id,
-                        stepIndex = index, startTimeEstimated = start == null
+                        stepIndex = index, startTimeEstimated = start == null, logUri = logUri,
+                        bufferedOutput = buffered
                     )
                 }
             }
@@ -203,7 +206,12 @@ internal class AgyCommands {
             start ?: previous?.startedAtMs ?: System.currentTimeMillis(), true,
             RunningCommandKillScope.COMMAND,
             stepIndex = step_index, toolCallId = previous?.toolCallId ?: step?.metadata?.tool_call?.id,
-            startTimeEstimated = start == null && previous?.startTimeEstimated != false
+            startTimeEstimated = start == null && previous?.startTimeEstimated != false,
+            logUri = log_uri.takeIf { it.isNotBlank() }
+                ?: step?.task_details?.log_uri?.takeIf { it.isNotBlank() }
+                ?: previous?.logUri,
+            bufferedOutput = step?.outputPreview()?.takeIf { it.isNotBlank() }
+                ?: previous?.bufferedOutput
         )
     }
 
@@ -216,5 +224,21 @@ internal class AgyCommands {
         .ifBlank { run_command?.command.orEmpty() }
         .ifBlank { generic?.args?.get("CommandLine").orEmpty() }
         .ifBlank { metadata?.tool_summary.orEmpty() }
+    private fun Step.outputPreview(): String? {
+        val rc = run_command ?: return null
+        val combined = rc.combined_output?.full?.takeIf { it.isNotBlank() }
+            ?: rc.combined_output_snapshot?.full?.takeIf { it.isNotBlank() }
+            ?: buildString {
+                val out = rc.stdout_buffer.ifBlank { rc.stdout }
+                val err = rc.stderr_buffer.ifBlank { rc.stderr }
+                if (out.isNotBlank()) append(out)
+                if (err.isNotBlank()) {
+                    if (isNotEmpty()) append("\n")
+                    append(err)
+                }
+            }.takeIf { it.isNotBlank() }
+            ?: return null
+        return if (combined.length > 4_000) combined.takeLast(4_000) else combined
+    }
     private fun Timestamp?.ms() = this?.let { it.seconds * 1000L + it.nanos / 1_000_000L }?.takeIf { it > 0 }
 }

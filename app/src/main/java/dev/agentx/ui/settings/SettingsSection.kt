@@ -187,7 +187,7 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
     TEAMS_KNOWLEDGE({ L.teams.settings.whatMembersKnowAboutYou }, { "" }),
     TEAMS_RULE({ L.settings.assistants.rule }, { "" }),
     TEAMS_CARRY({ L.settings.assistants.carry }, { "" }),
-    TEAMS({ L.common.tasks }, { L.settings.dialog.aiMembersAndTeamsNotificationsQuiet }),
+    TEAMS({ L.teams.screen.teams }, { L.settings.dialog.aiMembersAndTeamsNotificationsQuiet }),
     JARVIS({ L.common.jarvis }, { L.settings.dialog.handsFreeVoiceControlOfThe }),
     JARVIS_AGENT({ L.settings.assistants.agentModel }, { L.settings.dialog.whichAgentAndModelJarvisTalks }),
     JARVIS_PERSONALITY({ L.jarvis.settings.personalityYou }, { L.settings.dialog.howJarvisSpeaksAndWhatIt }),

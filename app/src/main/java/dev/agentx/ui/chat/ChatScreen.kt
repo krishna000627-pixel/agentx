@@ -3453,7 +3453,7 @@ fun ChatScreen(
                 },
                 commands = { config ->
                     if (windowVisible && !isReadOnlyChat && !drawerState.revealed) {
-                        RunningCommandButton(viewModel, convKey, config)
+                        RunningCommandButton(viewModel, convKey, config, onOpenTerminal = onNavigateToTerminal)
                     }
                 }
             ) {

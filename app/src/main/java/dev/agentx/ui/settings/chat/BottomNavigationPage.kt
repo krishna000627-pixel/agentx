@@ -100,7 +100,6 @@ internal fun BottomNavigationPage(prefs: AuthPreferences) {
                     "files" -> Modifier.searchableSetting(SettingsSection.BOTTOM_NAVIGATION, L.settings.dialog.filesFileExplorer)
                     "run" -> Modifier.searchableSetting(SettingsSection.BOTTOM_NAVIGATION, L.settings.dialog.runBuildRunCommands)
                     "private" -> Modifier.searchableSetting(SettingsSection.BOTTOM_NAVIGATION, L.privateSpace.settings.switcherLabel)
-                    "teams", "tasks" -> Modifier.searchableSetting(SettingsSection.BOTTOM_NAVIGATION, L.common.tasks)
                     "network" -> Modifier.searchableSetting(SettingsSection.BOTTOM_NAVIGATION, L.netcap.ui.switcherLabel)
                     else -> Modifier
                 }

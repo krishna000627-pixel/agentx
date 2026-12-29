@@ -80,21 +80,19 @@ internal data class BottomNavigation(
 
     companion object {
         const val minPins = 3
-        val pages = listOf("chat", "tasks", "terminal", "files", "browser", "notes", "run", "network", "private", "ide")
-        val defaultPins = listOf("chat", "tasks", "terminal", "files", "browser", "notes")
-
-        private fun normalizePageId(id: String): String = if (id == "teams") "tasks" else id
+        val pages = listOf("chat", "terminal", "files", "browser", "notes", "run", "network", "private", "ide")
+        val defaultPins = listOf("chat", "terminal", "files", "browser", "notes")
 
         fun restore(style: String?, pins: String?, size: String?,
                     hideWithKeyboard: Boolean?, haptics: Boolean?, order: String? = null,
                     savedChats: String? = null): BottomNavigation {
             val chats = savedChats?.let { runCatching { Json.decodeFromString<List<NavigationChat>>(it) }.getOrNull() }
                 .orEmpty().filter { it.id.isNotBlank() }.associateBy { it.key }
-            val valid = pins.orEmpty().split(',').map(::normalizePageId).filter { it in pages || it in chats }.distinct()
+            val valid = pins.orEmpty().split(',').filter { it in pages || it in chats }.distinct()
             val restored = if (valid.count { it in pages } >= minPins) valid else defaultPins + valid.filter { it in chats }
             return BottomNavigation(
                 style = NavigationStyle.entries.firstOrNull { it.name == style } ?: NavigationStyle.PILLS,
-                overview = (order?.split(',').orEmpty().map(::normalizePageId).filter { it in pages } + pages).distinct(),
+                overview = (order?.split(',').orEmpty().filter { it in pages } + pages).distinct(),
                 pins = restored,
                 chats = chats.filterKeys { it in restored },
                 size = NavigationSize.entries.firstOrNull { it.name == size } ?: NavigationSize.DEFAULT,

@@ -43,7 +43,6 @@ import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material.icons.outlined.Groups
-import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Terminal
@@ -244,7 +243,6 @@ fun FloatingSwitcherWidget(
             "run" -> onNavigateToRun()
             "private" -> onNavigateToPrivateSpace()
             "network" -> onNavigateToNetwork()
-            "teams", "tasks" -> onNavigateToTeams()
         }
     }
     // The gesture handler lives in a long-running pointerInput(Unit); always call the latest callback.
@@ -472,7 +470,6 @@ fun FloatingSwitcherWidget(
                     "run" -> currentViewMode == AppViewMode.RUN
                     "private" -> currentViewMode == AppViewMode.PRIVATE_SPACE
                     "network" -> currentViewMode == AppViewMode.NETWORK
-                    "teams", "tasks" -> currentViewMode == AppViewMode.TEAMS
                     else -> false
                 }
                 val iconVector: ImageVector = when (id) {
@@ -485,7 +482,6 @@ fun FloatingSwitcherWidget(
                     "run" -> Icons.Outlined.PlayCircle
                     "private" -> Icons.Outlined.Shield
                     "network" -> Icons.Outlined.SwapVert
-                    "teams", "tasks" -> Icons.Outlined.TaskAlt
                     else -> Icons.Outlined.ChatBubbleOutline
                 }
                 val contentDesc = when (id) {
@@ -498,7 +494,6 @@ fun FloatingSwitcherWidget(
                     "run" -> L.common.run
                     "private" -> L.privateSpace.title
                     "network" -> L.netcap.ui.title
-                    "teams", "tasks" -> "Tasks"
                     else -> itemId
                 }
                 FloatingSwitcherItemButton(
