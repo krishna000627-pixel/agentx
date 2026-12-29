@@ -7,6 +7,40 @@ edit it by hand.
 For what the app can do today, see the [README](README.md) and the [docs](https://github.com/krishna000627-pixel/agentx#readme). The whole
 documentation as one text file, for AI tools: [llms-full.txt](https://github.com/krishna000627-pixel/agentx#readme).
 
+## 3.0.0-beta.13 (beta) · 2026-12-29
+
+1. Split Tasks & Plans into 2 separate top-level pages (no more shared tab bar)
+2. Added Inline Markdown Plan Cards inside normal chat: any ```plan fenced block renders as an interactive checklist card with progress bar and one-tap Save to Plans
+3. Merged App Hub (from krishna000627-pixel/apphub) natively into AgentX: new App Hub page (CI runs, error cards, latest APK vs installed tag, Import Repos, Trigger Build, Fix-Error prompt, GitHub Actions Variables) + apphub_mcp (/apphub)
+4. Added 1-tap AgentX Modes (Builder, Deep Plan, Unkillable, Beginner, Focus) in Tasks and injected into agent context
+5. Added plan_mcp (/plan) and apphub_mcp (/apphub) one-tap presets to Settings → MCP for Agy, Claude Code, Codex, OpenCode, and DSH
+6. Reordered default navigation tools to put Chat, Tasks, Plans, App Hub, Terminal, and Files first — removed IDE from default pins (still available in Settings)
+7. Full standalone AgentX rewire: internal Kotlin package renamed from ai.antigem.* to dev.agentx.* across all modules, buildSrc, manifests, and ProGuard rules
+8. Rewired all URLs, netcap, RenderBundle, catalogs, Go modules (agentx/netcap, agentx-bridge), Download/AgentX, ~/.agentx & ~/.agentx_bridge, en.json strings, /agentx guide, JS globals (agentX + compat alias), and removed upstream AntiGem watcher, donate, and unused workflows
+9. Upgraded GitHub Actions release.yml to Node 24-compatible action versions
+10. Added safe one-time backed-up LegacyMigration (auto-migrates ~/.antigem -> ~/.agentx, ~/.antigem_bridge -> ~/.agentx_bridge, and byte-for-byte rewrites legacy /ai.antigem/ paths inside ~/.gemini SQLite DBs before agy starts) + TermuxRelocation safeguards (skips git repos and Java class names)
+11. Added native Plan System (plan_mcp at /plan + Markdown mirror in .agentx/plans/ + Tasks | Plans tab with live checklist, progress bars, approve/complete/archive/share)
+12. Upgraded Tasks screen: stopped borrowing Teams labels (dedicated L.common.tasks), tap any Terminal/Termux session row to inspect cwd, command, and live tail output, added Stop button on running IDE commands, and one-tap Unkillable Mode preset
+13. Added live next-wakeup schedule countdown and active task count in the persistent foreground notification
+14. Added daily rotating auto-backup (WorkManager) + 1-tap Backup Logins Only button in Backups, in-app AgentX CI build trigger & status card in About, and optional synthesized whip-crack sound effect
+15. Fixed migrated-chat workspace path errors: automatically remaps legacy /data/user/0/ai.antigem/ paths to /data/user/0/dev.agentx/ (falling back to $HOME) across Agy, Claude Code, Codex, OpenCode, DSH, Terminal, Git, and shell execution
+16. PetMenu now stays strictly a 6-chip (2×3) grid: Whip replaces Nap when enabled
+17. Made whip a native pet move and line in pet_create / pet_update / pet_preview with combo shake, escalating sparkles, and haptic feedback across both menu and pet_whip
+18. Added built-in AgentX update & tools reminder prompt for agents (app rename, dev.agentx, ports 1240/1241/8769, Tasks tab, WakeLock+Wi-Fi, pet_whip)
+19. Removed the onboarding Security Review quiz step (auto-completes cleanly)
+20. Added playful pet_whip MCP tool and Whip button on the floating pet menu (compatible with all old pets; new pets can define custom whip animations & lines.whip)
+21. Long-press your floating pet over another app and tap Talk to start Jarvis. For a shortcut, set Double-tap to “Talk to Jarvis” in Settings → Appearance → Pets → Outside the app
+22. Scroll wide chat tables sideways in Grid. For tables with three or more columns that don’t fit the screen, switch to Cards to expand one row or all rows at once
+23. Zoomed images look sharper in chat and Mini Apps. Tap a full-screen chat image to hide or show the controls, or tap Reset Zoom to fit it to the screen
+24. Set a separate startup timeout for each Codex MCP server. After saving, check the connection, view error details or retry a failed reload without re-entering your settings
+25. Jarvis no longer marks Antigravity cloud tasks as finished too early. It keeps watching after a “no progress” alert so it can report the result when it arrives
+26. Improved Antigravity cloud chat recovery after a connection drops. Fixed out-of-order messages and missing approval alerts
+27. Jarvis quick settings now let you choose how long to wait for a follow-up, from 2 to 30 seconds. Starting Jarvis from the pet won’t interrupt an active voice call
+28. Try the bottom bar in Settings without switching away from floating pills. Preview math and diagram formats without changing which ones are enabled
+29. Improved Settings layouts in narrow windows and with large text. You can now use TalkBack actions or arrow keys to position a Jarvis picture or shortcut icon while cropping
+30. Fixed the Connect to PC switch ignoring taps. You can now tap anywhere on the row to turn it on or off
+31. REA now detects older JADX installations and checks that each component is installed before reporting success
+
 ## 3.0.0-beta.12 (beta) · 2026-12-29
 
 1. Full standalone AgentX rewire: internal Kotlin package renamed from ai.antigem.* to dev.agentx.* across all modules, buildSrc, manifests, and ProGuard rules
