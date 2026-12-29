@@ -8,7 +8,9 @@ import dev.agentx.data.run.RunManager
 import dev.agentx.data.run.RunStatus
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -57,8 +59,10 @@ internal fun BackgroundTasksScreen(
     val schedules = remember(tasks) { tasks.filter { it.isSchedule } }
     val otherTasks = remember(tasks) { tasks.filterNot { it.isSchedule } }
     val runningCmds = remember(runs) { runs.filter { it.status == RunStatus.RUNNING } }
-    var selectedTab by remember { mutableIntStateOf(0) } // 0 = Tasks, 1 = Plans
+    val activeMode by dev.agentx.data.modes.AgentXModes.active.collectAsState()
     var expandedSessionId by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(Unit) { dev.agentx.data.modes.AgentXModes.init(context) }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -67,7 +71,7 @@ internal fun BackgroundTasksScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Text(if (selectedTab == 0) "Tasks" else "Plans", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+                        Text("Tasks", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
                         val activeCount = tasks.size + runningCmds.size
                         Text(
                             if (activeCount == 0) "Idle · ${sessions.size} terminal(s)"
@@ -85,29 +89,33 @@ internal fun BackgroundTasksScreen(
             )
         }
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
-            TabRow(selectedTabIndex = selectedTab) {
-                Tab(
-                    selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    text = { Text("Tasks") },
-                    icon = { Icon(Icons.Outlined.Bolt, null, Modifier.size(18.dp)) }
-                )
-                Tab(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    text = { Text("Plans") },
-                    icon = { Icon(Icons.Outlined.Checklist, null, Modifier.size(18.dp)) }
-                )
-            }
-            if (selectedTab == 1) {
-                PlansTabContent(modifier = Modifier.weight(1f))
-            } else {
         LazyColumn(
-            modifier = Modifier.fillMaxWidth().weight(1f),
+            modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        dev.agentx.data.modes.AgentXMode.entries.forEach { m ->
+                            FilterChip(
+                                selected = activeMode == m,
+                                onClick = { dev.agentx.data.modes.AgentXModes.select(context, m) },
+                                label = { Text(m.label, fontSize = 12.sp) }
+                            )
+                        }
+                    }
+                    Text(
+                        activeMode.summary,
+                        fontSize = 11.5.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 4.dp)
+                    )
+                }
+            }
             item {
                 PowerStatusCard(
                     power = power,
@@ -310,8 +318,6 @@ internal fun BackgroundTasksScreen(
                     }
                 }
             }
-        }
-        }
         }
     }
 }

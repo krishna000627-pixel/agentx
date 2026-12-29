@@ -21,4 +21,8 @@ enum class AppViewMode {
     NETWORK,
     /** Teams: AI members and their chats (docs/teams), kept once opened */
     TEAMS,
+    /** Dedicated standalone Plans page (separate from Tasks) */
+    PLANS,
+    /** Merged AppHub build/release/error/variables dashboard */
+    APPHUB,
 }

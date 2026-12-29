@@ -165,6 +165,8 @@ fun FloatingSwitcherWidget(
     onNavigateToPrivateSpace: () -> Unit = {},
     onNavigateToNetwork: () -> Unit = {},
     onNavigateToTeams: () -> Unit = {},
+    onNavigateToPlans: () -> Unit = {},
+    onNavigateToAppHub: () -> Unit = {},
     onNavigateBack: () -> Unit = {},
     onPositionSaved: (Float, Float) -> Unit,
     onOrientationChange: (String) -> Unit = {},
@@ -242,7 +244,9 @@ fun FloatingSwitcherWidget(
             "run" -> onNavigateToRun()
             "private" -> onNavigateToPrivateSpace()
             "network" -> onNavigateToNetwork()
-            "teams" -> onNavigateToTeams()
+            "teams", "tasks" -> onNavigateToTeams()
+            "plans" -> onNavigateToPlans()
+            "apphub" -> onNavigateToAppHub()
         }
     }
     // The gesture handler lives in a long-running pointerInput(Unit); always call the latest callback.
@@ -470,7 +474,9 @@ fun FloatingSwitcherWidget(
                     "run" -> currentViewMode == AppViewMode.RUN
                     "private" -> currentViewMode == AppViewMode.PRIVATE_SPACE
                     "network" -> currentViewMode == AppViewMode.NETWORK
-                    "teams" -> currentViewMode == AppViewMode.TEAMS
+                    "teams", "tasks" -> currentViewMode == AppViewMode.TEAMS
+                    "plans" -> currentViewMode == AppViewMode.PLANS
+                    "apphub" -> currentViewMode == AppViewMode.APPHUB
                     else -> false
                 }
                 val iconVector: ImageVector = when (id) {
@@ -483,7 +489,9 @@ fun FloatingSwitcherWidget(
                     "run" -> Icons.Outlined.PlayCircle
                     "private" -> Icons.Outlined.Shield
                     "network" -> Icons.Outlined.SwapVert
-                    "teams" -> Icons.Outlined.TaskAlt
+                    "teams", "tasks" -> Icons.Outlined.TaskAlt
+                    "plans" -> Icons.Outlined.Checklist
+                    "apphub" -> Icons.Outlined.RocketLaunch
                     else -> Icons.Outlined.ChatBubbleOutline
                 }
                 val contentDesc = when (id) {
@@ -496,7 +504,9 @@ fun FloatingSwitcherWidget(
                     "run" -> L.common.run
                     "private" -> L.privateSpace.title
                     "network" -> L.netcap.ui.title
-                    "teams" -> "Tasks"
+                    "teams", "tasks" -> "Tasks"
+                    "plans" -> "Plans"
+                    "apphub" -> "App Hub"
                     else -> itemId
                 }
                 FloatingSwitcherItemButton(

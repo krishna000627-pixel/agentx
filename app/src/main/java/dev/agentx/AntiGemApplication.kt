@@ -135,6 +135,7 @@ class AntiGemApplication : Application(), coil.ImageLoaderFactory, androidx.work
 
     private fun startBackgroundFeatures() {
         dev.agentx.data.local.LegacyMigration.migrateDotfilesIfNeeded(this)
+        dev.agentx.data.modes.AgentXModes.init(this)
         dev.agentx.data.local.LaunchEnvironment.init(this)
         // how the app talks to the Antigravity hub: gRPC, or its WebSocket once gRPC is gone (saved mode, default AUTO)
         dev.agentx.data.remote.core.hubws.HubTransport.init(this)

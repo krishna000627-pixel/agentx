@@ -151,6 +151,10 @@ internal fun ClaudeMcpPage(deps: ClaudeSettingsDeps, onOpenRea: () -> Unit, onOp
             L.common.language, L.claude.settings.translateTheAppAddLanguages, Icons.Outlined.Translate, local(bridge.LANGUAGE_MCP_NAME, "/language")),
         ClaudeMcpPreset(Modifier.searchableSetting(SettingsSection.CLAUDE_PAGE, L.pets.packs.mcpTitle, page = "MCP"),
             L.pets.packs.mcpTitle, L.pets.packs.mcpSub, Icons.Outlined.Pets, local(bridge.PET_MCP_NAME, "/pet")),
+        ClaudeMcpPreset(Modifier.searchableSetting(SettingsSection.CLAUDE_PAGE, L.common.plans, page = "MCP"),
+            L.common.plans, "Markdown plans & checklists (/plan)", Icons.Outlined.Checklist, local(bridge.PLAN_MCP_NAME, "/plan")),
+        ClaudeMcpPreset(Modifier.searchableSetting(SettingsSection.CLAUDE_PAGE, L.common.apphub, page = "MCP"),
+            L.common.apphub, "CI builds, error logs, APKs & vars (/apphub)", Icons.Outlined.RocketLaunch, local(bridge.APPHUB_MCP_NAME, "/apphub")),
         ClaudeMcpPreset(Modifier.searchableSetting(SettingsSection.CLAUDE_PAGE, L.common.stitch, page = "MCP"),
             L.common.stitch, L.claude.settings.googleStitchUiDesignApiKey, Icons.Outlined.Palette,
             ClaudeMcpAddRequest(name = "stitch", transport = "http", url = "https://stitch.googleapis.com/mcp", headers = mapOf("X-Goog-Api-Key" to "")))

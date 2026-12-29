@@ -45,9 +45,15 @@
   ],
   "is_critical": false,
   "beta": {
-    "version_code": 183,
-    "version_name": "3.0.0-beta.12",
+    "version_code": 184,
+    "version_name": "3.0.0-beta.13",
     "changelog": [
+      "Split Tasks & Plans into 2 separate top-level pages (no more shared tab bar)",
+      "Added Inline Markdown Plan Cards inside normal chat: any ```plan fenced block renders as an interactive checklist card with progress bar and one-tap Save to Plans",
+      "Merged App Hub (from krishna000627-pixel/apphub) natively into AgentX: new App Hub page (CI runs, error cards, latest APK vs installed tag, Import Repos, Trigger Build, Fix-Error prompt, GitHub Actions Variables) + apphub_mcp (/apphub)",
+      "Added 1-tap AgentX Modes (Builder, Deep Plan, Unkillable, Beginner, Focus) in Tasks and injected into agent context",
+      "Added plan_mcp (/plan) and apphub_mcp (/apphub) one-tap presets to Settings → MCP for Agy, Claude Code, Codex, OpenCode, and DSH",
+      "Reordered default navigation tools to put Chat, Tasks, Plans, App Hub, Terminal, and Files first — removed IDE from default pins (still available in Settings)",
       "Full standalone AgentX rewire: internal Kotlin package renamed from ai.antigem.* to dev.agentx.* across all modules, buildSrc, manifests, and ProGuard rules",
       "Rewired all URLs, netcap, RenderBundle, catalogs, Go modules (agentx/netcap, agentx-bridge), Download/AgentX, ~/.agentx & ~/.agentx_bridge, en.json strings, /agentx guide, JS globals (agentX + compat alias), and removed upstream AntiGem watcher, donate, and unused workflows",
       "Upgraded GitHub Actions release.yml to Node 24-compatible action versions",
