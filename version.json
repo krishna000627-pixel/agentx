@@ -45,9 +45,12 @@
   ],
   "is_critical": false,
   "beta": {
-    "version_code": 190,
-    "version_name": "3.0.0-beta.19",
+    "version_code": 191,
+    "version_name": "3.0.0-beta.20",
     "changelog": [
+      "Added automatic chat renaming via lightweight ```agentx-title blocks (zero extra API calls, works across all 6 agents, falls back to the latest ```plan card title when unlocked, respects manual renames)",
+      "Added Auto-rename chats toggle and a one-tap Rename old AntiGem chat titles → AgentX button in Settings → Agents → Global context",
+      "Added Global Context instruction so every chat automatically keeps a sharp 3–6 word title as its work shifts",
       "Complete AgentX rename: renamed core classes (AgentXApplication, AgentXService, AgentXFileProvider, AgentXDocumentsProvider, AgentXDeviceAdminReceiver, AgentXGuide, AgentXLiveDiagnostics), notification/chime resources, app themes, APK archive names, Manifest labels, RenderBundle header, and rewrote README.md as standalone AgentX",
       "Removed remaining AntiGem Discord links from About and Crash screens (Crash screen now links to AgentX GitHub Issues) and added the AgentX repo URL (krishna000627-pixel/agentx) to built-in Global Context",
       "Added a simple AgentX mode picker subpage under Settings → Agents → AgentX mode (also linked from Global Context) to switch between Builder, Deep Plan, Unkillable, Beginner, and Focus",

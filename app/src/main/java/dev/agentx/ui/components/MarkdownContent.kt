@@ -197,10 +197,14 @@ fun MarkdownBlockView(
             StemBlockView(kind = block.kind, code = block.code, modifier = modifier, complete = block.complete)
         }
         is MarkdownBlock.Code -> {
-            if (block.language.trim().equals("plan", ignoreCase = true)) {
-                InlinePlanCard(markdown = block.code, modifier = modifier)
-            } else {
-                CodeBlock(code = block.code, language = block.language, modifier = modifier)
+            val lang = block.language.trim()
+            when {
+                lang.equals("plan", ignoreCase = true) ->
+                    InlinePlanCard(markdown = block.code, modifier = modifier)
+                lang.equals("agentx-title", ignoreCase = true) ->
+                    ChatTitleChipView(raw = block.code, modifier = modifier)
+                else ->
+                    CodeBlock(code = block.code, language = block.language, modifier = modifier)
             }
         }
         is MarkdownBlock.Table -> {

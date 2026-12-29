@@ -1272,6 +1272,40 @@ fun ChatScreen(
         }
         latest
     }
+    // Auto-rename chat from the latest ```agentx-title block (or fallback to latest ```plan title if unlocked).
+    val latestAutoTitle = remember(feedItems) {
+        var explicit: Pair<String, String>? = null
+        var planTitle: Pair<String, String>? = null
+        for (item in feedItems) {
+            if (item is ChatFeedItem.AssistantBlock) {
+                val b = item.block as? MarkdownBlock.Code ?: continue
+                val lang = b.language.trim()
+                when {
+                    lang.equals("agentx-title", ignoreCase = true) -> explicit = item.key to b.code
+                    lang.equals("plan", ignoreCase = true) -> {
+                        val t = dev.agentx.ui.components.summarizeInlinePlan(0, item.key, b.code).title
+                        if (t.isNotBlank() && t != "Plan") planTitle = item.key to t
+                    }
+                }
+            }
+        }
+        if (explicit != null) Triple(explicit!!.first, explicit!!.second, false)
+        else if (planTitle != null) Triple(planTitle!!.first, planTitle!!.second, true)
+        else null
+    }
+    LaunchedEffect(convKey, latestAutoTitle?.first, latestAutoTitle?.second, isRunningOrStreaming) {
+        if (isReadOnlyChat || isRunningOrStreaming) return@LaunchedEffect
+        val convId = currentConv?.id ?: return@LaunchedEffect
+        val candidate = latestAutoTitle ?: return@LaunchedEffect
+        dev.agentx.data.agent.ChatAutoTitle.tryApply(
+            viewModel = viewModel,
+            chatId = convId,
+            currentTitle = currentConv?.title,
+            rawCandidate = candidate.second,
+            sourceKey = candidate.first,
+            fromPlanFallback = candidate.third
+        )
+    }
     val newestPrompt = remember(feedSnapshot) {
         (feedSnapshot?.rows?.lastOrNull { it is ChatFeedItem.User } as? ChatFeedItem.User)?.message?.id
     }

@@ -1381,7 +1381,8 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     /** Sidebar export / share of a Local chat that is not open. */
     suspend fun loadLocalMessages(conversationId: String): List<ChatMessage> = localBackend.loadMessages(conversationId)
 
-    fun renameConversation(id: String, title: String) {
+    fun renameConversation(id: String, title: String, fromAuto: Boolean = false) {
+        if (!fromAuto) dev.agentx.data.agent.ChatAutoTitle.lockChat(id)
         viewModelScope.launch {
             authPreferences.editBottomNavigation { nav ->
                 val chat = nav.chats[dev.agentx.data.preferences.NavigationChat.keyFor(id)]

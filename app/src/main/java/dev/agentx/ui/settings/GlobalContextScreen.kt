@@ -50,7 +50,12 @@ import androidx.compose.ui.semantics.contentDescription
  * entries, each sent in the first message of a chat or with every message, and to Jarvis only when allowed.
  */
 @Composable
-fun GlobalContextScreen(onOpenMode: (() -> Unit)? = null) {
+fun GlobalContextScreen(
+    onOpenMode: (() -> Unit)? = null,
+    onCleanLegacyTitles: (() -> Int)? = null
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val autoTitleOn by dev.agentx.data.agent.ChatAutoTitle.enabled.collectAsState()
     val builtInOn by GlobalContext.builtInEnabled.collectAsState()
     val entries by GlobalContext.entries.collectAsState()
     var showBuiltIn by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
@@ -72,6 +77,45 @@ fun GlobalContextScreen(onOpenMode: (() -> Unit)? = null) {
             )
             Spacer(Modifier.height(12.dp))
         }
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = dev.agentx.ui.settings.components.settingsCardColor(),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .settingsToggle(autoTitleOn, { dev.agentx.data.agent.ChatAutoTitle.setEnabled(context, it) }),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Auto-rename chats", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "Updates chat titles automatically when the topic shifts (respects manual renames)",
+                            fontSize = 12.sp,
+                            color = muted
+                        )
+                    }
+                    Switch(checked = autoTitleOn, onCheckedChange = null)
+                }
+                if (onCleanLegacyTitles != null) {
+                    HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    TextButton(
+                        onClick = {
+                            val updated = onCleanLegacyTitles()
+                            val msg = if (updated == 0) "No AntiGem chat titles found"
+                            else "Renamed $updated chat${if (updated == 1) "" else "s"} to AgentX"
+                            dev.agentx.ui.components.AppToastHelper.showToast(msg)
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Rename old AntiGem chat titles → AgentX")
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
         dev.agentx.ui.settings.agents.AgentCard {
             var expanded by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
             Text(L.settings.globalContext.addedHiddenInFrontOfYour, style = MaterialTheme.typography.bodySmall)

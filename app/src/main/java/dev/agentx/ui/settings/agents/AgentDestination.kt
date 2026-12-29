@@ -29,7 +29,10 @@ internal fun AgentDestination(
     CompositionLocalProvider(LocalAgentEditor provides owner) {
         when (section) {
             AGENT_SELECTION -> AgentsSettingsPage(vm.enabledAgents.homeValue(), vm.isApplyingAgents.homeValue(), vm::applyAgents)
-            GLOBAL_CONTEXT -> GlobalContextScreen(onOpenMode = { nav.open(AGENTX_MODE) })
+            GLOBAL_CONTEXT -> GlobalContextScreen(
+                onOpenMode = { nav.open(AGENTX_MODE) },
+                onCleanLegacyTitles = { dev.agentx.data.agent.ChatAutoTitle.fixLegacyBrandTitles(vm) }
+            )
             AGENTX_MODE -> AgentXModeScreen()
             ENVIRONMENT -> EnvironmentPage(nav::open)
             AGENT_MEMORY -> AgentMemoryScreen(nav::open)
