@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"gemini-server/pkg/config"
 	"gemini-server/pkg/procgroup"
 )
 
@@ -37,9 +38,7 @@ func (m *Manager) startControlProc(cwd string) (*controlProc, error) {
 	if err != nil {
 		return nil, err
 	}
-	if fi, err := os.Stat(cwd); cwd == "" || err != nil || !fi.IsDir() {
-		cwd = m.HomeDir
-	}
+	cwd = config.ResolveExistingDir(cwd, m.HomeDir)
 	cmd := exec.Command(bin, "--output-format", "stream-json", "--verbose", "--input-format", "stream-json",
 		"--no-session-persistence", "--setting-sources=user,project,local")
 	procgroup.HideConsole(cmd)

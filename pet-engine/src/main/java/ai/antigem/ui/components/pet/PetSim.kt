@@ -187,6 +187,8 @@ class PetSim(d0: Float) {
     private var wokeAt = -10f
     private var pokes = 0
     private var lastPokeAt = -10f
+    private var whipCombo = 0
+    private var lastWhipAt = -10f
     private var speechUntil = 0f
     private var menuUntil = 0f
     private var nextFx = 0f
@@ -1009,14 +1011,25 @@ class PetSim(d0: Float) {
     fun whip(reason: String? = null, intensity: Int = 2) {
         poke()
         touched()
-        val level = intensity.coerceIn(1, 3)
+        whipCombo = if (time - lastWhipAt < 2.2f) (whipCombo + 1).coerceAtMost(9) else 1
+        lastWhipAt = time
+        val level = max(intensity.coerceIn(1, 3), when {
+            whipCombo >= 4 -> 3
+            whipCombo >= 2 -> 2
+            else -> 1
+        })
         menuOpen = false
         setMood(if (level >= 3) Mood.ANGRY else Mood.SURPRISED, 1.8f + level * 0.4f)
         startTrick(Trick.HOP)
-        burst(P_SPARKLE, 4 + level * 3)
-        if (level >= 2) strong() else light()
-        val line = if (!reason.isNullOrBlank()) "CRACK! ${reason.trim()} ⚡" else lines.whip(level)
+        val dir = if (whipCombo % 2 == 0) -1f else 1f
+        tilt.vel += dir * (220f + level * 95f)
+        squash.vel += if (level >= 3) -6.5f else -4.5f
+        burst(P_SPARKLE, 4 + level * 3 + min(whipCombo, 4))
+        if (level >= 2 || whipCombo >= 2) strong() else light()
+        val comboTag = if (whipCombo >= 2) " ×$whipCombo" else ""
+        val line = if (!reason.isNullOrBlank()) "CRACK$comboTag! ${reason.trim()} ⚡" else lines.whip(level) + if (whipCombo >= 2) " (×$whipCombo)" else ""
         say(line, 2.2f)
+        art?.onCue(this, PetArt.CUE_WHIP)
         art?.angryTick(this)
     }
 

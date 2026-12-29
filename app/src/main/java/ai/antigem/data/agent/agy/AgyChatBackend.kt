@@ -1482,9 +1482,11 @@ class AgyChatBackend(
 
     fun onProjectChanged(projectPath: String) {
         _bridgeStatusMessage.value = null
+        val home = ai.antigem.data.local.LocalEnvironmentManager.getHomeDir(application).absolutePath
+        val resolvedPath = ai.antigem.data.remote.HostFileUri.remapLegacyPath(projectPath, application.packageName, home)
         val conv = _currentConversation.value
         if (conv != null) {
-            val uri = ai.antigem.data.remote.HostFileUri.of(projectPath)
+            val uri = ai.antigem.data.remote.HostFileUri.of(resolvedPath)
             _currentConversation.value = conv.copy(workspaceUri = uri)
         }
         backendScope.launch {
@@ -1493,7 +1495,7 @@ class AgyChatBackend(
             agyBridgeService.prewarm(
                 conversationId = _currentConversation.value?.id,
                 model = model,
-                workspaceDir = projectPath,
+                workspaceDir = resolvedPath,
                 httpBaseUrl = httpUrl
             )
         }
@@ -1634,8 +1636,13 @@ class AgyChatBackend(
         backendScope.launch {
             _conversationError.value = null
 
-            val conv = _conversations.value.find { it.id == id }
+            val rawConv = _conversations.value.find { it.id == id }
                 ?: Conversation(id = id, title = "Antigravity Chat", sessionId = id)
+            val conv = if (!rawConv.isCloud && rawConv.workspaceUri.isNotBlank()) {
+                val home = ai.antigem.data.local.LocalEnvironmentManager.getHomeDir(application).absolutePath
+                val remapped = ai.antigem.data.remote.HostFileUri.remapLegacyPath(rawConv.workspaceUri, application.packageName, home)
+                if (remapped != rawConv.workspaceUri) rawConv.copy(workspaceUri = remapped) else rawConv
+            } else rawConv
             Log.d("CHAT_OPEN_DEBUG", "👉 [ChatViewModel.selectConversation] Launching stream for conv: title='${conv.title}', id=${conv.id}")
             _currentConversation.value = conv
             // this app's pending queued sends for the chat (the daemon's queue arrives with the first frame)
@@ -3026,7 +3033,10 @@ class AgyChatBackend(
         val supportsThinking = selectedModel?.supportsThinking ?: (modelEnum.contains("thinking", ignoreCase = true) || modelEnum.contains("flash", ignoreCase = true) || modelEnum.contains("pro", ignoreCase = true))
         val thinkingBudget = if (supportsThinking) 8192 else 0
 
-        val convWorkspace = conv.workspaceUri
+        val convWorkspace = if (!conv.isCloud && conv.workspaceUri.isNotBlank()) {
+            val home = ai.antigem.data.local.LocalEnvironmentManager.getHomeDir(application).absolutePath
+            ai.antigem.data.remote.HostFileUri.remapLegacyPath(conv.workspaceUri, application.packageName, home)
+        } else conv.workspaceUri
         val workspaceUri = ai.antigem.data.remote.HostFileUri.of(convWorkspace)
 
         val isKnownOnDaemon = knownDaemonCascadeIds.contains(conv.id) ||

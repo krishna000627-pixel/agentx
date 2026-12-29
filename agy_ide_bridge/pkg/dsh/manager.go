@@ -34,6 +34,7 @@ import (
 	"time"
 
 	"gemini-server/pkg/attention"
+	"gemini-server/pkg/config"
 	"gemini-server/pkg/phoneenv"
 	"gemini-server/pkg/procgroup"
 )
@@ -414,10 +415,7 @@ func (m *Manager) start() (*process, error) {
 	if err := m.ensureProfile(cfg); err != nil {
 		return nil, fmt.Errorf("preparing dsh's profile: %w", err)
 	}
-	dir := m.WorkspaceDir
-	if fi, err := os.Stat(dir); dir == "" || err != nil || !fi.IsDir() {
-		dir = m.HomeDir
-	}
+	dir := config.ResolveExistingDir(m.WorkspaceDir, m.HomeDir)
 	cmd.Dir = dir
 	procgroup.Setup(cmd)
 	_ = os.Remove(m.l.controlSocket())

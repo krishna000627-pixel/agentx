@@ -215,8 +215,8 @@ internal object PackStates {
 
     val ALL = listOf(IDLE, THINKING, WORKING, JUGGLING, SWEEPING, NOTIFICATION, ATTENTION, ERROR, CARRYING, SLEEPING, WAKING)
     val REACTIONS = listOf("tapLeft", "tapRight", "tickle", "annoyed", "drag")
-    val MOVES = listOf("dance", "special", "eat", "wave", "hop", "spin", "yawn", "look", "love", "happy", "surprised", "dizzy", "angry")
-    val LINES = listOf("hello", "name", "tap", "work", "done", "waiting", "error", "wake", "grab", "fling", "ouch", "dizzy", "angry", "dance", "eat", "special", "nap", "bye")
+    val MOVES = listOf("dance", "special", "eat", "whip", "wave", "hop", "spin", "yawn", "look", "love", "happy", "surprised", "dizzy", "angry")
+    val LINES = listOf("hello", "name", "tap", "work", "done", "waiting", "error", "wake", "grab", "fling", "ouch", "dizzy", "angry", "dance", "eat", "whip", "special", "nap", "bye")
 
     fun priority(s: String): Int = when (s) {
         ERROR -> 8

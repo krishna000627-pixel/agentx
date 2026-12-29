@@ -128,8 +128,13 @@ object IdeDaemonManager {
         if (prefs != null) return
         prefs = context.applicationContext.getSharedPreferences("termux_ide_prefs", Context.MODE_PRIVATE)
         val savedName = prefs?.getString("active_proj_name", null)
-        val savedPath = prefs?.getString("active_proj_path", null)
-        if (!savedName.isNullOrBlank() && !savedPath.isNullOrBlank()) {
+        val rawSavedPath = prefs?.getString("active_proj_path", null)
+        if (!savedName.isNullOrBlank() && !rawSavedPath.isNullOrBlank()) {
+            val home = ai.antigem.data.local.LocalEnvironmentManager.getHomeDir(context).absolutePath
+            val savedPath = ai.antigem.data.remote.HostFileUri.remapLegacyPath(rawSavedPath, context.packageName, home)
+            if (savedPath != rawSavedPath) {
+                prefs?.edit()?.putString("active_proj_path", savedPath)?.apply()
+            }
             _activeProject.value = ProjectItem(savedName, savedPath)
         }
         publishProjects(selectDefault = false)

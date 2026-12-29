@@ -2379,8 +2379,14 @@ All files created here persist inside the application.
             env["LANG"] = "en_US.UTF-8"
             env["LC_ALL"] = "en_US.UTF-8"
 
-            if (resolvedWorkingDir == null || !File(resolvedWorkingDir).exists()) {
-                resolvedWorkingDir = paths.getValue("HOME")
+            val home = paths.getValue("HOME")
+            val remappedDir = resolvedWorkingDir?.let {
+                ai.antigem.data.remote.HostFileUri.remapLegacyPath(it, context.packageName, home)
+            }
+            if (remappedDir == null || !File(remappedDir).exists()) {
+                resolvedWorkingDir = home
+            } else {
+                resolvedWorkingDir = remappedDir
             }
         }
 

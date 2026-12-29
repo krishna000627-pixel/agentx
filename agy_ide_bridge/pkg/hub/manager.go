@@ -737,6 +737,9 @@ func (m *HubManager) start(recoverExited bool) error {
 			wsDir = wd
 		}
 	}
+	if home, err := os.UserHomeDir(); err == nil && home != "" {
+		wsDir = config.ResolveExistingDir(wsDir, home)
+	}
 	if wsDir != "" {
 		if fi, err := os.Stat(wsDir); err == nil && fi.IsDir() {
 			args = append(args, "--add-dir="+wsDir)

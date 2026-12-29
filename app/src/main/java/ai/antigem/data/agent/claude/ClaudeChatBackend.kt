@@ -312,7 +312,12 @@ class ClaudeChatBackend(
     fun setWorkspaceOfNewChat(path: String) {
         val conv = store.currentConversation.value ?: return
         if (conv.agent != AgentKind.CLAUDE || _messages.value.isNotEmpty() || path.isBlank()) return
-        val uri = if (path.startsWith("file://")) path else "file://$path"
+        val resolved = ai.antigem.data.remote.HostFileUri.remapLegacyPath(
+            path,
+            application.packageName,
+            ai.antigem.data.local.LocalEnvironmentManager.getHomeDir(application).absolutePath
+        )
+        val uri = if (resolved.startsWith("file://")) resolved else "file://$resolved"
         val updated = conv.copy(workspaceUri = uri)
         store.currentConversation.value = updated
         upsertLocal(updated)
@@ -321,8 +326,13 @@ class ClaudeChatBackend(
     override fun selectConversation(id: String) {
         // opened again: its newest turns only, as on a first open
         historyBytes.remove(id)
-        val conv = _conversations.value.find { it.id == id }
+        val rawConv = _conversations.value.find { it.id == id }
             ?: Conversation(id = id, title = L.agent.claudeChatBackend.claudeChat, sessionId = id, agent = AgentKind.CLAUDE, readOnly = ClaudeTranscript.isSubagentId(id))
+        val conv = if (rawConv.workspaceUri.isNotBlank()) {
+            val home = ai.antigem.data.local.LocalEnvironmentManager.getHomeDir(application).absolutePath
+            val remapped = ai.antigem.data.remote.HostFileUri.remapLegacyPath(rawConv.workspaceUri, application.packageName, home)
+            if (remapped != rawConv.workspaceUri) rawConv.copy(workspaceUri = remapped) else rawConv
+        } else rawConv
         showConversation(conv, loading = true)
         backendScope.launch(worker) {
             detachLocked()

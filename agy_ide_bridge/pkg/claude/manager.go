@@ -25,6 +25,7 @@ import (
 	"github.com/google/uuid"
 
 	"gemini-server/pkg/commands"
+	"gemini-server/pkg/config"
 	"gemini-server/pkg/phoneenv"
 	"gemini-server/pkg/procgroup"
 )
@@ -491,9 +492,7 @@ func (s *Session) spawnLocked() error {
 	if cwd == "" && transcript != "" {
 		cwd = transcriptCwd(transcript)
 	}
-	if fi, err := os.Stat(cwd); cwd == "" || err != nil || !fi.IsDir() {
-		cwd = s.mgr.DefaultCwd
-	}
+	cwd = config.ResolveExistingDir(cwd, s.mgr.DefaultCwd)
 
 	cmd := exec.Command(bin, args...)
 	procgroup.HideConsole(cmd)

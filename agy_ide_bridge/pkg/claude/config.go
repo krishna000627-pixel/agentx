@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"gemini-server/pkg/cliutil"
+	"gemini-server/pkg/config"
 	"gemini-server/pkg/procgroup"
 )
 
@@ -615,9 +616,7 @@ func (m *Manager) runCLIIn(cwd string, timeout time.Duration, args ...string) ([
 	if err != nil {
 		return nil, err
 	}
-	if fi, err := os.Stat(cwd); cwd == "" || err != nil || !fi.IsDir() {
-		cwd = m.HomeDir
-	}
+	cwd = config.ResolveExistingDir(cwd, m.HomeDir)
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, bin, args...)

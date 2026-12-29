@@ -77,7 +77,7 @@ func getEnv() []string {
 }
 
 func cleanDir(dir string) (string, error) {
-	d := config.ExpandHome(strings.TrimSpace(dir))
+	d := config.RemapLegacyAndroidPath(dir, "")
 	if d == "" {
 		return "", fmt.Errorf("empty project directory")
 	}

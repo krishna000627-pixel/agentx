@@ -115,9 +115,15 @@ class AgyConversationService {
                         val nestingDepth = metaObj?.nesting_depth?.takeIf { it > 0 }
                             ?: if (parentCid != null) 1 else 0
 
-                        val wsUri = metaObj?.workspace_uris?.firstOrNull { it.isNotBlank() }
+                        val rawWsUri = metaObj?.workspace_uris?.firstOrNull { it.isNotBlank() }
                             ?: summaryObj.workspaces.firstOrNull()?.workspace_folder_absolute_uri?.takeIf { it.isNotBlank() }
                             ?: ""
+                        val wsUri = if (!cloud && !summaryObj.cloud && rawWsUri.isNotBlank()) {
+                            ai.antigem.data.remote.HostFileUri.remapLegacyPath(
+                                rawWsUri,
+                                fallbackHome = "/data/user/0/${ai.antigem.BuildConfig.APPLICATION_ID}/files/home"
+                            )
+                        } else rawWsUri
 
                         frameList.add(
                             Conversation(

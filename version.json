@@ -45,9 +45,12 @@
   ],
   "is_critical": false,
   "beta": {
-    "version_code": 181,
-    "version_name": "3.0.0-beta.10",
+    "version_code": 182,
+    "version_name": "3.0.0-beta.11",
     "changelog": [
+      "Fixed migrated-chat workspace path errors: automatically remaps legacy /data/user/0/ai.antigem/ paths to /data/user/0/dev.agentx/ (falling back to $HOME) across Agy, Claude Code, Codex, OpenCode, DSH, Terminal, Git, and shell execution",
+      "PetMenu now stays strictly a 6-chip (2×3) grid: Whip replaces Nap when enabled",
+      "Made whip a native pet move and line in pet_create / pet_update / pet_preview with combo shake, escalating sparkles, and haptic feedback across both menu and pet_whip",
       "Added built-in AgentX update & tools reminder prompt for agents (app rename, dev.agentx, ports 1240/1241/8769, Tasks tab, WakeLock+Wi-Fi, pet_whip)",
       "Removed the onboarding Security Review quiz step (auto-completes cleanly)",
       "Added playful pet_whip MCP tool and Whip button on the floating pet menu (compatible with all old pets; new pets can define custom whip animations & lines.whip)",

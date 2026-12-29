@@ -306,7 +306,11 @@ class LocalPtySession(
 
                 val isLoginShell = shellBinary != "/system/bin/sh"
                 val processName = (if (isLoginShell) "-" else "") + File(shellBinary).name
-                val requestedCwd = LocalEnvironmentManager.normalizeTermuxPath(context, workingDirectory)
+                val requestedCwd = ai.antigem.data.remote.HostFileUri.remapLegacyPath(
+                    LocalEnvironmentManager.normalizeTermuxPath(context, workingDirectory),
+                    context.packageName,
+                    home
+                )
                 val cwd = if (File(requestedCwd).exists()) requestedCwd else home
                 val shellArgs = if (!initialCommand.isNullOrBlank()) {
                     if (forceTermux && forceShell == "bash") {

@@ -100,6 +100,62 @@ func ExpandHome(p string) string {
 	return p
 }
 
+const legacyAntiGemPkg = "ai.antigem"
+
+var legacyAppRoots = []string{
+	"/data/user/0/" + legacyAntiGemPkg + "/",
+	"/data/data/" + legacyAntiGemPkg + "/",
+}
+
+// RemapLegacyAndroidPath rewrites a legacy ai.antigem app path to the current Android app root
+// derived from home (e.g. /data/user/0/dev.agentx/) when the old directory does not exist and
+// the remapped directory does exist.
+func RemapLegacyAndroidPath(dir, home string) string {
+	d := ExpandHome(strings.TrimSpace(dir))
+	if d == "" {
+		return d
+	}
+	if fi, err := os.Stat(d); err == nil && fi.IsDir() {
+		return d
+	}
+	matched := ""
+	for _, root := range legacyAppRoots {
+		if strings.HasPrefix(d, root) || d == strings.TrimSuffix(root, "/") {
+			matched = root
+			break
+		}
+	}
+	if matched == "" {
+		return d
+	}
+	if home == "" {
+		home, _ = os.UserHomeDir()
+	}
+	if idx := strings.Index(home, "/files/home"); idx > 0 {
+		appRoot := home[:idx]
+		if !strings.HasSuffix(appRoot, "/"+legacyAntiGemPkg) {
+			suffix := strings.TrimPrefix(d, strings.TrimSuffix(matched, "/"))
+			candidate := appRoot + suffix
+			if fi, err := os.Stat(candidate); err == nil && fi.IsDir() {
+				return candidate
+			}
+		}
+	}
+	return d
+}
+
+// ResolveExistingDir returns dir (remapping legacy ai.antigem paths when present) if it exists as
+// a directory, otherwise fallback.
+func ResolveExistingDir(dir, fallback string) string {
+	d := RemapLegacyAndroidPath(dir, fallback)
+	if d != "" {
+		if fi, err := os.Stat(d); err == nil && fi.IsDir() {
+			return d
+		}
+	}
+	return fallback
+}
+
 // SafeLookPath finds an executable in PATH or standard Android/Linux locations without triggering faccessat2 syscall (which causes SIGSYS on Android seccomp)
 func SafeLookPath(name string) string {
 	if runtime.GOOS == "windows" {

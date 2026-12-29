@@ -32,6 +32,7 @@ import (
 	"time"
 
 	"gemini-server/pkg/commands"
+	"gemini-server/pkg/config"
 	"gemini-server/pkg/phoneenv"
 	"gemini-server/pkg/procgroup"
 )
@@ -368,10 +369,7 @@ func (m *Manager) start() error {
 	if err != nil {
 		return err
 	}
-	dir := m.WorkspaceDir
-	if fi, err := os.Stat(dir); dir == "" || err != nil || !fi.IsDir() {
-		dir = m.HomeDir
-	}
+	dir := config.ResolveExistingDir(m.WorkspaceDir, m.HomeDir)
 	cmd.Dir = dir
 	if err := phoneenv.Apply(cmd, "OPENCODE"); err != nil {
 		return err

@@ -1906,7 +1906,15 @@ class OpenCodeChatBackend(
         return if (path.isBlank()) "" else if (path.startsWith("file://")) path else "file://$path"
     }
 
-    private fun workspacePath(conv: Conversation): String? = conv.workspaceUri.removePrefix("file://").takeIf { it.startsWith("/") }
+    private fun workspacePath(conv: Conversation): String? = conv.workspaceUri.removePrefix("file://")
+        .takeIf { it.startsWith("/") }
+        ?.let {
+            ai.antigem.data.remote.HostFileUri.remapLegacyPath(
+                it,
+                application.packageName,
+                ai.antigem.data.local.LocalEnvironmentManager.getHomeDir(application).absolutePath
+            )
+        }
 
     /** OpenCode's model reference: {id, providerID, variant}; no variant = the model's default thinking. */
     private fun modelRefJson(modelId: String, variant: String? = null): JsonObject? {

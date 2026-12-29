@@ -438,7 +438,7 @@ Give "animations": name → frames. Ways to give frames (each animation picks on
 - sheet: {"src": path, "frameW": 64, "frameH": 64, "cols": 8, "count": 12}.
 - gif: path / apng: path - every frame and its delay.
 Per animation: fps (default 8) or ms (number or list), loop (default true), order ([0,1,2,1] to reuse frames).
-Name animations after what they are for and they are bound automatically: states (idle, thinking, working, juggling, sweeping, notification, attention, error, sleeping, waking), reactions (tapLeft, tapRight, tickle, annoyed, drag), moves (dance, special, eat, wave, hop, spin, yawn, look, love, happy, surprised, dizzy, angry), roam/walk.
+Name animations after what they are for and they are bound automatically: states (idle, thinking, working, juggling, sweeping, notification, attention, error, sleeping, waking), reactions (tapLeft, tapRight, tickle, annoyed, drag), moves (dance, special, eat, whip, wave, hop, spin, yawn, look, love, happy, surprised, dizzy, angry), roam/walk.
 
 ## States (what the agents are doing; idle alone is enough, missing ones borrow a related one, then idle)
 idle (nothing runs; holds still after a while, plays idle extras now and then) · thinking (model thinking) · working (tools run / reply streams; tiers by running chats 1/2/3+) · juggling (subagents) · sweeping (compacting) · notification (a chat waits for the user: approval or question) · attention (a turn finished, one-off) · error (a turn failed, one-off) · sleeping · waking (one-off) · carrying (unused).
@@ -450,7 +450,7 @@ Priority: error > notification > sweeping > attention > juggling > working > thi
 tapLeft / tapRight (tap on that half), tickle (3 quick taps or a double-tap), annoyed (5 quick taps), drag (while held). antigem.moves: dance (menu Dance), special (the signature move; antigem.special {name, emoji, anim, line}), eat (Treat; antigem.treat = emoji), whip (playful whip/motivate reaction via pet_whip or menu; falls back cleanly on older pets), wave, hop, spin, yawn, look (idle tricks), love/happy/surprised/dizzy/angry (moods).
 
 ## AntiGem extras ("antigem" block)
-- lines: {"hello": ["Hop hop!"], "tap": [...], "work": [...], "done": [...], "waiting": ["{chat} needs you!"], "error": [...], "wake": [...], "name": ["I'm Bun 🐰"]}
+- lines: {"hello": ["Hop hop!"], "tap": [...], "work": [...], "done": [...], "waiting": ["{chat} needs you!"], "error": [...], "wake": [...], "whip": ["CRACK! Back to work! ⚡"], "name": ["I'm Bun 🐰"]}
 - motion: {"bob": 1, "breathe": 1, "squash": 1, "tilt": 1, "spin": true, "shadow": 1, "size": 1}. Default: a pet with one idle picture gets all of these; an animated pack only light squash/tilt and no shadow (draw your own shadow, or set shadow).
 - events: {"happy": [{"frame": 2, "fx": "hearts", "count": 4, "haptic": "light", "say": "Yay"}]} - things that happen when an animation reaches a frame.
 - looks: [{"name": "Night", "hue": 200, "sat": 0.8, "bright": -0.1}] - colour versions without new pictures.

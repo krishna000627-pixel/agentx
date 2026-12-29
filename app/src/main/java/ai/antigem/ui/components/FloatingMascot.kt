@@ -537,8 +537,11 @@ internal fun PetMenu(
             MascotMenuChip(labels.treatEmoji, L.pets.common.treat, onTreat)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            MascotMenuChip("😴", L.components.floatingMascot.nap, onNap)
-            onWhip?.let { MascotMenuChip("⚡", "Whip", it) }
+            if (onWhip != null) {
+                MascotMenuChip("⚡", "Whip", onWhip)
+            } else {
+                MascotMenuChip("😴", L.components.floatingMascot.nap, onNap)
+            }
             MascotMenuChip("⚙️", L.common.settings, onSettings)
             MascotMenuChip("👋", L.common.hide, onHide)
         }

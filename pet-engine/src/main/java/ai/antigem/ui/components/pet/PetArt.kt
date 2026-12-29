@@ -184,6 +184,7 @@ abstract class PetArt(val d: Float) {
         const val CUE_WAKE = 8
         const val CUE_DIZZY = 9
         const val CUE_NEEDS_YOU = 10
+        const val CUE_WHIP = 11
     }
 }
 

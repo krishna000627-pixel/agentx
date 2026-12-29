@@ -32,6 +32,7 @@ import (
 	"time"
 
 	"gemini-server/pkg/attention"
+	"gemini-server/pkg/config"
 	"gemini-server/pkg/phoneenv"
 	"gemini-server/pkg/procgroup"
 )
@@ -431,10 +432,7 @@ func (m *Manager) start() (*process, error) {
 	if err := phoneenv.Apply(cmd, "CODEX"); err != nil {
 		return nil, err
 	}
-	dir := m.WorkspaceDir
-	if fi, err := os.Stat(dir); dir == "" || err != nil || !fi.IsDir() {
-		dir = m.HomeDir
-	}
+	dir := config.ResolveExistingDir(m.WorkspaceDir, m.HomeDir)
 	cmd.Dir = dir
 	procgroup.Setup(cmd)
 	stdin, err := cmd.StdinPipe()

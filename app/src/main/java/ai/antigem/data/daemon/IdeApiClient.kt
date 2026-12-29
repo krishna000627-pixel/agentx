@@ -39,7 +39,9 @@ fun mergeProjects(
 
     // 1. Add local workspace paths from chat history
     for (uri in chatWorkspaceUris) {
-        val chatPath = ai.antigem.data.remote.HostFileUri.toPath(uri).trimEnd('/')
+        val chatPath = ai.antigem.data.remote.HostFileUri.remapLegacyPath(
+            ai.antigem.data.remote.HostFileUri.toPath(uri).trimEnd('/')
+        )
         if (chatPath.isBlank()) continue
         val key = ai.antigem.data.remote.HostFileUri.folderKey(chatPath)
         if (!seenPaths.add(key)) continue

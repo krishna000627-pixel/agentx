@@ -295,6 +295,7 @@ internal class SpritePetArt(
             CUE_TAP -> reactWith(m.reaction(if (s.touchSide < 0) "tapLeft" else "tapRight").ifEmpty { m.reaction("tapRight") + m.reaction("tapLeft") }, now)
             CUE_TICKLE, CUE_DOUBLE -> reactWith(m.reaction("tickle").ifEmpty { m.move("happy") }, now)
             CUE_ANNOYED -> reactWith(m.move("angry").ifEmpty { m.reaction("annoyed") }.ifEmpty { listOfNotNull(m.primary(PackStates.ERROR)) }, now, minMs = 1600)
+            CUE_WHIP -> reactWith(m.move("whip").ifEmpty { m.move("angry") }.ifEmpty { m.reaction("annoyed") }.ifEmpty { listOfNotNull(m.primary(PackStates.ERROR)) }, now, minMs = 1400)
             CUE_DIZZY -> reactWith(m.move("dizzy").ifEmpty { listOfNotNull(m.primary(PackStates.ERROR)) }, now, minMs = 1600)
             CUE_DONE -> startOneOff(PackStates.ATTENTION, now)
             CUE_FAILED -> startOneOff(PackStates.ERROR, now)

@@ -11,6 +11,8 @@ import (
 	"time"
 
 	"github.com/creack/pty"
+
+	"gemini-server/pkg/config"
 )
 
 type unixProc struct {
@@ -44,6 +46,8 @@ func executable(p string) bool {
 }
 
 func startProc(shell string, args []string, cwd string, env []string, cols, rows int) (proc, error) {
+	home, _ := os.UserHomeDir()
+	cwd = config.ResolveExistingDir(cwd, home)
 	cmd := exec.Command(shell, args...)
 	cmd.Dir = cwd
 	cmd.Env = append(env, "PWD="+cwd)

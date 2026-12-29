@@ -15,6 +15,38 @@ object HostFileUri {
 
     /** Kept as they are in a folder name (what Node's `pathToFileURL` keeps); everything else is `%XX`. */
     private const val KEEP = "-._!$&'()*+,;=@:"
+    private const val LEGACY_ANTIGEM_PACKAGE = "ai.antigem"
+    private val LEGACY_APP_ROOTS = listOf(
+        "/data/user/0/$LEGACY_ANTIGEM_PACKAGE/",
+        "/data/data/$LEGACY_ANTIGEM_PACKAGE/"
+    )
+
+    /**
+     * Remaps a legacy `ai.antigem` Android app path or `file://` URI to [currentPackage] (e.g. `dev.agentx`)
+     * when the old path does not exist on disk (e.g. after uninstalling `ai.antigem` and migrating chats).
+     * If the remapped path also does not exist and [fallbackHome] is provided, returns [fallbackHome].
+     */
+    fun remapLegacyPath(
+        pathOrUri: String,
+        currentPackage: String = ai.antigem.BuildConfig.APPLICATION_ID,
+        fallbackHome: String? = null
+    ): String {
+        if (pathOrUri.isBlank() || currentPackage == LEGACY_ANTIGEM_PACKAGE) return pathOrUri
+        val isFileUri = pathOrUri.startsWith("file://")
+        val rawPath = if (isFileUri) toPath(pathOrUri) else pathOrUri
+        val matchedRoot = LEGACY_APP_ROOTS.firstOrNull { rawPath.startsWith(it) || rawPath == it.trimEnd('/') }
+            ?: return pathOrUri
+        if (java.io.File(rawPath).exists()) return pathOrUri
+        val targetRoot = matchedRoot.replace(LEGACY_ANTIGEM_PACKAGE, currentPackage)
+        val suffix = rawPath.removePrefix(matchedRoot.trimEnd('/'))
+        val remappedPath = targetRoot.trimEnd('/') + suffix
+        val chosenPath = if (java.io.File(remappedPath).exists() || fallbackHome.isNullOrBlank()) {
+            remappedPath
+        } else {
+            fallbackHome
+        }
+        return if (isFileUri) of(chosenPath) else chosenPath
+    }
 
     /** A folder path (or a link, kept as it is) → the `file:` link to send to the hub. Blank stays blank. */
     fun of(pathOrUri: String): String {
