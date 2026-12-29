@@ -60,9 +60,12 @@
     }
   },
   "beta": {
-    "version_code": 184,
-    "version_name": "3.0.0-beta.13",
+    "version_code": 185,
+    "version_name": "3.0.0-beta.14",
     "changelog": [
+      "Added portable App Hub Backup & Restore (saves tracked apps, active AgentX mode, server ports 1240/1241/8769, and optional GitHub PAT to Download/AgentX/Backups/ as JSON; 1-tap restore from saved files or pasted JSON)",
+      "Added apphub_export_backup and apphub_import_backup MCP tools to apphub_mcp",
+      "Included .agentx/apphub/apps.json and agentx-meta.json (mode + ports) in daily rotating auto-backup & Backup Logins Only zip",
       "Split Tasks & Plans into 2 separate top-level pages (no more shared tab bar)",
       "Added Inline Markdown Plan Cards inside normal chat: any ```plan fenced block renders as an interactive checklist card with progress bar and one-tap Save to Plans",
       "Merged App Hub (from krishna000627-pixel/apphub) natively into AgentX: new App Hub page (CI runs, error cards, latest APK vs installed tag, Import Repos, Trigger Build, Fix-Error prompt, GitHub Actions Variables) + apphub_mcp (/apphub)",
@@ -95,11 +98,11 @@
       "Fixed the Connect to PC switch ignoring taps. You can now tap anywhere on the row to turn it on or off",
       "REA now detects older JADX installations and checks that each component is installed before reporting success"
     ],
-    "published_at": "2026-12-29T16:25:27Z",
+    "published_at": "2026-12-29T17:10:50Z",
     "assets": {
-      "AgentX-v3.0.0-beta.13.apk": {
-        "size": 26638196,
-        "sha256": "4dcd3925af9ca8ce4f8a128114fc5b07351f104f48856bb7e431be5cdf10f45b"
+      "AgentX-v3.0.0-beta.14.apk": {
+        "size": 26639256,
+        "sha256": "603e7ef85a82e28e8289ba9f54cac20a0259d2ea5dd7bc01fdc021ccac124efb"
       }
     }
   },
