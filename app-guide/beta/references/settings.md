@@ -1,4 +1,4 @@
-# AgentX 3.0.0-beta.15 (beta, build 186) · Settings
+# AgentX 3.0.0-beta.16 (beta, build 187) · Settings
 English labels follow Settings search. Some controls depend on the device, provider, enabled agents or connection.
 Choose a language or pet before opening its editor. With Ubuntu chroot active, X11 Desktop is directly under Linux integrations.
 
@@ -137,14 +137,12 @@ Google sign-in, agy version and install, on this device or the server
 ## Settings → Agents → Antigravity → MCP Servers
 Model Context Protocol tools & integrations
 - Custom server
-- App Hub
 - Browser
 - Custom Plugin MCP — Pick an installed plugin
 - Jarvis
 - Language
 - Mini App Developer
 - Notes & To-dos
-- Plans
 - Plugin Developer
 - Stitch
 - Terminal
@@ -211,14 +209,12 @@ Model, effort, thinking, permission mode, output style
 Tools Claude can call
 - Android
 - Custom server
-- App Hub
 - Browser
 - Custom Plugin MCP
 - Jarvis
 - Language
 - Mini App Developer
 - Notes & To-dos
-- Plans
 - Plugin Developer
 - Quick presets (search terms: add mcp server browser terminal custom local remote headers)
 - Stitch
@@ -277,14 +273,12 @@ Tools Codex can call: presets and your own servers
 - Custom server
 - Retry MCP reload
 - Startup timeout (seconds) — Optional. Leave blank to use the Codex default. This only affects startup. (search terms: startup_timeout_sec connection slow)
-- App Hub
 - Browser
 - Custom Plugin MCP
 - Jarvis
 - Language
 - Mini App Developer
 - Notes & To-dos
-- Plans
 - Plugin Developer
 - Quick presets (search terms: add mcp server browser terminal custom local remote headers)
 - Stitch
@@ -346,14 +340,12 @@ Install, update or remove dsh; start, stop, logs
 Tools every DeepSeek Harness chat can call
 - Android
 - Custom server
-- App Hub
 - Browser
 - Custom Plugin MCP
 - Jarvis
 - Language
 - Mini App Developer
 - Notes & To-dos
-- Plans
 - Plugin Developer
 - Quick presets (search terms: add mcp server browser terminal custom local remote headers)
 - Stitch
@@ -493,14 +485,12 @@ CLI, providers, custom OpenAI-compatible endpoints & approvals
 
 ## Settings → Agents → OpenCode → MCP servers
 Tools OpenCode can call: presets and your own servers
-- App Hub
 - Browser
 - Custom Plugin MCP
 - Jarvis
 - Language
 - Mini App Developer
 - Notes & To-dos
-- Plans
 - Plugin Developer
 - Quick presets (search terms: add mcp server browser terminal custom local remote headers)
 - Stitch
@@ -721,7 +711,6 @@ Group consecutive actions and choose when they fold
 Floating glass bar with pinned icons, drag to switch, keyboard and vibration
 - Chat
 - Notes & To-dos
-- Plans
 - Tasks
 - Terminal
 - Network Interceptor (capture apps' traffic)
@@ -827,7 +816,6 @@ Handle size, style, symbol, icon direction and auto-collapse
 Show, hide and reorder pages
 - Chat
 - Notes & To-dos
-- Plans
 - Tasks
 - Terminal
 - Network Interceptor (capture apps' traffic)
