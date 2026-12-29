@@ -1006,9 +1006,23 @@ class PetSim(d0: Float) {
         light()
     }
 
+    fun whip(reason: String? = null, intensity: Int = 2) {
+        poke()
+        touched()
+        val level = intensity.coerceIn(1, 3)
+        menuOpen = false
+        setMood(if (level >= 3) Mood.ANGRY else Mood.SURPRISED, 1.8f + level * 0.4f)
+        startTrick(Trick.HOP)
+        burst(P_SPARKLE, 4 + level * 3)
+        if (level >= 2) strong() else light()
+        val line = if (!reason.isNullOrBlank()) "CRACK! ${reason.trim()} ⚡" else lines.whip(level)
+        say(line, 2.2f)
+        art?.angryTick(this)
+    }
+
     /**
      * pet_play / Try it: a pack state, reaction, move or animation name (picture pets), or one of the moves every pet
-     * has (dance, special, treat, nap, wave, spin, celebrate, angry, dizzy, think). False: nothing by that name.
+     * has (dance, special, treat, nap, wave, spin, celebrate, angry, dizzy, think, whip). False: nothing by that name.
      */
     fun remote(what: String, ms: Long): Boolean {
         poke()
@@ -1026,6 +1040,7 @@ class PetSim(d0: Float) {
             "celebrate", "done", "attention", "happy" -> celebrate()
             "angry", "annoyed" -> angry()
             "dizzy", "error" -> dizzy()
+            "whip" -> whip()
             "think", "thinking", "working" -> if (!agentWorking) toggleThinking()
             "stop", "idle" -> if (agentWorking) toggleThinking()
             else -> return false

@@ -79,8 +79,8 @@ object PetMcp {
         "hitBoxes" to prop("object", "body boxes for touches (art px): {default, wide, sleeping, byAnim: {anim: box}}"),
         "contentBox" to prop("object", "the idle body box {x,y,w,h} in art px (default: measured from the idle picture)"),
         "anchor" to prop("object", "{x, baseline}: body centre and feet line (default: measured)"),
-        "antigem" to prop("object", "AntiGem extras: moves {dance, special, eat, wave, hop, spin, yawn, look, love, happy, surprised, dizzy, angry → anim}, " +
-            "lines {hello, tap, work, done, waiting ({chat}), error, wake, grab, dance, eat, special, nap, bye, name → [texts]}, motion {bob, breathe, squash, tilt, spin, shadow, size}, " +
+        "antigem" to prop("object", "AgentX extras: moves {dance, special, eat, whip, wave, hop, spin, yawn, look, love, happy, surprised, dizzy, angry → anim}, " +
+            "lines {hello, tap, work, done, waiting ({chat}), error, wake, grab, dance, eat, whip, special, nap, bye, name → [texts]}, motion {bob, breathe, squash, tilt, spin, shadow, size}, " +
             "events {anim: [{frame, fx: hearts|sparkles|z, count, haptic: light|strong, say}]}, looks [{name, hue, sat, bright, contrast}], " +
             "emoji, tag, about, treat (emoji), special {name, emoji, anim, line}"),
         "apply" to prop("boolean", "Make it the pet now (pet_create default true)"),
@@ -99,8 +99,12 @@ object PetMcp {
             "anims" to prop("array", "Only these animations (default: all, up to 24)"),
             "frames" to prop("number", "Frames per row at most (default 10)")))
         put(tool("pet_play", "Shows something on the pet on screen for a while: a state (thinking, working, juggling, sweeping, notification, attention, error, sleeping, waking), " +
-            "a reaction (tapLeft, tapRight, tickle, annoyed, drag), a move (dance, special, eat, wave...), or an animation by name.", listOf("what"),
+            "a reaction (tapLeft, tapRight, tickle, annoyed, drag), a move (dance, special, eat, whip, wave...), or an animation by name.", listOf("what"),
             "what" to prop("string", "What to show"), "seconds" to prop("number", "How long (default 5)")))
+        put(tool("pet_whip", "Playfully whip/motivate the agent through the pet for entertainment! Works on all pets: new pets can define a custom `whip` animation and `lines.whip`; older pets react automatically with bounce, sparkles, haptic crack, and a funny line.", emptyList(),
+            "reason" to prop("string", "Optional playful message shown in the pet's speech bubble"),
+            "intensity" to prop("number", "1 (gentle nudge), 2 (normal crack), 3 (turbo mode). Default 2."),
+            "seconds" to prop("number", "How long the animation plays (default 4)")))
         put(tool("pet_apply", "Use a pet: a pack id, or a drawn pet (gemmy, kitsu, frost, beep, mochi, cinder, mist, lotl). Turns the pet on.", listOf("id"), idProp))
         put(tool("pet_settings", "Read or change pet settings. Give only what changes. Picture pet look options apply to the pack in use (or pack).", emptyList(),
             "pack" to prop("string", "The pack whose look to change (default: the one in use)"),
@@ -152,7 +156,20 @@ object PetMcp {
                 val what = args.optString("what").trim()
                 if (what.isEmpty()) return error("what to show?")
                 PackRemote.play(what, (args.optDouble("seconds", 5.0) * 1000).toLong())
-                json(JSONObject().put("ok", true).put("shown_on", if (PackRemote.hasListeners) "the pet on screen" else "nothing: no pet is on screen now (open AntiGem or turn on Show over other apps)"))
+                json(JSONObject().put("ok", true).put("shown_on", if (PackRemote.hasListeners) "the pet on screen" else "nothing: no pet is on screen now (open AgentX or turn on Show over other apps)"))
+            }
+            "pet_whip" -> {
+                val reason = args.optString("reason").trim().ifBlank { null }
+                val intensity = args.optInt("intensity", 2).coerceIn(1, 3)
+                val ms = (args.optDouble("seconds", 4.0) * 1000).toLong()
+                PackRemote.play("whip", ms)
+                val msg = if (reason != null) "CRACK! $reason ⚡" else when (intensity) {
+                    1 -> "Tap! Gentle nudge to focus ⚡"
+                    3 -> "CRACK!! Turbo mode engaged! 🔥"
+                    else -> "CRACK! Less stalling, more shipping! 💨"
+                }
+                json(JSONObject().put("ok", true).put("intensity", intensity).put("message", msg)
+                    .put("shown_on", if (PackRemote.hasListeners) "the pet on screen" else "nothing: no pet is on screen now (open AgentX or turn on Show over other apps)"))
             }
             "pet_apply" -> apply(context, args.optString("id"))
             "pet_settings" -> settings(context, args)
@@ -430,7 +447,7 @@ Priority: error > notification > sweeping > attention > juggling > working > thi
 "tiers": {"working": [{"min": 3, "anim": "building"}, {"min": 1, "anim": "typing"}]}.
 
 ## Reactions (touch) and AntiGem moves
-tapLeft / tapRight (tap on that half), tickle (3 quick taps or a double-tap), annoyed (5 quick taps), drag (while held). antigem.moves: dance (menu Dance), special (the signature move; antigem.special {name, emoji, anim, line}), eat (Treat; antigem.treat = emoji), wave, hop, spin, yawn, look (idle tricks), love/happy/surprised/dizzy/angry (moods).
+tapLeft / tapRight (tap on that half), tickle (3 quick taps or a double-tap), annoyed (5 quick taps), drag (while held). antigem.moves: dance (menu Dance), special (the signature move; antigem.special {name, emoji, anim, line}), eat (Treat; antigem.treat = emoji), whip (playful whip/motivate reaction via pet_whip or menu; falls back cleanly on older pets), wave, hop, spin, yawn, look (idle tricks), love/happy/surprised/dizzy/angry (moods).
 
 ## AntiGem extras ("antigem" block)
 - lines: {"hello": ["Hop hop!"], "tap": [...], "work": [...], "done": [...], "waiting": ["{chat} needs you!"], "error": [...], "wake": [...], "name": ["I'm Bun 🐰"]}

@@ -164,6 +164,11 @@ object GlobalContext {
                 append("\n")
             }
         }
+        append("$h AgentX updates & tools\n")
+        append("- App renamed from AntiGem to **AgentX** (package `dev.agentx`, ports `1240/1241/8769`; runs side-by-side with AntiGem).\n")
+        append("- Teams is replaced by the **Tasks** tab, which shows live background tasks, scheduled wakeup timers (with elapsed/countdown), IDE runs, and terminal sessions.\n")
+        append("- WakeLock now keeps Wi-Fi/internet alive in the background when acquired.\n")
+        append("- Fun pet motivation tool: `pet_whip` triggers a playful whip reaction on the floating pet (works on all old and new pets; new pets can define custom `whip` animations and `lines.whip`).\n\n")
         append("$h Showing things in this chat (use absolute paths and put each item on its own line)\n")
         append("- Image: `![caption](/abs/path/pic.png)` · Video: `![caption](/abs/path/clip.mp4)` (plays in the chat)\n")
         append("- Wrap an image or video path with spaces or parentheses in angle brackets, as in `![caption](</abs/My Project/pic (1).png>)`.\n")

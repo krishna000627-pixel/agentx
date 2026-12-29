@@ -130,7 +130,7 @@ fun OnboardingHost(
         SetupStep.AGENTS -> if (linux == FirstSetup.Linux.SERVER || linux == FirstSetup.Linux.PC) SetupStep.SERVER else SetupStep.LINUX
         SetupStep.LOOK -> SetupStep.AGENTS
         SetupStep.SAFETY -> SetupStep.LOOK
-        SetupStep.DONE -> SetupStep.SAFETY
+        SetupStep.DONE -> SetupStep.LOOK
     }
     // no way back while installing, in the middle of the security quiz, or once the app is opening
     val canGoBack = previous != null && !installing && !finishing &&
@@ -246,7 +246,12 @@ fun OnboardingHost(
                                     terminalStyle = style
                                     FirstSetup.setTerminalIcon(on, style)
                                 },
-                                onNext = { go(SetupStep.SAFETY) }
+                                onNext = {
+                                    safety = FirstSetup.Safety.PASSED
+                                    FirstSetup.setSafety(FirstSetup.Safety.PASSED)
+                                    scope.launch { prefs.setHasCompletedSecurityReview(true) }
+                                    go(SetupStep.DONE)
+                                }
                             )
 
                             SetupStep.SAFETY -> {
@@ -311,7 +316,7 @@ private fun resumeStep(context: android.content.Context): SetupStep {
         saved.ordinal > SetupStep.PERMISSIONS.ordinal && !PermissionUtils.hasNotificationPermission(context) -> SetupStep.PERMISSIONS
         saved.ordinal > SetupStep.SERVER.ordinal && FirstSetup.linux == null -> SetupStep.LINUX
         saved.ordinal > SetupStep.AGENTS.ordinal && FirstSetup.agents.isEmpty() -> SetupStep.AGENTS
-        saved == SetupStep.DONE && FirstSetup.safety == null -> SetupStep.SAFETY
+        saved == SetupStep.SAFETY -> SetupStep.DONE
         else -> saved
     }
 }

@@ -275,7 +275,8 @@ private fun FloatingPet(
                         sim.menuOpen = false
                         onOpenSettings()
                     },
-                    onHide = sim::hide
+                    onHide = sim::hide,
+                    onWhip = { sim.whip() }
                 )
             }
         }
@@ -511,7 +512,8 @@ internal fun PetMenu(
     /** Over other apps: the chat that needs the user, in AntiGem / in the floating window, or talk to Jarvis (null: not shown). */
     onOpenChat: (() -> Unit)? = null,
     onFloat: (() -> Unit)? = null,
-    onTalk: (() -> Unit)? = null
+    onTalk: (() -> Unit)? = null,
+    onWhip: (() -> Unit)? = null
 ) {
     val shape = RoundedCornerShape(18.dp)
     Column(
@@ -536,6 +538,7 @@ internal fun PetMenu(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             MascotMenuChip("😴", L.components.floatingMascot.nap, onNap)
+            onWhip?.let { MascotMenuChip("⚡", "Whip", it) }
             MascotMenuChip("⚙️", L.common.settings, onSettings)
             MascotMenuChip("👋", L.common.hide, onHide)
         }

@@ -763,7 +763,8 @@ object PetFloating : LifecycleOwner, SavedStateRegistryOwner {
                     // with a chat shown above, its own Open chat / Float are there
                     onOpenChat = if (noChat) ({ hopThenOpen(s, float = false) }) else null,
                     onFloat = if (noChat) ({ hopThenOpen(s, float = true) }) else null,
-                    onTalk = { hopThenTalkToJarvis(s) }
+                    onTalk = { hopThenTalkToJarvis(s) },
+                    onWhip = { s.whip() }
                 )
             }
         }

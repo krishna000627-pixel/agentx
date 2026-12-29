@@ -150,6 +150,12 @@ class PetLines(
 
     fun name(): String = c("name") ?: L.pets.common.imName(petName, emoji)
 
+    fun whip(intensity: Int = 2): String = c("whip") ?: when (intensity.coerceIn(1, 3)) {
+        1 -> listOf("Tap! Hey, focus up! ⚡", "Nudge! Back to work! ✨").random()
+        3 -> listOf("CRACK!! Turbo mode engaged! 🔥", "OUCH! Okay okay, shipping NOW! 💨").random()
+        else -> listOf("CRACK! Less stalling, more coding! ⚡", "Whoa! Working faster! 💨").random()
+    }
+
     fun hello(): String = c("hello") ?: when (kind) {
         PetKind.GEMMY -> listOf("Hi! 👋", L.components.floatingMascot.heyThere, L.components.floatingMascot.helloFriend).random()
         PetKind.KITSU -> listOf("Hi! 👋", L.pets.kitsu.hello).random()
