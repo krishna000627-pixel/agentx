@@ -60,9 +60,12 @@
     }
   },
   "beta": {
-    "version_code": 190,
-    "version_name": "3.0.0-beta.19",
+    "version_code": 191,
+    "version_name": "3.0.0-beta.20",
     "changelog": [
+      "Added automatic chat renaming via lightweight ```agentx-title blocks (zero extra API calls, works across all 6 agents, falls back to the latest ```plan card title, and manual edits stay auto-renamable anytime)",
+      "Added Auto-rename chats toggle and a one-tap Rename old AntiGem chat titles → AgentX button in Settings → Agents → Global context",
+      "Added Global Context instruction so every chat automatically keeps a sharp 3–6 word title as its work shifts",
       "Complete AgentX rename: renamed core classes (AgentXApplication, AgentXService, AgentXFileProvider, AgentXDocumentsProvider, AgentXDeviceAdminReceiver, AgentXGuide, AgentXLiveDiagnostics), notification/chime resources, app themes, APK archive names, Manifest labels, RenderBundle header, and rewrote README.md as standalone AgentX",
       "Removed remaining AntiGem Discord links from About and Crash screens (Crash screen now links to AgentX GitHub Issues) and added the AgentX repo URL (krishna000627-pixel/agentx) to built-in Global Context",
       "Added a simple AgentX mode picker subpage under Settings → Agents → AgentX mode (also linked from Global Context) to switch between Builder, Deep Plan, Unkillable, Beginner, and Focus",
@@ -115,11 +118,11 @@
       "Fixed the Connect to PC switch ignoring taps. You can now tap anywhere on the row to turn it on or off",
       "REA now detects older JADX installations and checks that each component is installed before reporting success"
     ],
-    "published_at": "2026-12-29T20:50:51Z",
+    "published_at": "2026-12-29T23:43:14Z",
     "assets": {
-      "AgentX-v3.0.0-beta.19.apk": {
-        "size": 26740785,
-        "sha256": "12226a3ee0b0fd9050278c24bc71ae6cb0e2b6db7dcb564b8fc077bd776d6351"
+      "AgentX-v3.0.0-beta.20.apk": {
+        "size": 26738485,
+        "sha256": "6ba34a2b09c69e50f0168e1d11589575a3941241ae1a53da85300aa3cb24b728"
       }
     }
   },
