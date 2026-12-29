@@ -1,4 +1,4 @@
-# AgentX 3.0.0-beta.16 (beta, build 187) · Settings
+# AgentX 3.0.0-beta.17 (beta, build 188) · Settings
 English labels follow Settings search. Some controls depend on the device, provider, enabled agents or connection.
 Choose a language or pet before opening its editor. With Ubuntu chroot active, X11 Desktop is directly under Linux integrations.
 
@@ -711,7 +711,6 @@ Group consecutive actions and choose when they fold
 Floating glass bar with pinned icons, drag to switch, keyboard and vibration
 - Chat
 - Notes & To-dos
-- Tasks
 - Terminal
 - Network Interceptor (capture apps' traffic)
 - Private Space (passwords and keys)
@@ -816,7 +815,6 @@ Handle size, style, symbol, icon direction and auto-collapse
 Show, hide and reorder pages
 - Chat
 - Notes & To-dos
-- Tasks
 - Terminal
 - Network Interceptor (capture apps' traffic)
 - Private Space (passwords and keys)
@@ -1600,23 +1598,23 @@ Optional AgentX usage statistics for this installation
 - Share usage statistics — Optional AgentX usage statistics for this installation (search terms: analytics telemetry opt in out consent tracking privacy stop statistics)
 - Privacy and source code (search terms: GitHub protocol)
 
-## Settings → Tasks
+## Settings → Teams
 AI members and teams: notifications, quiet hours, budget, growth, fresh chats
 
-## Settings → Tasks → Budget & permissions
+## Settings → Teams → Budget & permissions
 - Always allowed
 - Daily budget — When it is used, members stop starting work on their own (handing out, side chats, routines); your own chats and tasks go on. (search terms: turns limit cost day)
 - Fewer questions for a while — Never above a member's highest level. Actions that reach outside (push, send, publish, pay) always ask. (search terms: approval autonomy permission)
 - Turns a day for work members start (0 = no limit)
 
-## Settings → Tasks → Chats in history
+## Settings → Teams → Chats in history
 - Show team chats in the chat list — Chats members make themselves (groups, tasks). Your own chats with members are always listed. They never notify. (search terms: list hide show)
 
-## Settings → Tasks → Fresh chats
+## Settings → Teams → Fresh chats
 - Add a model (search terms: fresh chats per model)
 - Fresh chats — AI providers keep a chat's start ready (cached) only for a while, and nobody says exactly how long. After that, continuing a long chat reads the whole history again at full price. Here you decide, per agent, when a member's chat continues in a fresh chat that starts with a summary instead. The member still knows everything through the summary, its memory and its activity. (search terms: new chat context reset summary)
 
-## Settings → Tasks → Fresh chats → Model rule
+## Settings → Teams → Fresh chats → Model rule
 - Save
 - When to start fresh
 - Choose a model
@@ -1636,7 +1634,7 @@ AI members and teams: notifications, quiet hours, budget, growth, fresh chats
 - Tasks
 - Your chats
 
-## Settings → Tasks → Fresh chats → Model rule → Carry over
+## Settings → Teams → Fresh chats → Model rule → Carry over
 - Save
 - Choose an agent or model rule
 - Last lines kept
@@ -1648,7 +1646,7 @@ AI members and teams: notifications, quiet hours, budget, growth, fresh chats
 - The fresh chat also gets
 - What it did elsewhere
 
-## Settings → Tasks → Notifications
+## Settings → Teams → Notifications
 - From (HH:mm)
 - Morning summary — One quiet notification at this time with what happened since the last one, only if something did (while AgentX is running). (search terms: daily digest)
 - My own quiet hours (search terms: schedule night silent)
@@ -1658,7 +1656,7 @@ AI members and teams: notifications, quiet hours, budget, growth, fresh chats
 - Time (HH:mm)
 - To (HH:mm)
 
-## Settings → Tasks → What members know about you
+## Settings → Teams → What members know about you
 - Import from Agent Memory — Copies your global Agent Memory notes into what every member knows about you. Each memory is copied once; remove any line below. (search terms: growth notes copy)
 - What members know about you (search terms: profile facts growth)
 

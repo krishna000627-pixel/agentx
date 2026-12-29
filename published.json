@@ -60,9 +60,12 @@
     }
   },
   "beta": {
-    "version_code": 187,
-    "version_name": "3.0.0-beta.16",
+    "version_code": 188,
+    "version_name": "3.0.0-beta.17",
     "changelog": [
+      "Removed the standalone Tasks page from navigation, bottom bar, floating pills, page overview, and Settings home while keeping the floating command/timer circle in chat",
+      "Upgraded the floating command/timer circle to show live schedule countdown seconds (e.g. 42s) when timers are waiting, command count when commands are running, and exact live status inside the popup",
+      "Added 1-tap open in Terminal on running commands: streams the real live command log via tail -n 200 -f (remapped to dev.agentx) or displays buffered stdout/stderr and matching processes if no log file exists yet",
       "Removed App Hub and Plans pages (and plan_mcp / apphub_mcp presets) while keeping Tasks and AI-checked Inline Plan Cards",
       "Made Inline Plan Cards read-only for the user and updated strictly by the AI ([ ] pending, [/] active, [x] done) across all chats including resumed and backed-up chats",
       "Added native Antigravity Plan Mode (Default / Plan) inside the composer control menu, matching OpenCode's switcher and wired to Antigravity's native planner_mode + plan_execute fields while keeping voice calling working",
@@ -105,11 +108,11 @@
       "Fixed the Connect to PC switch ignoring taps. You can now tap anywhere on the row to turn it on or off",
       "REA now detects older JADX installations and checks that each component is installed before reporting success"
     ],
-    "published_at": "2026-12-29T18:38:37Z",
+    "published_at": "2026-12-29T19:26:59Z",
     "assets": {
-      "AgentX-v3.0.0-beta.16.apk": {
-        "size": 26614180,
-        "sha256": "2b7571a83dbf7bcca5f3bba5f27bf835e79f52ee71f27e0d351f3622455da3df"
+      "AgentX-v3.0.0-beta.17.apk": {
+        "size": 26713556,
+        "sha256": "2a5c97062e53e372eb2e6a6eec80f6a3ee3aac5588e2d4c52ddbf10c59803ad6"
       }
     }
   },
