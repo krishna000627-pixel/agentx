@@ -60,9 +60,11 @@
     }
   },
   "beta": {
-    "version_code": 188,
-    "version_name": "3.0.0-beta.17",
+    "version_code": 189,
+    "version_name": "3.0.0-beta.18",
     "changelog": [
+      "Inline Plan Cards now keep only one live card per plan title in chat: older copies automatically collapse away as updated plans arrive",
+      "Updated agent instructions so inline plan cards are only re-emitted when a step changes or finishes",
       "Removed the standalone Tasks page from navigation, bottom bar, floating pills, page overview, and Settings home while keeping the floating command/timer circle in chat",
       "Upgraded the floating command/timer circle to show live schedule countdown seconds (e.g. 42s) when timers are waiting, command count when commands are running, and exact live status inside the popup",
       "Added 1-tap open in Terminal on running commands: streams the real live command log via tail -n 200 -f (remapped to dev.agentx) or displays buffered stdout/stderr and matching processes if no log file exists yet",
@@ -108,11 +110,11 @@
       "Fixed the Connect to PC switch ignoring taps. You can now tap anywhere on the row to turn it on or off",
       "REA now detects older JADX installations and checks that each component is installed before reporting success"
     ],
-    "published_at": "2026-12-29T19:26:59Z",
+    "published_at": "2026-12-29T19:50:11Z",
     "assets": {
-      "AgentX-v3.0.0-beta.17.apk": {
-        "size": 26713556,
-        "sha256": "2a5c97062e53e372eb2e6a6eec80f6a3ee3aac5588e2d4c52ddbf10c59803ad6"
+      "AgentX-v3.0.0-beta.18.apk": {
+        "size": 26721288,
+        "sha256": "a19d5f280d1966142ed0cc2b2d749a1bb957da3747b90ecb260fd903d6875f35"
       }
     }
   },

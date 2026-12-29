@@ -1,4 +1,4 @@
-# AgentX 3.0.0-beta.17 (beta, build 188) · Settings
+# AgentX 3.0.0-beta.18 (beta, build 189) · Settings
 English labels follow Settings search. Some controls depend on the device, provider, enabled agents or connection.
 Choose a language or pet before opening its editor. With Ubuntu chroot active, X11 Desktop is directly under Linux integrations.
 
