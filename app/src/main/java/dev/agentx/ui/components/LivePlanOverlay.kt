@@ -315,18 +315,16 @@ internal fun LivePlanPill(
         modifier = modifier
             .widthIn(max = 195.dp)
             .shadow(2.dp, pillShape)
-            .clip(pillShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh, pillShape)
-            .border(
-                BorderStroke(
-                    1.dp,
-                    when {
-                        isStopped -> AppColors.danger.copy(alpha = 0.55f)
-                        isPaused -> AppColors.warning.copy(alpha = 0.6f)
-                        else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
-                    }
-                ),
-                pillShape
+            .chatGlass(pillShape, ChatSurface.FLOATING, opacity = 0.92f)
+            .then(
+                if (isStopped || isPaused) Modifier.border(
+                    BorderStroke(
+                        1.dp,
+                        if (isStopped) AppColors.danger.copy(alpha = 0.6f)
+                        else AppColors.warning.copy(alpha = 0.65f)
+                    ),
+                    pillShape
+                ) else Modifier
             )
             .clickable(onClick = onClick)
             .padding(horizontal = 11.dp, vertical = 7.dp)
@@ -412,18 +410,16 @@ internal fun FloatingLivePlanCard(
                 .widthIn(min = 240.dp, max = 336.dp)
                 .padding(bottom = 8.dp)
                 .shadow(10.dp, shape)
-                .clip(shape)
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh, shape)
-                .border(
-                    BorderStroke(
-                        1.dp,
-                        when {
-                            isStopped -> AppColors.danger.copy(alpha = 0.5f)
-                            isPaused -> AppColors.warning.copy(alpha = 0.55f)
-                            else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
-                        }
-                    ),
-                    shape
+                .chatGlass(shape, ChatSurface.FLOATING, opacity = 0.94f)
+                .then(
+                    if (isStopped || isPaused) Modifier.border(
+                        BorderStroke(
+                            1.dp,
+                            if (isStopped) AppColors.danger.copy(alpha = 0.55f)
+                            else AppColors.warning.copy(alpha = 0.6f)
+                        ),
+                        shape
+                    ) else Modifier
                 )
         ) {
             Row(

@@ -2630,13 +2630,14 @@ fun ChatScreen(
         }
     }
 
+    val ciSheetOpen by dev.agentx.data.github.GitHubActionsPushWatcher.sheetOpen.collectAsState()
     val chatFooter: @Composable ColumnScope.() -> Unit = {
         if (isReadOnlyChat) {
             Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()), content = chatAccessories)
             EmbeddedTabs(AppViewMode.CHAT, Modifier.padding(
                 horizontal = BottomBarSidePadding, vertical = BottomBarVerticalPadding
             ))
-        } else ChatInputBar(
+        } else if (!ciSheetOpen) ChatInputBar(
             accessories = chatAccessories,
             showControlChips = dev.agentx.theme.ModernUi.controlChips,
             pickerVisible = showModelSelector || showAttachmentSelector,

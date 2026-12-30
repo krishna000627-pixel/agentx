@@ -96,10 +96,17 @@ object GitHubActionsPushWatcher {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val states = ConcurrentHashMap<String, MutableStateFlow<PushCiState>>()
     private val jobs = ConcurrentHashMap<String, Job>()
+    private val _sheetOpen = MutableStateFlow(false)
+    val sheetOpen: StateFlow<Boolean> = _sheetOpen.asStateFlow()
     @Volatile private var prefs: SharedPreferences? = null
+
+    fun setSheetOpen(open: Boolean) {
+        _sheetOpen.value = open
+    }
 
     /** Loads cached completed CI run results so old chats never re-hit GitHub after an app restart. */
     fun init(context: Context) {
+        GitHubManager.init(context)
         if (prefs != null) return
         synchronized(this) {
             if (prefs != null) return
@@ -422,9 +429,13 @@ object GitHubActionsPushWatcher {
             flow.value = cur.copy(cancelling = true, message = null)
             val res = runCatching {
                 GitHubManager.runGh("gh run cancel $runId --repo '$repo'", timeoutSeconds = 20)
+            }.onFailure { err ->
+                flow.value = cur.copy(cancelling = false, message = "Cancel failed: ${err.message ?: err.javaClass.simpleName}")
+                return@launch
             }.getOrNull()
             if (res == null || res.exitCode != 0) {
-                flow.value = cur.copy(cancelling = false, message = "Could not cancel run")
+                val detail = res?.output?.trim()?.take(120)?.takeIf { it.isNotEmpty() }
+                flow.value = cur.copy(cancelling = false, message = detail ?: "Could not cancel run")
                 return@launch
             }
             val cancelled = cur.copy(phase = Phase.CANCELLED, cancelling = false, message = null)
@@ -514,6 +525,11 @@ object GitHubActionsPushWatcher {
                     "gh run view $runId --repo '$repo' --json databaseId,workflowName,displayTitle,headBranch,headSha,status,conclusion,url,createdAt,updatedAt,jobs",
                     timeoutSeconds = 15
                 )
+            }.onFailure { err ->
+                val cur = flow.value
+                if (cur.allSteps.isEmpty()) {
+                    flow.value = cur.copy(message = "CI poll error: ${err.message ?: err.javaClass.simpleName}")
+                }
             }.getOrNull()
             if (res != null && res.exitCode == 0 && res.output.trim().startsWith("{")) {
                 val obj = runCatching { JSONObject(res.output.trim()) }.getOrNull()

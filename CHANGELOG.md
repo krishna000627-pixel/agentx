@@ -2,7 +2,13 @@
 
 Concise summary of the current AgentX release per channel. Full history stays on [GitHub Releases](https://github.com/krishna000627-pixel/agentx/releases).
 
-## 3.0.0-beta.40 (beta)
+## 3.0.0-beta.41 (beta)
+
+1. Fixed the CI tracker stuck on `Waiting for runner`, missing full step list, and broken **Cancel run** / **Re-run failed** buttons (`GitHubManager.init(context)` is now called inside `GitHubActionsPushWatcher.init(context)` + real error surfacing)
+2. Restored the frosted glass (`chatGlass`) look on both the **Live Plan pill** and **expanded Floating Live Plan card**
+3. Styled the **Live runner phases** slide-up sheet with near-glass translucency, added an active-step fallback row while loading, and hid the chat input box while the sheet is open so both never fight for space
+
+## 3.0.0-beta.40 (beta) · 2026-12-30
 
 1. Slimmed down the glassy end-of-reply GitHub Actions CI card and removed the inline cross/dismiss icon
 2. Includes 3s live CI polling and **Not active workflow** detection

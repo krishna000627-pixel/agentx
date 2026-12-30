@@ -227,11 +227,18 @@ internal fun PushActionsRow(
         }
     }
 
+    DisposableEffect(showSheet) {
+        GitHubActionsPushWatcher.setSheetOpen(showSheet)
+        onDispose { if (showSheet) GitHubActionsPushWatcher.setSheetOpen(false) }
+    }
+
     if (showSheet) {
+        val sheetShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
         ModalBottomSheet(
             onDismissRequest = { showSheet = false },
-            containerColor = colors.surfaceContainerHigh,
-            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+            containerColor = colors.surfaceContainerHigh.copy(alpha = 0.88f),
+            scrimColor = Color.Black.copy(alpha = 0.42f),
+            shape = sheetShape
         ) {
             Column(
                 modifier = Modifier
@@ -299,11 +306,25 @@ internal fun PushActionsRow(
 
                 val steps = state.allSteps
                 if (steps.isEmpty()) {
+                    if (isRunning) {
+                        state.activeStepName?.takeIf { it.isNotBlank() }?.let { activeName ->
+                            RunnerPhaseRow(
+                                step = StepInfo(
+                                    name = activeName,
+                                    status = "in_progress",
+                                    conclusion = ""
+                                )
+                            )
+                        }
+                    }
                     Text(
-                        text = if (isRunning) "Runner is starting up… steps appear in a few seconds."
-                        else state.message ?: "No step details recorded for this run.",
-                        fontSize = 13.sp,
-                        color = colors.onSurfaceVariant,
+                        text = state.message ?: if (isRunning) {
+                            "Loading full step list…"
+                        } else {
+                            "No step details recorded for this run."
+                        },
+                        fontSize = 12.5.sp,
+                        color = if (state.message != null) AppColors.danger else colors.onSurfaceVariant,
                         modifier = Modifier.padding(vertical = 8.dp)
                     )
                 } else {
