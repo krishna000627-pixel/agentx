@@ -82,7 +82,44 @@ object PetPacks {
     fun init(context: Context) {
         if (app != null) return
         app = context.applicationContext
-        scope.launch { refresh() }
+        scope.launch {
+            refresh()
+            installBundledPacksIfNeeded(context.applicationContext)
+        }
+    }
+
+    /** Installs the 20 bundled AgentX pets (incl. official Apex AX mascot) once from assets/pets/. */
+    private suspend fun installBundledPacksIfNeeded(context: Context) = withContext(Dispatchers.IO) {
+        val prefs = context.getSharedPreferences("agentx_pets_bundled", Context.MODE_PRIVATE)
+        if (prefs.getBoolean("bundled_v1_installed", false) && dirOf("ax-mascot")?.isDirectory == true) return@withContext
+        val names = runCatching { context.assets.list("pets")?.filter { it.endsWith(".zip") } }.getOrNull().orEmpty()
+        if (names.isEmpty()) return@withContext
+        // Import the official Apex mascot first so it shows up immediately.
+        val ordered = names.sortedBy { if (it == "ax-mascot.zip") 0 else 1 }
+        var installed = 0
+        for (name in ordered) {
+            val id = name.removeSuffix(".zip")
+            if (File(root(), "$id/source/pack.json").isFile) {
+                installed++
+                continue
+            }
+            val tmp = File(context.cacheDir, "bundled-pet-$name")
+            try {
+                context.assets.open("pets/$name").use { input ->
+                    tmp.outputStream().use { out -> input.copyTo(out) }
+                }
+                importZip(tmp, origin = "builtin")
+                installed++
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed installing bundled pet $name: ${e.message}")
+            } finally {
+                runCatching { tmp.delete() }
+            }
+        }
+        if (installed > 0) {
+            prefs.edit().putBoolean("bundled_v1_installed", true).apply()
+            refresh()
+        }
     }
 
     private fun root(): File? = app?.filesDir?.let { File(it, "pets/packs").apply { mkdirs() } }

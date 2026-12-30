@@ -1462,6 +1462,32 @@ fun ChatScreen(
     val lastToolCalls = lastMsg?.toolCalls.orEmpty()
     val isRunningOrStreaming = isActivelyRunning || (lastMsg?.isStreaming == true) ||
         (teamDm?.finished == false && (teamDm.nativeId == null || lastMsg?.role == MessageRole.USER))
+    val taskHapticView = androidx.compose.ui.platform.LocalView.current
+    var wasRunningForHaptic by remember(convKey) { mutableStateOf(false) }
+    var lastPlanDoneForHaptic by remember(convKey) { mutableIntStateOf(activePlan?.doneCount ?: 0) }
+    LaunchedEffect(isRunningOrStreaming, windowVisible) {
+        if (wasRunningForHaptic && !isRunningOrStreaming && windowVisible) {
+            val code = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                android.view.HapticFeedbackConstants.CONFIRM
+            } else {
+                android.view.HapticFeedbackConstants.VIRTUAL_KEY
+            }
+            taskHapticView.performHapticFeedback(code)
+        }
+        wasRunningForHaptic = isRunningOrStreaming
+    }
+    LaunchedEffect(activePlan?.doneCount, windowVisible) {
+        val done = activePlan?.doneCount ?: 0
+        if (done > lastPlanDoneForHaptic && windowVisible) {
+            val code = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                android.view.HapticFeedbackConstants.CONFIRM
+            } else {
+                android.view.HapticFeedbackConstants.VIRTUAL_KEY
+            }
+            taskHapticView.performHapticFeedback(code)
+        }
+        lastPlanDoneForHaptic = done
+    }
     val allConvsCount by viewModel.allConversations.collectAsState()
     LaunchedEffect(allConvsCount.isNotEmpty()) {
         if (allConvsCount.isNotEmpty()) dev.agentx.data.agent.ChatAutoTitle.syncAllLive(context, viewModel)
@@ -3396,11 +3422,9 @@ fun ChatScreen(
                                 }
                                 is ChatFeedItem.AssistantBlock -> {
                                     val planBlock = feedItem.block as? MarkdownBlock.Code
-                                    val supersededPlan = planBlock != null &&
-                                        planBlock.language.trim().equals("plan", ignoreCase = true) &&
-                                        latestPlanKeyByTitle[dev.agentx.ui.components.inlinePlanTitleKey(planBlock.code)]
-                                            ?.let { it != feedItem.key } == true
-                                    if (!supersededPlan) {
+                                    val isHiddenPlanBlock = planBlock != null &&
+                                        planBlock.language.trim().equals("plan", ignoreCase = true)
+                                    if (!isHiddenPlanBlock) {
                                     val motion = answerMotion?.takeIf { it.id == feedItem.messageId && !it.ready }
                                     val reveal = if (motion != null && feedItem.block.isFeedText &&
                                         feedItem.block !is MarkdownBlock.Details) {
@@ -3532,7 +3556,7 @@ fun ChatScreen(
                             modifier = Modifier
                                 .widthIn(max = 820.dp)
                                 .jumpPlacement(config.copy(position = planSide, sideOffsetDp = 12))
-                                .padding(bottom = 2.dp),
+                                .padding(bottom = 48.dp),
                             horizontalAlignment = if (planSide == dev.agentx.data.preferences.JumpButtonPosition.LEFT) {
                                 Alignment.Start
                             } else {

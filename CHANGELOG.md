@@ -2,9 +2,9 @@
 
 Concise summary of the current AgentX release per channel. Full history stays on [GitHub Releases](https://github.com/krishna000627-pixel/agentx/releases).
 
-## 3.0.0-beta.27 (beta) · 2026-12-30
+## 3.0.0-beta.28 (beta)
 
-1. Added strict Plan-First & Live Per-Step Update rule to built-in Global Context (automatically sent on the next message to both old and new chats via fingerprint update)
-2. Removed the unused Legacy AgentX preset from Settings → Data & Recovery → Backups
-3. Fixed Reconnect when the local server is stopped: tapping Reconnect now automatically starts the local server before reconnecting streams
-4. Updated the stopped-server card on Home / New Chat to remove the outdated header-dot hint and added direct 1-tap Start and Server logs buttons
+1. Fixed the live plan pill overlapping the jump-to-bottom arrow by docking the plan pill cleanly on its own row above the jump/command buttons, and added smooth auto-scrolling + taller 310dp height inside the expanded plan card
+2. Added a subtle haptic confirmation pulse whenever a task/reply or plan step finishes while the app is open
+3. Added 20 brand-new animated AgentX pets (including official Apex AX prism mascot, VoltX, Kuro, ByteFox, Prism, Orbit, Ember, Glacier, Wisp, Zenith, Zephyr, Bleep, Tempo, Crit, Zappy, Chrono, Mono, Ink, Halo, Glyph) with custom whip animations — bundled offline inside the app (1.5 MB) and live on krishna000627-pixel/agentx-pets (all 6 OG pets removed)
+4. Replaced the old default purple mascot with the new official Apex (ax-mascot) prism mascot automatically

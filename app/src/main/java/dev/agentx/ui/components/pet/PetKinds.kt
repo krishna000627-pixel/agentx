@@ -11,7 +11,7 @@ import org.json.JSONObject
  * that needs the user, in the floating window / in AgentX), or [TAP_JARVIS] (talk to Jarvis).
  */
 data class PetSettings(
-    val kind: PetKind = PetKind.GEMMY,
+    val kind: PetKind = PetKind.PACK,
     val size: Float = 1f,
     val opacity: Float = 1f,
     val activity: Int = 2,
@@ -31,7 +31,7 @@ data class PetSettings(
     val outsideDoubleTap: Int = TAP_NOTHING,
     val looks: Map<PetKind, PetLook> = emptyMap(),
     /** The picture pet shown when [kind] is [PetKind.PACK]. */
-    val packId: String = "",
+    val packId: String = "ax-mascot",
     /** Each picture pet's own look (colours, speed, mirror, size, name). */
     val packLooks: Map<String, dev.agentx.ui.components.pet.pack.PackLook> = emptyMap(),
     /** Picture pets while an agent works: 0 full, 1 calm (short bursts), 2 still. */
@@ -163,8 +163,9 @@ data class PetSettings(
                 }
                 val packId = o.optString("pack", "")
                 val kind0 = PetKind.of(o.optString("kind"))
+                val migratedToMascot = kind0 == PetKind.GEMMY || (kind0 == PetKind.PACK && packId.isEmpty())
                 PetSettings(
-                    kind = if (kind0 == PetKind.PACK && packId.isEmpty()) PetKind.GEMMY else kind0,
+                    kind = if (migratedToMascot) PetKind.PACK else kind0,
                     size = o.optDouble("size", 1.0).toFloat().coerceIn(SIZES.start, SIZES.endInclusive),
                     opacity = o.optDouble("opacity", 1.0).toFloat().coerceIn(OPACITIES.start, OPACITIES.endInclusive),
                     activity = o.optInt("activity", 2).coerceIn(0, 3),
@@ -185,7 +186,7 @@ data class PetSettings(
                     outsideDoubleTap = (o.opt("outsideTap") as? Int)
                         ?.takeIf { it in TAP_NOTHING..TAP_JARVIS } ?: TAP_NOTHING,
                     looks = looks,
-                    packId = packId,
+                    packId = if (migratedToMascot) "ax-mascot" else packId,
                     packLooks = packLooks,
                     workAnim = o.optInt("workAnim", 1).coerceIn(0, 2)
                 )

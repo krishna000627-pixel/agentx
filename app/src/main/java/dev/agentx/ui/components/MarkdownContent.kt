@@ -200,7 +200,7 @@ fun MarkdownBlockView(
             val lang = block.language.trim()
             when {
                 lang.equals("plan", ignoreCase = true) ->
-                    InlinePlanCard(markdown = block.code, modifier = modifier)
+                    Unit // Plan cards are shown strictly in the docked floating live plan panel below.
                 lang.equals("agentx-title", ignoreCase = true) ->
                     ChatTitleChipView(raw = block.code, modifier = modifier)
                 else ->

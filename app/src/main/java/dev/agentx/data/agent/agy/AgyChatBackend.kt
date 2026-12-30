@@ -3525,6 +3525,11 @@ class AgyChatBackend(
         messageId: String,
         scope: String? = null
     ) {
+        if (_planMode.value && isWriteOrMutatingTool(toolCall)) {
+            _conversationError.value = "Blocked in Plan Mode: write and edit permissions are forbidden while Plan Mode is on. Turn off Plan Mode or tap Approve & Build."
+            rejectTerminalTool(toolCall, messageId)
+            return
+        }
         val conv = _currentConversation.value ?: return
         val stepIndex = toolCall.stepIndex ?: return
         val trajectoryId = toolCall.trajectoryId?.takeIf { it.isNotBlank() }
@@ -3562,6 +3567,22 @@ class AgyChatBackend(
                 }
             }
         }
+    }
+
+    private fun isWriteOrMutatingTool(toolCall: dev.agentx.domain.model.ToolCall): Boolean {
+        val name = toolCall.name.lowercase()
+        val writeNames = listOf(
+            "write_file", "edit_file", "create_file", "delete_file", "append_file",
+            "replace_file_content", "multi_replace_file_content", "write_to_file",
+            "apply_patch", "multiedit", "edit", "write", "notebookedit"
+        )
+        if (writeNames.any { name == it || name.endsWith(".$it") }) return true
+        val cmd = toolCall.command.lowercase()
+        if (name.contains("run_command") || name.contains("bash") || name.contains("shell") || name.contains("terminal")) {
+            val mutating = Regex("""(\brm\s+|\bmv\s+|\bcp\s+|\bmkdir\s+|\btouch\s+|\bchmod\s+|\bchown\s+|\btee\s+|\bsed\s+-i|\bgit\s+(commit|push|reset|clean|checkout|rm|mv)\b|>>?|\bcat\s+<<)""")
+            if (mutating.containsMatchIn(cmd)) return true
+        }
+        return false
     }
 
     fun rejectTerminalTool(toolCall: dev.agentx.domain.model.ToolCall, messageId: String, reason: String? = null) {

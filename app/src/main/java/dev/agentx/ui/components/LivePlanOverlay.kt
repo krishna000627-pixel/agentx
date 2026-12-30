@@ -260,7 +260,7 @@ internal fun LivePlanPill(
 
     Box(
         modifier = modifier
-            .widthIn(max = 220.dp)
+            .widthIn(max = 195.dp)
             .shadow(2.dp, RoundedCornerShape(999.dp))
             .chatGlass(RoundedCornerShape(999.dp), ChatSurface.FLOATING)
             .clickable(onClick = onClick)
@@ -389,13 +389,25 @@ internal fun FloatingLivePlanCard(
                     trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
                 )
             }
+            val stepScroll = rememberScrollState()
+            val focusIdx = remember(plan.steps) {
+                val active = plan.steps.indexOfFirst { it.status == LivePlanStepStatus.IN_PROGRESS }
+                if (active >= 0) active else plan.steps.indexOfFirst { it.status == LivePlanStepStatus.PENDING }.coerceAtLeast(0)
+            }
+            LaunchedEffect(visible, focusIdx, plan.doneCount, plan.steps.size) {
+                if (visible && plan.steps.isNotEmpty() && stepScroll.maxValue > 0) {
+                    val ratio = (focusIdx.toFloat() / (plan.steps.size - 1).coerceAtLeast(1)).coerceIn(0f, 1f)
+                    val target = (stepScroll.maxValue * ratio).toInt()
+                    stepScroll.animateScrollTo(target)
+                }
+            }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 260.dp)
-                    .verticalScroll(rememberScrollState())
+                    .heightIn(max = 310.dp)
+                    .verticalScroll(stepScroll)
                     .padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(7.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 if (!plan.focus.isNullOrBlank()) {
                     Text(
