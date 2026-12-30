@@ -25,7 +25,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.agentx.domain.model.ChatMessage
-import dev.agentx.domain.model.MarkdownBlock
 import dev.agentx.theme.AppColors
 import dev.agentx.ui.chat.ChatFeedItem
 import org.json.JSONArray
