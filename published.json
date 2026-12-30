@@ -60,9 +60,13 @@
     }
   },
   "beta": {
-    "version_code": 204,
-    "version_name": "3.0.0-beta.33",
+    "version_code": 205,
+    "version_name": "3.0.0-beta.34",
     "changelog": [
+      "Hardened read-only Plan Mode at the protobuf layer: sends write_to_file.force_disable = true, code.force_disable = true (apply_edits = false), and executor_config.research_only = true whenever Plan Mode is enabled",
+      "Fixed Live Plan pill overlapping the centered scroll-to-bottom button by nudging the centered jump button cleanly to the right edge while the plan pill is visible",
+      "Added a calm yellow Paused state (amber circle with pause icon) on the Live Plan pill, card header, progress bar, and active step when a reply finishes normally mid-plan, reserving the red cross Stopped state for errors or failures",
+      "Included a simple one-line plan reminder on every outgoing message (update the active plan if one is unfinished, or create one if the task needs multiple steps)",
       "Fixed a startup NullPointerException in AgyChatBackend when pendingApprovals collected synchronously on Main.immediate before _planMode was initialized",
       "Added an auto-detected, compact, expandable GitHub Actions CI status row directly under finished git push tool cards (matches Thought/Edit accordion style, polls live from Queued to Building to Passed/Failed with job durations, Open run link, and refresh button — no header badge or model tag needed)",
       "Added flexible in-app intent links (agentx://...) so AI replies can use any friendly label to jump straight to AgentX Settings pages, agent subpages, or tabs (e.g. [open pets](agentx://settings/pets) or [fun](agentx://settings/themes)) with fuzzy page matching and strict in-app allowlisting",
@@ -155,11 +159,11 @@
       "Fixed the Connect to PC switch ignoring taps. You can now tap anywhere on the row to turn it on or off",
       "REA now detects older JADX installations and checks that each component is installed before reporting success"
     ],
-    "published_at": "2026-12-30T14:20:47Z",
+    "published_at": "2026-12-30T15:06:56Z",
     "assets": {
-      "AgentX-v3.0.0-beta.33.apk": {
-        "size": 32824041,
-        "sha256": "1ee4f9ea0e0748371118fa69ae84adb6e5747bf10796f1dd11fdebf4036c7d72"
+      "AgentX-v3.0.0-beta.34.apk": {
+        "size": 32819365,
+        "sha256": "d90fd9296f38d36b80e9fb4a9cdd59fde33469c18f9e7ee19088a3dbb503dafd"
       }
     }
   },
