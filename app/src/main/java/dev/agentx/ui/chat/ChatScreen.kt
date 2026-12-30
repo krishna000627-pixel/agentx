@@ -14,6 +14,8 @@ import dev.agentx.ui.components.ChatHeaderBand
 import dev.agentx.ui.components.ChatToast
 import dev.agentx.ui.components.ChatToastType
 import dev.agentx.ui.components.AppToastHelper
+import dev.agentx.ui.components.RunnerPhasesGlassSheet
+import dev.agentx.ui.components.UiSandboxGlassSheet
 import dev.agentx.ui.components.rememberFilePickerLauncher
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -3653,11 +3655,11 @@ fun ChatScreen(
                 scope.launch { listState.scrollToItem(feedItems.size + if (showWorkingRow) 1 else 0) }
             }
             // In-window real-blur frosted glass CI phases sheet & UI Sandbox (inside LocalChatPage!)
-            dev.agentx.ui.components.RunnerPhasesGlassSheet(
+            RunnerPhasesGlassSheet(
                 target = activeCiSheetTarget,
                 onDismiss = { dev.agentx.data.github.GitHubActionsPushWatcher.closeSheet() }
             )
-            dev.agentx.ui.components.UiSandboxGlassSheet(
+            UiSandboxGlassSheet(
                 visible = showUiSandbox,
                 onDismiss = { showUiSandbox = false },
                 onOpenRoute = { uri -> fileLinkHandler.onOpenAppRoute(uri) }
