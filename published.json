@@ -60,9 +60,11 @@
     }
   },
   "beta": {
-    "version_code": 207,
-    "version_name": "3.0.0-beta.36",
+    "version_code": 208,
+    "version_name": "3.0.0-beta.37",
     "changelog": [
+      "Moved the GitHub Actions CI tracker card to the end of the reply (right above the footer) so it stays visible even when tool groups collapse",
+      "Added direct gh run watch output parsing and exact run-ID tracking (triggers from gh run watch, GitHub Actions URLs in the reply/output, or git push fallback) with live active step, ticking timer, job breakdown, Open run, and Re-run failed",
       "Renamed Jump to Bottom Button to Floating chat controls with 3 non-fighting presets (Balanced, Left Dock, Right Focus) coordinating the jump button, live plan pill, and task timer ball",
       "Fixed the task timer ball floating upward when the Live Plan card opens by anchoring the bottom controls to BottomCenter (and automatically stacking controls cleanly so they never overlap)",
       "Fixed the 2-line blank gap at the end of sent user messages left behind when empty hidden expansion notes are stripped",
@@ -165,11 +167,11 @@
       "Fixed the Connect to PC switch ignoring taps. You can now tap anywhere on the row to turn it on or off",
       "REA now detects older JADX installations and checks that each component is installed before reporting success"
     ],
-    "published_at": "2026-12-30T16:28:15Z",
+    "published_at": "2026-12-30T16:36:21Z",
     "assets": {
-      "AgentX-v3.0.0-beta.36.apk": {
-        "size": 32833005,
-        "sha256": "e6b153602b2282e87386176d690abd5d95971d9e45c59f8beb0b7abf717bb568"
+      "AgentX-v3.0.0-beta.37.apk": {
+        "size": 32834289,
+        "sha256": "3dfafd907cd646698e5b07d4b02b11b308f6d3e58c5b1e249222b3ac76e918a9"
       }
     }
   },
