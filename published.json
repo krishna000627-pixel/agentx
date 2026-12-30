@@ -60,9 +60,12 @@
     }
   },
   "beta": {
-    "version_code": 206,
-    "version_name": "3.0.0-beta.35",
+    "version_code": 207,
+    "version_name": "3.0.0-beta.36",
     "changelog": [
+      "Renamed Jump to Bottom Button to Floating chat controls with 3 non-fighting presets (Balanced, Left Dock, Right Focus) coordinating the jump button, live plan pill, and task timer ball",
+      "Fixed the task timer ball floating upward when the Live Plan card opens by anchoring the bottom controls to BottomCenter (and automatically stacking controls cleanly so they never overlap)",
+      "Fixed the 2-line blank gap at the end of sent user messages left behind when empty hidden expansion notes are stripped",
       "Tracked user Stop-button clicks across all agents so unfinished plans show the red cross Stopped state when you tap Stop (instead of yellow Paused), while keeping yellow Paused for normal reply endings and clearing Stopped on the next message",
       "Fixed post-push GitHub Actions CI tracker: strictly waits for the pushed commit SHA (never flashes the previous run's result), checks --dry-run/-n/--help/-h only on the git push segment, and supports force-push (...) plus commit SHA fallback",
       "Upgraded the expandable CI row under git push cards with a live 1-second elapsed timer, the exact active/failing step name while building or failed, and a Re-run failed button",
@@ -162,11 +165,11 @@
       "Fixed the Connect to PC switch ignoring taps. You can now tap anywhere on the row to turn it on or off",
       "REA now detects older JADX installations and checks that each component is installed before reporting success"
     ],
-    "published_at": "2026-12-30T15:49:34Z",
+    "published_at": "2026-12-30T16:28:15Z",
     "assets": {
-      "AgentX-v3.0.0-beta.35.apk": {
-        "size": 32833109,
-        "sha256": "a501691dbd9ee1e3e121428746069f6a7c4f6e3b6dafb1bc3668efde3cce4bee"
+      "AgentX-v3.0.0-beta.36.apk": {
+        "size": 32833005,
+        "sha256": "e6b153602b2282e87386176d690abd5d95971d9e45c59f8beb0b7abf717bb568"
       }
     }
   },

@@ -1,4 +1,4 @@
-# AgentX 3.0.0-beta.35 (beta, build 206) · Settings
+# AgentX 3.0.0-beta.36 (beta, build 207) · Settings
 English labels follow Settings search. Some controls depend on the device, provider, enabled agents or connection.
 Choose a language or pet before opening its editor.
 
@@ -729,6 +729,18 @@ Floating glass bar with pinned icons, drag to switch, keyboard and vibration
 - Run (build & run commands)
 - Web Browser
 
+## Settings → Chat & navigation → Floating chat controls
+Arrange the jump button, live plan pill, and task timer ball
+- Done
+- Try fade
+- Background opacity
+- Height above input
+- Fade after
+- Idle opacity
+- Layout preset
+- Preview
+- Reset
+
 ## Settings → Chat & navigation → Header shortcuts
 Arrange chat header icons and buttons
 - Notes & To-dos
@@ -739,19 +751,6 @@ Arrange chat header icons and buttons
 - New Chat
 - Run (build & run commands)
 - Web Browser
-
-## Settings → Chat & navigation → Jump to bottom
-Position, opacity, idle fade and height above the input box
-- Done
-- Try fade
-- Background opacity
-- Height above input
-- Fade after
-- Idle opacity
-- Position
-- Preview
-- Reset
-- Distance from edge (search terms: left right)
 
 ## Settings → Chat & navigation → Links
 Choose where links open
