@@ -31,7 +31,9 @@ internal fun AgentDestination(
             AGENT_SELECTION -> AgentsSettingsPage(vm.enabledAgents.homeValue(), vm.isApplyingAgents.homeValue(), vm::applyAgents)
             GLOBAL_CONTEXT -> GlobalContextScreen(
                 onOpenMode = { nav.open(AGENTX_MODE) },
-                onCleanLegacyTitles = { dev.agentx.data.agent.ChatAutoTitle.fixLegacyBrandTitles(vm) }
+                onSyncAllTitles = { ctx -> dev.agentx.data.agent.ChatAutoTitle.syncAllLive(ctx, vm, force = true) },
+                onCountGenericChats = { dev.agentx.data.agent.ChatAutoTitle.genericAgyChatIds(vm).size },
+                onAskGenericChats = { dev.agentx.data.agent.ChatAutoTitle.askGenericChatsToRename(vm) }
             )
             AGENTX_MODE -> AgentXModeScreen()
             ENVIRONMENT -> EnvironmentPage(nav::open)

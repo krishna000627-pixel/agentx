@@ -45,9 +45,11 @@
   ],
   "is_critical": false,
   "beta": {
-    "version_code": 191,
-    "version_name": "3.0.0-beta.20",
+    "version_code": 192,
+    "version_name": "3.0.0-beta.21",
     "changelog": [
+      "Added automatic live chat title sync on launch (pushes real titles from annotations/*.pbtxt, cleans legacy AntiGem titles, and summarizes generic chats from their first prompt — no waiting to open each chat)",
+      "Added two buttons in Settings → Agents → Global context: Auto-rename all generic chats now (free) and Ask every generic chat AI to rename itself (sends a 1-line prompt with confirmation)",
       "Added automatic chat renaming via lightweight ```agentx-title blocks (zero extra API calls, works across all 6 agents, falls back to the latest ```plan card title, and manual edits stay auto-renamable anytime)",
       "Added Auto-rename chats toggle and a one-tap Rename old AntiGem chat titles → AgentX button in Settings → Agents → Global context",
       "Added Global Context instruction so every chat automatically keeps a sharp 3–6 word title as its work shifts",

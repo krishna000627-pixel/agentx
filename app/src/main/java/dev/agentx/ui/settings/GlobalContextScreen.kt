@@ -25,6 +25,7 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Tune
+import kotlinx.coroutines.launch
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -52,16 +53,45 @@ import androidx.compose.ui.semantics.contentDescription
 @Composable
 fun GlobalContextScreen(
     onOpenMode: (() -> Unit)? = null,
-    onCleanLegacyTitles: (() -> Int)? = null
+    onSyncAllTitles: (suspend (android.content.Context) -> Int)? = null,
+    onCountGenericChats: (() -> Int)? = null,
+    onAskGenericChats: (suspend () -> Int)? = null
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = rememberCoroutineScope()
     val autoTitleOn by dev.agentx.data.agent.ChatAutoTitle.enabled.collectAsState()
+    var confirmAskCount by remember { mutableStateOf<Int?>(null) }
+    var titleBusy by remember { mutableStateOf(false) }
     val builtInOn by GlobalContext.builtInEnabled.collectAsState()
     val entries by GlobalContext.entries.collectAsState()
     var showBuiltIn by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var editing by remember { mutableStateOf<GlobalContext.Entry?>(null) }
     val place = GlobalContext.runPlace
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
+
+    confirmAskCount?.let { count ->
+        AlertDialog(
+            onDismissRequest = { confirmAskCount = null },
+            title = { Text("Ask chats to rename themselves?") },
+            text = { Text("Send a 1-line rename request to $count generic chat${if (count == 1) "" else "s"}? Each chat uses 1 short AI reply.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmAskCount = null
+                    titleBusy = true
+                    scope.launch {
+                        val sent = runCatching { onAskGenericChats?.invoke() ?: 0 }.getOrDefault(0)
+                        titleBusy = false
+                        dev.agentx.ui.components.AppToastHelper.showToast(
+                            "Sent rename request to $sent chat${if (sent == 1) "" else "s"}"
+                        )
+                    }
+                }) { Text("Send") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmAskCount = null }) { Text(L.common.cancel) }
+            }
+        )
+    }
 
     Column(Modifier.fillMaxSize().settingsScroll(rememberScrollState()).padding(16.dp)) {
         if (onOpenMode != null) {
@@ -92,25 +122,44 @@ fun GlobalContextScreen(
                     Column(Modifier.weight(1f)) {
                         Text("Auto-rename chats", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         Text(
-                            "Updates chat titles automatically when the topic shifts (you and the AI can both edit names anytime)",
+                            "Updates chat titles live on launch and when topics shift (both you and the AI can edit anytime)",
                             fontSize = 12.sp,
                             color = muted
                         )
                     }
                     Switch(checked = autoTitleOn, onCheckedChange = null)
                 }
-                if (onCleanLegacyTitles != null) {
+                if (onSyncAllTitles != null) {
                     HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     TextButton(
+                        enabled = !titleBusy,
                         onClick = {
-                            val updated = onCleanLegacyTitles()
-                            val msg = if (updated == 0) "No AntiGem chat titles found"
-                            else "Renamed $updated chat${if (updated == 1) "" else "s"} to AgentX"
-                            dev.agentx.ui.components.AppToastHelper.showToast(msg)
+                            titleBusy = true
+                            scope.launch {
+                                val updated = runCatching { onSyncAllTitles(context) }.getOrDefault(0)
+                                titleBusy = false
+                                val msg = if (updated == 0) "All chat titles already look clean"
+                                else "Updated $updated chat title${if (updated == 1) "" else "s"} live"
+                                dev.agentx.ui.components.AppToastHelper.showToast(msg)
+                            }
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Rename old AntiGem chat titles → AgentX")
+                        Text("Auto-rename all generic chats now (free)")
+                    }
+                }
+                if (onAskGenericChats != null && onCountGenericChats != null) {
+                    HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    TextButton(
+                        enabled = !titleBusy,
+                        onClick = {
+                            val count = onCountGenericChats()
+                            if (count == 0) dev.agentx.ui.components.AppToastHelper.showToast("No generic chats found")
+                            else confirmAskCount = count
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Ask every generic chat AI to rename itself")
                     }
                 }
             }

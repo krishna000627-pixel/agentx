@@ -1471,6 +1471,10 @@ fun ChatScreen(
     val lastToolCalls = lastMsg?.toolCalls.orEmpty()
     val isRunningOrStreaming = isActivelyRunning || (lastMsg?.isStreaming == true) ||
         (teamDm?.finished == false && (teamDm.nativeId == null || lastMsg?.role == MessageRole.USER))
+    val allConvsCount by viewModel.allConversations.collectAsState()
+    LaunchedEffect(allConvsCount.isNotEmpty()) {
+        if (allConvsCount.isNotEmpty()) dev.agentx.data.agent.ChatAutoTitle.syncAllLive(context, viewModel)
+    }
     LaunchedEffect(convKey, latestAutoTitle?.first, latestAutoTitle?.second, isRunningOrStreaming) {
         if (isReadOnlyChat || isRunningOrStreaming) return@LaunchedEffect
         val convId = currentConv?.id ?: return@LaunchedEffect

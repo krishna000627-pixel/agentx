@@ -1,34 +1,50 @@
 package dev.agentx.data.agent
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import dev.agentx.data.local.LocalEnvironmentManager
+import dev.agentx.data.remote.AgyHubClient
+import dev.agentx.domain.model.AgentKind
 import dev.agentx.ui.chat.ChatViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withContext
+import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Automatic chat renaming driven by lightweight ```agentx-title fenced blocks
- * (with fallback to the latest ```plan card title when no explicit title block is present).
- * Zero extra LLM calls. Both AI auto-renames and manual edits can freely overwrite each other.
+ * (with fallback to the latest ```plan card title, annotations/*.pbtxt sync,
+ * and first-message summary for generic titles). Zero extra LLM calls unless
+ * the user explicitly runs "Ask every generic chat AI to rename itself".
  */
 object ChatAutoTitle {
     private const val PREFS = "agentx_auto_title"
     private const val KEY_ENABLED = "enabled"
     private const val KEY_APPLIED = "applied_keys"
     private const val MAX_LEN = 60
+    private const val ASK_PROMPT =
+        "Reply ONLY with a 3-6 word ```agentx-title block naming the main task of this chat. Do not run tools or edit files."
 
     private val _enabled = MutableStateFlow(true)
     val enabled: StateFlow<Boolean> = _enabled.asStateFlow()
 
     private val appliedByChat = ConcurrentHashMap<String, String>()
+    private val autoSyncedIds = ConcurrentHashMap.newKeySet<String>()
     private var prefs: android.content.SharedPreferences? = null
 
     private val genericTitleRe = Regex(
         """^(hi|hello|hey|test|new chat|untitled|chat|conversation|help|start|go|ok|continue|hmm|bruh|\s)*$""",
         RegexOption.IGNORE_CASE
     )
+    private val autoStubRe = Regex(
+        """(focus-brick|^initialize\b|^configure agent\b|^configure (?:agentx|antigem)\b|^review agent memory|^process system\b)""",
+        RegexOption.IGNORE_CASE
+    )
     private val legacyBrandRe = Regex("""\bantigem\b""", RegexOption.IGNORE_CASE)
+    private val pbtxtTitleRe = Regex("""title\s*:\s*"((?:[^"\\]|\\.)*)"""")
 
     fun init(context: Context) {
         if (prefs != null) return
@@ -45,6 +61,12 @@ object ChatAutoTitle {
         if (prefs == null) init(context)
         _enabled.value = value
         prefs?.edit()?.putBoolean(KEY_ENABLED, value)?.apply()
+    }
+
+    fun isGenericOrLegacyTitle(title: String?): Boolean {
+        val t = title.orEmpty().trim()
+        if (t.isEmpty()) return true
+        return genericTitleRe.matches(t) || autoStubRe.containsMatchIn(t) || legacyBrandRe.containsMatchIn(t)
     }
 
     /** Cleans a raw ```agentx-title or plan header line into a crisp single-line chat title. */
@@ -81,10 +103,8 @@ object ChatAutoTitle {
             rememberApplied(chatId, signature)
             return
         }
-        // Plan fallback only updates generic titles or clearly different plans, never fights explicit titles.
-        if (fromPlanFallback && cur.isNotEmpty() && !genericTitleRe.matches(cur) &&
-            !legacyBrandRe.containsMatchIn(cur) && cur.length > 18
-        ) {
+        // Plan fallback only updates generic titles or short titles, never fights explicit titles.
+        if (fromPlanFallback && cur.isNotEmpty() && !isGenericOrLegacyTitle(cur) && cur.length > 18) {
             return
         }
         rememberApplied(chatId, signature)
@@ -96,6 +116,107 @@ object ChatAutoTitle {
         val encoded = appliedByChat.entries.take(200).map { "${it.key}\t${it.value}" }.toSet()
         prefs?.edit()?.putStringSet(KEY_APPLIED, encoded)?.apply()
     }
+
+    /**
+     * Live background sync (zero LLM calls): pushes real titles from annotations/*.pbtxt,
+     * replaces leftover "AntiGem" -> "AgentX", and derives clean titles for generic chats
+     * directly through AgentX's authenticated hub connection (no restart needed).
+     */
+    suspend fun syncAllLive(
+        context: Context,
+        viewModel: ChatViewModel,
+        force: Boolean = false
+    ): Int = withContext(Dispatchers.IO) {
+        if (!force && !_enabled.value) return@withContext 0
+        val home = LocalEnvironmentManager.getHomeDir(context)
+        val annDir = File(home, ".gemini/antigravity-cli/annotations")
+        val dbFile = File(home, ".gemini/antigravity-cli/conversation_summaries.db")
+        val convs = viewModel.allConversations.value
+        var changed = 0
+
+        val db = if (dbFile.exists()) {
+            runCatching { SQLiteDatabase.openDatabase(dbFile.absolutePath, null, SQLiteDatabase.OPEN_READONLY) }.getOrNull()
+        } else null
+        try {
+            for (conv in convs) {
+                if (!force && !autoSyncedIds.add(conv.id)) continue
+                val cur = conv.title.trim()
+                if (!isGenericOrLegacyTitle(cur)) continue
+
+                // 1) Prefer real non-generic title already stored in annotations/<id>.pbtxt
+                var candidate: String? = if (conv.agent == AgentKind.AGY) {
+                    readPbtxtTitle(File(annDir, "${conv.id}.pbtxt"))
+                        ?.takeIf { !isGenericOrLegacyTitle(it) }
+                } else null
+
+                // 2) Replace leftover "AntiGem" -> "AgentX"
+                if (candidate == null && legacyBrandRe.containsMatchIn(cur)) {
+                    candidate = legacyBrandRe.replace(cur, "AgentX")
+                }
+
+                // 3) Derive a concise title from the first real user prompt in conversations_fts
+                if (candidate == null && conv.agent == AgentKind.AGY && db != null) {
+                    candidate = readFirstPromptTitle(db, conv.id)
+                }
+
+                val clean = candidate?.let(::extractCleanTitle) ?: continue
+                if (clean != cur) {
+                    withContext(Dispatchers.Main) {
+                        viewModel.renameConversation(conv.id, clean)
+                    }
+                    changed++
+                }
+            }
+        } finally {
+            runCatching { db?.close() }
+        }
+        changed
+    }
+
+    private fun readPbtxtTitle(file: File): String? {
+        if (!file.exists()) return null
+        return runCatching {
+            val text = file.readText()
+            val raw = pbtxtTitleRe.find(text)?.groupValues?.getOrNull(1) ?: return null
+            raw.replace("\\\"", "\"").replace("\\\\", "\\").trim().takeIf { it.isNotEmpty() }
+        }.getOrNull()
+    }
+
+    private fun readFirstPromptTitle(db: SQLiteDatabase, chatId: String): String? = runCatching {
+        db.rawQuery(
+            "SELECT user_body FROM conversations_fts WHERE conversation_id = ? AND chunk_index = 0 LIMIT 1",
+            arrayOf(chatId)
+        ).use { c ->
+            if (!c.moveToFirst()) return null
+            var body = c.getString(0).orEmpty()
+            body = body.replace(Regex("""<(?:agentx|antigem)-expansion.*?</(?:agentx|antigem)-expansion>""", RegexOption.DOT_MATCHES_ALL), " ")
+            body = body.replace(Regex("""<voice_instructions>.*?</voice_instructions>""", RegexOption.DOT_MATCHES_ALL), " ")
+            body = body.replace(Regex("""\[(?:AntiGem|AgentX) (?:agent memory|app context).*?\n\n""", RegexOption.DOT_MATCHES_ALL), " ")
+            body = body.replace(Regex("""\s+"""), " ").trim()
+            if (body.length < 4) return null
+            body.split(' ').filter { it.isNotBlank() }.take(6).joinToString(" ").take(50)
+        }
+    }.getOrNull()
+
+    /** Returns generic Agy chats eligible for a one-line AI rename request. */
+    fun genericAgyChatIds(viewModel: ChatViewModel, limit: Int = 15): List<String> =
+        viewModel.allConversations.value
+            .filter { it.agent == AgentKind.AGY && isGenericOrLegacyTitle(it.title) }
+            .take(limit)
+            .map { it.id }
+
+    /** Sends a tiny 1-line rename request to each generic Agy chat (max 15 per tap). */
+    suspend fun askGenericChatsToRename(viewModel: ChatViewModel, limit: Int = 15): Int =
+        withContext(Dispatchers.IO) {
+            val ids = genericAgyChatIds(viewModel, limit)
+            val hub = AgyHubClient()
+            var sent = 0
+            for (id in ids) {
+                val res = runCatching { hub.sendUserPrompt(cascadeId = id, text = ASK_PROMPT) }.getOrNull()
+                if (res?.isSuccess == true) sent++
+            }
+            sent
+        }
 
     /** Batch-cleans all loaded conversations containing leftover "AntiGem" in their titles. */
     fun fixLegacyBrandTitles(viewModel: ChatViewModel): Int {
