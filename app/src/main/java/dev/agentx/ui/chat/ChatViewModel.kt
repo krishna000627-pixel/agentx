@@ -383,6 +383,11 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     fun terminateInstance(conversationId: String) = agyBackend.terminateInstance(conversationId)
     fun syncAgyConversations(force: Boolean = false) = agyBackend.syncAgyConversations(force)
     fun retryConnections() {
+        val localOffline = !dev.agentx.data.preferences.AuthPreferences.currentRemoteMode &&
+            systemConnectionState.value is dev.agentx.data.remote.SystemConnectionState.Offline
+        if (localOffline) {
+            dev.agentx.data.local.LocalServerManager.startServer(getApplication())
+        }
         agyBackend.retryConnections()
         if (isClaudeActive) claudeBackend.retryConnections()
         if (isOpenCodeEnabled) openCodeBackend.retryConnections()

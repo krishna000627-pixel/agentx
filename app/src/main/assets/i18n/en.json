@@ -3363,7 +3363,7 @@
     "components.conversationLoadingSkeleton.checkingAccountStatus": "Checking account status...",
     "components.conversationLoadingSkeleton.verifyingYourSignInWithAntigravity": "Verifying your sign-in with Antigravity. You can start typing your message below anytime!",
     "components.conversationLoadingSkeleton.antigravityIsStopped": "Antigravity is stopped",
-    "components.conversationLoadingSkeleton.theLocalAiEngineIsCurrently": "The local AI engine is currently stopped. Tap the status dot in the top header to start, restart, or stop the server and inspect live logs.",
+    "components.conversationLoadingSkeleton.theLocalAiEngineIsCurrently": "The local AI engine is currently stopped. Start it below to resume chatting, or open Server logs to check what happened.",
     "components.conversationShareHelper.failedToLoadConversationValue": "Failed to load conversation: {value}",
     "components.conversationShareHelper.noMessagesToShare": "No messages to share",
     "components.conversationShareHelper.savedfilenameSavedToDownloadsAgentX": "{savedFileName} saved to Downloads/AgentX/Exports",

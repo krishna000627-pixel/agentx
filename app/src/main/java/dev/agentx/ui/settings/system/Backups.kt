@@ -185,8 +185,7 @@ internal fun BackupsSubScreen(openSetup: () -> Unit, onStopServer: () -> Unit) {
     val presets = remember {
         listOf(
             "AgentX" to StoragePaths.defaultBackupDir,
-            "Documents" to StoragePaths.documentsBackupDir,
-            "Legacy AgentX" to StoragePaths.legacyBackupDir
+            "Documents" to StoragePaths.documentsBackupDir
         )
     }
 

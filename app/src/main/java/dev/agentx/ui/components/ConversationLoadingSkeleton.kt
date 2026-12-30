@@ -528,12 +528,14 @@ fun NewChatCheckingAuthPromptCard(
 }
 
 /**
- * Clean, friendly card displayed when the server is stopped / offline.
- * Informs the user that the engine is offline and instructs them to tap the header status dot to start, restart, stop, or view logs.
+ * Clean, friendly card displayed when the server is stopped / offline,
+ * with direct 1-tap Start Server and Server Logs actions.
  */
 @Composable
 fun ServerStoppedPromptCard(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onStartServer: (() -> Unit)? = null,
+    onOpenLogs: (() -> Unit)? = null
 ) {
     Column(
         modifier = modifier
@@ -576,6 +578,31 @@ fun ServerStoppedPromptCard(
             textAlign = TextAlign.Center,
             lineHeight = 20.sp
         )
+
+        if (onStartServer != null || onOpenLogs != null) {
+            Spacer(modifier = Modifier.height(18.dp))
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (onStartServer != null) {
+                    Button(
+                        onClick = onStartServer,
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text(L.common.start, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+                if (onOpenLogs != null) {
+                    OutlinedButton(
+                        onClick = onOpenLogs,
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text(L.common.serverLogs)
+                    }
+                }
+            }
+        }
     }
 }
 

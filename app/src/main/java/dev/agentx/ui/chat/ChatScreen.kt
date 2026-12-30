@@ -2972,7 +2972,10 @@ fun ChatScreen(
                                 }
                             )
                         } else {
-                            dev.agentx.ui.components.ServerStoppedPromptCard()
+                            dev.agentx.ui.components.ServerStoppedPromptCard(
+                                onStartServer = { dev.agentx.data.local.LocalServerManager.startServer(context) },
+                                onOpenLogs = { showLocalServerOutputDialog = true }
+                            )
                         }
                     }
                 }
