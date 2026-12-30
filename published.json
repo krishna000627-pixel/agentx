@@ -60,9 +60,11 @@
     }
   },
   "beta": {
-    "version_code": 200,
-    "version_name": "3.0.0-beta.29",
+    "version_code": 201,
+    "version_name": "3.0.0-beta.30",
     "changelog": [
+      "Upgraded all 20 bundled AgentX pets (Apex, Bleep, ByteFox, Chrono, Crit, Ember, Glacier, Glyph, Halo, Ink, Kuro, Mono, Orbit, Prism, Tempo, VoltX, Wisp, Zappy, Zenith, Zephyr) to studio-quality 256×256 3D illustrated miniature companion art with crisp transparent cutouts, smooth 60fps native breathing/bob/shadow motion, and animated state overlays (no baked gray bars)",
+      "Auto-refreshes built-in pets from v1 to v2 on first launch while leaving user-imported custom pets untouched",
       "Fixed Live Plan card UI glitches: scroll-to-bottom button no longer overlaps the open plan card (and hides while expanded), duplicate/restarted streamed plan steps are deduplicated cleanly, the card now uses a crisp solid surface with border so chat text doesn't bleed through, and its height adjusts automatically when the keyboard is open",
       "Removed the unused Jump to card button from the floating Live Plan card",
       "Fixed the live plan pill overlapping the jump-to-bottom arrow by docking the plan pill cleanly on its own row above the jump/command buttons, and added smooth auto-scrolling + taller 310dp height inside the expanded plan card",
@@ -144,11 +146,11 @@
       "Fixed the Connect to PC switch ignoring taps. You can now tap anywhere on the row to turn it on or off",
       "REA now detects older JADX installations and checks that each component is installed before reporting success"
     ],
-    "published_at": "2026-12-30T09:56:17Z",
+    "published_at": "2026-12-30T10:02:25Z",
     "assets": {
-      "AgentX-v3.0.0-beta.29.apk": {
-        "size": 28186873,
-        "sha256": "e6ac55e443f2e43b50b061df59f5b0c8da2e04fa81371f8be12698e3cdaf1804"
+      "AgentX-v3.0.0-beta.30.apk": {
+        "size": 32803581,
+        "sha256": "9e233c36c90740db4a3d2af0e36e419af9641acdbbc0fcb3e4654b9da47ecbab"
       }
     }
   },
