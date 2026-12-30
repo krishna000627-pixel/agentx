@@ -118,7 +118,7 @@ object ChatAutoTitle {
     }
 
     /**
-     * Live background sync (zero LLM calls): pushes real titles from annotations/*.pbtxt,
+     * Live background sync (zero LLM calls): pushes real titles from annotation pbtxt files,
      * replaces leftover "AntiGem" -> "AgentX", and derives clean titles for generic chats
      * directly through AgentX's authenticated hub connection (no restart needed).
      */
