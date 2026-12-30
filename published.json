@@ -60,9 +60,10 @@
     }
   },
   "beta": {
-    "version_code": 208,
-    "version_name": "3.0.0-beta.37",
+    "version_code": 209,
+    "version_name": "3.0.0-beta.38",
     "changelog": [
+      "Fixed the CI tracker re-checking already completed GitHub Actions runs: completed runs (Passed/Failed/Cancelled) are now persisted in SharedPreferences (agentx_ci_cache), completed gh run watch snapshots stop immediately with zero API calls, and stale replies (>1h old) no longer auto-poll on open/restart",
       "Moved the GitHub Actions CI tracker card to the end of the reply (right above the footer) so it stays visible even when tool groups collapse",
       "Added direct gh run watch output parsing and exact run-ID tracking (triggers from gh run watch, GitHub Actions URLs in the reply/output, or git push fallback) with live active step, ticking timer, job breakdown, Open run, and Re-run failed",
       "Renamed Jump to Bottom Button to Floating chat controls with 3 non-fighting presets (Balanced, Left Dock, Right Focus) coordinating the jump button, live plan pill, and task timer ball",
@@ -167,11 +168,11 @@
       "Fixed the Connect to PC switch ignoring taps. You can now tap anywhere on the row to turn it on or off",
       "REA now detects older JADX installations and checks that each component is installed before reporting success"
     ],
-    "published_at": "2026-12-30T16:36:21Z",
+    "published_at": "2026-12-30T17:29:30Z",
     "assets": {
-      "AgentX-v3.0.0-beta.37.apk": {
-        "size": 32834289,
-        "sha256": "3dfafd907cd646698e5b07d4b02b11b308f6d3e58c5b1e249222b3ac76e918a9"
+      "AgentX-v3.0.0-beta.38.apk": {
+        "size": 32837805,
+        "sha256": "e7d9d28f8f692570c30c3ddbad2f1394df13413a9825706e6b7049d2c73a6296"
       }
     }
   },
