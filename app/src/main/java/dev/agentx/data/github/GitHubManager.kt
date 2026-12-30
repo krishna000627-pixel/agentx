@@ -162,6 +162,10 @@ object GitHubManager {
         "DEBIAN_FRONTEND" to "noninteractive"
     )
 
+    /** Runs a `gh` or `git` shell command using the active runtime (Termux, chroot, or remote server). */
+    internal suspend fun runGh(command: String, timeoutSeconds: Long = 20): LocalCommandResult =
+        shell(command, timeoutSeconds = timeoutSeconds)
+
     private suspend fun shell(
         command: String,
         timeoutSeconds: Long = 30,

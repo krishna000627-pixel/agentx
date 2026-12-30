@@ -2183,7 +2183,7 @@ object MarkdownTextCache {
         val mathDensity = if ('$' in text || "\\(" in text) density else null
         // A chat-specific file callback must not escape into the process-wide cache.
         if (fileLinkHandler != null && fileLinkHandler !== ActiveFileLinkHandlerHolder.current &&
-            ("](" in text || "file://" in text || "conversation://" in text || "<a " in text)) {
+            ("](" in text || "file://" in text || "conversation://" in text || "agentx://" in text || "<a " in text)) {
             return buildRichAnnotatedString(text, isStrikethrough, isDark, density, fileLinkHandler, ink = ink)
         }
         val cacheKey = Key(text, isDark, isStrikethrough, ThemeManager.colors, mathDensity, ink)
@@ -2335,11 +2335,33 @@ private fun buildRichAnnotatedString(
             val linkTitle = fullMatch.substringAfter("[").substringBefore("](")
             val linkUrl = fullMatch.substringAfter("](").substringBeforeLast(")")
             val isConversation = linkUrl.startsWith("conversation://", ignoreCase = true)
+            val isAppRoute = linkUrl.startsWith("agentx://", ignoreCase = true)
             // a relative path (no scheme) is a file in the chat's project folder; the link handler resolves it
             val isRelativeFile = !linkUrl.contains("://") && !linkUrl.startsWith("/")
             val isFile = linkUrl.startsWith("file://", ignoreCase = true) || linkUrl.startsWith("/") || isRelativeFile
 
-            if (isConversation) {
+            if (isAppRoute) {
+                val displayLabel = if (linkTitle.isNotBlank()) linkTitle else linkUrl.removePrefix("agentx://").trim('/').ifBlank { "Settings" }
+                builder.pushLink(
+                    LinkAnnotation.Clickable(
+                        tag = linkUrl,
+                        linkInteractionListener = {
+                            val handler = fileLinkHandler ?: ActiveFileLinkHandlerHolder.current
+                            handler?.onOpenAppRoute?.invoke(linkUrl)
+                        }
+                    )
+                )
+                builder.pushStyle(
+                    SpanStyle(
+                        color = ink?.primary ?: dev.agentx.theme.AppColors.accentAlt,
+                        fontWeight = FontWeight.SemiBold,
+                        background = (ink?.primary ?: dev.agentx.theme.AppColors.accentAlt).copy(alpha = 0.12f)
+                    )
+                )
+                builder.append(" ↗ $displayLabel ")
+                builder.pop()
+                builder.pop()
+            } else if (isConversation) {
                 val convId = linkUrl.removePrefix("conversation://").substringBefore("#").substringBefore("/").trim()
                 val displayLabel = if (linkTitle.isNotBlank() && !linkTitle.startsWith("conversation://", ignoreCase = true)) {
                     linkTitle
@@ -2399,9 +2421,31 @@ private fun buildRichAnnotatedString(
             val linkUrl = matcher.group(5) ?: ""
             val linkTitle = matcher.group(6) ?: ""
             val isConversation = linkUrl.startsWith("conversation://", ignoreCase = true)
+            val isAppRoute = linkUrl.startsWith("agentx://", ignoreCase = true)
             val isFile = linkUrl.startsWith("file://", ignoreCase = true) || linkUrl.startsWith("/")
 
-            if (isConversation) {
+            if (isAppRoute) {
+                val displayLabel = if (linkTitle.isNotBlank()) linkTitle else linkUrl.removePrefix("agentx://").trim('/').ifBlank { "Settings" }
+                builder.pushLink(
+                    LinkAnnotation.Clickable(
+                        tag = linkUrl,
+                        linkInteractionListener = {
+                            val handler = fileLinkHandler ?: ActiveFileLinkHandlerHolder.current
+                            handler?.onOpenAppRoute?.invoke(linkUrl)
+                        }
+                    )
+                )
+                builder.pushStyle(
+                    SpanStyle(
+                        color = ink?.primary ?: dev.agentx.theme.AppColors.accentAlt,
+                        fontWeight = FontWeight.SemiBold,
+                        background = (ink?.primary ?: dev.agentx.theme.AppColors.accentAlt).copy(alpha = 0.12f)
+                    )
+                )
+                builder.append(" ↗ $displayLabel ")
+                builder.pop()
+                builder.pop()
+            } else if (isConversation) {
                 val convId = linkUrl.removePrefix("conversation://").substringBefore("#").substringBefore("/").trim()
                 val displayLabel = if (linkTitle.isNotBlank() && !linkTitle.startsWith("conversation://", ignoreCase = true)) {
                     linkTitle
@@ -2446,6 +2490,27 @@ private fun buildRichAnnotatedString(
                 builder.pop()
                 builder.pop()
             }
+        } else if (fullMatch.startsWith("agentx://", ignoreCase = true)) {
+            val displayLabel = fullMatch.removePrefix("agentx://").trim('/').ifBlank { "Settings" }
+            builder.pushLink(
+                LinkAnnotation.Clickable(
+                    tag = fullMatch,
+                    linkInteractionListener = {
+                        val handler = fileLinkHandler ?: ActiveFileLinkHandlerHolder.current
+                        handler?.onOpenAppRoute?.invoke(fullMatch)
+                    }
+                )
+            )
+            builder.pushStyle(
+                SpanStyle(
+                    color = ink?.primary ?: dev.agentx.theme.AppColors.accentAlt,
+                    fontWeight = FontWeight.SemiBold,
+                    background = (ink?.primary ?: dev.agentx.theme.AppColors.accentAlt).copy(alpha = 0.12f)
+                )
+            )
+            builder.append(" ↗ $displayLabel ")
+            builder.pop()
+            builder.pop()
         } else if (fullMatch.startsWith("conversation://", ignoreCase = true)) {
             // Bare conversation link
             val convId = fullMatch.removePrefix("conversation://").substringBefore("#").substringBefore("/").trim()

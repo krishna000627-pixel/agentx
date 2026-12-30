@@ -9,7 +9,8 @@ import java.net.URI
 data class FileLinkHandler(
     val onOpenFile: (path: String) -> Unit = {},
     val onShowDetails: (path: String) -> Unit = {},
-    val onOpenConversation: (conversationId: String) -> Unit = {}
+    val onOpenConversation: (conversationId: String) -> Unit = {},
+    val onOpenAppRoute: (uri: String) -> Unit = {}
 )
 
 object ActiveFileLinkHandlerHolder {
@@ -68,7 +69,7 @@ private fun normalizeResolvedPath(path: String): String {
 
 /** Strict URL & link classifier shared across chat rendering, media cards, exports, shared chats and help. */
 object SafeLinkPolicy {
-    enum class LinkKind { WEB, FILE, CONVERSATION, BLOCKED }
+    enum class LinkKind { WEB, FILE, CONVERSATION, APP_ROUTE, BLOCKED }
 
     data class ClassifiedLink(
         val kind: LinkKind,
@@ -120,6 +121,11 @@ object SafeLinkPolicy {
                             ClassifiedLink(LinkKind.BLOCKED, trimmed, "Invalid conversation ID")
                         }
                     }
+                }
+                "agentx" -> if (trimmed.startsWith("agentx://", ignoreCase = true)) {
+                    ClassifiedLink(LinkKind.APP_ROUTE, trimmed)
+                } else {
+                    ClassifiedLink(LinkKind.BLOCKED, trimmed, "Malformed app link")
                 }
                 else -> ClassifiedLink(LinkKind.BLOCKED, trimmed, "Blocked URI scheme: $scheme")
             }

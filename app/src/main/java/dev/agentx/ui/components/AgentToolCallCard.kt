@@ -761,6 +761,15 @@ fun AgentToolCallCard(
                 }
             }
         }
+        if (isBash && !isRunning && !isPendingApproval && !isRejected &&
+            dev.agentx.data.github.GitHubActionsPushWatcher.isEligiblePush(toolCall.command, toolCall.output, toolCall.exitCode)
+        ) {
+            PushActionsRow(
+                key = toolCall.id.ifBlank { "${toolCall.command.hashCode()}_${toolCall.stepIndex ?: 0}" },
+                command = toolCall.command,
+                output = toolCall.output
+            )
+        }
     }
 
     if (showFullOutput) {

@@ -176,6 +176,7 @@ object GlobalContext {
         append("- Image: `![caption](/abs/path/pic.png)` · Video: `![caption](/abs/path/clip.mp4)` (plays in the chat)\n")
         append("- Wrap an image or video path with spaces or parentheses in angle brackets, as in `![caption](</abs/My Project/pic (1).png>)`.\n")
         append("- A file link like `[name](/abs/path/file.ext)` opens when tapped. Use `%20` for spaces in file links.\n")
+        append("- In-app link: `[any label](agentx://settings/<page>)` jumps straight to an AgentX screen (e.g. `agentx://settings/GLOBAL_CONTEXT`, `agentx://settings/pets`, `agentx://settings/themes`, `agentx://settings/github`, `agentx://settings/claude/mcp`, or `agentx://terminal` / `agentx://browser`). Use any friendly label you want (like `[open pets](agentx://settings/pets)` or `[fun](agentx://settings/themes)`).\n")
         append("- Live web page / mini app: a ```html_app block runs in the chat (one HTML document). Several files: name each block (```html_app:index.html, ```css:style.css, ```js:js/app.js …); relative links, ES module imports and fetch of those files work. A site on disk: put only the absolute path of its .html file in the block. alert(), confirm(), prompt() and new tabs don't work: show messages inside the page.\n")
         append("Show images, videos and documents you create this way instead of only naming the path.\n\n")
         append("$h Asking the user\n")

@@ -3059,8 +3059,16 @@ class AgyChatBackend(
             )
         }
         val basePromptBody = leading?.second ?: userPrompt
-        val planReminder = if (basePromptBody.isNotBlank()) activePlanReminderNote(currentHistory) else null
-        val promptBody = if (planReminder != null) "$basePromptBody\n\n$planReminder" else basePromptBody
+        val userTurns = currentHistory.count { it.role == MessageRole.USER }
+        val hiddenNotes = if (basePromptBody.isNotBlank()) buildList {
+            activePlanReminderNote(currentHistory)?.let { add(it) }
+            dev.agentx.data.agent.ChatAutoTitle.titleReminderIfDue(conv.id, conv.title, userTurns)?.let { add(it) }
+        } else emptyList()
+        val promptBody = if (hiddenNotes.isNotEmpty()) {
+            val block = "<agentx-expansion command=\"\">\n(Hidden note added by AgentX: never quote it.)\n" +
+                hiddenNotes.joinToString("\n") + "\n</agentx-expansion>"
+            "$basePromptBody\n\n$block"
+        } else basePromptBody
         // a compaction that starts now (a queued one starts later, after the current work)
         if (!queued && isSelectedChat(conv.id) && leading?.first?.any { it.name.equals(dev.agentx.data.remote.SlashCommandsCache.COMPACT, ignoreCase = true) } == true) {
             _compacting.value = Compacting(conv.id)
@@ -3646,7 +3654,7 @@ class AgyChatBackend(
             }
         }
         if (latestTitle == null || total == 0 || done >= total) return null
-        return "<agentx-expansion command=\"\">\n(Hidden note added by AgentX: never quote it.)\nThere is still an active unfinished plan in this chat: \"$latestTitle\" ($done/$total done). If it is no longer relevant, remove/close it by marking remaining steps done or replacing it with a new plan; otherwise update its progress as you respond.\n</agentx-expansion>"
+        return "There is still an active unfinished plan in this chat: \"$latestTitle\" ($done/$total done). If it is no longer relevant, remove/close it by marking remaining steps done or replacing it with a new plan; otherwise update its progress as you respond."
     }
 
     fun rejectTerminalTool(toolCall: dev.agentx.domain.model.ToolCall, messageId: String, reason: String? = null) {

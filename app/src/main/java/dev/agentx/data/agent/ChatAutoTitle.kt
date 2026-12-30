@@ -24,6 +24,8 @@ object ChatAutoTitle {
     private const val PREFS = "agentx_auto_title"
     private const val KEY_ENABLED = "enabled"
     private const val KEY_APPLIED = "applied_keys"
+    private const val KEY_LOCKED = "manual_locked_ids"
+    private const val TITLE_CHECK_INTERVAL = 6
     private const val MAX_LEN = 60
     private const val ASK_PROMPT =
         "Reply ONLY with a 3-6 word ```agentx-title block naming the main task of this chat. Do not run tools or edit files."
@@ -32,6 +34,8 @@ object ChatAutoTitle {
     val enabled: StateFlow<Boolean> = _enabled.asStateFlow()
 
     private val appliedByChat = ConcurrentHashMap<String, String>()
+    private val manualLockedIds = ConcurrentHashMap.newKeySet<String>()
+    private val lastCheckedTurn = ConcurrentHashMap<String, Int>()
     private val autoSyncedIds = ConcurrentHashMap.newKeySet<String>()
     private var prefs: android.content.SharedPreferences? = null
 
@@ -54,6 +58,32 @@ object ChatAutoTitle {
         p.getStringSet(KEY_APPLIED, emptySet()).orEmpty().forEach { entry ->
             val sep = entry.indexOf('\t')
             if (sep > 0) appliedByChat[entry.substring(0, sep)] = entry.substring(sep + 1)
+        }
+        manualLockedIds.addAll(p.getStringSet(KEY_LOCKED, emptySet()).orEmpty())
+    }
+
+    /** Marks a chat title as manually edited by the user so auto-title won't overwrite it. */
+    fun lockManualTitle(chatId: String) {
+        if (chatId.isBlank()) return
+        manualLockedIds.add(chatId)
+        prefs?.edit()?.putStringSet(KEY_LOCKED, manualLockedIds.toSet())?.apply()
+    }
+
+    /** Returns a short hidden prompt reminder when a title is generic or due for its 6-turn check. */
+    fun titleReminderIfDue(chatId: String, currentTitle: String?, userTurnCount: Int): String? {
+        if (!_enabled.value || chatId.isBlank() || manualLockedIds.contains(chatId)) return null
+        val cur = currentTitle.orEmpty().trim()
+        val generic = isGenericOrLegacyTitle(cur)
+        if (!generic) {
+            val prev = lastCheckedTurn[chatId] ?: 0
+            if (userTurnCount < TITLE_CHECK_INTERVAL || userTurnCount - prev < TITLE_CHECK_INTERVAL) return null
+            lastCheckedTurn[chatId] = userTurnCount
+        }
+        val label = if (cur.isBlank()) "New Chat" else cur.replace('"', '\'')
+        return if (generic) {
+            "This chat still has a generic title (\"$label\"). Include a crisp 3-6 word ```agentx-title block naming the main task."
+        } else {
+            "Current chat title: \"$label\". If this chat is now mainly about a different task, include a crisp 3-6 word ```agentx-title block. Otherwise ignore this line."
         }
     }
 
@@ -94,7 +124,7 @@ object ChatAutoTitle {
         sourceKey: String,
         fromPlanFallback: Boolean = false
     ) {
-        if (!_enabled.value || chatId.isBlank()) return
+        if (!_enabled.value || chatId.isBlank() || manualLockedIds.contains(chatId)) return
         val candidate = extractCleanTitle(rawCandidate) ?: return
         val signature = "$sourceKey:$candidate"
         if (appliedByChat[chatId] == signature) return

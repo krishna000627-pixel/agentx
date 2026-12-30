@@ -533,7 +533,10 @@ fun ChatScreen(
                 else if (viewModel.dshBackend.conversations.value.any { it.id == id }) viewModel.loadDshMessages(id)
                 else viewModel.loadClaudeMessages(id)
             },
-            rename = { id, title -> viewModel.renameConversation(id, title) },
+            rename = { id, title ->
+                dev.agentx.data.agent.ChatAutoTitle.lockManualTitle(id)
+                viewModel.renameConversation(id, title)
+            },
             archive = { id, archived -> viewModel.setConversationArchived(id, archived) },
             restart = { id, onDone -> viewModel.claudeBackend.restartChat(id, onDone) }
         )
@@ -1805,6 +1808,29 @@ fun ChatScreen(
                         android.widget.Toast.makeText(context, L.chat.screen.thisConversationDoesntExist, android.widget.Toast.LENGTH_SHORT).show()
                     }
                 }
+            },
+            onOpenAppRoute = { rawUri ->
+                when (val target = dev.agentx.ui.navigation.AppIntentRouter.resolve(rawUri)) {
+                    is dev.agentx.ui.navigation.AppIntentRouter.Target.Settings -> {
+                        if (target.launch.route != null) {
+                            navigation.settings(target.launch)
+                            if (drawerState.revealed) drawerState.close()
+                        } else {
+                            AppToastHelper.showToast("Unknown app page", ChatToastType.ERROR)
+                        }
+                    }
+                    is dev.agentx.ui.navigation.AppIntentRouter.Target.Tab -> {
+                        when (target.name) {
+                            "terminal" -> onNavigateToTerminal()
+                            "browser" -> onNavigateToBrowser()
+                            "files" -> onNavigateToFiles?.invoke()
+                            "notes" -> onNavigateToNotes?.invoke()
+                            "ide" -> onNavigateToIde()
+                        }
+                        if (drawerState.revealed) drawerState.close()
+                    }
+                    null -> AppToastHelper.showToast("Unknown app page", ChatToastType.ERROR)
+                }
             }
         )
     }
@@ -1818,7 +1844,9 @@ fun ChatScreen(
     val safeUriHandler = remember(currentUriHandler, fileLinkHandler) {
         object : androidx.compose.ui.platform.UriHandler {
             override fun openUri(uri: String) {
-                if (uri.startsWith("file://", ignoreCase = true) || uri.startsWith("/")) {
+                if (uri.startsWith("agentx://", ignoreCase = true)) {
+                    fileLinkHandler.onOpenAppRoute(uri)
+                } else if (uri.startsWith("file://", ignoreCase = true) || uri.startsWith("/")) {
                     fileLinkHandler.onOpenFile(uri)
                 } else if (uri.startsWith("conversation://", ignoreCase = true)) {
                     val convId = uri.removePrefix("conversation://").substringBefore("#").substringBefore("/").trim()
