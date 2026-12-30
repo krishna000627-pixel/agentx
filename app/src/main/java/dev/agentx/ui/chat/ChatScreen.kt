@@ -1259,21 +1259,10 @@ fun ChatScreen(
         }
         map
     }
-    val activePlan = remember(feedItems, latestPlanKeyByTitle) {
-        var latest: dev.agentx.ui.components.LivePlanSummary? = null
-        for (i in feedItems.indices) {
-            val item = feedItems[i]
-            if (item is ChatFeedItem.AssistantBlock) {
-                val b = item.block as? MarkdownBlock.Code ?: continue
-                if (!b.language.trim().equals("plan", ignoreCase = true)) continue
-                val key = dev.agentx.ui.components.inlinePlanTitleKey(b.code)
-                if (latestPlanKeyByTitle[key] != item.key) continue
-                val summary = dev.agentx.ui.components.summarizeInlinePlan(i, item.key, b.code)
-                if (summary.total > 0 && summary.done < summary.total) latest = summary
-            }
-        }
-        latest
+    val activePlan = remember(rowMessages, feedItems, latestPlanKeyByTitle) {
+        dev.agentx.ui.components.extractLivePlan(rowMessages, feedItems, latestPlanKeyByTitle)
     }
+    var planCardExpanded by remember(convKey) { mutableStateOf(false) }
     // Auto-rename chat from the latest ```agentx-title block (or fallback to latest ```plan title if unlocked).
     val latestAutoTitle = remember(feedItems) {
         var explicit: Pair<String, String>? = null
@@ -3527,43 +3516,43 @@ fun ChatScreen(
                     PromptNavigator(listState, feedItems, arrowsModifier = placement)
                 },
                 commands = { config ->
-                    if (activePlan != null && windowVisible && !drawerState.revealed) {
+                    val plan = activePlan
+                    val showPlanPill = plan != null && windowVisible && !drawerState.revealed &&
+                        (!plan.allDone || plan.awaitingApproval || planCardExpanded)
+                    if (showPlanPill && plan != null) {
                         val planSide = if (config.position != dev.agentx.data.preferences.JumpButtonPosition.RIGHT) {
                             dev.agentx.data.preferences.JumpButtonPosition.LEFT
                         } else {
                             dev.agentx.data.preferences.JumpButtonPosition.RIGHT
                         }
-                        Box(
-                            Modifier
+                        Column(
+                            modifier = Modifier
                                 .widthIn(max = 820.dp)
                                 .jumpPlacement(config.copy(position = planSide, sideOffsetDp = 12))
-                                .padding(bottom = 2.dp)
-                                .shadow(2.dp, RoundedCornerShape(999.dp))
-                                .chatGlass(RoundedCornerShape(999.dp), ChatSurface.FLOATING)
-                                .clickable {
-                                    scope.launch { listState.animateScrollToItem(activePlan.feedIndex) }
-                                }
-                                .padding(horizontal = 12.dp, vertical = 7.dp)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Icon(
-                                    Icons.Outlined.Checklist,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(14.dp),
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                                Text(
-                                    "${activePlan.done}/${activePlan.total}" +
-                                        if (activePlan.active > 0) " · ${activePlan.active} active" else " done",
-                                    fontSize = 11.5.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1
-                                )
+                                .padding(bottom = 2.dp),
+                            horizontalAlignment = if (planSide == dev.agentx.data.preferences.JumpButtonPosition.LEFT) {
+                                Alignment.Start
+                            } else {
+                                Alignment.End
                             }
+                        ) {
+                            dev.agentx.ui.components.FloatingLivePlanCard(
+                                visible = planCardExpanded,
+                                plan = plan,
+                                onCollapse = { planCardExpanded = false },
+                                onJumpToCard = { idx ->
+                                    scope.launch { listState.animateScrollToItem(idx) }
+                                },
+                                onApprovePlan = {
+                                    viewModel.agyBackend.setPlanMode(false)
+                                    viewModel.sendMessage("Looks good — go ahead and implement the plan.")
+                                }
+                            )
+                            dev.agentx.ui.components.LivePlanPill(
+                                plan = plan,
+                                expanded = planCardExpanded,
+                                onClick = { planCardExpanded = !planCardExpanded }
+                            )
                         }
                     }
                     if (windowVisible && !isReadOnlyChat && !drawerState.revealed) {

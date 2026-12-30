@@ -162,14 +162,14 @@ internal fun InlinePlanCard(
     }
 }
 
-private enum class InlineStepStatus { TODO, IN_PROGRESS, DONE }
+internal enum class InlineStepStatus { TODO, IN_PROGRESS, DONE }
 
-private data class ParsedInlineStep(
+internal data class ParsedInlineStep(
     val status: InlineStepStatus,
     val text: String
 )
 
-private data class ParsedInlinePlan(
+internal data class ParsedInlinePlan(
     val title: String,
     val goal: String,
     val steps: List<ParsedInlineStep>
@@ -211,7 +211,7 @@ internal fun inlinePlanTitleKey(raw: String): String {
     return "__default__"
 }
 
-private fun parseInlinePlan(raw: String): ParsedInlinePlan {
+internal fun parseInlinePlan(raw: String): ParsedInlinePlan {
     var title = ""
     val goalLines = mutableListOf<String>()
     val steps = mutableListOf<ParsedInlineStep>()
