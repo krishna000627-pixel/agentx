@@ -60,9 +60,15 @@
     }
   },
   "beta": {
-    "version_code": 191,
-    "version_name": "3.0.0-beta.20",
+    "version_code": 193,
+    "version_name": "3.0.0-beta.22",
     "changelog": [
+      "Upgraded the AgentX launcher icon with a sharp adaptive AX prism monogram (obsidian carbon glow canvas, electric cyan/blue/white blades, plus Android 13+ monochrome icon)",
+      "Moved the pinned Inline Plan progress pill out of the middle of the page and docked it cleanly above the message input bar (opposite the command/timer circle)",
+      "Fixed the ChatAutoTitle nested comment build error so live launch-time chat title sync, free one-tap batch rename, and ask-AI rename ship cleanly",
+      "Rebranded 15 bundled asset files (backup/restore/git scripts, Download/AgentX/backups, browser runtime, mini-apps SDK, render guide, chrootctl) from AntiGem to AgentX while preserving backward compatibility",
+      "Added automatic live chat title sync on launch (pushes real titles from annotations/*.pbtxt, cleans legacy AntiGem titles, and summarizes generic chats from their first prompt — no waiting to open each chat)",
+      "Added two buttons in Settings → Agents → Global context: Auto-rename all generic chats now (free) and Ask every generic chat AI to rename itself (sends a 1-line prompt with confirmation)",
       "Added automatic chat renaming via lightweight ```agentx-title blocks (zero extra API calls, works across all 6 agents, falls back to the latest ```plan card title, and manual edits stay auto-renamable anytime)",
       "Added Auto-rename chats toggle and a one-tap Rename old AntiGem chat titles → AgentX button in Settings → Agents → Global context",
       "Added Global Context instruction so every chat automatically keeps a sharp 3–6 word title as its work shifts",
@@ -118,11 +124,11 @@
       "Fixed the Connect to PC switch ignoring taps. You can now tap anywhere on the row to turn it on or off",
       "REA now detects older JADX installations and checks that each component is installed before reporting success"
     ],
-    "published_at": "2026-12-29T23:43:14Z",
+    "published_at": "2026-12-30T00:43:31Z",
     "assets": {
-      "AgentX-v3.0.0-beta.20.apk": {
-        "size": 26738485,
-        "sha256": "6ba34a2b09c69e50f0168e1d11589575a3941241ae1a53da85300aa3cb24b728"
+      "AgentX-v3.0.0-beta.22.apk": {
+        "size": 26740322,
+        "sha256": "f24f56d22f97dd5aeaf76c4238517e4e9a7c6087ea4b0d011d4acbf7dfbdec23"
       }
     }
   },
