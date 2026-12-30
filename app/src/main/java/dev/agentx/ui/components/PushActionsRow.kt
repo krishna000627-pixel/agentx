@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -12,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Cancel
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Replay
@@ -30,6 +32,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.widget.Toast
+import dev.agentx.data.clipboard.SafeClipboard
 import dev.agentx.data.github.GitHubActionsPushWatcher
 import dev.agentx.data.github.GitHubActionsPushWatcher.CiTarget
 import dev.agentx.data.github.GitHubActionsPushWatcher.Phase
@@ -107,23 +111,36 @@ internal fun PushActionsRow(
     val subtitleText = buildString {
         if (state.runId != null) append("Run #${state.runId}")
         else state.repo?.takeIf { it.isNotBlank() }?.let { append(it.substringAfterLast('/')) }
-        if (isRunning) {
-            if (isNotEmpty()) append(" · ")
-            append("tap for live phases · 3s poll")
-        } else if (state.phase == Phase.INACTIVE_WORKFLOW) {
-            if (isNotEmpty()) append(" · ")
-            append("Workflow is disabled or missing")
-        } else {
-            state.branch?.takeIf { it.isNotBlank() }?.let {
+        when {
+            state.phase == Phase.CHECKING -> {
                 if (isNotEmpty()) append(" · ")
-                append(it)
+                append("Starting")
             }
-            if (state.headSha.isNotBlank()) {
+            state.phase == Phase.QUEUED -> {
                 if (isNotEmpty()) append(" · ")
-                append(state.headSha.take(7))
+                append("Queued")
             }
-            if (state.allSteps.isNotEmpty()) {
-                append(" · tap for phases")
+            state.phase == Phase.IN_PROGRESS -> {
+                if (isNotEmpty()) append(" · ")
+                append("Running")
+            }
+            state.phase == Phase.FAILED -> {
+                if (isNotEmpty()) append(" · ")
+                append("Failed")
+            }
+            state.phase == Phase.INACTIVE_WORKFLOW -> {
+                if (isNotEmpty()) append(" · ")
+                append("Workflow is disabled or missing")
+            }
+            else -> {
+                state.branch?.takeIf { it.isNotBlank() }?.let {
+                    if (isNotEmpty()) append(" · ")
+                    append(it)
+                }
+                if (state.headSha.isNotBlank()) {
+                    if (isNotEmpty()) append(" · ")
+                    append(state.headSha.take(7))
+                }
             }
         }
     }
@@ -232,12 +249,19 @@ internal fun PushActionsRow(
         onDispose { if (showSheet) GitHubActionsPushWatcher.setSheetOpen(false) }
     }
 
+    LaunchedEffect(showSheet, state.phase, state.runId) {
+        if (showSheet && state.phase == Phase.FAILED && state.runId != null) {
+            GitHubActionsPushWatcher.fetchFailureLog(target)
+        }
+    }
+
     if (showSheet) {
         val sheetShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
         ModalBottomSheet(
             onDismissRequest = { showSheet = false },
-            containerColor = colors.surfaceContainerHigh.copy(alpha = 0.88f),
-            scrimColor = Color.Black.copy(alpha = 0.42f),
+            // Match the exact frosted glass opacity and base color used by LivePlanPill
+            containerColor = AppColors.card.copy(alpha = 0.92f),
+            scrimColor = Color.Black.copy(alpha = 0.36f),
             shape = sheetShape
         ) {
             Column(
@@ -337,6 +361,71 @@ internal fun PushActionsRow(
                     ) {
                         steps.forEach { step ->
                             RunnerPhaseRow(step = step)
+                        }
+                    }
+                }
+
+                if (state.phase == Phase.FAILED) {
+                    Spacer(Modifier.height(10.dp))
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(AppColors.danger.copy(alpha = 0.10f), RoundedCornerShape(12.dp))
+                            .border(BorderStroke(1.dp, AppColors.danger.copy(alpha = 0.4f)), RoundedCornerShape(12.dp))
+                            .padding(10.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "Failure log",
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = AppColors.danger
+                            )
+                            state.failureLog?.takeIf { it.isNotBlank() }?.let { logText ->
+                                Row(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .clickable {
+                                            if (SafeClipboard.copy(context, "CI failure log", logText)) {
+                                                Toast.makeText(context, "Failure log copied", Toast.LENGTH_SHORT).show()
+                                            }
+                                        }
+                                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Icon(Icons.Outlined.ContentCopy, null, Modifier.size(12.dp), tint = AppColors.danger)
+                                    Text("Copy", fontSize = 11.sp, fontWeight = FontWeight.Medium, color = AppColors.danger)
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        if (state.failureLogLoading) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                CircularProgressIndicator(Modifier.size(12.dp), strokeWidth = 1.6.dp, color = AppColors.danger)
+                                Text("Loading error lines…", fontSize = 11.sp, color = colors.onSurfaceVariant)
+                            }
+                        } else {
+                            Text(
+                                text = state.failureLog ?: "Tap to inspect the failed step details.",
+                                fontSize = 10.5.sp,
+                                lineHeight = 14.sp,
+                                fontFamily = FontFamily.Monospace,
+                                color = colors.onSurface,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(max = 120.dp)
+                                    .verticalScroll(rememberScrollState())
+                                    .horizontalScroll(rememberScrollState())
+                            )
                         }
                     }
                 }

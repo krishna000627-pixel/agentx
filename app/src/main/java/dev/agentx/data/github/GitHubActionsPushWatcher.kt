@@ -74,6 +74,8 @@ object GitHubActionsPushWatcher {
         val activeStepName: String? = null,
         val failedStepName: String? = null,
         val ownerMsgId: String? = null,
+        val failureLog: String? = null,
+        val failureLogLoading: Boolean = false,
         val rerunning: Boolean = false,
         val cancelling: Boolean = false,
         val message: String? = null
@@ -445,6 +447,44 @@ object GitHubActionsPushWatcher {
     fun refreshTarget(target: CiTarget, workspacePath: String?) {
         jobs.remove(target.key)?.cancel()
         startWatchTarget(target, workspacePath, force = true)
+    }
+
+    fun fetchFailureLog(target: CiTarget) {
+        val flow = states.getOrPut(target.key) { MutableStateFlow(PushCiState()) }
+        val cur = flow.value
+        val repo = cur.repo ?: target.repo ?: return
+        val runId = cur.runId ?: target.runId ?: return
+        if (!safeRepoRe.matches(repo) || cur.failureLogLoading || !cur.failureLog.isNullOrBlank()) return
+        scope.launch {
+            flow.value = flow.value.copy(failureLogLoading = true)
+            val res = runCatching {
+                GitHubManager.runGh("gh run view $runId --repo '$repo' --log-failed", timeoutSeconds = 20)
+            }.getOrNull()
+            val snippet = if (res != null && res.exitCode == 0 && res.output.isNotBlank()) {
+                extractErrorLines(res.output)
+            } else {
+                res?.output?.trim()?.takeLast(600)?.takeIf { it.isNotBlank() }
+                    ?: "Could not load failure log."
+            }
+            flow.value = flow.value.copy(failureLog = snippet, failureLogLoading = false)
+        }
+    }
+
+    private fun extractErrorLines(raw: String): String {
+        val lines = raw.lines()
+            .map { it.substringAfter('\t').substringAfter('\t').trim() }
+            .filter { it.isNotBlank() }
+            .map { it.replace(Regex("""^\d{4}-\d{2}-\d{2}T[0-9:.]+Z\s*"""), "") }
+        val errMatches = lines.filter { l ->
+            l.contains("e: ", ignoreCase = false) ||
+                l.contains("ERROR", ignoreCase = true) ||
+                l.contains("FAILURE:", ignoreCase = true) ||
+                l.contains("What went wrong", ignoreCase = true) ||
+                l.contains("FAILED", ignoreCase = false) ||
+                l.contains("Exception", ignoreCase = false)
+        }
+        val picked = if (errMatches.isNotEmpty()) errMatches.takeLast(16) else lines.takeLast(18)
+        return picked.joinToString("\n").takeLast(1400)
     }
 
     fun cancelRunTarget(target: CiTarget) {

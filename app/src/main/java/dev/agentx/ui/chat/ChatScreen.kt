@@ -3585,11 +3585,11 @@ fun ChatScreen(
                 jumpCfg.preset != dev.agentx.data.preferences.FloatingControlsPreset.LEFT_DOCK
             ) 56 else 0
             val stoppedChatIds by viewModel.stoppedChatIds.collectAsState()
-            val showPlanPillOuter = activePlan != null && windowVisible && !drawerState.revealed &&
+            val showPlanPillOuter = activePlan != null && windowVisible && !drawerState.revealed && !ciSheetOpen &&
                 (!activePlan.allDone || activePlan.awaitingApproval || planCardExpanded)
             val planErrored = !conversationError.isNullOrBlank() ||
                 (currentConv?.id?.let { it in stoppedChatIds } == true)
-            ChatJumpButton(listState, inputExpanded, onBottomAreaTopChanged,
+            if (!ciSheetOpen) ChatJumpButton(listState, inputExpanded, onBottomAreaTopChanged,
                 promptNavigation = { placement ->
                     PromptNavigator(listState, feedItems, arrowsModifier = placement)
                 },

@@ -45,9 +45,12 @@
   ],
   "is_critical": false,
   "beta": {
-    "version_code": 213,
-    "version_name": "3.0.0-beta.42",
+    "version_code": 214,
+    "version_name": "3.0.0-beta.43",
     "changelog": [
+      "Matched the Live runner phases sheet glass opacity and base color directly to the Live Plan pill (AppColors.card at 0.92f) and hid the plan pill, task ball, and jump button while the sheet is open",
+      "Simplified the inline CI card subtitle to clean status words (Starting / Queued / Running / Failed) instead of tap for live phases / 3s poll",
+      "Added a built-in Failure log viewer with a 1-tap Copy button inside the Live runner phases sheet whenever a GitHub Actions build fails (auto-loads --log-failed error lines)",
       "Sealed completed CI cards to the last reply that showed them (persisted as ownerMsgId in agentx_ci_cache): any reply can show a running CI build, but once it finishes, later replies referencing that same run ID will not create duplicate CI cards",
       "Fixed the CI tracker stuck on Waiting for runner and broken Cancel/Re-run buttons by calling GitHubManager.init(context) inside GitHubActionsPushWatcher.init(context) and surfacing real gh errors instead of swallowing them",
       "Restored the frosted glass effect (chatGlass) on both the Live Plan pill and the expanded Floating Live Plan card while keeping crisp readability",
