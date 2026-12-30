@@ -24,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -47,6 +48,8 @@ internal fun PushActionsRow(
     target: CiTarget,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    remember(context) { GitHubActionsPushWatcher.init(context) }
     val workspaceUri = LocalChatWorkspace.current
     val workspacePath = remember(workspaceUri) {
         workspaceUri?.let { HostFileUri.toPath(it) }?.takeIf { it.startsWith("/") }
@@ -56,6 +59,7 @@ internal fun PushActionsRow(
     }
 
     val state by remember(target.key) { GitHubActionsPushWatcher.stateFlow(target.key) }.collectAsState()
+    // For stale old replies without a cached result, stay quiet (don't spam GitHub API on scroll)
     if (state.phase == Phase.IDLE || state.phase == Phase.NO_RUN || state.phase == Phase.UNAVAILABLE) return
 
     var expanded by rememberSaveable(target.key) { mutableStateOf(false) }

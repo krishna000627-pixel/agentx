@@ -1,5 +1,7 @@
 package dev.agentx.data.github
 
+import android.content.Context
+import android.content.SharedPreferences
 import dev.agentx.domain.model.ChatMessage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -45,7 +47,8 @@ object GitHubActionsPushWatcher {
         val repo: String? = null,
         val command: String = "",
         val output: String = "",
-        val watchOutput: String? = null
+        val watchOutput: String? = null,
+        val messageCreatedAtMs: Long = 0L
     )
 
     data class PushCiState(
@@ -72,9 +75,109 @@ object GitHubActionsPushWatcher {
                 phase == Phase.NO_RUN || phase == Phase.UNAVAILABLE
     }
 
+    private const val PREFS_NAME = "agentx_ci_cache"
+    private const val MAX_CACHED_RUNS = 120
+    private const val STALE_REPLY_MS = 60L * 60_000L
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val states = ConcurrentHashMap<String, MutableStateFlow<PushCiState>>()
     private val jobs = ConcurrentHashMap<String, Job>()
+    @Volatile private var prefs: SharedPreferences? = null
+
+    /** Loads cached completed CI run results so old chats never re-hit GitHub after an app restart. */
+    fun init(context: Context) {
+        if (prefs != null) return
+        synchronized(this) {
+            if (prefs != null) return
+            val p = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            prefs = p
+            p.all.forEach { (k, v) ->
+                val raw = v as? String ?: return@forEach
+                decodeState(raw)?.let { saved ->
+                    states.putIfAbsent(k, MutableStateFlow(saved))
+                }
+            }
+        }
+    }
+
+    private fun saveIfTerminal(key: String, state: PushCiState) {
+        if (state.phase != Phase.PASSED && state.phase != Phase.FAILED && state.phase != Phase.CANCELLED) return
+        val p = prefs ?: return
+        runCatching {
+            val encoded = encodeState(state)
+            val editor = p.edit().putString(key, encoded)
+            // Keep cache bounded
+            if (p.all.size > MAX_CACHED_RUNS) {
+                p.all.keys.take(p.all.size - MAX_CACHED_RUNS).forEach { editor.remove(it) }
+            }
+            editor.apply()
+        }
+    }
+
+    private fun encodeState(s: PushCiState): String {
+        val jobsArr = JSONArray()
+        for (j in s.jobs) {
+            jobsArr.put(
+                JSONObject()
+                    .put("name", j.name)
+                    .put("status", j.status)
+                    .put("conclusion", j.conclusion)
+                    .put("durationSec", j.durationSec ?: -1L)
+                    .put("activeStep", j.activeStep ?: "")
+                    .put("failedStep", j.failedStep ?: "")
+            )
+        }
+        return JSONObject()
+            .put("phase", s.phase.name)
+            .put("repo", s.repo ?: "")
+            .put("branch", s.branch ?: "")
+            .put("runId", s.runId ?: -1L)
+            .put("workflowName", s.workflowName)
+            .put("displayTitle", s.displayTitle)
+            .put("headSha", s.headSha)
+            .put("url", s.url)
+            .put("createdAtMs", s.createdAtMs)
+            .put("updatedAtMs", s.updatedAtMs)
+            .put("failedStepName", s.failedStepName ?: "")
+            .put("jobs", jobsArr)
+            .toString()
+    }
+
+    private fun decodeState(raw: String): PushCiState? = runCatching {
+        val o = JSONObject(raw)
+        val phase = Phase.valueOf(o.optString("phase", Phase.IDLE.name))
+        val jobsList = mutableListOf<JobInfo>()
+        val ja = o.optJSONArray("jobs")
+        if (ja != null) {
+            for (i in 0 until ja.length()) {
+                val jo = ja.optJSONObject(i) ?: continue
+                jobsList.add(
+                    JobInfo(
+                        name = jo.optString("name"),
+                        status = jo.optString("status"),
+                        conclusion = jo.optString("conclusion"),
+                        durationSec = jo.optLong("durationSec", -1L).takeIf { it >= 0L },
+                        activeStep = jo.optString("activeStep").ifBlank { null },
+                        failedStep = jo.optString("failedStep").ifBlank { null }
+                    )
+                )
+            }
+        }
+        PushCiState(
+            phase = phase,
+            repo = o.optString("repo").ifBlank { null },
+            branch = o.optString("branch").ifBlank { null },
+            runId = o.optLong("runId", -1L).takeIf { it > 0L },
+            workflowName = o.optString("workflowName"),
+            displayTitle = o.optString("displayTitle"),
+            headSha = o.optString("headSha"),
+            url = o.optString("url"),
+            createdAtMs = o.optLong("createdAtMs", 0L),
+            updatedAtMs = o.optLong("updatedAtMs", 0L),
+            failedStepName = o.optString("failedStepName").ifBlank { null },
+            jobs = jobsList
+        )
+    }.getOrNull()
 
     private val segmentSplitRe = Regex("""(?:&&|\|\||[;\n])""")
     private val gitPushSegRe = Regex("""^\s*(?:cd\s+[^;&|\n]+&&\s*)?git(?:\s+-C\s+\S+)?\s+push\b(.*)$""")
@@ -113,7 +216,8 @@ object GitHubActionsPushWatcher {
                 repo = repo,
                 command = tc.command,
                 output = tc.output,
-                watchOutput = tc.output.takeIf { it.isNotBlank() }
+                watchOutput = tc.output.takeIf { it.isNotBlank() },
+                messageCreatedAtMs = message.createdAt
             )
         }
 
@@ -127,7 +231,8 @@ object GitHubActionsPushWatcher {
                 return CiTarget(
                     key = "run_${repo}_$runId",
                     runId = runId,
-                    repo = repo
+                    repo = repo,
+                    messageCreatedAtMs = message.createdAt
                 )
             }
         }
@@ -138,7 +243,8 @@ object GitHubActionsPushWatcher {
                 return CiTarget(
                     key = "push_${tc.id.ifBlank { "${message.id}_${tc.stepIndex ?: 0}" }}",
                     command = tc.command,
-                    output = tc.output
+                    output = tc.output,
+                    messageCreatedAtMs = message.createdAt
                 )
             }
         }
@@ -223,13 +329,15 @@ object GitHubActionsPushWatcher {
     fun ensureWatchingTarget(target: CiTarget, workspacePath: String?) {
         val flow = states.getOrPut(target.key) { MutableStateFlow(PushCiState()) }
 
-        // Always update live snapshot from `gh run watch` stdout when present
+        // Already finished (from disk cache, earlier poll, or completed watch): NEVER re-poll!
+        if (flow.value.isTerminal && flow.value.phase != Phase.IDLE) return
+
+        // Always update snapshot from `gh run watch` stdout when present
         if (target.runId != null && !target.watchOutput.isNullOrBlank()) {
             parseGhWatchOutput(target.watchOutput, target.runId, target.repo)?.let { snap ->
                 val cur = flow.value
-                // Keep richer API data (timestamps/sha/branch) if we already fetched it for the same terminal state
                 if (!(cur.isTerminal && snap.isActive)) {
-                    flow.value = snap.copy(
+                    val merged = snap.copy(
                         branch = cur.branch ?: snap.branch,
                         headSha = cur.headSha.ifBlank { snap.headSha },
                         workflowName = cur.workflowName.ifBlank { snap.workflowName },
@@ -238,11 +346,20 @@ object GitHubActionsPushWatcher {
                         url = cur.url.ifBlank { snap.url },
                         jobs = if (cur.jobs.isNotEmpty() && cur.jobs.size >= snap.jobs.size) cur.jobs else snap.jobs
                     )
+                    flow.value = merged
+                    saveIfTerminal(target.key, merged)
                 }
             }
         }
 
+        // Stop immediately if `gh run watch` already reported a final state (zero API calls!)
         if (flow.value.isTerminal && flow.value.phase != Phase.IDLE) return
+
+        // Do not auto-poll stale old replies (>1 hour old) with no cached result; user can still tap Check/Refresh.
+        val isStale = target.messageCreatedAtMs > 0L &&
+            (System.currentTimeMillis() - target.messageCreatedAtMs) > STALE_REPLY_MS
+        if (isStale) return
+
         if (jobs[target.key]?.isActive == true) return
         startWatchTarget(target, workspacePath, force = false)
     }
@@ -270,7 +387,7 @@ object GitHubActionsPushWatcher {
             }
             flow.value = cur.copy(phase = Phase.QUEUED, rerunning = false, message = null)
             delay(2_500L)
-            pollByRunId(flow, repo, runId)
+            pollByRunId(target.key, flow, repo, cur.runId ?: runId)
         }
         jobs[target.key] = job
     }
@@ -295,7 +412,7 @@ object GitHubActionsPushWatcher {
                         url = "https://github.com/$repo/actions/runs/${target.runId}"
                     )
                 }
-                pollByRunId(flow, repo, target.runId)
+                pollByRunId(target.key, flow, repo, target.runId)
                 return@launch
             }
 
@@ -319,12 +436,12 @@ object GitHubActionsPushWatcher {
             }
             flow.value = flow.value.copy(repo = repo, branch = targetBranch)
             if (!force) delay(2_500L)
-            pollByPush(flow, repo, targetBranch, targetSha)
+            pollByPush(target.key, flow, repo, targetBranch, targetSha)
         }
         jobs[target.key] = job
     }
 
-    private suspend fun pollByRunId(flow: MutableStateFlow<PushCiState>, repo: String, runId: Long) {
+    private suspend fun pollByRunId(key: String, flow: MutableStateFlow<PushCiState>, repo: String, runId: Long) {
         val deadlineMs = System.currentTimeMillis() + 45L * 60_000L
         while (currentCoroutineContext().isActive && System.currentTimeMillis() < deadlineMs) {
             val res = runCatching {
@@ -338,7 +455,7 @@ object GitHubActionsPushWatcher {
                 if (obj != null) {
                     val phase = toPhase(obj.optString("status"), obj.optString("conclusion"))
                     val jobList = parseJobsArray(obj.optJSONArray("jobs"))
-                    flow.value = PushCiState(
+                    val next = PushCiState(
                         phase = phase,
                         repo = repo,
                         branch = obj.optString("headBranch").ifBlank { null },
@@ -353,7 +470,11 @@ object GitHubActionsPushWatcher {
                         activeStepName = jobList.firstNotNullOfOrNull { it.activeStep },
                         failedStepName = jobList.firstNotNullOfOrNull { it.failedStep }
                     )
-                    if (phase == Phase.PASSED || phase == Phase.FAILED || phase == Phase.CANCELLED) return
+                    flow.value = next
+                    if (phase == Phase.PASSED || phase == Phase.FAILED || phase == Phase.CANCELLED) {
+                        saveIfTerminal(key, next)
+                        return
+                    }
                 }
             }
             delay(12_000L)
@@ -361,6 +482,7 @@ object GitHubActionsPushWatcher {
     }
 
     private suspend fun pollByPush(
+        key: String,
         flow: MutableStateFlow<PushCiState>,
         repo: String,
         targetBranch: String?,
@@ -386,7 +508,7 @@ object GitHubActionsPushWatcher {
                 continue
             }
             if (run.runId != null) {
-                pollByRunId(flow, repo, run.runId)
+                pollByRunId(key, flow, repo, run.runId)
                 return
             }
             delay(12_000L)
