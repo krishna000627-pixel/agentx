@@ -60,9 +60,13 @@
     }
   },
   "beta": {
-    "version_code": 201,
-    "version_name": "3.0.0-beta.30",
+    "version_code": 202,
+    "version_name": "3.0.0-beta.31",
     "changelog": [
+      "Docked the Live Plan pill low right beside the scroll-to-bottom button (removed the 48dp floating gap), kept the scroll button hidden when the card opens, made the card fully opaque so chat text doesn't bleed through, and shortened its height when the keyboard is open",
+      "Added a clean red circle with a black cross (Stopped) state on the Live Plan pill, card header, progress bar, and active step when the agent stops mid-plan",
+      "Enforced read-only Plan Mode by overriding auto-execution to OFF per request while Plan Mode is on (leaving saved Turbo/Default settings untouched), auto-rejecting waiting write/mutating tool calls, and tightening the mutating command filter",
+      "Added a lightweight hidden reminder when sending a follow-up message with an unfinished active plan so the agent remembers to update or close it",
       "Upgraded all 20 bundled AgentX pets (Apex, Bleep, ByteFox, Chrono, Crit, Ember, Glacier, Glyph, Halo, Ink, Kuro, Mono, Orbit, Prism, Tempo, VoltX, Wisp, Zappy, Zenith, Zephyr) to studio-quality 256×256 3D illustrated miniature companion art with crisp transparent cutouts, smooth 60fps native breathing/bob/shadow motion, and animated state overlays (no baked gray bars)",
       "Auto-refreshes built-in pets from v1 to v2 on first launch while leaving user-imported custom pets untouched",
       "Fixed Live Plan card UI glitches: scroll-to-bottom button no longer overlaps the open plan card (and hides while expanded), duplicate/restarted streamed plan steps are deduplicated cleanly, the card now uses a crisp solid surface with border so chat text doesn't bleed through, and its height adjusts automatically when the keyboard is open",
@@ -146,11 +150,11 @@
       "Fixed the Connect to PC switch ignoring taps. You can now tap anywhere on the row to turn it on or off",
       "REA now detects older JADX installations and checks that each component is installed before reporting success"
     ],
-    "published_at": "2026-12-30T10:02:25Z",
+    "published_at": "2026-12-30T10:58:16Z",
     "assets": {
-      "AgentX-v3.0.0-beta.30.apk": {
-        "size": 32803581,
-        "sha256": "9e233c36c90740db4a3d2af0e36e419af9641acdbbc0fcb3e4654b9da47ecbab"
+      "AgentX-v3.0.0-beta.31.apk": {
+        "size": 32816837,
+        "sha256": "d0e439225b3038fcd7e451f0a0b71f29d4e7935d4041c090e93e76985974130b"
       }
     }
   },
