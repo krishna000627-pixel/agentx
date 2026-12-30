@@ -2,7 +2,7 @@
 
 Concise summary of the current AgentX release per channel. Full history stays on [GitHub Releases](https://github.com/krishna000627-pixel/agentx/releases).
 
-## 3.0.0-beta.28 (beta)
+## 3.0.0-beta.28 (beta) · 2026-12-30
 
 1. Fixed the live plan pill overlapping the jump-to-bottom arrow by docking the plan pill cleanly on its own row above the jump/command buttons, and added smooth auto-scrolling + taller 310dp height inside the expanded plan card
 2. Added a subtle haptic confirmation pulse whenever a task/reply or plan step finishes while the app is open
