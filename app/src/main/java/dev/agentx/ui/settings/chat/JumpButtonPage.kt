@@ -113,9 +113,9 @@ internal fun JumpButtonPage(onDismiss: () -> Unit) {
     }
     val controls: @Composable () -> Unit = {
         SettingsCardRow {
-            SearchableSetting(SettingsSection.CHAT_JUMP, "Layout preset") {
+            SearchableSetting(SettingsSection.CHAT_JUMP, L.settings.dialog.jumpButtonPosition) {
                 Column {
-                    SettingsGroupLabel("Layout preset")
+                    SettingsGroupLabel(L.settings.dialog.jumpButtonPosition)
                     val presets = FloatingControlsPreset.entries.map { it to it.label }
                     TargetGrid(config.preset, presets) {
                         JumpButtonSetting.applyPreset(it)
