@@ -60,9 +60,13 @@
     }
   },
   "beta": {
-    "version_code": 197,
-    "version_name": "3.0.0-beta.26",
+    "version_code": 198,
+    "version_name": "3.0.0-beta.27",
     "changelog": [
+      "Added strict Plan-First & Live Per-Step Update rule to built-in Global Context (automatically sent on the next message to both old and new chats via fingerprint update)",
+      "Removed the unused Legacy AgentX preset from Settings → Data & Recovery → Backups",
+      "Fixed Reconnect when the local server is stopped: tapping Reconnect now automatically starts the local server before reconnecting streams",
+      "Updated the stopped-server card on Home / New Chat to remove the outdated header-dot hint and added direct 1-tap Start and Server logs buttons",
       "Redesigned Projects Backup & Restore dialog with clean AgentX Eta UI: full-width rounded card dialog, 1-line segmented pill toggles (Backup/Restore, Git-Aware/Full Archive, Backup .bak/Overwrite), compact ~/ paths instead of raw package paths, grouped selectable project cards with proper spacing, pinned header/footer, and clean search bar",
       "Added Antigravity + Agent-style live plan shower: unified LivePlanOverlay reads Antigravity update_steps/update_focus, Claude TodoWrite/ExitPlanMode, and inline plan blocks across all agents and backed-up chats",
       "Upgraded the docked plan pill above the input bar with a live progress ring, step count, active step/focus label, and tap-to-open floating glass card (with Jump to card and Approve & Build buttons)",
@@ -132,11 +136,11 @@
       "Fixed the Connect to PC switch ignoring taps. You can now tap anywhere on the row to turn it on or off",
       "REA now detects older JADX installations and checks that each component is installed before reporting success"
     ],
-    "published_at": "2026-12-30T02:57:23Z",
+    "published_at": "2026-12-30T04:41:08Z",
     "assets": {
-      "AgentX-v3.0.0-beta.26.apk": {
-        "size": 26723283,
-        "sha256": "80c92ff6712b513073ea96f2a00374bfc59d2fd16f54c6155c091f451bba08c8"
+      "AgentX-v3.0.0-beta.27.apk": {
+        "size": 26742959,
+        "sha256": "da7cdad2642626e9bc1afac5e5cf7ffd7c1612462efcab997a9604a031aff312"
       }
     }
   },
