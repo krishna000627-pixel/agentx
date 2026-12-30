@@ -9,8 +9,17 @@ internal object PromptText {
     private val BLOCK = Regex("<(?:$TAG|$LEGACY_TAG) command=\"([^\"]*)\">[\\s\\S]*?</(?:$TAG|$LEGACY_TAG)>")
     private val ATTACHED_FILES = Regex("<attached-files>[\\s\\S]*?</attached-files>")
 
-    fun collapse(text: String): String =
-        if (!text.contains("<$TAG ") && !text.contains("<$LEGACY_TAG ")) text else BLOCK.replace(text) { unescape(it.groupValues[1]) }
+    fun collapse(text: String): String {
+        if (!text.contains("<$TAG ") && !text.contains("<$LEGACY_TAG ")) return text
+        var out = BLOCK.replace(text) { unescape(it.groupValues[1]) }
+        if (text.trimEnd().endsWith("</$TAG>") || text.trimEnd().endsWith("</$LEGACY_TAG>")) {
+            out = out.trimEnd()
+        }
+        if (text.trimStart().startsWith("<$TAG ") || text.trimStart().startsWith("<$LEGACY_TAG ")) {
+            out = out.trimStart()
+        }
+        return out
+    }
 
     fun cleanTitle(title: String): String {
         if (!title.contains("<$TAG") && !title.contains("<$LEGACY_TAG") && !title.contains("<attached-files>")) return title

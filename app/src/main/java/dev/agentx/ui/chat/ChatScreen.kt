@@ -3566,6 +3566,17 @@ fun ChatScreen(
                 }
             }
 
+            val jumpCfg by dev.agentx.data.preferences.JumpButtonSetting.config.collectAsState()
+            val runningCmds by viewModel.runningCommands.collectAsState()
+            val allBgTasks by dev.agentx.data.agent.BackgroundTasksTracker.tasks.collectAsState()
+            val hasTaskBall = remember(runningCmds, allBgTasks, convKey) {
+                runningCmds.any { it.conversationId == convKey && it.state != dev.agentx.data.agent.CommandState.UNCONFIRMED } ||
+                    allBgTasks.any { it.isSchedule && (it.chatId == convKey || it.chatId.isBlank()) }
+            }
+            val jumpExtraBottom = if (
+                hasTaskBall && !isReadOnlyChat && !drawerState.revealed &&
+                jumpCfg.preset != dev.agentx.data.preferences.FloatingControlsPreset.LEFT_DOCK
+            ) 56 else 0
             val stoppedChatIds by viewModel.stoppedChatIds.collectAsState()
             val showPlanPillOuter = activePlan != null && windowVisible && !drawerState.revealed &&
                 (!activePlan.allDone || activePlan.awaitingApproval || planCardExpanded)
@@ -3576,14 +3587,14 @@ fun ChatScreen(
                     PromptNavigator(listState, feedItems, arrowsModifier = placement)
                 },
                 hideJump = planCardExpanded,
-                nudgeRightWhenCenter = showPlanPillOuter,
+                extraBottomDp = jumpExtraBottom,
                 commands = { config ->
                     val plan = activePlan
                     if (showPlanPillOuter && plan != null) {
-                        val planSide = if (config.position != dev.agentx.data.preferences.JumpButtonPosition.RIGHT) {
-                            dev.agentx.data.preferences.JumpButtonPosition.LEFT
-                        } else {
-                            dev.agentx.data.preferences.JumpButtonPosition.RIGHT
+                        val planSide = when (config.preset) {
+                            dev.agentx.data.preferences.FloatingControlsPreset.RIGHT_FOCUS ->
+                                dev.agentx.data.preferences.JumpButtonPosition.RIGHT
+                            else -> dev.agentx.data.preferences.JumpButtonPosition.LEFT
                         }
                         Column(
                             modifier = Modifier
@@ -3616,7 +3627,11 @@ fun ChatScreen(
                         }
                     }
                     if (windowVisible && !isReadOnlyChat && !drawerState.revealed) {
-                        RunningCommandButton(viewModel, convKey, config, onOpenTerminal = onNavigateToTerminal)
+                        RunningCommandButton(
+                            viewModel, convKey, config,
+                            planPillVisible = showPlanPillOuter,
+                            onOpenTerminal = onNavigateToTerminal
+                        )
                     }
                 }
             ) {

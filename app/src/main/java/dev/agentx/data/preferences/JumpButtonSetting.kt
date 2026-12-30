@@ -8,14 +8,22 @@ import kotlinx.coroutines.flow.StateFlow
 
 enum class JumpButtonPosition { LEFT, CENTER, RIGHT }
 
+/** Three non-fighting layouts coordinating the Jump button (↓), Live Plan pill, and Task timer ball. */
+enum class FloatingControlsPreset(val label: String, val hint: String) {
+    BALANCED("Balanced", "Plan left · Task ball & ↓ right"),
+    LEFT_DOCK("Left Dock", "Plan & task ball left · ↓ right"),
+    RIGHT_FOCUS("Right Focus", "Plan right · Task ball & ↓ left")
+}
+
 @Immutable
 data class JumpButtonConfig(
-    val position: JumpButtonPosition = JumpButtonPosition.CENTER,
+    val position: JumpButtonPosition = JumpButtonPosition.RIGHT,
+    val preset: FloatingControlsPreset = FloatingControlsPreset.BALANCED,
     val defaultOpacity: Float = 1f,
     val idleOpacity: Float = 0.65f,
     val idleDelayMs: Long = 0L,
     val bottomOffsetDp: Int = 8,
-    val sideOffsetDp: Int = 16
+    val sideOffsetDp: Int = 12
 )
 
 /**
@@ -24,6 +32,7 @@ data class JumpButtonConfig(
  */
 object JumpButtonSetting {
     private const val KEY_POSITION = "jump_btn_position"
+    private const val KEY_PRESET = "floating_controls_preset"
     private const val KEY_DEFAULT_OPACITY = "jump_btn_default_opacity"
     private const val KEY_IDLE_OPACITY = "jump_btn_idle_opacity"
     private const val KEY_IDLE_DELAY_MS = "jump_btn_idle_delay_ms"
@@ -42,9 +51,13 @@ object JumpButtonSetting {
         val pos = runCatching {
             JumpButtonPosition.valueOf(p.getString(KEY_POSITION, defaults.position.name) ?: defaults.position.name)
         }.getOrDefault(defaults.position)
+        val preset = runCatching {
+            FloatingControlsPreset.valueOf(p.getString(KEY_PRESET, defaults.preset.name) ?: defaults.preset.name)
+        }.getOrDefault(defaults.preset)
         _config.value = sanitize(
             JumpButtonConfig(
                 position = pos,
+                preset = preset,
                 defaultOpacity = p.getFloat(KEY_DEFAULT_OPACITY, defaults.defaultOpacity),
                 idleOpacity = p.getFloat(KEY_IDLE_OPACITY, defaults.idleOpacity),
                 idleDelayMs = p.getLong(KEY_IDLE_DELAY_MS, defaults.idleDelayMs),
@@ -60,12 +73,22 @@ object JumpButtonSetting {
         _config.value = clean
         sp?.edit()
             ?.putString(KEY_POSITION, clean.position.name)
+            ?.putString(KEY_PRESET, clean.preset.name)
             ?.putFloat(KEY_DEFAULT_OPACITY, clean.defaultOpacity)
             ?.putFloat(KEY_IDLE_OPACITY, clean.idleOpacity)
             ?.putLong(KEY_IDLE_DELAY_MS, clean.idleDelayMs)
             ?.putInt(KEY_BOTTOM_OFFSET_DP, clean.bottomOffsetDp)
             ?.putInt(KEY_SIDE_OFFSET_DP, clean.sideOffsetDp)
             ?.apply()
+    }
+
+    fun applyPreset(preset: FloatingControlsPreset) {
+        val jumpPos = when (preset) {
+            FloatingControlsPreset.BALANCED -> JumpButtonPosition.RIGHT
+            FloatingControlsPreset.LEFT_DOCK -> JumpButtonPosition.RIGHT
+            FloatingControlsPreset.RIGHT_FOCUS -> JumpButtonPosition.LEFT
+        }
+        update(_config.value.copy(preset = preset, position = jumpPos))
     }
 
     fun reset() = update(JumpButtonConfig())

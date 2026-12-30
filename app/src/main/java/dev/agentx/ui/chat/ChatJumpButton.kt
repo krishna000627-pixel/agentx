@@ -43,12 +43,15 @@ internal fun BoxScope.ChatJumpButton(
     commands: @Composable (JumpButtonConfig) -> Unit = {},
     hideJump: Boolean = false,
     nudgeRightWhenCenter: Boolean = false,
+    extraBottomDp: Int = 0,
     onJump: () -> Unit
 ) {
     val config by JumpButtonSetting.config.collectAsState()
-    val jumpConfig = if (nudgeRightWhenCenter && config.position == JumpButtonPosition.CENTER) {
-        config.copy(position = JumpButtonPosition.RIGHT)
-    } else config
+    val jumpConfig = when (config.preset) {
+        dev.agentx.data.preferences.FloatingControlsPreset.BALANCED,
+        dev.agentx.data.preferences.FloatingControlsPreset.LEFT_DOCK -> config.copy(position = JumpButtonPosition.RIGHT)
+        dev.agentx.data.preferences.FloatingControlsPreset.RIGHT_FOCUS -> config.copy(position = JumpButtonPosition.LEFT)
+    }
     val visible = listState.canScrollForward && !expanded && !hideJump
     val transition = updateTransition(visible, label = "Jump to latest")
     val opacity = transition.animateFloat(
@@ -73,8 +76,8 @@ internal fun BoxScope.ChatJumpButton(
             },
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            if (shown) Box(Modifier.jumpPlacement(jumpConfig)) {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+            if (shown) Box(Modifier.padding(bottom = extraBottomDp.dp).jumpPlacement(jumpConfig)) {
                 val talkBack = LocalTalkBackOn.current
                 var dimmed by remember { mutableStateOf(false) }
                 val scrolling = listState.isScrollInProgress

@@ -56,6 +56,7 @@ internal fun RunningCommandButton(
     viewModel: ChatViewModel,
     chat: String,
     config: JumpButtonConfig,
+    planPillVisible: Boolean = false,
     onOpenTerminal: () -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -84,8 +85,13 @@ internal fun RunningCommandButton(
     val scope = rememberCoroutineScope()
     var pending by remember(chat) { mutableStateOf<RunningCommand?>(null) }
     var failed by remember(chat) { mutableStateOf<RunningCommand?>(null) }
-    val right = config.position != JumpButtonPosition.RIGHT
-    val side = if (right) JumpButtonPosition.RIGHT else JumpButtonPosition.LEFT
+    val side = when (config.preset) {
+        dev.agentx.data.preferences.FloatingControlsPreset.BALANCED -> JumpButtonPosition.RIGHT
+        dev.agentx.data.preferences.FloatingControlsPreset.LEFT_DOCK -> JumpButtonPosition.LEFT
+        dev.agentx.data.preferences.FloatingControlsPreset.RIGHT_FOCUS -> JumpButtonPosition.LEFT
+    }
+    val right = side == JumpButtonPosition.RIGHT
+    val stackAbovePlan = config.preset == dev.agentx.data.preferences.FloatingControlsPreset.LEFT_DOCK && planPillVisible
 
     val soonestRemainingMs = remember(schedules, now) {
         schedules.mapNotNull { t ->
@@ -106,6 +112,7 @@ internal fun RunningCommandButton(
 
     Box(
         Modifier.widthIn(max = 820.dp)
+            .padding(bottom = if (stackAbovePlan) 42.dp else 0.dp)
             .jumpPlacement(config.copy(position = side, sideOffsetDp = 10))
             .size(width = 52.dp, height = if (showDualTimer) 62.dp else 48.dp)
             .chatAnchor(anchor, 24.dp)

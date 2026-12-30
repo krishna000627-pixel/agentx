@@ -113,40 +113,23 @@ internal fun JumpButtonPage(onDismiss: () -> Unit) {
     }
     val controls: @Composable () -> Unit = {
         SettingsCardRow {
-            SearchableSetting(SettingsSection.CHAT_JUMP, L.settings.dialog.jumpButtonPosition) {
+            SearchableSetting(SettingsSection.CHAT_JUMP, "Layout preset") {
                 Column {
-                    SettingsGroupLabel(L.settings.dialog.jumpButtonPosition)
-                    val choices = listOf(JumpButtonPosition.LEFT to L.settings.dialog.jumpButtonLeft,
-                        JumpButtonPosition.CENTER to L.settings.dialog.jumpButtonCenter,
-                        JumpButtonPosition.RIGHT to L.settings.dialog.jumpButtonRight)
-                    TargetGrid(config.position, if (LocalLayoutDirection.current == LayoutDirection.Rtl) choices.reversed() else choices) {
-                        JumpButtonSetting.update(config.copy(position = it))
+                    SettingsGroupLabel("Layout preset")
+                    val presets = FloatingControlsPreset.entries.map { it to it.label }
+                    TargetGrid(config.preset, presets) {
+                        JumpButtonSetting.applyPreset(it)
                     }
+                    Text(
+                        config.preset.hint,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 10.dp)
+                    )
                 }
             }
             SettingsRule()
             Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                if (config.position != JumpButtonPosition.CENTER) {
-                    val sideLabel = if (config.position == JumpButtonPosition.LEFT) {
-                        L.settings.dialog.jumpButtonFromLeftEdge
-                    } else {
-                        L.settings.dialog.jumpButtonFromRightEdge
-                    }
-                    JumpSliderControl(
-                        modifier = Modifier.searchableSetting(SettingsSection.CHAT_JUMP, L.settings.personal.edge, keywords = "left right"),
-                        label = L.settings.personal.edge + " · " + sideLabel,
-                        format = { L.settings.shell.distance(it.roundToInt()) },
-                        value = config.sideOffsetDp.toFloat(),
-                        valueRange = 0f..48f,
-                        steps = 23,
-                        onValueChange = { v ->
-                            val snapped = ((v / 2f).roundToInt() * 2).coerceIn(0, 48)
-                            JumpButtonSetting.update(config.copy(sideOffsetDp = snapped))
-                        }
-                    )
-                }
-
-                if (config.position != JumpButtonPosition.CENTER) SettingsRule(0.dp)
                 // Height above input (0..48 dp, 2 dp steps)
                 JumpSliderControl(
                     modifier = Modifier.searchableSetting(SettingsSection.CHAT_JUMP, L.settings.dialog.jumpButtonBottomGap),

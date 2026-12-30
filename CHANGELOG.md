@@ -2,7 +2,13 @@
 
 Concise summary of the current AgentX release per channel. Full history stays on [GitHub Releases](https://github.com/krishna000627-pixel/agentx/releases).
 
-## 3.0.0-beta.35 (beta)
+## 3.0.0-beta.36 (beta)
+
+1. Renamed **Jump to Bottom Button** to **Floating chat controls** with 3 non-fighting presets (**Balanced**, **Left Dock**, **Right Focus**) coordinating the jump button, live plan pill, and task timer ball
+2. Fixed the task timer ball jumping upward when the Live Plan card opens (`BottomCenter` anchor + automatic stacking so controls never overlap)
+3. Fixed the 2-line trailing blank gap in sent user messages after empty hidden notes are stripped
+
+## 3.0.0-beta.35 (beta) · 2026-12-30
 
 1. Tracked user **Stop** clicks across all agents so unfinished plans show red `×` **Stopped** when you stop output (yellow **Paused** stays for normal reply endings, clears on next message)
 2. Fixed post-push CI tracker to wait for the exact pushed commit SHA (no flashing older runs), scope `--dry-run`/`-n`/`--help`/`-h` checks only to the `git push` segment, and support force-push (`...`) + commit SHA fallback

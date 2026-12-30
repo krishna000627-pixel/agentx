@@ -30,7 +30,7 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
     AGENT_PICKER({ L.settings.modern.picker }, { L.settings.alpha.pickerHint }),
     CHAT_HEADER({ L.settings.personal.chatHeader }, { L.settings.personal.chatHeaderHint }),
     CHAT_SIDEBAR({ L.settings.personal.chatSidebar }, { L.settings.personal.chatSidebarHint }),
-    CHAT_JUMP({ L.settings.dialog.jumpToBottomButton }, { L.settings.dialog.jumpToBottomButtonHint }),
+    CHAT_JUMP({ "Floating chat controls" }, { "Arrange the jump button, live plan pill, and task timer ball" }),
     BOTTOM_NAVIGATION({ L.settings.bottomNav.title }, { L.settings.bottomNav.hint }),
     PILL_HANDLE({ L.settings.personal.pillHandle }, { L.settings.personal.pillHandleHint }),
     PILL_PAGES({ L.settings.dialog.pillGroupPages }, { L.settings.personal.pillPagesHint }),
