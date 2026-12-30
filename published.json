@@ -60,9 +60,13 @@
     }
   },
   "beta": {
-    "version_code": 202,
-    "version_name": "3.0.0-beta.31",
+    "version_code": 203,
+    "version_name": "3.0.0-beta.32",
     "changelog": [
+      "Added an auto-detected, compact, expandable GitHub Actions CI status row directly under finished git push tool cards (matches Thought/Edit accordion style, polls live from Queued to Building to Passed/Failed with job durations, Open run link, and refresh button — no header badge or model tag needed)",
+      "Added flexible in-app intent links (agentx://...) so AI replies can use any friendly label to jump straight to AgentX Settings pages, agent subpages, or tabs (e.g. [open pets](agentx://settings/pets) or [fun](agentx://settings/themes)) with fuzzy page matching and strict in-app allowlisting",
+      "Added smarter auto chat-title updates: a lightweight hidden title check every 6 user turns (and immediately for generic titles) plus a manual rename lock so your custom titles are never overwritten",
+      "Updated built-in Global Context instructions to teach agents the new agentx:// in-app link format",
       "Docked the Live Plan pill low right beside the scroll-to-bottom button (removed the 48dp floating gap), kept the scroll button hidden when the card opens, made the card fully opaque so chat text doesn't bleed through, and shortened its height when the keyboard is open",
       "Added a clean red circle with a black cross (Stopped) state on the Live Plan pill, card header, progress bar, and active step when the agent stops mid-plan",
       "Enforced read-only Plan Mode by overriding auto-execution to OFF per request while Plan Mode is on (leaving saved Turbo/Default settings untouched), auto-rejecting waiting write/mutating tool calls, and tightening the mutating command filter",
@@ -150,11 +154,11 @@
       "Fixed the Connect to PC switch ignoring taps. You can now tap anywhere on the row to turn it on or off",
       "REA now detects older JADX installations and checks that each component is installed before reporting success"
     ],
-    "published_at": "2026-12-30T10:58:16Z",
+    "published_at": "2026-12-30T11:32:42Z",
     "assets": {
-      "AgentX-v3.0.0-beta.31.apk": {
-        "size": 32816837,
-        "sha256": "d0e439225b3038fcd7e451f0a0b71f29d4e7935d4041c090e93e76985974130b"
+      "AgentX-v3.0.0-beta.32.apk": {
+        "size": 32817245,
+        "sha256": "3a111029619f1c3d8830935fd69178a2be8a1629e4c163616bea34ac6de41951"
       }
     }
   },
