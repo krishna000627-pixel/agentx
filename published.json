@@ -60,9 +60,12 @@
     }
   },
   "beta": {
-    "version_code": 209,
-    "version_name": "3.0.0-beta.38",
+    "version_code": 210,
+    "version_name": "3.0.0-beta.39",
     "changelog": [
+      "Redesigned the end-of-reply GitHub Actions CI card with frosted glassy UI: live mm:ss timer, current phase, dismiss button, and sleek bottom progress bar — with no inline Open run or Refresh clutter",
+      "Added a glassy Live runner phases bottom sheet when tapping the CI card showing every runner step (success / active amber highlight / failed / pending), plus Close, Cancel run (when active), Re-run failed (when failed), and a subtle GitHub link icon",
+      "Persisted full step lists inside agentx_ci_cache so tapping completed cached runs opens their phases instantly with zero API calls",
       "Fixed the CI tracker re-checking already completed GitHub Actions runs: completed runs (Passed/Failed/Cancelled) are now persisted in SharedPreferences (agentx_ci_cache), completed gh run watch snapshots stop immediately with zero API calls, and stale replies (>1h old) no longer auto-poll on open/restart",
       "Moved the GitHub Actions CI tracker card to the end of the reply (right above the footer) so it stays visible even when tool groups collapse",
       "Added direct gh run watch output parsing and exact run-ID tracking (triggers from gh run watch, GitHub Actions URLs in the reply/output, or git push fallback) with live active step, ticking timer, job breakdown, Open run, and Re-run failed",
@@ -168,11 +171,11 @@
       "Fixed the Connect to PC switch ignoring taps. You can now tap anywhere on the row to turn it on or off",
       "REA now detects older JADX installations and checks that each component is installed before reporting success"
     ],
-    "published_at": "2026-12-30T17:29:30Z",
+    "published_at": "2026-12-30T18:13:54Z",
     "assets": {
-      "AgentX-v3.0.0-beta.38.apk": {
-        "size": 32837805,
-        "sha256": "e7d9d28f8f692570c30c3ddbad2f1394df13413a9825706e6b7049d2c73a6296"
+      "AgentX-v3.0.0-beta.39.apk": {
+        "size": 32851833,
+        "sha256": "1e1fc69825313be31933f25b0a01afdb8492890e6cc995fc5337fa34395f7eb6"
       }
     }
   },
