@@ -42,7 +42,7 @@ class PublishUpdatesTest(unittest.TestCase):
         for entry in (feed, feed["beta"], feed["alpha"]):
             self.assertTrue(entry["published_at"])
             v = entry["version_name"]
-            self.assertTrue(any(f"{p}{v}.apk" in entry["assets"] for p in ("AgentX-v", "AgentX-v")))
+            self.assertTrue(any(f"{p}{v}.apk" in entry["assets"] for p in ("AgentX-v", "AntiGem-v")))
             for asset in entry["assets"].values():
                 self.assertGreater(asset["size"], 0)
                 self.assertRegex(asset["sha256"], r"^[0-9a-f]{64}$")
