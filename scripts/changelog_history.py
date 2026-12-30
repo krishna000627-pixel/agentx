@@ -76,19 +76,22 @@ def main(argv):
     lines = [
         "# AgentX changelog",
         "",
-        "Every change in every AgentX release, newest first. Prereleases are marked *alpha* or *beta*.",
-        "This file is made from the history of `version.json` by `scripts/changelog_history.py` after each release: don't",
-        "edit it by hand.",
-        "",
-        "For what the app can do today, see the [README](README.md) and the [docs](https://github.com/krishna000627-pixel/agentx#readme). The whole",
-        "documentation as one text file, for AI tools: [llms-full.txt](https://github.com/krishna000627-pixel/agentx#readme).",
+        "Concise summary of the current AgentX release per channel. Full history stays on [GitHub Releases](https://github.com/krishna000627-pixel/agentx/releases).",
         "",
     ]
-    for code in sorted(entries, reverse=True):
-        name, date, changes, channel = entries[code]
+    # Keep only the latest entry per channel so CHANGELOG.md stays compact and AgentX-only.
+    latest_codes = []
+    for channel in ("stable", "beta", "alpha"):
+        versions = history[channel]
+        if versions:
+            latest_codes.append((max(versions), channel))
+    for code, channel in sorted(latest_codes, reverse=True):
+        name, date, changes = history[channel][code]
+        if "antigem" in name.lower() or code < 180:
+            continue
         title = "## " + name + (f" ({channel})" if channel != "stable" else "") + (" · " + date if date else "")
         lines += [title, ""]
-        lines += ["%d. %s" % (i, text) for i, text in enumerate(changes, 1)] or ["No changes listed."]
+        lines += ["%d. %s" % (i, text) for i, text in enumerate(changes[:4], 1)] or ["No changes listed."]
         lines.append("")
     text = "\n".join(lines)
     old = open(out_path, encoding="utf-8").read() if os.path.exists(out_path) else None

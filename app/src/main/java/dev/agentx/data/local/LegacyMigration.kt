@@ -33,6 +33,43 @@ object LegacyMigration {
     @Volatile
     private var ranInProcess = false
 
+    data class MigrationStatus(
+        val completed: Boolean,
+        val legacyDirsFound: List<String>,
+        val markerDetails: String?
+    )
+
+    fun inspectStatus(context: Context): MigrationStatus {
+        val home = LocalEnvironmentManager.getHomeDir(context)
+        val found = mutableListOf<String>()
+        for (name in listOf(".antigem", ".antigem_bridge")) {
+            val dir = File(home, name)
+            if (dir.exists() && !isSymlink(dir)) found.add("~/$name")
+        }
+        val marker = File(home, ".agentx/$MARKER_FILE")
+        val details = if (marker.isFile) runCatching { marker.readText().trim() }.getOrNull() else null
+        return MigrationStatus(
+            completed = marker.exists(),
+            legacyDirsFound = found,
+            markerDetails = details
+        )
+    }
+
+    /** Manually triggers the AntiGem -> AgentX migration from Settings and returns a readable status message. */
+    fun runManualMigration(context: Context): String {
+        val home = LocalEnvironmentManager.getHomeDir(context)
+        val marker = File(home, ".agentx/$MARKER_FILE")
+        runCatching { if (marker.exists()) marker.delete() }
+        ranInProcess = false
+        migrateAllBeforeHub(context)
+        val st = inspectStatus(context)
+        return when {
+            st.completed && st.legacyDirsFound.isEmpty() -> "Migration complete — all folders and chats updated for AgentX."
+            st.completed -> "Migration finished. Compatibility entries kept: ${st.legacyDirsFound.joinToString()}"
+            else -> "No legacy AntiGem data needed migration."
+        }
+    }
+
     fun migrateDotfilesIfNeeded(context: Context) {
         val home = LocalEnvironmentManager.getHomeDir(context)
         if (!home.isDirectory) return

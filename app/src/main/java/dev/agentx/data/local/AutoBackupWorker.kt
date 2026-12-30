@@ -1,7 +1,6 @@
 package dev.agentx.data.local
 
 import android.content.Context
-import android.os.Environment
 import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -9,16 +8,10 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import java.io.File
-import java.io.FileOutputStream
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import java.util.concurrent.TimeUnit
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 
 /**
- * Rotating auto-backup worker + 1-tap logins/tokens-only backup into `Download/AgentX/Backups/`.
+ * Rotating auto-backup worker backed by [AgentXBackupManager] (`.agentxbackup`).
  */
 class AutoBackupWorker(
     context: Context,
@@ -28,8 +21,21 @@ class AutoBackupWorker(
     override suspend fun doWork(): Result {
         val prefs = applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val keepCount = prefs.getInt(KEY_KEEP_COUNT, DEFAULT_KEEP).coerceIn(1, 20)
+        val sections = getAutoSections(applicationContext)
+        val customDir = applicationContext.getSharedPreferences("backups", Context.MODE_PRIVATE)
+            .getString("env_backup_dir", null)
+            ?.takeIf { it.isNotBlank() }
+            ?.let { File(it) }
+            ?: AgentXBackupManager.defaultDir()
         return runCatching {
-            createLoginsBackup(applicationContext, keepCount)
+            AgentXBackupManager.createBackup(
+                context = applicationContext,
+                sections = sections,
+                outputDir = customDir,
+                keepCount = keepCount,
+                passphrase = null,
+                isAuto = true
+            )
             prefs.edit().putLong(KEY_LAST_RUN_MS, System.currentTimeMillis()).apply()
             Result.success()
         }.getOrElse {
@@ -44,12 +50,32 @@ class AutoBackupWorker(
         const val PREFS = "agentx_auto_backup"
         const val KEY_ENABLED = "enabled"
         const val KEY_KEEP_COUNT = "keep_count"
+        const val KEY_SECTIONS = "auto_sections"
         const val KEY_LAST_RUN_MS = "last_run_ms"
         const val DEFAULT_KEEP = 5
 
-        fun backupDir(): File {
-            val dl = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-            return File(dl, "AgentX/Backups").apply { mkdirs() }
+        fun backupDir(): File = AgentXBackupManager.defaultDir()
+
+        fun getKeepCount(context: Context): Int =
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getInt(KEY_KEEP_COUNT, DEFAULT_KEEP)
+                .coerceIn(1, 20)
+
+        fun setKeepCount(context: Context, keep: Int) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putInt(KEY_KEEP_COUNT, keep.coerceIn(1, 20)).apply()
+        }
+
+        fun getAutoSections(context: Context): Set<AgentXBackupManager.Section> {
+            val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getStringSet(KEY_SECTIONS, null)
+            return if (raw.isNullOrEmpty()) AgentXBackupManager.Section.defaultAutoSet()
+            else AgentXBackupManager.Section.fromIds(raw).ifEmpty { AgentXBackupManager.Section.defaultAutoSet() }
+        }
+
+        fun setAutoSections(context: Context, sections: Set<AgentXBackupManager.Section>) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putStringSet(KEY_SECTIONS, sections.map { it.id }.toSet()).apply()
         }
 
         fun setScheduled(context: Context, enabled: Boolean) {
@@ -64,48 +90,15 @@ class AutoBackupWorker(
             }
         }
 
-        /** Backs up lightweight CLI logins/tokens/settings into a zip and rotates older archives. */
-        fun createLoginsBackup(context: Context, keepCount: Int = DEFAULT_KEEP): File {
-            val home = LocalEnvironmentManager.getHomeDir(context)
-            val dir = backupDir()
-            val ts = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
-            val outZip = File(dir, "agentx-logins-$ts.zip")
-            val candidates = listOf(
-                ".gemini/antigravity-cli/antigravity-oauth-token",
-                ".gemini/settings.json",
-                ".claude.json",
-                ".claude/settings.json",
-                ".codex/auth.json",
-                ".codex/config.toml",
-                ".config/opencode/opencode.json",
-                ".agentx_bridge/csrf_token.txt",
-                ".agentx_bridge/agy_web.json"
+        /** Quick logins/settings/memories snapshot (keeps compatibility with existing callers). */
+        fun createLoginsBackup(context: Context, keepCount: Int = DEFAULT_KEEP): File =
+            AgentXBackupManager.createBackup(
+                context = context,
+                sections = setOf(AgentXBackupManager.Section.LOGINS),
+                outputDir = backupDir(),
+                keepCount = keepCount,
+                passphrase = null,
+                isAuto = true
             )
-            ZipOutputStream(FileOutputStream(outZip)).use { zos ->
-                for (rel in candidates) {
-                    val f = File(home, rel)
-                    if (f.isFile && f.length() < 10 * 1024 * 1024L) {
-                        zos.putNextEntry(ZipEntry(rel))
-                        f.inputStream().use { it.copyTo(zos) }
-                        zos.closeEntry()
-                    }
-                }
-                val meta = org.json.JSONObject()
-                    .put("activeMode", dev.agentx.data.modes.AgentXModes.active.value.id)
-                    .put("bridgePort", dev.agentx.BuildConfig.BRIDGE_PORT)
-                    .put("hubPort", dev.agentx.BuildConfig.HUB_PORT)
-                    .put("browserMcpPort", dev.agentx.BuildConfig.BROWSER_MCP_PORT)
-                    .toString(2)
-                zos.putNextEntry(ZipEntry("agentx-meta.json"))
-                zos.write(meta.toByteArray(Charsets.UTF_8))
-                zos.closeEntry()
-            }
-            // Rotate old logins backups beyond keepCount.
-            val archives = dir.listFiles { f -> f.isFile && f.name.startsWith("agentx-logins-") && f.name.endsWith(".zip") }
-                ?.sortedByDescending { it.lastModified() }
-                .orEmpty()
-            archives.drop(keepCount).forEach { runCatching { it.delete() } }
-            return outZip
-        }
     }
 }

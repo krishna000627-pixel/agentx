@@ -76,7 +76,7 @@ object PluginRepositories {
      * Default plugin repositories added once (user-removed ones stay removed).
      */
     private val DEFAULT_REPOS = listOf(
-        "krishna000627-pixel/agentx-plugins" to "default_repo_added_agentx"
+        "krishna000627-pixel/agentx_plugins" to "default_repo_added_agentx"
     )
     private val NAME = "[A-Za-z0-9_.-]+"
 

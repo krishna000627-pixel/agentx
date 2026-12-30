@@ -15,6 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import dev.agentx.ui.settings.system.AgentXUnifiedBackupCard
+import dev.agentx.ui.settings.system.AntiGemMigrationCard
 import dev.agentx.data.local.*
 import dev.agentx.ui.components.rememberFilePickerLauncher
 import dev.agentx.ui.settings.home.DirectoryLinks
@@ -281,42 +283,17 @@ internal fun BackupsSubScreen(openSetup: () -> Unit, onStopServer: () -> Unit) {
                 hint = "Track last backup date so you remember before updates",
                 horizontalPadding = 0.dp
             )
-            var rotatingEnabled by remember {
-                mutableStateOf(
-                    context.getSharedPreferences(AutoBackupWorker.PREFS, Context.MODE_PRIVATE)
-                        .getBoolean(AutoBackupWorker.KEY_ENABLED, false)
-                )
-            }
-            var loginsStatus by remember { mutableStateOf<String?>(null) }
-            SettingsSwitch(
-                "Daily rotating logins backup",
-                rotatingEnabled,
-                {
-                    rotatingEnabled = it
-                    AutoBackupWorker.setScheduled(context, it)
-                },
-                hint = "Keeps the last 5 login/token snapshots in Download/AgentX/Backups",
-                horizontalPadding = 0.dp
-            )
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                FilledTonalButton(onClick = {
-                    runCatching {
-                        val zip = AutoBackupWorker.createLoginsBackup(context)
-                        markBackupStarted()
-                        loginsStatus = "Saved ${zip.name}"
-                    }.onFailure { loginsStatus = "Failed: ${it.message}" }
-                }) {
-                    Text("Backup Logins Only")
-                }
-                loginsStatus?.let {
-                    Text(it, fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
             envBackupDirError?.let { Text(it, fontSize = 12.sp, color = dev.agentx.theme.AppColors.danger) }
         }
+
+        // Complete AgentX Backup System (.agentxbackup) — all 6 features
+        AgentXUnifiedBackupCard(
+            backupDirPath = envBackupDir,
+            onBackupFinished = { markBackupStarted() }
+        )
+
+        // Dedicated in-app AntiGem Migration card
+        AntiGemMigrationCard()
 
         // Environment Backup Card
         ConnectionCard {
