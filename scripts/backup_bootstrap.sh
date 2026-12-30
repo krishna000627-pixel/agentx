@@ -15,7 +15,7 @@ fi
 #
 # Usage: backup_bootstrap [--include-secrets] [output.zip | output-folder]
 #   --include-secrets  also back up SSH keys, sign-ins (agent and GitHub logins) and shell history
-#   output-folder      save bootrapz_<time>.zip in this folder (default: Download/Antigem/backups)
+#   output-folder      save bootrapz_<time>.zip in this folder (default: Download/AgentX/backups)
 #
 # The zip is written as <output>.partial, tested entry by entry (unzip -t), and only then renamed to <output>:
 # a file named *.zip in the backups folder is always a complete, readable backup. Restore it in AntiGem's
@@ -39,7 +39,7 @@ for arg in "$@"; do
     esac
 done
 
-BACKUP_DIR="/sdcard/Download/Antigem/backups"
+BACKUP_DIR="/sdcard/Download/AgentX/backups"
 TIMESTAMP="$(date +"%Y-%m-%d-%H-%M-%S")"
 OUTPUT_ZIP="${OUTPUT_ZIP:-${BACKUP_DIR}/bootrapz_${TIMESTAMP}.zip}"
 # a folder (the one picked in Settings → Backups): the backup gets its usual name in it

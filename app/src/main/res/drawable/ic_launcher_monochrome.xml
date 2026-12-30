@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 13+ themed monochrome icon for AgentX -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M29.5,69 L42.5,39 L49.5,39 L62.5,69 L54.2,69 L46,49.2 L37.8,69 Z" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M39,60 L53,60 L51.4,64.2 L37.4,64.2 Z" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M53.5,39 L62,39 L78.5,69 L70,69 Z" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M53.5,69 L69.8,39 L78.5,39 L62.2,69 Z" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M54,30.5 L55.9,33.5 L54,36.5 L52.1,33.5 Z" />
+</vector>

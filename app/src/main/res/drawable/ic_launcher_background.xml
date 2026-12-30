@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- AgentX icon background: obsidian-indigo radial gradient -->
+<!-- AgentX launcher background: deep obsidian carbon with subtle electric-blue upper glow -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
@@ -9,12 +9,27 @@
     <path android:pathData="M0,0h108v108h-108z">
         <aapt:attr name="android:fillColor">
             <gradient
+                android:type="linear"
+                android:startX="16"
+                android:startY="6"
+                android:endX="94"
+                android:endY="102">
+                <item android:offset="0" android:color="#FF0E1729" />
+                <item android:offset="0.52" android:color="#FF090E1A" />
+                <item android:offset="1" android:color="#FF04060B" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Soft radial backlight behind the AX emblem -->
+    <path android:pathData="M14,50a40,40 0,1 0,80 0a40,40 0,1 0,-80 0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
                 android:type="radial"
                 android:centerX="54"
-                android:centerY="34"
-                android:gradientRadius="78"
-                android:startColor="#FF1F2B4D"
-                android:endColor="#FF070A12" />
+                android:centerY="46"
+                android:gradientRadius="42"
+                android:startColor="#3D38BDF8"
+                android:endColor="#0038BDF8" />
         </aapt:attr>
     </path>
 </vector>

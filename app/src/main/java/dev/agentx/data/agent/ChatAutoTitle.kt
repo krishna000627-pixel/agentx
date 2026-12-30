@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Automatic chat renaming driven by lightweight ```agentx-title fenced blocks
- * (with fallback to the latest ```plan card title, annotations/*.pbtxt sync,
+ * (with fallback to the latest ```plan card title, annotation pbtxt sync,
  * and first-message summary for generic titles). Zero extra LLM calls unless
  * the user explicitly runs "Ask every generic chat AI to rename itself".
  */

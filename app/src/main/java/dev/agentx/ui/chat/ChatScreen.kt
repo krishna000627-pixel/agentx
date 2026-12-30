@@ -73,6 +73,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.draw.clip
+import dev.agentx.ui.components.ChatSurface
+import dev.agentx.ui.components.chatGlass
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Color
@@ -3520,47 +3522,50 @@ fun ChatScreen(
                 }
             }
 
-            if (activePlan != null && windowVisible && !drawerState.revealed) {
-                Surface(
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = edges.contentPadding.calculateTopPadding() + 6.dp)
-                        .clickable {
-                            scope.launch { listState.animateScrollToItem(activePlan.feedIndex) }
-                        },
-                    shape = RoundedCornerShape(999.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
-                    shadowElevation = 2.dp,
-                    border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
-                ) {
-                    Row(
-                        Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            Icons.Outlined.Checklist,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            "${activePlan.done}/${activePlan.total} done" +
-                                if (activePlan.active > 0) " · ${activePlan.active} active" else "",
-                            fontSize = 11.5.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1
-                        )
-                    }
-                }
-            }
-
             ChatJumpButton(listState, inputExpanded, onBottomAreaTopChanged,
                 promptNavigation = { placement ->
                     PromptNavigator(listState, feedItems, arrowsModifier = placement)
                 },
                 commands = { config ->
+                    if (activePlan != null && windowVisible && !drawerState.revealed) {
+                        val planSide = if (config.position != dev.agentx.data.preferences.JumpButtonPosition.RIGHT) {
+                            dev.agentx.data.preferences.JumpButtonPosition.LEFT
+                        } else {
+                            dev.agentx.data.preferences.JumpButtonPosition.RIGHT
+                        }
+                        Box(
+                            Modifier
+                                .widthIn(max = 820.dp)
+                                .jumpPlacement(config.copy(position = planSide, sideOffsetDp = 12))
+                                .padding(bottom = 2.dp)
+                                .shadow(2.dp, RoundedCornerShape(999.dp))
+                                .chatGlass(RoundedCornerShape(999.dp), ChatSurface.FLOATING)
+                                .clickable {
+                                    scope.launch { listState.animateScrollToItem(activePlan.feedIndex) }
+                                }
+                                .padding(horizontal = 12.dp, vertical = 7.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    Icons.Outlined.Checklist,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(14.dp),
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    "${activePlan.done}/${activePlan.total}" +
+                                        if (activePlan.active > 0) " · ${activePlan.active} active" else " done",
+                                    fontSize = 11.5.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
                     if (windowVisible && !isReadOnlyChat && !drawerState.revealed) {
                         RunningCommandButton(viewModel, convKey, config, onOpenTerminal = onNavigateToTerminal)
                     }

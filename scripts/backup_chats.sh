@@ -16,7 +16,7 @@ fi
 # Usage: backup_chats [--agents agy,claude,codex,opencode,dsh] [--password PASS] [output.zip | output-folder]
 #   --agents    which agents (default: agy). An agent with nothing on this phone is skipped.
 #   --password  encrypt the zip with this password
-#   output      a .zip file, or a folder to save chats_backup_<time>.zip in (default: Download/Antigem/backups)
+#   output      a .zip file, or a folder to save chats_backup_<time>.zip in (default: Download/AgentX/backups)
 # The old form `backup_chats [output.zip] [password]` (AGY only) still works.
 #
 # Each agent's own folders in $HOME go in with their paths (restore_chats puts them back in the same place): chats,
@@ -27,7 +27,7 @@ fi
 set -euo pipefail
 
 HOME_DIR="${HOME:-/data/data/ai.agentx/files/home}"
-BACKUP_DIR="/sdcard/Download/Antigem/backups"
+BACKUP_DIR="/sdcard/Download/AgentX/backups"
 TIMESTAMP="$(date +"%Y-%m-%d-%H-%M-%S")"
 
 AGENTS=""
