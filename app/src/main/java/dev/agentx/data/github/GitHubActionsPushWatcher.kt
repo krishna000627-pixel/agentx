@@ -1,9 +1,11 @@
 package dev.agentx.data.github
 
+import dev.agentx.domain.model.ChatMessage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,8 +20,11 @@ import java.util.TimeZone
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Watches the GitHub Actions workflow run triggered by a finished `git push` tool call.
- * Zero reliance on the model printing anything: triggered straight from real command cards.
+ * Watches GitHub Actions runs linked to an assistant reply:
+ * 1) `gh run watch <id>` tool calls (parses live stdout directly + polls exact run ID)
+ * 2) `github.com/<owner>/<repo>/actions/runs/<id>` URLs in reply text or tool output
+ * 3) `git push` tool calls (SHA-matched fallback)
+ * Rendered right above AssistantMessageFooter so it never gets buried in collapsed tool groups.
  */
 object GitHubActionsPushWatcher {
 
@@ -32,6 +37,15 @@ object GitHubActionsPushWatcher {
         val durationSec: Long?,
         val activeStep: String? = null,
         val failedStep: String? = null
+    )
+
+    data class CiTarget(
+        val key: String,
+        val runId: Long? = null,
+        val repo: String? = null,
+        val command: String = "",
+        val output: String = "",
+        val watchOutput: String? = null
     )
 
     data class PushCiState(
@@ -65,8 +79,10 @@ object GitHubActionsPushWatcher {
     private val segmentSplitRe = Regex("""(?:&&|\|\||[;\n])""")
     private val gitPushSegRe = Regex("""^\s*(?:cd\s+[^;&|\n]+&&\s*)?git(?:\s+-C\s+\S+)?\s+push\b(.*)$""")
     private val dryRunOrHelpFlagRe = Regex("""(?:\s|^)(?:--dry-run|-n|--help|-h)(?:\s|$)""")
+    private val ghWatchRe = Regex("""\bgh\s+run\s+watch\s+(\d+)\b""")
+    private val ghRepoFlagRe = Regex("""(?:-R|--repo)(?:=|\s+)['"]?([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)['"]?""")
+    private val actionsUrlRe = Regex("""https?://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/actions/runs/(\d+)""")
     private val githubRemoteRe = Regex("""(?:github\.com[:/])([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?(?:\s|$|['"])""")
-    // Supports normal fast-forward (..) and forced updates (...)
     private val pushRefRe = Regex("""\+?([0-9a-f]{7,40})\.{2,3}([0-9a-f]{7,40})\s+\S+\s*->\s*(\S+)""")
     private val pushNewBranchRe = Regex("""\[new branch\]\s+\S+\s*->\s*(\S+)""")
     private val commitShaRe = Regex("""\[[^\s\]]+\s+([0-9a-f]{7,40})\]""")
@@ -74,6 +90,60 @@ object GitHubActionsPushWatcher {
     private val gitDirRe = Regex("""git\s+-C\s+(['"]?)([^;&|\n'"]+)\1""")
     private val safeRepoRe = Regex("""^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$""")
     private val safeRefRe = Regex("""^[A-Za-z0-9._/\-]+$""")
+
+    private val watchCompletedRe = Regex("""completed with '([a-zA-Z_]+)'""", RegexOption.IGNORE_CASE)
+    private val watchJobDoneRe = Regex("""^\s*([✓X×])\s+(.+?)\s+in\s+([0-9hms ]+?)(?:\s+\(ID\s+\d+\))?\s*$""")
+    private val watchActiveStepRe = Regex("""^\s*\*\s+(.+?)\s*$""")
+
+    /** Extracts the best CI tracking target from an assistant reply (priority: gh watch -> URL -> git push). */
+    fun extractFromReply(message: ChatMessage): CiTarget? {
+        val calls = message.toolCalls
+
+        // 1) Prefer explicit `gh run watch <id>` tool call (most accurate: live stdout + exact run ID)
+        for (tc in calls.asReversed()) {
+            val m = ghWatchRe.find(tc.command) ?: continue
+            val runId = m.groupValues[1].toLongOrNull() ?: continue
+            val repo = ghRepoFlagRe.find(tc.command)?.groupValues?.getOrNull(1)
+                ?: actionsUrlRe.find(tc.output)?.groupValues?.getOrNull(1)
+                ?: actionsUrlRe.find(message.content)?.groupValues?.getOrNull(1)
+                ?: parseRepo(tc.output)
+            return CiTarget(
+                key = "run_${repo ?: "auto"}_$runId",
+                runId = runId,
+                repo = repo,
+                command = tc.command,
+                output = tc.output,
+                watchOutput = tc.output.takeIf { it.isNotBlank() }
+            )
+        }
+
+        // 2) Next: GitHub Actions run URL in reply text or any tool output
+        val urlMatch = actionsUrlRe.findAll(message.content).lastOrNull()
+            ?: calls.asReversed().firstNotNullOfOrNull { actionsUrlRe.findAll(it.output).lastOrNull() }
+        if (urlMatch != null) {
+            val repo = urlMatch.groupValues[1].takeIf { safeRepoRe.matches(it) }
+            val runId = urlMatch.groupValues[2].toLongOrNull()
+            if (repo != null && runId != null) {
+                return CiTarget(
+                    key = "run_${repo}_$runId",
+                    runId = runId,
+                    repo = repo
+                )
+            }
+        }
+
+        // 3) Fallback: finished successful `git push` tool call
+        for (tc in calls.asReversed()) {
+            if (tc.output.isNotBlank() && isEligiblePush(tc.command, tc.output, tc.exitCode)) {
+                return CiTarget(
+                    key = "push_${tc.id.ifBlank { "${message.id}_${tc.stepIndex ?: 0}" }}",
+                    command = tc.command,
+                    output = tc.output
+                )
+            }
+        }
+        return null
+    }
 
     /** True when [command] contains a real `git push` segment (ignoring dry-run/help ONLY on that segment). */
     fun isEligiblePush(command: String, output: String, exitCode: Int?): Boolean {
@@ -87,97 +157,210 @@ object GitHubActionsPushWatcher {
     }
 
     private fun extractGitPushArgs(command: String): String? {
-        for (seg in segmentSplitSplit(command)) {
+        for (seg in command.split(segmentSplitRe)) {
             val m = gitPushSegRe.find(seg)
             if (m != null) return m.groupValues[1]
         }
         return null
     }
 
-    private fun segmentSplitSplit(command: String): List<String> =
-        command.split(segmentSplitRe)
-
     fun stateFlow(key: String): StateFlow<PushCiState> =
         states.getOrPut(key) { MutableStateFlow(PushCiState()) }.asStateFlow()
 
-    fun ensureWatching(key: String, command: String, output: String, workspacePath: String?) {
-        val flow = states.getOrPut(key) { MutableStateFlow(PushCiState()) }
+    /** Parses `gh run watch` stdout lines into an immediate UI snapshot. */
+    fun parseGhWatchOutput(watchOutput: String, runId: Long, repo: String?): PushCiState? {
+        if (watchOutput.isBlank()) return null
+        val completed = watchCompletedRe.find(watchOutput)?.groupValues?.getOrNull(1)?.lowercase()
+        val phase = when (completed) {
+            "success", "neutral", "skipped" -> Phase.PASSED
+            "cancelled", "stale" -> Phase.CANCELLED
+            null -> if (watchOutput.contains("Refreshing run status", ignoreCase = true) || watchOutput.contains("JOBS")) {
+                Phase.IN_PROGRESS
+            } else null
+            else -> Phase.FAILED
+        } ?: return null
+
+        val parsedJobs = mutableListOf<JobInfo>()
+        var latestStep: String? = null
+        var failedStep: String? = null
+        for (line in watchOutput.lines()) {
+            watchJobDoneRe.matchEntire(line)?.let { jm ->
+                val ok = jm.groupValues[1] == "✓"
+                val name = jm.groupValues[2].trim()
+                if (parsedJobs.none { it.name == name }) {
+                    parsedJobs.add(
+                        JobInfo(
+                            name = name,
+                            status = "completed",
+                            conclusion = if (ok) "success" else "failure",
+                            durationSec = parseCompactDuration(jm.groupValues[3])
+                        )
+                    )
+                }
+            }
+            watchActiveStepRe.matchEntire(line)?.let { sm ->
+                val s = sm.groupValues[1].trim()
+                if (s.isNotEmpty() && !s.startsWith("main ") && !s.contains("·")) {
+                    latestStep = s
+                }
+            }
+            if (line.trimStart().startsWith("X ") && failedStep == null && !line.contains(" in ")) {
+                failedStep = line.trimStart().removePrefix("X ").trim()
+            }
+        }
+        val url = if (repo != null) "https://github.com/$repo/actions/runs/$runId" else ""
+        return PushCiState(
+            phase = phase,
+            repo = repo,
+            runId = runId,
+            url = url,
+            jobs = parsedJobs,
+            activeStepName = if (phase == Phase.IN_PROGRESS) latestStep else null,
+            failedStepName = if (phase == Phase.FAILED) failedStep else null
+        )
+    }
+
+    fun ensureWatchingTarget(target: CiTarget, workspacePath: String?) {
+        val flow = states.getOrPut(target.key) { MutableStateFlow(PushCiState()) }
+
+        // Always update live snapshot from `gh run watch` stdout when present
+        if (target.runId != null && !target.watchOutput.isNullOrBlank()) {
+            parseGhWatchOutput(target.watchOutput, target.runId, target.repo)?.let { snap ->
+                val cur = flow.value
+                // Keep richer API data (timestamps/sha/branch) if we already fetched it for the same terminal state
+                if (!(cur.isTerminal && snap.isActive)) {
+                    flow.value = snap.copy(
+                        branch = cur.branch ?: snap.branch,
+                        headSha = cur.headSha.ifBlank { snap.headSha },
+                        workflowName = cur.workflowName.ifBlank { snap.workflowName },
+                        createdAtMs = if (cur.createdAtMs > 0L) cur.createdAtMs else snap.createdAtMs,
+                        updatedAtMs = if (cur.updatedAtMs > 0L) cur.updatedAtMs else snap.updatedAtMs,
+                        url = cur.url.ifBlank { snap.url },
+                        jobs = if (cur.jobs.isNotEmpty() && cur.jobs.size >= snap.jobs.size) cur.jobs else snap.jobs
+                    )
+                }
+            }
+        }
+
         if (flow.value.isTerminal && flow.value.phase != Phase.IDLE) return
-        if (jobs[key]?.isActive == true) return
-        startWatch(key, command, output, workspacePath, force = false)
+        if (jobs[target.key]?.isActive == true) return
+        startWatchTarget(target, workspacePath, force = false)
     }
 
-    fun refresh(key: String, command: String, output: String, workspacePath: String?) {
-        jobs.remove(key)?.cancel()
-        startWatch(key, command, output, workspacePath, force = true)
+    fun refreshTarget(target: CiTarget, workspacePath: String?) {
+        jobs.remove(target.key)?.cancel()
+        startWatchTarget(target, workspacePath, force = true)
     }
 
-    fun rerunFailed(key: String, command: String, output: String, workspacePath: String?) {
-        val flow = states.getOrPut(key) { MutableStateFlow(PushCiState()) }
+    fun rerunFailedTarget(target: CiTarget, workspacePath: String?) {
+        val flow = states.getOrPut(target.key) { MutableStateFlow(PushCiState()) }
         val cur = flow.value
-        val repo = cur.repo ?: return
-        val runId = cur.runId ?: return
+        val repo = cur.repo ?: target.repo ?: return
+        val runId = cur.runId ?: target.runId ?: return
         if (!safeRepoRe.matches(repo) || cur.rerunning) return
-        jobs.remove(key)?.cancel()
+        jobs.remove(target.key)?.cancel()
         val job = scope.launch {
             flow.value = cur.copy(rerunning = true, message = null)
             val res = runCatching {
                 GitHubManager.runGh("gh run rerun $runId --failed --repo '$repo'", timeoutSeconds = 20)
             }.getOrNull()
             if (res == null || res.exitCode != 0) {
-                flow.value = cur.copy(
-                    rerunning = false,
-                    message = "Failed to re-run workflow"
-                )
+                flow.value = cur.copy(rerunning = false, message = "Failed to re-run workflow")
                 return@launch
             }
             flow.value = cur.copy(phase = Phase.QUEUED, rerunning = false, message = null)
             delay(2_500L)
-            pollLoop(flow, repo, cur.branch, cur.headSha.ifBlank { null })
+            pollByRunId(flow, repo, runId)
         }
-        jobs[key] = job
+        jobs[target.key] = job
     }
 
-    private fun startWatch(
-        key: String,
-        command: String,
-        output: String,
-        workspacePath: String?,
-        force: Boolean
-    ) {
-        val flow = states.getOrPut(key) { MutableStateFlow(PushCiState()) }
+    private fun startWatchTarget(target: CiTarget, workspacePath: String?, force: Boolean) {
+        val flow = states.getOrPut(target.key) { MutableStateFlow(PushCiState()) }
         val job = scope.launch {
-            flow.value = flow.value.copy(phase = Phase.CHECKING, message = null, rerunning = false)
+            // Fast path: exact runId known (from `gh run watch` or Actions URL)
+            if (target.runId != null) {
+                val repo = target.repo ?: resolveRemoteRepo(target.command, workspacePath)
+                if (repo == null || !safeRepoRe.matches(repo)) {
+                    if (flow.value.phase == Phase.IDLE) {
+                        flow.value = PushCiState(phase = Phase.UNAVAILABLE, message = "Could not detect GitHub repo")
+                    }
+                    return@launch
+                }
+                if (flow.value.phase == Phase.IDLE) {
+                    flow.value = PushCiState(
+                        phase = Phase.CHECKING,
+                        repo = repo,
+                        runId = target.runId,
+                        url = "https://github.com/$repo/actions/runs/${target.runId}"
+                    )
+                }
+                pollByRunId(flow, repo, target.runId)
+                return@launch
+            }
 
-            // Parse branch / sha / repo straight from push output & command
-            val pushMatch = pushRefRe.find(output)
-            val newBranchMatch = if (pushMatch == null) pushNewBranchRe.find(output) else null
+            // Fallback path: watch triggered by `git push`
+            flow.value = flow.value.copy(phase = Phase.CHECKING, message = null, rerunning = false)
+            val pushMatch = pushRefRe.find(target.output)
+            val newBranchMatch = if (pushMatch == null) pushNewBranchRe.find(target.output) else null
             val targetSha = pushMatch?.groupValues?.getOrNull(2)?.takeIf { it.isNotBlank() }
-                ?: commitShaRe.find(output)?.groupValues?.getOrNull(1)?.takeIf { it.isNotBlank() }
+                ?: commitShaRe.find(target.output)?.groupValues?.getOrNull(1)?.takeIf { it.isNotBlank() }
             val targetBranch = (pushMatch?.groupValues?.getOrNull(3)
                 ?: newBranchMatch?.groupValues?.getOrNull(1))
                 ?.takeIf { safeRefRe.matches(it) }
 
-            val repo = parseRepo(output)
-                ?: parseRepo(command)
-                ?: resolveRemoteRepo(command, workspacePath)
+            val repo = parseRepo(target.output)
+                ?: parseRepo(target.command)
+                ?: resolveRemoteRepo(target.command, workspacePath)
 
             if (repo == null || !safeRepoRe.matches(repo)) {
                 flow.value = PushCiState(phase = Phase.UNAVAILABLE, message = "Could not detect GitHub repo")
                 return@launch
             }
-
             flow.value = flow.value.copy(repo = repo, branch = targetBranch)
-
-            // Quick initial wait so GitHub Actions registers the workflow run after push
             if (!force) delay(2_500L)
-
-            pollLoop(flow, repo, targetBranch, targetSha)
+            pollByPush(flow, repo, targetBranch, targetSha)
         }
-        jobs[key] = job
+        jobs[target.key] = job
     }
 
-    private suspend fun pollLoop(
+    private suspend fun pollByRunId(flow: MutableStateFlow<PushCiState>, repo: String, runId: Long) {
+        val deadlineMs = System.currentTimeMillis() + 45L * 60_000L
+        while (currentCoroutineContext().isActive && System.currentTimeMillis() < deadlineMs) {
+            val res = runCatching {
+                GitHubManager.runGh(
+                    "gh run view $runId --repo '$repo' --json databaseId,workflowName,displayTitle,headBranch,headSha,status,conclusion,url,createdAt,updatedAt,jobs",
+                    timeoutSeconds = 15
+                )
+            }.getOrNull()
+            if (res != null && res.exitCode == 0 && res.output.trim().startsWith("{")) {
+                val obj = runCatching { JSONObject(res.output.trim()) }.getOrNull()
+                if (obj != null) {
+                    val phase = toPhase(obj.optString("status"), obj.optString("conclusion"))
+                    val jobList = parseJobsArray(obj.optJSONArray("jobs"))
+                    flow.value = PushCiState(
+                        phase = phase,
+                        repo = repo,
+                        branch = obj.optString("headBranch").ifBlank { null },
+                        runId = runId,
+                        workflowName = obj.optString("workflowName"),
+                        displayTitle = obj.optString("displayTitle"),
+                        headSha = obj.optString("headSha"),
+                        url = obj.optString("url").ifBlank { "https://github.com/$repo/actions/runs/$runId" },
+                        createdAtMs = parseIsoTime(obj.optString("createdAt")),
+                        updatedAtMs = parseIsoTime(obj.optString("updatedAt")),
+                        jobs = jobList,
+                        activeStepName = jobList.firstNotNullOfOrNull { it.activeStep },
+                        failedStepName = jobList.firstNotNullOfOrNull { it.failedStep }
+                    )
+                    if (phase == Phase.PASSED || phase == Phase.FAILED || phase == Phase.CANCELLED) return
+                }
+            }
+            delay(12_000L)
+        }
+    }
+
+    private suspend fun pollByPush(
         flow: MutableStateFlow<PushCiState>,
         repo: String,
         targetBranch: String?,
@@ -186,7 +369,7 @@ object GitHubActionsPushWatcher {
         var missingTries = 0
         val maxMissingTries = if (!targetSha.isNullOrBlank()) 7 else 3
         val deadlineMs = System.currentTimeMillis() + 45L * 60_000L
-        while (kotlinx.coroutines.currentCoroutineContext().isActive && System.currentTimeMillis() < deadlineMs) {
+        while (currentCoroutineContext().isActive && System.currentTimeMillis() < deadlineMs) {
             val run = fetchLatestRun(repo, targetBranch, targetSha)
             if (run == null) {
                 missingTries++
@@ -202,29 +385,8 @@ object GitHubActionsPushWatcher {
                 delay(6_000L)
                 continue
             }
-
-            missingTries = 0
-            val phase = toPhase(run.status, run.conclusion)
-            val jobList = run.runId?.let { fetchRunJobs(repo, it) }.orEmpty()
-            val activeStep = jobList.firstNotNullOfOrNull { it.activeStep }
-            val failedStep = jobList.firstNotNullOfOrNull { it.failedStep }
-            flow.value = PushCiState(
-                phase = phase,
-                repo = repo,
-                branch = run.headBranch.ifBlank { targetBranch ?: "" }.ifBlank { null },
-                runId = run.runId,
-                workflowName = run.workflowName,
-                displayTitle = run.displayTitle,
-                headSha = run.headSha,
-                url = run.url,
-                createdAtMs = run.createdAtMs,
-                updatedAtMs = run.updatedAtMs,
-                jobs = jobList,
-                activeStepName = activeStep,
-                failedStepName = failedStep
-            )
-
-            if (phase == Phase.PASSED || phase == Phase.FAILED || phase == Phase.CANCELLED) {
+            if (run.runId != null) {
+                pollByRunId(flow, repo, run.runId)
                 return
             }
             delay(12_000L)
@@ -249,62 +411,28 @@ object GitHubActionsPushWatcher {
         return parseRepo(res.output)
     }
 
-    private data class RunSummary(
-        val runId: Long?,
-        val workflowName: String,
-        val displayTitle: String,
-        val headBranch: String,
-        val headSha: String,
-        val status: String,
-        val conclusion: String,
-        val url: String,
-        val createdAtMs: Long,
-        val updatedAtMs: Long
-    )
+    private data class RunSummary(val runId: Long?)
 
     private suspend fun fetchLatestRun(repo: String, branch: String?, sha: String?): RunSummary? {
         val branchFlag = if (!branch.isNullOrBlank() && safeRefRe.matches(branch)) " --branch '$branch'" else ""
-        val cmd = "gh run list --repo '$repo'$branchFlag --limit 5 " +
-            "--json databaseId,workflowName,displayTitle,headBranch,headSha,status,conclusion,url,createdAt,updatedAt"
+        val cmd = "gh run list --repo '$repo'$branchFlag --limit 5 --json databaseId,headSha"
         val res = runCatching { GitHubManager.runGh(cmd, timeoutSeconds = 15) }.getOrNull() ?: return null
         if (res.exitCode != 0) return null
         val raw = res.output.trim()
         if (!raw.startsWith("[")) return null
         val arr = runCatching { JSONArray(raw) }.getOrNull() ?: return null
         if (arr.length() == 0) return null
-
-        // When targetSha is known, strictly wait for that commit's run (never flash an older run's result!)
         val picked: JSONObject? = if (!sha.isNullOrBlank()) {
-            (0 until arr.length())
-                .asSequence()
+            (0 until arr.length()).asSequence()
                 .mapNotNull { arr.optJSONObject(it) }
                 .firstOrNull { it.optString("headSha").startsWith(sha, ignoreCase = true) }
-        } else {
-            arr.optJSONObject(0)
-        }
+        } else arr.optJSONObject(0)
         val obj = picked ?: return null
-        return RunSummary(
-            runId = obj.optLong("databaseId").takeIf { it > 0L },
-            workflowName = obj.optString("workflowName"),
-            displayTitle = obj.optString("displayTitle"),
-            headBranch = obj.optString("headBranch"),
-            headSha = obj.optString("headSha"),
-            status = obj.optString("status"),
-            conclusion = obj.optString("conclusion"),
-            url = obj.optString("url"),
-            createdAtMs = parseIsoTime(obj.optString("createdAt")),
-            updatedAtMs = parseIsoTime(obj.optString("updatedAt"))
-        )
+        return RunSummary(runId = obj.optLong("databaseId").takeIf { it > 0L })
     }
 
-    private suspend fun fetchRunJobs(repo: String, runId: Long): List<JobInfo> {
-        val res = runCatching {
-            GitHubManager.runGh("gh run view $runId --repo '$repo' --json jobs", timeoutSeconds = 15)
-        }.getOrNull() ?: return emptyList()
-        if (res.exitCode != 0) return emptyList()
-        val raw = res.output.trim()
-        val root = runCatching { JSONObject(raw) }.getOrNull() ?: return emptyList()
-        val arr = root.optJSONArray("jobs") ?: return emptyList()
+    private fun parseJobsArray(arr: JSONArray?): List<JobInfo> {
+        if (arr == null) return emptyList()
         val out = ArrayList<JobInfo>(arr.length())
         for (i in 0 until arr.length()) {
             val j = arr.optJSONObject(i) ?: continue
@@ -321,14 +449,10 @@ object GitHubActionsPushWatcher {
                     if (stName.isEmpty()) continue
                     val stStatus = st.optString("status").lowercase()
                     val stConc = st.optString("conclusion").lowercase()
-                    if (activeStep == null && stStatus == "in_progress") {
-                        activeStep = stName
-                    }
+                    if (activeStep == null && stStatus == "in_progress") activeStep = stName
                     if (failedStep == null && stStatus == "completed" &&
                         stConc.isNotEmpty() && stConc != "success" && stConc != "skipped" && stConc != "neutral"
-                    ) {
-                        failedStep = stName
-                    }
+                    ) failedStep = stName
                 }
             }
             out.add(
@@ -343,6 +467,21 @@ object GitHubActionsPushWatcher {
             )
         }
         return out
+    }
+
+    private fun parseCompactDuration(raw: String): Long? {
+        var total = 0L
+        var found = false
+        Regex("""(\d+)([hms])""").findAll(raw).forEach { m ->
+            val v = m.groupValues[1].toLongOrNull() ?: return@forEach
+            found = true
+            total += when (m.groupValues[2]) {
+                "h" -> v * 3600L
+                "m" -> v * 60L
+                else -> v
+            }
+        }
+        return if (found) total else null
     }
 
     private fun toPhase(status: String, conclusion: String): Phase = when (status.lowercase()) {

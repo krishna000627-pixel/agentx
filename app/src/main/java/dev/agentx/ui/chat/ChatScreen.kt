@@ -3510,6 +3510,12 @@ fun ChatScreen(
                                     modifier = entrance.padding(horizontal = 20.dp)
                                 )
                                 is ChatFeedItem.AssistantFooter -> {
+                                    val ciTarget = remember(feedItem.message.id, feedItem.message.content, feedItem.message.toolCalls) {
+                                        dev.agentx.data.github.GitHubActionsPushWatcher.extractFromReply(feedItem.message)
+                                    }
+                                    if (ciTarget != null) {
+                                        dev.agentx.ui.components.PushActionsRow(target = ciTarget)
+                                    }
                                     AssistantMessageFooter(
                                         message = feedItem.message,
                                         showStats = showMessageStats,

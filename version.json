@@ -45,9 +45,11 @@
   ],
   "is_critical": false,
   "beta": {
-    "version_code": 207,
-    "version_name": "3.0.0-beta.36",
+    "version_code": 208,
+    "version_name": "3.0.0-beta.37",
     "changelog": [
+      "Moved the GitHub Actions CI tracker card to the end of the reply (right above the footer) so it stays visible even when tool groups collapse",
+      "Added direct gh run watch output parsing and exact run-ID tracking (triggers from gh run watch, GitHub Actions URLs in the reply/output, or git push fallback) with live active step, ticking timer, job breakdown, Open run, and Re-run failed",
       "Renamed Jump to Bottom Button to Floating chat controls with 3 non-fighting presets (Balanced, Left Dock, Right Focus) coordinating the jump button, live plan pill, and task timer ball",
       "Fixed the task timer ball floating upward when the Live Plan card opens by anchoring the bottom controls to BottomCenter (and automatically stacking controls cleanly so they never overlap)",
       "Fixed the 2-line blank gap at the end of sent user messages left behind when empty hidden expansion notes are stripped",

@@ -1,6 +1,9 @@
 package dev.agentx.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,37 +31,35 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.agentx.data.github.GitHubActionsPushWatcher
+import dev.agentx.data.github.GitHubActionsPushWatcher.CiTarget
 import dev.agentx.data.github.GitHubActionsPushWatcher.Phase
 import dev.agentx.data.remote.HostFileUri
 import dev.agentx.theme.AppColors
-import dev.agentx.theme.ChatType
 import dev.agentx.theme.QuotaGreen
 import kotlinx.coroutines.delay
 
 /**
- * Compact, expandable GitHub Actions status row rendered right below a finished `git push` tool card.
- * Matches AgentX's Thought/Edit accordion style (slim collapsed row, live timer, active/failed step, Re-run failed).
+ * Clean, rounded, expandable GitHub Actions status card placed right above AssistantMessageFooter
+ * at the end of a reply — always visible even when tool groups are collapsed.
  */
 @Composable
 internal fun PushActionsRow(
-    key: String,
-    command: String,
-    output: String,
+    target: CiTarget,
     modifier: Modifier = Modifier
 ) {
     val workspaceUri = LocalChatWorkspace.current
     val workspacePath = remember(workspaceUri) {
         workspaceUri?.let { HostFileUri.toPath(it) }?.takeIf { it.startsWith("/") }
     }
-    LaunchedEffect(key, command, output, workspacePath) {
-        GitHubActionsPushWatcher.ensureWatching(key, command, output, workspacePath)
+    LaunchedEffect(target.key, target.watchOutput, target.output) {
+        GitHubActionsPushWatcher.ensureWatchingTarget(target, workspacePath)
     }
 
-    val state by remember(key) { GitHubActionsPushWatcher.stateFlow(key) }.collectAsState()
+    val state by remember(target.key) { GitHubActionsPushWatcher.stateFlow(target.key) }.collectAsState()
     if (state.phase == Phase.IDLE || state.phase == Phase.NO_RUN || state.phase == Phase.UNAVAILABLE) return
 
-    var expanded by rememberSaveable(key) { mutableStateOf(false) }
-    var nowMs by remember(key) { mutableLongStateOf(System.currentTimeMillis()) }
+    var expanded by rememberSaveable(target.key) { mutableStateOf(false) }
+    var nowMs by remember(target.key) { mutableLongStateOf(System.currentTimeMillis()) }
     val isRunning = state.isActive
     LaunchedEffect(isRunning, state.createdAtMs) {
         if (isRunning && state.createdAtMs > 0L) {
@@ -71,6 +72,7 @@ internal fun PushActionsRow(
 
     val uriHandler = LocalUriHandler.current
     val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(12.dp)
 
     val accent = when (state.phase) {
         Phase.PASSED -> QuotaGreen
@@ -80,13 +82,13 @@ internal fun PushActionsRow(
     }
 
     val statusWord = when {
-        state.rerunning -> "Re-running CI"
-        state.phase == Phase.CHECKING -> "Checking CI"
-        state.phase == Phase.QUEUED -> "CI queued"
-        state.phase == Phase.IN_PROGRESS -> "Building"
-        state.phase == Phase.PASSED -> "CI passed"
-        state.phase == Phase.FAILED -> "CI failed"
-        state.phase == Phase.CANCELLED -> "CI cancelled"
+        state.rerunning -> "CI · Re-running"
+        state.phase == Phase.CHECKING -> "CI · Checking"
+        state.phase == Phase.QUEUED -> "CI · Queued"
+        state.phase == Phase.IN_PROGRESS -> "CI · Building"
+        state.phase == Phase.PASSED -> "CI · Passed"
+        state.phase == Phase.FAILED -> "CI · Failed"
+        state.phase == Phase.CANCELLED -> "CI · Cancelled"
         else -> "CI"
     }
 
@@ -102,33 +104,41 @@ internal fun PushActionsRow(
         if (elapsed != null) append(" · ").append(elapsed)
     }
 
-    Column(modifier.fillMaxWidth().padding(start = 18.dp, top = 2.dp)) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 4.dp)
+            .clip(shape)
+            .background(colors.surfaceContainerLow, shape)
+            .border(BorderStroke(1.dp, accent.copy(alpha = if (state.phase == Phase.FAILED) 0.45f else 0.22f)), shape)
+    ) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 28.dp)
-                .clip(RoundedCornerShape(8.dp))
+            Modifier.fillMaxWidth()
+                .heightIn(min = 34.dp)
                 .clickable { expanded = !expanded }
-                .padding(horizontal = 4.dp),
+                .padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(Modifier.width(18.dp), contentAlignment = Alignment.Center) {
                 when (state.phase) {
                     Phase.CHECKING, Phase.IN_PROGRESS -> CircularProgressIndicator(
-                        modifier = Modifier.size(12.dp),
-                        strokeWidth = 1.6.dp,
+                        modifier = Modifier.size(13.dp),
+                        strokeWidth = 1.8.dp,
                         color = accent
                     )
-                    Phase.QUEUED -> Icon(Icons.Rounded.Schedule, null, Modifier.size(13.dp), tint = accent)
-                    Phase.PASSED -> Icon(Icons.Rounded.CheckCircle, null, Modifier.size(13.5.dp), tint = accent)
-                    Phase.FAILED -> Icon(Icons.Rounded.Close, null, Modifier.size(13.5.dp), tint = accent)
-                    else -> Icon(Icons.Rounded.Schedule, null, Modifier.size(13.dp), tint = colors.onSurfaceVariant)
+                    Phase.QUEUED -> Icon(Icons.Rounded.Schedule, null, Modifier.size(14.dp), tint = accent)
+                    Phase.PASSED -> Icon(Icons.Rounded.CheckCircle, null, Modifier.size(14.5.dp), tint = accent)
+                    Phase.FAILED -> Icon(Icons.Rounded.Close, null, Modifier.size(14.5.dp), tint = accent)
+                    else -> Icon(Icons.Rounded.Schedule, null, Modifier.size(14.dp), tint = colors.onSurfaceVariant)
                 }
             }
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(8.dp))
             Text(
                 text = detailLabel,
-                modifier = Modifier.weight(1f, fill = false).workShimmer(isRunning || state.rerunning),
-                style = ChatType.thinking.body,
-                color = if (state.phase == Phase.FAILED) accent else colors.onSurfaceVariant,
+                modifier = Modifier.weight(1f).workShimmer(isRunning || state.rerunning),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                color = if (state.phase == Phase.FAILED) accent else colors.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -137,8 +147,8 @@ internal fun PushActionsRow(
 
         AnimatedVisibility(visible = expanded, enter = WorkEnter, exit = WorkExit) {
             Column(
-                Modifier.fillMaxWidth().padding(start = 24.dp, end = 6.dp, top = 2.dp, bottom = 6.dp),
-                verticalArrangement = Arrangement.spacedBy(3.dp)
+                Modifier.fillMaxWidth().padding(start = 12.dp, end = 10.dp, bottom = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 if (!state.repo.isNullOrBlank()) {
                     val sub = buildString {
@@ -164,14 +174,14 @@ internal fun PushActionsRow(
                         !jOk && !job.conclusion.equals("skipped", ignoreCase = true) &&
                         !job.conclusion.equals("neutral", ignoreCase = true)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(13.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(14.dp), contentAlignment = Alignment.Center) {
                             when {
                                 jRunning -> CircularProgressIndicator(
                                     Modifier.size(10.dp), strokeWidth = 1.4.dp, color = colors.primary
                                 )
-                                jOk -> Icon(Icons.Rounded.CheckCircle, null, Modifier.size(11.dp), tint = QuotaGreen)
-                                jFail -> Icon(Icons.Rounded.Close, null, Modifier.size(11.dp), tint = AppColors.danger)
-                                else -> Icon(Icons.Rounded.Schedule, null, Modifier.size(11.dp), tint = colors.onSurfaceVariant)
+                                jOk -> Icon(Icons.Rounded.CheckCircle, null, Modifier.size(12.dp), tint = QuotaGreen)
+                                jFail -> Icon(Icons.Rounded.Close, null, Modifier.size(12.dp), tint = AppColors.danger)
+                                else -> Icon(Icons.Rounded.Schedule, null, Modifier.size(12.dp), tint = colors.onSurfaceVariant)
                             }
                         }
                         Spacer(Modifier.width(6.dp))
@@ -201,7 +211,7 @@ internal fun PushActionsRow(
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.padding(top = 2.dp)
                 ) {
                     if (state.url.startsWith("https://")) {
@@ -219,7 +229,7 @@ internal fun PushActionsRow(
                     if (state.phase == Phase.FAILED && state.runId != null && !state.rerunning) {
                         Row(
                             Modifier.clip(RoundedCornerShape(6.dp))
-                                .clickable { GitHubActionsPushWatcher.rerunFailed(key, command, output, workspacePath) }
+                                .clickable { GitHubActionsPushWatcher.rerunFailedTarget(target, workspacePath) }
                                 .padding(horizontal = 4.dp, vertical = 2.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -229,7 +239,7 @@ internal fun PushActionsRow(
                         }
                     }
                     IconButton(
-                        onClick = { GitHubActionsPushWatcher.refresh(key, command, output, workspacePath) },
+                        onClick = { GitHubActionsPushWatcher.refreshTarget(target, workspacePath) },
                         modifier = Modifier.size(24.dp)
                     ) {
                         Icon(Icons.Rounded.Refresh, "Refresh CI status", Modifier.size(13.dp), tint = colors.onSurfaceVariant)
