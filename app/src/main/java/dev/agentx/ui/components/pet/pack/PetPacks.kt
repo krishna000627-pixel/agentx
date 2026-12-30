@@ -88,10 +88,11 @@ object PetPacks {
         }
     }
 
-    /** Installs the 20 bundled AgentX pets (incl. official Apex AX mascot) once from assets/pets/. */
+    /** Installs or upgrades the 20 bundled AgentX pets (incl. official Apex AX mascot) from assets/pets/. */
     private suspend fun installBundledPacksIfNeeded(context: Context) = withContext(Dispatchers.IO) {
         val prefs = context.getSharedPreferences("agentx_pets_bundled", Context.MODE_PRIVATE)
-        if (prefs.getBoolean("bundled_v1_installed", false) && dirOf("ax-mascot")?.isDirectory == true) return@withContext
+        val alreadyV2 = prefs.getBoolean("bundled_v2_installed", false)
+        if (alreadyV2 && dirOf("ax-mascot")?.isDirectory == true) return@withContext
         val names = runCatching { context.assets.list("pets")?.filter { it.endsWith(".zip") } }.getOrNull().orEmpty()
         if (names.isEmpty()) return@withContext
         // Import the official Apex mascot first so it shows up immediately.
@@ -99,7 +100,16 @@ object PetPacks {
         var installed = 0
         for (name in ordered) {
             val id = name.removeSuffix(".zip")
-            if (File(root(), "$id/source/pack.json").isFile) {
+            val packJson = File(root(), "$id/source/pack.json")
+            val metaOrigin = runCatching {
+                JSONObject(File(root(), "$id/meta.json").readText()).optString("origin")
+            }.getOrNull()
+            if (alreadyV2 && packJson.isFile) {
+                installed++
+                continue
+            }
+            if (!alreadyV2 && packJson.isFile && !metaOrigin.isNullOrEmpty() && metaOrigin != "builtin") {
+                // Keep user-imported custom packs with the same id untouched.
                 installed++
                 continue
             }
@@ -117,7 +127,7 @@ object PetPacks {
             }
         }
         if (installed > 0) {
-            prefs.edit().putBoolean("bundled_v1_installed", true).apply()
+            prefs.edit().putBoolean("bundled_v1_installed", true).putBoolean("bundled_v2_installed", true).apply()
             refresh()
         }
     }

@@ -2,6 +2,11 @@
 
 Concise summary of the current AgentX release per channel. Full history stays on [GitHub Releases](https://github.com/krishna000627-pixel/agentx/releases).
 
+## 3.0.0-beta.30 (beta)
+
+1. Upgraded all 20 bundled AgentX pets (Apex, Bleep, ByteFox, Chrono, Crit, Ember, Glacier, Glyph, Halo, Ink, Kuro, Mono, Orbit, Prism, Tempo, VoltX, Wisp, Zappy, Zenith, Zephyr) to studio-quality 256×256 3D illustrated art with crisp transparent cutouts, soft native shadows, and smooth 60fps motion + state VFX
+2. Auto-refreshes built-in pets from v1 to v2 on first launch while keeping user-imported custom pets untouched
+
 ## 3.0.0-beta.29 (beta)
 
 1. Fixed Live Plan card UI glitches: scroll-to-bottom button no longer overlaps the open plan card (and hides while expanded), duplicate/restarted streamed plan steps are deduplicated cleanly, crisp solid surface prevents text bleed-through, and height adapts cleanly when the keyboard is open
