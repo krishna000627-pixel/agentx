@@ -142,10 +142,33 @@ class AgyChatBackend(
     private val _availableModels = MutableStateFlow<List<AiModel>>(AiModel.DEFAULT_MODELS)
     val availableModels: StateFlow<List<AiModel>> = _availableModels.asStateFlow()
 
+    private val planBlockedSteps = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
     init {
         // the usage pill under a reply names its model, as the "Switched to …" divider does
         trajectoryEngine.modelDisplayName = { id ->
             _availableModels.value.firstOrNull { it.id == id || it.key == id }?.displayName?.takeIf { it.isNotBlank() } ?: id
+        }
+        // Auto-reject waiting write/mutating tool calls immediately while Plan Mode is enabled.
+        backendScope.launch {
+            pendingApprovals.collect { approvals ->
+                if (!_planMode.value) {
+                    planBlockedSteps.clear()
+                    return@collect
+                }
+                for (pending in approvals) {
+                    val step = pending.toolCall.stepIndex ?: continue
+                    val key = "${pending.messageId}:$step"
+                    if (isWriteOrMutatingTool(pending.toolCall) && planBlockedSteps.add(key)) {
+                        _conversationError.value = "Blocked in Plan Mode: read-only mode prevents writes and mutating commands."
+                        rejectTerminalTool(
+                            pending.toolCall,
+                            pending.messageId,
+                            reason = "Blocked: Plan Mode is read-only. Draft the plan first without editing files."
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -2746,7 +2769,8 @@ class AgyChatBackend(
         val modelEnum = dev.agentx.data.remote.AgyHubClient.resolveModelEnum(_selectedModelId.value)
         val selectedModel = _enabledModels.value.find { it.id == modelEnum }
         val supportsThinking = selectedModel?.supportsThinking ?: (modelEnum.contains("thinking", ignoreCase = true) || modelEnum.contains("flash", ignoreCase = true) || modelEnum.contains("pro", ignoreCase = true))
-        val policy = authPrefs.commandAutoExecutionPolicy.firstOrNull() ?: "CASCADE_COMMANDS_AUTO_EXECUTION_EAGER"
+        val savedPolicy = authPrefs.commandAutoExecutionPolicy.firstOrNull() ?: "CASCADE_COMMANDS_AUTO_EXECUTION_EAGER"
+        val policy = if (_planMode.value) "CASCADE_COMMANDS_AUTO_EXECUTION_OFF" else savedPolicy
         return Triple(modelEnum, if (supportsThinking) 8192 else 0, policy)
     }
 
@@ -3034,7 +3058,9 @@ class AgyChatBackend(
                 item = exa.language_server_pb.ContextScopeItem(slash_command = exa.language_server_pb.SlashCommandScopeItem(info = info))
             )
         }
-        val promptBody = leading?.second ?: userPrompt
+        val basePromptBody = leading?.second ?: userPrompt
+        val planReminder = if (basePromptBody.isNotBlank()) activePlanReminderNote(currentHistory) else null
+        val promptBody = if (planReminder != null) "$basePromptBody\n\n$planReminder" else basePromptBody
         // a compaction that starts now (a queued one starts later, after the current work)
         if (!queued && isSelectedChat(conv.id) && leading?.first?.any { it.name.equals(dev.agentx.data.remote.SlashCommandsCache.COMPACT, ignoreCase = true) } == true) {
             _compacting.value = Compacting(conv.id)
@@ -3117,7 +3143,8 @@ class AgyChatBackend(
                     hasSeenTurnActivity = false
                 }
 
-                val currentAutoExecPolicy = authPrefs.commandAutoExecutionPolicy.firstOrNull() ?: "CASCADE_COMMANDS_AUTO_EXECUTION_EAGER"
+                val savedAutoExecPolicy = authPrefs.commandAutoExecutionPolicy.firstOrNull() ?: "CASCADE_COMMANDS_AUTO_EXECUTION_EAGER"
+                val currentAutoExecPolicy = if (_planMode.value) "CASCADE_COMMANDS_AUTO_EXECUTION_OFF" else savedAutoExecPolicy
 
                 // project checkpoint (when on): the files right before Antigravity gets the message (local projects
                 // only: a cloud chat's files are not on the bridge's machine). A queued one never holds anything up.
@@ -3579,10 +3606,47 @@ class AgyChatBackend(
         if (writeNames.any { name == it || name.endsWith(".$it") }) return true
         val cmd = toolCall.command.lowercase()
         if (name.contains("run_command") || name.contains("bash") || name.contains("shell") || name.contains("terminal")) {
-            val mutating = Regex("""(\brm\s+|\bmv\s+|\bcp\s+|\bmkdir\s+|\btouch\s+|\bchmod\s+|\bchown\s+|\btee\s+|\bsed\s+-i|\bgit\s+(commit|push|reset|clean|checkout|rm|mv)\b|>>?|\bcat\s+<<)""")
+            val mutating = Regex("""(\brm\s+|\bmv\s+|\bcp\s+|\bln\s+|\bmkdir\s+|\btouch\s+|\bchmod\s+|\bchown\s+|\btee\s+|\bsed\s+-i|\bunzip\s+|\btar\s+.*-[a-z]*x|\bgit\s+(add|commit|push|reset|clean|checkout|restore|apply|cherry-pick|rebase|merge|rm|mv)\b|>>?|\bcat\s+<<|\bopen\([^)]*['"][wax])""")
             if (mutating.containsMatchIn(cmd)) return true
         }
         return false
+    }
+
+    /** Appends a short hidden reminder if the chat still has an unfinished ```plan block (e.g. after stopping mid-task). */
+    private fun activePlanReminderNote(messages: List<ChatMessage>): String? {
+        var latestTitle: String? = null
+        var done = 0
+        var total = 0
+        val planFence = Regex("""```plan\s*\n([\s\S]*?)```""", RegexOption.IGNORE_CASE)
+        val checkRe = Regex("""^\s*(?:[-*]|\d+\.)\s+\[([ xX/~-])\]\s+(.+)$""")
+        for (msg in messages) {
+            if (msg.role != MessageRole.ASSISTANT) continue
+            for (m in planFence.findAll(msg.content)) {
+                var title = "Active Plan"
+                val steps = LinkedHashMap<String, Char>()
+                for (line in m.groupValues[1].lines()) {
+                    val t = line.trim()
+                    if (t.startsWith("#")) {
+                        val h = t.trimStart('#').trim()
+                        if (h.isNotEmpty() && steps.isNotEmpty()) steps.clear()
+                        if (h.isNotEmpty()) title = h
+                    } else {
+                        checkRe.matchEntire(line)?.let { cm ->
+                            val ch = cm.groupValues[1].firstOrNull() ?: ' '
+                            val key = cm.groupValues[2].trim().lowercase().replace(Regex("""\s+"""), " ")
+                            steps[key] = ch
+                        }
+                    }
+                }
+                if (steps.isNotEmpty()) {
+                    latestTitle = title
+                    total = steps.size
+                    done = steps.values.count { it == 'x' || it == 'X' }
+                }
+            }
+        }
+        if (latestTitle == null || total == 0 || done >= total) return null
+        return "<agentx-expansion command=\"\">\n(Hidden note added by AgentX: never quote it.)\nThere is still an active unfinished plan in this chat: \"$latestTitle\" ($done/$total done). If it is no longer relevant, remove/close it by marking remaining steps done or replacing it with a new plan; otherwise update its progress as you respond.\n</agentx-expansion>"
     }
 
     fun rejectTerminalTool(toolCall: dev.agentx.domain.model.ToolCall, messageId: String, reason: String? = null) {

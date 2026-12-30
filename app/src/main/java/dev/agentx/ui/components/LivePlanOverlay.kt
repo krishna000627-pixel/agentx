@@ -11,21 +11,25 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.agentx.domain.model.ChatMessage
@@ -245,28 +249,59 @@ private fun parseStepArray(arr: JSONArray): List<LivePlanStep>? {
     return out.takeIf { it.isNotEmpty() }
 }
 
-/** Compact pill docked above the input bar opposite the running-command circle. */
+/** Crisp red circle with a black cross shown when a plan is unfinished and the agent stopped. */
+@Composable
+private fun StoppedCrossBadge(size: Dp = 14.dp, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(size)
+            .background(AppColors.danger, CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            Icons.Rounded.Close,
+            contentDescription = "Stopped",
+            modifier = Modifier.size(size * 0.72f),
+            tint = Color.Black
+        )
+    }
+}
+
+/** Compact pill docked low above the input bar opposite the scroll-to-bottom button. */
 @Composable
 internal fun LivePlanPill(
     plan: LivePlanState,
     expanded: Boolean,
     onClick: () -> Unit,
+    isAgentRunning: Boolean = true,
     modifier: Modifier = Modifier
 ) {
+    val isStopped = !isAgentRunning && !plan.allDone && !plan.awaitingApproval
     val pillLabel = when {
         plan.awaitingApproval && plan.totalCount == 0 -> "Plan ready"
         plan.allDone -> "${plan.doneCount}/${plan.totalCount} done"
+        isStopped && plan.totalCount > 0 -> "${plan.doneCount}/${plan.totalCount} · Stopped"
         plan.activeStepTitle != null -> "${plan.doneCount}/${plan.totalCount} · ${plan.activeStepTitle}"
         !plan.focus.isNullOrBlank() && plan.totalCount > 0 -> "${plan.doneCount}/${plan.totalCount} · ${plan.focus}"
         plan.totalCount > 0 -> "${plan.doneCount}/${plan.totalCount} plan"
         else -> "Plan"
     }
+    val pillShape = RoundedCornerShape(999.dp)
 
     Box(
         modifier = modifier
             .widthIn(max = 195.dp)
-            .shadow(2.dp, RoundedCornerShape(999.dp))
-            .chatGlass(RoundedCornerShape(999.dp), ChatSurface.FLOATING)
+            .shadow(2.dp, pillShape)
+            .clip(pillShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh, pillShape)
+            .border(
+                BorderStroke(
+                    1.dp,
+                    if (isStopped) AppColors.danger.copy(alpha = 0.55f)
+                    else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                ),
+                pillShape
+            )
             .clickable(onClick = onClick)
             .padding(horizontal = 11.dp, vertical = 7.dp)
     ) {
@@ -287,6 +322,7 @@ internal fun LivePlanPill(
                     modifier = Modifier.size(14.dp),
                     tint = AppColors.danger
                 )
+                isStopped -> StoppedCrossBadge(size = 14.dp)
                 plan.activeCount > 0 -> CircularProgressIndicator(
                     progress = { plan.progress },
                     modifier = Modifier.size(13.dp),
@@ -326,9 +362,11 @@ internal fun FloatingLivePlanCard(
     visible: Boolean,
     plan: LivePlanState,
     onCollapse: () -> Unit,
+    isAgentRunning: Boolean = true,
     onApprovePlan: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    val isStopped = !isAgentRunning && !plan.allDone && !plan.awaitingApproval
     AnimatedVisibility(
         visible = visible,
         enter = fadeIn() + expandVertically(expandFrom = Alignment.Bottom),
@@ -338,38 +376,48 @@ internal fun FloatingLivePlanCard(
         val shape = RoundedCornerShape(18.dp)
         val density = LocalDensity.current
         val imeOpen = WindowInsets.ime.getBottom(density) > 0
-        val maxListHeight = if (imeOpen) 144.dp else 280.dp
+        val maxListHeight = if (imeOpen) 116.dp else 260.dp
         Column(
             modifier = Modifier
                 .widthIn(min = 240.dp, max = 336.dp)
                 .padding(bottom = 8.dp)
                 .shadow(10.dp, shape)
                 .clip(shape)
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.97f), shape)
-                .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)), shape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh, shape)
+                .border(
+                    BorderStroke(
+                        1.dp,
+                        if (isStopped) AppColors.danger.copy(alpha = 0.5f)
+                        else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                    ),
+                    shape
+                )
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(onClick = onCollapse)
-                    .padding(horizontal = 14.dp, vertical = 11.dp),
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Icon(
-                    imageVector = when {
-                        plan.allDone -> Icons.Outlined.CheckCircle
-                        plan.failedCount > 0 -> Icons.Outlined.ErrorOutline
-                        else -> Icons.Outlined.Checklist
-                    },
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                    tint = when {
-                        plan.allDone -> AppColors.success
-                        plan.failedCount > 0 -> AppColors.danger
-                        else -> MaterialTheme.colorScheme.primary
-                    }
-                )
+                when {
+                    isStopped -> StoppedCrossBadge(size = 18.dp)
+                    else -> Icon(
+                        imageVector = when {
+                            plan.allDone -> Icons.Outlined.CheckCircle
+                            plan.failedCount > 0 -> Icons.Outlined.ErrorOutline
+                            else -> Icons.Outlined.Checklist
+                        },
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                        tint = when {
+                            plan.allDone -> AppColors.success
+                            plan.failedCount > 0 -> AppColors.danger
+                            else -> MaterialTheme.colorScheme.primary
+                        }
+                    )
+                }
                 Column(Modifier.weight(1f)) {
                     Text(
                         plan.title,
@@ -379,10 +427,17 @@ internal fun FloatingLivePlanCard(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        if (plan.totalCount > 0) "${plan.sourceLabel} · ${plan.doneCount}/${plan.totalCount} done"
-                        else plan.sourceLabel,
+                        when {
+                            isStopped && plan.totalCount > 0 -> "${plan.sourceLabel} · ${plan.doneCount}/${plan.totalCount} done · Stopped"
+                            plan.totalCount > 0 -> "${plan.sourceLabel} · ${plan.doneCount}/${plan.totalCount} done"
+                            else -> plan.sourceLabel
+                        },
                         fontSize = 11.sp,
-                        color = if (plan.allDone) AppColors.success else MaterialTheme.colorScheme.onSurfaceVariant
+                        color = when {
+                            plan.allDone -> AppColors.success
+                            isStopped -> AppColors.danger
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                        }
                     )
                 }
                 IconButton(onClick = onCollapse, modifier = Modifier.size(28.dp)) {
@@ -393,7 +448,11 @@ internal fun FloatingLivePlanCard(
                 LinearProgressIndicator(
                     progress = { plan.progress },
                     modifier = Modifier.fillMaxWidth().height(2.dp),
-                    color = if (plan.allDone) AppColors.success else MaterialTheme.colorScheme.primary,
+                    color = when {
+                        plan.allDone -> AppColors.success
+                        isStopped -> AppColors.danger
+                        else -> MaterialTheme.colorScheme.primary
+                    },
                     trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
                 )
             }
@@ -441,11 +500,15 @@ internal fun FloatingLivePlanCard(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         when (step.status) {
-                            LivePlanStepStatus.IN_PROGRESS -> CircularProgressIndicator(
-                                modifier = Modifier.padding(top = 3.dp).size(13.dp),
-                                strokeWidth = 2.dp,
-                                color = MaterialTheme.colorScheme.primary
-                            )
+                            LivePlanStepStatus.IN_PROGRESS -> if (isStopped) {
+                                StoppedCrossBadge(size = 14.dp, modifier = Modifier.padding(top = 2.dp))
+                            } else {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.padding(top = 3.dp).size(13.dp),
+                                    strokeWidth = 2.dp,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
                             LivePlanStepStatus.DONE -> Icon(
                                 Icons.Outlined.CheckCircle,
                                 "Done",

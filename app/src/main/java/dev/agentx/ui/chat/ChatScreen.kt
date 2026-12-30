@@ -3556,8 +3556,7 @@ fun ChatScreen(
                         Column(
                             modifier = Modifier
                                 .widthIn(max = 820.dp)
-                                .jumpPlacement(config.copy(position = planSide, sideOffsetDp = 12))
-                                .padding(bottom = 48.dp),
+                                .jumpPlacement(config.copy(position = planSide, sideOffsetDp = 12)),
                             horizontalAlignment = if (planSide == dev.agentx.data.preferences.JumpButtonPosition.LEFT) {
                                 Alignment.Start
                             } else {
@@ -3567,6 +3566,7 @@ fun ChatScreen(
                             dev.agentx.ui.components.FloatingLivePlanCard(
                                 visible = planCardExpanded,
                                 plan = plan,
+                                isAgentRunning = isRunningOrStreaming,
                                 onCollapse = { planCardExpanded = false },
                                 onApprovePlan = {
                                     viewModel.agyBackend.setPlanMode(false)
@@ -3576,6 +3576,7 @@ fun ChatScreen(
                             dev.agentx.ui.components.LivePlanPill(
                                 plan = plan,
                                 expanded = planCardExpanded,
+                                isAgentRunning = isRunningOrStreaming,
                                 onClick = { planCardExpanded = !planCardExpanded }
                             )
                         }
