@@ -60,9 +60,10 @@
     }
   },
   "beta": {
-    "version_code": 193,
-    "version_name": "3.0.0-beta.22",
+    "version_code": 194,
+    "version_name": "3.0.0-beta.23",
     "changelog": [
+      "Standalone AgentX cleanup: switched plugins and Pet Store to your forked repos (krishna000627-pixel/agentx_plugins and krishna000627-pixel/agentx-pets), removed X11/termux-x11 screens and code, hid Ubuntu chroot pages in Settings/Search, and updated remaining app code, Go helpers, scripts, en.json keys, schemes (agentx://, agentx-miniapp://, /_agentx/, /__agentx/login, chrome.agentx, agentx.invalid), and all docs to AgentX (keeping only migration helpers for old chats and backups)",
       "Upgraded the AgentX launcher icon with a sharp adaptive AX prism monogram (obsidian carbon glow canvas, electric cyan/blue/white blades, plus Android 13+ monochrome icon)",
       "Moved the pinned Inline Plan progress pill out of the middle of the page and docked it cleanly above the message input bar (opposite the command/timer circle)",
       "Fixed the ChatAutoTitle nested comment build error so live launch-time chat title sync, free one-tap batch rename, and ask-AI rename ship cleanly",
@@ -124,11 +125,11 @@
       "Fixed the Connect to PC switch ignoring taps. You can now tap anywhere on the row to turn it on or off",
       "REA now detects older JADX installations and checks that each component is installed before reporting success"
     ],
-    "published_at": "2026-12-30T00:43:31Z",
+    "published_at": "2026-12-30T01:18:15Z",
     "assets": {
-      "AgentX-v3.0.0-beta.22.apk": {
-        "size": 26740322,
-        "sha256": "f24f56d22f97dd5aeaf76c4238517e4e9a7c6087ea4b0d011d4acbf7dfbdec23"
+      "AgentX-v3.0.0-beta.23.apk": {
+        "size": 26709359,
+        "sha256": "63011e33be553ca7d6ea38b893bb9e1e1bde794a717c20f3c4c5c6bc98bcfa3c"
       }
     }
   },

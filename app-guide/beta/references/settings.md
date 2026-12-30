@@ -1,6 +1,6 @@
-# AgentX 3.0.0-beta.22 (beta, build 193) · Settings
+# AgentX 3.0.0-beta.23 (beta, build 194) · Settings
 English labels follow Settings search. Some controls depend on the device, provider, enabled agents or connection.
-Choose a language or pet before opening its editor. With Ubuntu chroot active, X11 Desktop is directly under Linux integrations.
+Choose a language or pet before opening its editor.
 
 ## Settings
 Configure your AgentX experience
@@ -684,7 +684,7 @@ System, light, dark and Monet colors
 Battery optimization, screen and CPU wake locks, Wi-Fi and child processes
 - Keep working with the screen off — Keep the CPU awake when you leave AgentX or turn off the screen during agent replies, Teams work or Read Aloud. (search terms: CPU partial wake lock wakelock background screen off agent teams read aloud)
 - Automatic timeout — 1 min to 24 h. Default 1 h. The display timer starts with work. The CPU timer starts the first time you leave AgentX or turn off the screen. Each stops early when work ends.
-- Child process restrictions — If Android kills terminal or agent processes, look in Developer options for Disable child process restrictions and turn it on if available. This affects all apps. It won’t prevent background freezing. (search terms: phantom processes killed signal 9 terminal x11)
+- Child process restrictions — If Android kills terminal or agent processes, look in Developer options for Disable child process restrictions and turn it on if available. This affects all apps. It won’t prevent background freezing. (search terms: phantom processes killed signal 9 terminal)
 - Keep the screen on during work — While AgentX is visible, keep the display on for the same work. You can still lock the screen.
 - Manage battery optimization (search terms: ignore battery optimization exemption)
 - Hold a manual CPU wake lock
@@ -1712,10 +1712,10 @@ The keys above the keyboard and the CTRL shortcuts for sessions: change, add or 
 - Save shortcuts
 
 ## Settings → Terminal → Linux integrations
-Termux:API and the X11 desktop
+Termux:API and Linux integrations
 
 ## Settings → Terminal → Linux integrations → Termux Support
-Termux:API and the X11 desktop
+Termux:API and Linux integrations
 
 ## Settings → Terminal → Linux integrations → Termux Support → Termux:API
 How termux-api commands are handled
@@ -1725,27 +1725,6 @@ How termux-api commands are handled
 - Install termux-api
 - termux-api package (search terms: commands terminal pkg)
 - Companion app
-
-## Settings → Terminal → Linux integrations → Termux Support → X11 Desktop
-Linux desktop apps with Termux:X11
-- Reinstall (search terms: companion command)
-- Update (search terms: termux x11 apk)
-- Remove the ADB override
-- termux-x11 command (search terms: companion deb repair install)
-- Repair desktop packages
-- Stop desktop
-- Desktop (search terms: xfce lxqt environment install repair reinstall)
-- Download & install
-- If the desktop closes by itself — Android 12 and newer can stop child processes when many are running. A desktop starts several. Changing the limit affects every app on the connected device. (search terms: phantom process limit killed crash)
-- Install the Linux environment first
-- Open desktop
-- Open the download page
-- Set up manually — Prefer the terminal? These are the same steps as commands. (search terms: commands terminal steps)
-- Start the desktop (search terms: open stop run x server)
-- Termux:X11 app (search terms: x server display install download)
-- Turn off the limit
-- Uninstall Termux:X11
-- Web Browser (search terms: chromium firefox install reinstall)
 
 ## Settings → Terminal → Sessions & history
 Scrollback, memory and the floating session pill
