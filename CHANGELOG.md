@@ -2,7 +2,7 @@
 
 Concise summary of the current AgentX release per channel. Full history stays on [GitHub Releases](https://github.com/krishna000627-pixel/agentx/releases).
 
-## 3.0.0-beta.25 (beta)
+## 3.0.0-beta.25 (beta) · 2026-12-30
 
 1. Added Antigravity + Agent-style live plan shower: unified LivePlanOverlay reads Antigravity update_steps/update_focus, Claude TodoWrite/ExitPlanMode, and inline plan blocks across all agents and backed-up chats
 2. Upgraded the docked plan pill above the input bar with a live progress ring, step count, active step/focus label, and tap-to-open floating glass card (with Jump to card and Approve & Build buttons)
