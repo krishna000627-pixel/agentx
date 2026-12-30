@@ -9,6 +9,7 @@ import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -32,10 +33,11 @@ import dev.agentx.data.remote.HostFileUri
 import dev.agentx.theme.AppColors
 import dev.agentx.theme.ChatType
 import dev.agentx.theme.QuotaGreen
+import kotlinx.coroutines.delay
 
 /**
  * Compact, expandable GitHub Actions status row rendered right below a finished `git push` tool card.
- * Matches AgentX's Thought/Edit accordion style (30dp collapsed row, smooth chevron, expandable details).
+ * Matches AgentX's Thought/Edit accordion style (slim collapsed row, live timer, active/failed step, Re-run failed).
  */
 @Composable
 internal fun PushActionsRow(
@@ -56,9 +58,19 @@ internal fun PushActionsRow(
     if (state.phase == Phase.IDLE || state.phase == Phase.NO_RUN || state.phase == Phase.UNAVAILABLE) return
 
     var expanded by rememberSaveable(key) { mutableStateOf(false) }
+    var nowMs by remember(key) { mutableLongStateOf(System.currentTimeMillis()) }
+    val isRunning = state.isActive
+    LaunchedEffect(isRunning, state.createdAtMs) {
+        if (isRunning && state.createdAtMs > 0L) {
+            while (true) {
+                nowMs = System.currentTimeMillis()
+                delay(1_000L)
+            }
+        }
+    }
+
     val uriHandler = LocalUriHandler.current
     val colors = MaterialTheme.colorScheme
-    val isRunning = state.isActive
 
     val accent = when (state.phase) {
         Phase.PASSED -> QuotaGreen
@@ -67,21 +79,26 @@ internal fun PushActionsRow(
         else -> colors.primary
     }
 
-    val statusWord = when (state.phase) {
-        Phase.CHECKING -> "Checking CI"
-        Phase.QUEUED -> "CI queued"
-        Phase.IN_PROGRESS -> "Building"
-        Phase.PASSED -> "CI passed"
-        Phase.FAILED -> "CI failed"
-        Phase.CANCELLED -> "CI cancelled"
+    val statusWord = when {
+        state.rerunning -> "Re-running CI"
+        state.phase == Phase.CHECKING -> "Checking CI"
+        state.phase == Phase.QUEUED -> "CI queued"
+        state.phase == Phase.IN_PROGRESS -> "Building"
+        state.phase == Phase.PASSED -> "CI passed"
+        state.phase == Phase.FAILED -> "CI failed"
+        state.phase == Phase.CANCELLED -> "CI cancelled"
         else -> "CI"
     }
 
     val detailLabel = buildString {
         append(statusWord)
-        val tag = state.workflowName.ifBlank { state.displayTitle }.ifBlank { state.branch.orEmpty() }
-        if (tag.isNotBlank()) append(" · ").append(tag)
-        val elapsed = formatRunDuration(state.createdAtMs, state.updatedAtMs, isRunning)
+        val tag = when {
+            state.phase == Phase.IN_PROGRESS && !state.activeStepName.isNullOrBlank() -> state.activeStepName
+            state.phase == Phase.FAILED && !state.failedStepName.isNullOrBlank() -> state.failedStepName
+            else -> state.workflowName.ifBlank { state.displayTitle }.ifBlank { state.branch.orEmpty() }
+        }
+        if (!tag.isNullOrBlank()) append(" · ").append(tag)
+        val elapsed = formatRunDuration(state.createdAtMs, state.updatedAtMs, isRunning, nowMs)
         if (elapsed != null) append(" · ").append(elapsed)
     }
 
@@ -100,28 +117,16 @@ internal fun PushActionsRow(
                         strokeWidth = 1.6.dp,
                         color = accent
                     )
-                    Phase.QUEUED -> Icon(
-                        Icons.Rounded.Schedule, null,
-                        Modifier.size(13.dp), tint = accent
-                    )
-                    Phase.PASSED -> Icon(
-                        Icons.Rounded.CheckCircle, null,
-                        Modifier.size(13.5.dp), tint = accent
-                    )
-                    Phase.FAILED -> Icon(
-                        Icons.Rounded.Close, null,
-                        Modifier.size(13.5.dp), tint = accent
-                    )
-                    else -> Icon(
-                        Icons.Rounded.Schedule, null,
-                        Modifier.size(13.dp), tint = colors.onSurfaceVariant
-                    )
+                    Phase.QUEUED -> Icon(Icons.Rounded.Schedule, null, Modifier.size(13.dp), tint = accent)
+                    Phase.PASSED -> Icon(Icons.Rounded.CheckCircle, null, Modifier.size(13.5.dp), tint = accent)
+                    Phase.FAILED -> Icon(Icons.Rounded.Close, null, Modifier.size(13.5.dp), tint = accent)
+                    else -> Icon(Icons.Rounded.Schedule, null, Modifier.size(13.dp), tint = colors.onSurfaceVariant)
                 }
             }
             Spacer(Modifier.width(6.dp))
             Text(
                 text = detailLabel,
-                modifier = Modifier.weight(1f, fill = false).workShimmer(isRunning),
+                modifier = Modifier.weight(1f, fill = false).workShimmer(isRunning || state.rerunning),
                 style = ChatType.thinking.body,
                 color = if (state.phase == Phase.FAILED) accent else colors.onSurfaceVariant,
                 maxLines = 1,
@@ -170,23 +175,28 @@ internal fun PushActionsRow(
                             }
                         }
                         Spacer(Modifier.width(6.dp))
+                        val jobText = buildString {
+                            append(job.name)
+                            if (jRunning && !job.activeStep.isNullOrBlank()) append(" · ").append(job.activeStep)
+                            else if (jFail && !job.failedStep.isNullOrBlank()) append(" · ").append(job.failedStep)
+                        }
                         Text(
-                            text = job.name,
+                            text = jobText,
                             fontSize = 11.sp,
-                            color = colors.onSurface,
+                            color = if (jFail) AppColors.danger else colors.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false)
                         )
                         job.durationSec?.let { secs ->
                             Spacer(Modifier.width(6.dp))
-                            Text(
-                                text = formatSecs(secs),
-                                fontSize = 10.sp,
-                                color = colors.onSurfaceVariant
-                            )
+                            Text(text = formatSecs(secs), fontSize = 10.sp, color = colors.onSurfaceVariant)
                         }
                     }
+                }
+
+                state.message?.let { msg ->
+                    Text(text = msg, fontSize = 10.5.sp, color = AppColors.danger)
                 }
 
                 Row(
@@ -201,17 +211,21 @@ internal fun PushActionsRow(
                                 .padding(horizontal = 4.dp, vertical = 2.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
-                                Icons.AutoMirrored.Outlined.OpenInNew, null,
-                                Modifier.size(12.dp), tint = colors.primary
-                            )
+                            Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, Modifier.size(12.dp), tint = colors.primary)
                             Spacer(Modifier.width(4.dp))
-                            Text(
-                                "Open run",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = colors.primary
-                            )
+                            Text("Open run", fontSize = 11.sp, fontWeight = FontWeight.Medium, color = colors.primary)
+                        }
+                    }
+                    if (state.phase == Phase.FAILED && state.runId != null && !state.rerunning) {
+                        Row(
+                            Modifier.clip(RoundedCornerShape(6.dp))
+                                .clickable { GitHubActionsPushWatcher.rerunFailed(key, command, output, workspacePath) }
+                                .padding(horizontal = 4.dp, vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Rounded.Replay, null, Modifier.size(12.dp), tint = AppColors.warning)
+                            Spacer(Modifier.width(4.dp))
+                            Text("Re-run failed", fontSize = 11.sp, fontWeight = FontWeight.Medium, color = AppColors.warning)
                         }
                     }
                     IconButton(
@@ -226,9 +240,9 @@ internal fun PushActionsRow(
     }
 }
 
-private fun formatRunDuration(createdAtMs: Long, updatedAtMs: Long, isRunning: Boolean): String? {
+private fun formatRunDuration(createdAtMs: Long, updatedAtMs: Long, isRunning: Boolean, nowMs: Long): String? {
     if (createdAtMs <= 0L) return null
-    val end = if (isRunning || updatedAtMs < createdAtMs) System.currentTimeMillis() else updatedAtMs
+    val end = if (isRunning || updatedAtMs < createdAtMs) nowMs else updatedAtMs
     val secs = ((end - createdAtMs) / 1000L).coerceAtLeast(0L)
     if (secs < 2L) return null
     return formatSecs(secs)

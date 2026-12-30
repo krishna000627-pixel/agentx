@@ -45,9 +45,12 @@
   ],
   "is_critical": false,
   "beta": {
-    "version_code": 205,
-    "version_name": "3.0.0-beta.34",
+    "version_code": 206,
+    "version_name": "3.0.0-beta.35",
     "changelog": [
+      "Tracked user Stop-button clicks across all agents so unfinished plans show the red cross Stopped state when you tap Stop (instead of yellow Paused), while keeping yellow Paused for normal reply endings and clearing Stopped on the next message",
+      "Fixed post-push GitHub Actions CI tracker: strictly waits for the pushed commit SHA (never flashes the previous run's result), checks --dry-run/-n/--help/-h only on the git push segment, and supports force-push (...) plus commit SHA fallback",
+      "Upgraded the expandable CI row under git push cards with a live 1-second elapsed timer, the exact active/failing step name while building or failed, and a Re-run failed button",
       "Hardened read-only Plan Mode at the protobuf layer: sends write_to_file.force_disable = true, code.force_disable = true (apply_edits = false), and executor_config.research_only = true whenever Plan Mode is enabled",
       "Fixed Live Plan pill overlapping the centered scroll-to-bottom button by nudging the centered jump button cleanly to the right edge while the plan pill is visible",
       "Added a calm yellow Paused state (amber circle with pause icon) on the Live Plan pill, card header, progress bar, and active step when a reply finishes normally mid-plan, reserving the red cross Stopped state for errors or failures",

@@ -2,6 +2,12 @@
 
 Concise summary of the current AgentX release per channel. Full history stays on [GitHub Releases](https://github.com/krishna000627-pixel/agentx/releases).
 
+## 3.0.0-beta.35 (beta)
+
+1. Tracked user **Stop** clicks across all agents so unfinished plans show red `×` **Stopped** when you stop output (yellow **Paused** stays for normal reply endings, clears on next message)
+2. Fixed post-push CI tracker to wait for the exact pushed commit SHA (no flashing older runs), scope `--dry-run`/`-n`/`--help`/`-h` checks only to the `git push` segment, and support force-push (`...`) + commit SHA fallback
+3. Upgraded the expandable CI status row with a live 1-second timer, exact active/failing step names, and a **Re-run failed** button
+
 ## 3.0.0-beta.34 (beta) · 2026-12-30
 
 1. Hardened read-only Plan Mode at the protobuf layer: sends write_to_file.force_disable = true, code.force_disable = true (apply_edits = false), and executor_config.research_only = true whenever Plan Mode is enabled

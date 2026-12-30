@@ -852,6 +852,10 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             return false
         }
         val destination = currentConversation.value?.let { queueKey(it.agent, it.id) }
+        // A new message resumes from a stopped state so the plan pill leaves red Stopped.
+        if (destination != null && destination.chat.isNotBlank()) {
+            _stoppedChatIds.value = _stoppedChatIds.value - destination.chat
+        }
         // An explicit cancellation must always reach the running turn.
         if (delivery == null && isCodexActive && content.trim().equals("/stop", true) && attachments.isEmpty()) {
             stopStreaming()
@@ -1433,8 +1437,13 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Chat IDs where the user tapped Stop, so unfinished plans show red Stopped instead of yellow Paused. */
+    private val _stoppedChatIds = MutableStateFlow<Set<String>>(emptySet())
+    val stoppedChatIds: StateFlow<Set<String>> = _stoppedChatIds.asStateFlow()
+
     fun stopStreaming() {
         val key = selectedContextKey() ?: return
+        if (key.chat.isNotBlank()) _stoppedChatIds.value = _stoppedChatIds.value + key.chat
         if (_contextSend.value?.key == key || memoryWait?.outgoing?.key == key) {
             messageQueue.finished(key.agent, key.chat, stopped = true, userStop = true)
             if (_contextSend.value?.key == key) cancelContextSend()

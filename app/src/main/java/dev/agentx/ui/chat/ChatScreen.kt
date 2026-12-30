@@ -3566,9 +3566,11 @@ fun ChatScreen(
                 }
             }
 
+            val stoppedChatIds by viewModel.stoppedChatIds.collectAsState()
             val showPlanPillOuter = activePlan != null && windowVisible && !drawerState.revealed &&
                 (!activePlan.allDone || activePlan.awaitingApproval || planCardExpanded)
-            val planErrored = !conversationError.isNullOrBlank()
+            val planErrored = !conversationError.isNullOrBlank() ||
+                (currentConv?.id?.let { it in stoppedChatIds } == true)
             ChatJumpButton(listState, inputExpanded, onBottomAreaTopChanged,
                 promptNavigation = { placement ->
                     PromptNavigator(listState, feedItems, arrowsModifier = placement)
