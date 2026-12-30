@@ -2,6 +2,10 @@
 
 Concise summary of the current AgentX release per channel. Full history stays on [GitHub Releases](https://github.com/krishna000627-pixel/agentx/releases).
 
+## 3.0.0-beta.42 (beta)
+
+1. Sealed completed CI cards to the last reply that showed them (`ownerMsgId` persisted in `agentx_ci_cache`): any reply can display an active CI build, but once it completes, no later reply can create another card for that run ID
+
 ## 3.0.0-beta.41 (beta) · 2026-12-31
 
 1. Fixed the CI tracker stuck on Waiting for runner and broken Cancel/Re-run buttons by calling GitHubManager.init(context) inside GitHubActionsPushWatcher.init(context) and surfacing real gh errors instead of swallowing them

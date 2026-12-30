@@ -55,7 +55,8 @@ object GitHubActionsPushWatcher {
         val command: String = "",
         val output: String = "",
         val watchOutput: String? = null,
-        val messageCreatedAtMs: Long = 0L
+        val messageCreatedAtMs: Long = 0L,
+        val messageId: String = ""
     )
 
     data class PushCiState(
@@ -72,6 +73,7 @@ object GitHubActionsPushWatcher {
         val jobs: List<JobInfo> = emptyList(),
         val activeStepName: String? = null,
         val failedStepName: String? = null,
+        val ownerMsgId: String? = null,
         val rerunning: Boolean = false,
         val cancelling: Boolean = false,
         val message: String? = null
@@ -95,6 +97,7 @@ object GitHubActionsPushWatcher {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val states = ConcurrentHashMap<String, MutableStateFlow<PushCiState>>()
+    private val lastOwnerMsgId = ConcurrentHashMap<String, String>()
     private val jobs = ConcurrentHashMap<String, Job>()
     private val _sheetOpen = MutableStateFlow(false)
     val sheetOpen: StateFlow<Boolean> = _sheetOpen.asStateFlow()
@@ -123,9 +126,12 @@ object GitHubActionsPushWatcher {
 
     private fun saveIfTerminal(key: String, state: PushCiState) {
         if (state.phase != Phase.PASSED && state.phase != Phase.FAILED && state.phase != Phase.CANCELLED) return
+        val sealed = if (state.ownerMsgId.isNullOrBlank()) {
+            state.copy(ownerMsgId = lastOwnerMsgId[key])
+        } else state
         val p = prefs ?: return
         runCatching {
-            val encoded = encodeState(state)
+            val encoded = encodeState(sealed)
             val editor = p.edit().putString(key, encoded)
             // Keep cache bounded
             if (p.all.size > MAX_CACHED_RUNS) {
@@ -133,6 +139,15 @@ object GitHubActionsPushWatcher {
             }
             editor.apply()
         }
+    }
+
+    /** True when this reply should display the CI card (any reply while active; only the sealed last reply once done). */
+    fun shouldDisplayForMessage(state: PushCiState, messageId: String): Boolean {
+        if (state.phase == Phase.IDLE || state.phase == Phase.NO_RUN || state.phase == Phase.UNAVAILABLE) return false
+        if (state.isTerminal && !state.ownerMsgId.isNullOrBlank() && messageId.isNotBlank() && state.ownerMsgId != messageId) {
+            return false
+        }
+        return true
     }
 
     private fun encodeState(s: PushCiState): String {
@@ -170,6 +185,7 @@ object GitHubActionsPushWatcher {
             .put("createdAtMs", s.createdAtMs)
             .put("updatedAtMs", s.updatedAtMs)
             .put("failedStepName", s.failedStepName ?: "")
+            .put("ownerMsgId", s.ownerMsgId ?: "")
             .put("jobs", jobsArr)
             .toString()
     }
@@ -224,6 +240,7 @@ object GitHubActionsPushWatcher {
             createdAtMs = o.optLong("createdAtMs", 0L),
             updatedAtMs = o.optLong("updatedAtMs", 0L),
             failedStepName = o.optString("failedStepName").ifBlank { null },
+            ownerMsgId = o.optString("ownerMsgId").ifBlank { null },
             jobs = jobsList
         )
     }.getOrNull()
@@ -266,7 +283,8 @@ object GitHubActionsPushWatcher {
                 command = tc.command,
                 output = tc.output,
                 watchOutput = tc.output.takeIf { it.isNotBlank() },
-                messageCreatedAtMs = message.createdAt
+                messageCreatedAtMs = message.createdAt,
+                messageId = message.id
             )
         }
 
@@ -281,7 +299,8 @@ object GitHubActionsPushWatcher {
                     key = "run_${repo}_$runId",
                     runId = runId,
                     repo = repo,
-                    messageCreatedAtMs = message.createdAt
+                    messageCreatedAtMs = message.createdAt,
+                    messageId = message.id
                 )
             }
         }
@@ -293,7 +312,8 @@ object GitHubActionsPushWatcher {
                     key = "push_${tc.id.ifBlank { "${message.id}_${tc.stepIndex ?: 0}" }}",
                     command = tc.command,
                     output = tc.output,
-                    messageCreatedAtMs = message.createdAt
+                    messageCreatedAtMs = message.createdAt,
+                    messageId = message.id
                 )
             }
         }
@@ -381,11 +401,19 @@ object GitHubActionsPushWatcher {
         // Already finished (from disk cache, earlier poll, or completed watch): NEVER re-poll!
         if (flow.value.isTerminal && flow.value.phase != Phase.IDLE) return
 
+        // Track the last reply showing this active run so we can seal completion to it
+        if (target.messageId.isNotBlank()) {
+            lastOwnerMsgId[target.key] = target.messageId
+        }
+
         // Always update snapshot from `gh run watch` stdout when present
         if (target.runId != null && !target.watchOutput.isNullOrBlank()) {
             parseGhWatchOutput(target.watchOutput, target.runId, target.repo)?.let { snap ->
                 val cur = flow.value
                 if (!(cur.isTerminal && snap.isActive)) {
+                    val owner = if (snap.isTerminal) {
+                        cur.ownerMsgId ?: lastOwnerMsgId[target.key] ?: target.messageId.ifBlank { null }
+                    } else null
                     val merged = snap.copy(
                         branch = cur.branch ?: snap.branch,
                         headSha = cur.headSha.ifBlank { snap.headSha },
@@ -393,7 +421,8 @@ object GitHubActionsPushWatcher {
                         createdAtMs = if (cur.createdAtMs > 0L) cur.createdAtMs else snap.createdAtMs,
                         updatedAtMs = if (cur.updatedAtMs > 0L) cur.updatedAtMs else snap.updatedAtMs,
                         url = cur.url.ifBlank { snap.url },
-                        jobs = if (cur.jobs.isNotEmpty() && cur.jobs.size >= snap.jobs.size) cur.jobs else snap.jobs
+                        jobs = if (cur.jobs.isNotEmpty() && cur.jobs.size >= snap.jobs.size) cur.jobs else snap.jobs,
+                        ownerMsgId = owner
                     )
                     flow.value = merged
                     saveIfTerminal(target.key, merged)
@@ -536,6 +565,7 @@ object GitHubActionsPushWatcher {
                 if (obj != null) {
                     val phase = toPhase(obj.optString("status"), obj.optString("conclusion"))
                     val jobList = parseJobsArray(obj.optJSONArray("jobs"))
+                    val isDone = phase == Phase.PASSED || phase == Phase.FAILED || phase == Phase.CANCELLED
                     val next = PushCiState(
                         phase = phase,
                         repo = repo,
@@ -549,10 +579,11 @@ object GitHubActionsPushWatcher {
                         updatedAtMs = parseIsoTime(obj.optString("updatedAt")),
                         jobs = jobList,
                         activeStepName = jobList.firstNotNullOfOrNull { it.activeStep },
-                        failedStepName = jobList.firstNotNullOfOrNull { it.failedStep }
+                        failedStepName = jobList.firstNotNullOfOrNull { it.failedStep },
+                        ownerMsgId = if (isDone) flow.value.ownerMsgId ?: lastOwnerMsgId[key] else null
                     )
                     flow.value = next
-                    if (phase == Phase.PASSED || phase == Phase.FAILED || phase == Phase.CANCELLED) {
+                    if (isDone) {
                         saveIfTerminal(key, next)
                         return
                     }

@@ -63,7 +63,7 @@ internal fun PushActionsRow(
 
     val state by remember(target.key) { GitHubActionsPushWatcher.stateFlow(target.key) }.collectAsState()
     var showSheet by rememberSaveable(target.key) { mutableStateOf(false) }
-    if (state.phase == Phase.IDLE || state.phase == Phase.NO_RUN || state.phase == Phase.UNAVAILABLE) return
+    if (!GitHubActionsPushWatcher.shouldDisplayForMessage(state, target.messageId)) return
 
     var nowMs by remember(target.key) { mutableLongStateOf(System.currentTimeMillis()) }
     val isRunning = state.isActive
