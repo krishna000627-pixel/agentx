@@ -60,9 +60,10 @@
     }
   },
   "beta": {
-    "version_code": 203,
-    "version_name": "3.0.0-beta.32",
+    "version_code": 204,
+    "version_name": "3.0.0-beta.33",
     "changelog": [
+      "Fixed a startup NullPointerException in AgyChatBackend when pendingApprovals collected synchronously on Main.immediate before _planMode was initialized",
       "Added an auto-detected, compact, expandable GitHub Actions CI status row directly under finished git push tool cards (matches Thought/Edit accordion style, polls live from Queued to Building to Passed/Failed with job durations, Open run link, and refresh button — no header badge or model tag needed)",
       "Added flexible in-app intent links (agentx://...) so AI replies can use any friendly label to jump straight to AgentX Settings pages, agent subpages, or tabs (e.g. [open pets](agentx://settings/pets) or [fun](agentx://settings/themes)) with fuzzy page matching and strict in-app allowlisting",
       "Added smarter auto chat-title updates: a lightweight hidden title check every 6 user turns (and immediately for generic titles) plus a manual rename lock so your custom titles are never overwritten",
@@ -154,11 +155,11 @@
       "Fixed the Connect to PC switch ignoring taps. You can now tap anywhere on the row to turn it on or off",
       "REA now detects older JADX installations and checks that each component is installed before reporting success"
     ],
-    "published_at": "2026-12-30T11:32:42Z",
+    "published_at": "2026-12-30T14:20:47Z",
     "assets": {
-      "AgentX-v3.0.0-beta.32.apk": {
-        "size": 32817245,
-        "sha256": "3a111029619f1c3d8830935fd69178a2be8a1629e4c163616bea34ac6de41951"
+      "AgentX-v3.0.0-beta.33.apk": {
+        "size": 32824041,
+        "sha256": "1ee4f9ea0e0748371118fa69ae84adb6e5747bf10796f1dd11fdebf4036c7d72"
       }
     }
   },
