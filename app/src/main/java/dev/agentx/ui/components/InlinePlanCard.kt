@@ -214,7 +214,7 @@ internal fun inlinePlanTitleKey(raw: String): String {
 internal fun parseInlinePlan(raw: String): ParsedInlinePlan {
     var title = ""
     val goalLines = mutableListOf<String>()
-    val steps = mutableListOf<ParsedInlineStep>()
+    val stepMap = LinkedHashMap<String, ParsedInlineStep>()
     val checkRe = Regex("""^\s*(?:[-*]|\d+\.)\s+\[([ xX/~-])\]\s+(.+)$""")
     val bulletRe = Regex("""^\s*(?:[-*]|\d+\.)\s+(.+)$""")
     for (line in raw.lines()) {
@@ -222,7 +222,16 @@ internal fun parseInlinePlan(raw: String): ParsedInlinePlan {
         if (t.isEmpty()) continue
         if (t.startsWith("#")) {
             val h = t.trimStart('#').trim()
-            if (title.isEmpty()) title = h else goalLines += h
+            if (h.isNotEmpty() && stepMap.isNotEmpty()) {
+                // A repeated heading after steps indicates a restarted/retried streamed block: keep only the latest plan.
+                title = h
+                goalLines.clear()
+                stepMap.clear()
+            } else if (title.isEmpty()) {
+                title = h
+            } else {
+                goalLines += h
+            }
             continue
         }
         val mCheck = checkRe.matchEntire(line)
@@ -232,15 +241,20 @@ internal fun parseInlinePlan(raw: String): ParsedInlinePlan {
                 "/", "~", "-" -> InlineStepStatus.IN_PROGRESS
                 else -> InlineStepStatus.TODO
             }
-            steps += ParsedInlineStep(status, mCheck.groupValues[2].trim())
+            val text = mCheck.groupValues[2].trim()
+            val normKey = text.lowercase().replace(Regex("""\s+"""), " ")
+            // Deduplicate identical steps while keeping the latest status.
+            stepMap[normKey] = ParsedInlineStep(status, text)
             continue
         }
         val mBullet = bulletRe.matchEntire(line)
         if (mBullet != null) {
-            steps += ParsedInlineStep(InlineStepStatus.TODO, mBullet.groupValues[1].trim())
+            val text = mBullet.groupValues[1].trim()
+            val normKey = text.lowercase().replace(Regex("""\s+"""), " ")
+            stepMap.putIfAbsent(normKey, ParsedInlineStep(InlineStepStatus.TODO, text))
             continue
         }
         goalLines += t
     }
-    return ParsedInlinePlan(title, goalLines.joinToString("\n"), steps)
+    return ParsedInlinePlan(title, goalLines.joinToString("\n"), stepMap.values.toList())
 }

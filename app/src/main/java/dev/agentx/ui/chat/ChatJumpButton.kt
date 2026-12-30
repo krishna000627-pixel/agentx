@@ -41,10 +41,11 @@ internal fun BoxScope.ChatJumpButton(
     onBottomAreaTopChanged: (Float?) -> Unit,
     promptNavigation: @Composable (Modifier) -> Unit,
     commands: @Composable (JumpButtonConfig) -> Unit = {},
+    hideJump: Boolean = false,
     onJump: () -> Unit
 ) {
     val config by JumpButtonSetting.config.collectAsState()
-    val visible = listState.canScrollForward && !expanded
+    val visible = listState.canScrollForward && !expanded && !hideJump
     val transition = updateTransition(visible, label = "Jump to latest")
     val opacity = transition.animateFloat(
         transitionSpec = { if (targetState) tween(160) else tween(100) }, label = "Jump opacity"
@@ -69,7 +70,6 @@ internal fun BoxScope.ChatJumpButton(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            if (!expanded) commands(config)
             if (shown) Box(Modifier.jumpPlacement(config)) {
                 val talkBack = LocalTalkBackOn.current
                 var dimmed by remember { mutableStateOf(false) }
@@ -120,6 +120,8 @@ internal fun BoxScope.ChatJumpButton(
                     ) { arrow() }
                 }
             }
+            // Draw live plan pill / floating card above the scroll-to-bottom button so nothing paints over it.
+            if (!expanded) commands(config)
         }
         promptNavigation(Modifier.jumpPlacement(config))
     }

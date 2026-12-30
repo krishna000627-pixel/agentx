@@ -5,7 +5,9 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -17,7 +19,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -322,7 +326,6 @@ internal fun FloatingLivePlanCard(
     visible: Boolean,
     plan: LivePlanState,
     onCollapse: () -> Unit,
-    onJumpToCard: ((Int) -> Unit)? = null,
     onApprovePlan: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
@@ -333,12 +336,17 @@ internal fun FloatingLivePlanCard(
         modifier = modifier
     ) {
         val shape = RoundedCornerShape(18.dp)
+        val density = LocalDensity.current
+        val imeOpen = WindowInsets.ime.getBottom(density) > 0
+        val maxListHeight = if (imeOpen) 144.dp else 280.dp
         Column(
             modifier = Modifier
-                .widthIn(min = 240.dp, max = 330.dp)
-                .padding(bottom = 6.dp)
-                .shadow(6.dp, shape)
-                .chatGlass(shape, ChatSurface.FLOATING)
+                .widthIn(min = 240.dp, max = 336.dp)
+                .padding(bottom = 8.dp)
+                .shadow(10.dp, shape)
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.97f), shape)
+                .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)), shape)
         ) {
             Row(
                 modifier = Modifier
@@ -404,7 +412,7 @@ internal fun FloatingLivePlanCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 310.dp)
+                    .heightIn(max = maxListHeight)
                     .verticalScroll(stepScroll)
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -478,7 +486,7 @@ internal fun FloatingLivePlanCard(
                     }
                 }
             }
-            if (plan.awaitingApproval || plan.feedIndex != null) {
+            if (plan.awaitingApproval && onApprovePlan != null) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -486,28 +494,15 @@ internal fun FloatingLivePlanCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (plan.feedIndex != null && onJumpToCard != null) {
-                        TextButton(
-                            onClick = {
-                                onJumpToCard(plan.feedIndex)
-                                onCollapse()
-                            },
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                        ) {
-                            Text("Jump to card", fontSize = 11.5.sp)
-                        }
-                    }
-                    if (plan.awaitingApproval && onApprovePlan != null) {
-                        FilledTonalButton(
-                            onClick = {
-                                onApprovePlan()
-                                onCollapse()
-                            },
-                            shape = RoundedCornerShape(10.dp),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
-                        ) {
-                            Text("Approve & Build", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
-                        }
+                    FilledTonalButton(
+                        onClick = {
+                            onApprovePlan()
+                            onCollapse()
+                        },
+                        shape = RoundedCornerShape(10.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                    ) {
+                        Text("Approve & Build", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }

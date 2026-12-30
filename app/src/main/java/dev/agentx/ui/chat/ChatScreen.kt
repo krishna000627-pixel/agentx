@@ -3542,6 +3542,7 @@ fun ChatScreen(
                 promptNavigation = { placement ->
                     PromptNavigator(listState, feedItems, arrowsModifier = placement)
                 },
+                hideJump = planCardExpanded,
                 commands = { config ->
                     val plan = activePlan
                     val showPlanPill = plan != null && windowVisible && !drawerState.revealed &&
@@ -3567,9 +3568,6 @@ fun ChatScreen(
                                 visible = planCardExpanded,
                                 plan = plan,
                                 onCollapse = { planCardExpanded = false },
-                                onJumpToCard = { idx ->
-                                    scope.launch { listState.animateScrollToItem(idx) }
-                                },
                                 onApprovePlan = {
                                     viewModel.agyBackend.setPlanMode(false)
                                     viewModel.sendMessage("Looks good — go ahead and implement the plan.")
