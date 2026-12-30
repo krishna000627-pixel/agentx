@@ -267,7 +267,7 @@ fun DshMcpPage(backend: dev.agentx.data.agent.dsh.DshChatBackend, onOpenRea: () 
         DshMcpPreset(Modifier.searchableSetting(SettingsSection.DSH_PAGE, L.common.customPluginMcp, page = "MCP"),
             L.common.customPluginMcp, L.common.pickAnInstalledPlugin, Icons.Outlined.Extension, null),
         DshMcpPreset(Modifier.searchableSetting(SettingsSection.DSH_PAGE, L.common.pluginDeveloper, page = "MCP"),
-            L.common.pluginDeveloper, L.codex.mcp.buildTestAntigemPlugins, Icons.Outlined.DeveloperMode, local(bridge.DEVELOPER_MCP_NAME, "/extension_developer")),
+            L.common.pluginDeveloper, L.codex.mcp.buildTestAgentXPlugins, Icons.Outlined.DeveloperMode, local(bridge.DEVELOPER_MCP_NAME, "/extension_developer")),
         DshMcpPreset(Modifier.searchableSetting(SettingsSection.DSH_PAGE, L.common.miniAppDeveloper, page = "MCP"),
             L.common.miniAppDeveloper, L.codex.mcp.buildTestSignMiniApps, Icons.Outlined.Apps, local(bridge.MINI_APP_DEVELOPER_MCP_NAME, "/mini_app_developer")),
         DshMcpPreset(Modifier.searchableSetting(SettingsSection.DSH_PAGE, L.common.browser, page = "MCP"),

@@ -66,7 +66,7 @@ const (
 	maxRepoSkills = 300
 )
 
-// SkillSource is written as .antigem-source.json into every skill folder added from GitHub.
+// SkillSource is written as .agentx-source.json into every skill folder added from GitHub.
 type SkillSource struct {
 	Repo        string `json:"repo"`
 	Ref         string `json:"ref"`
@@ -559,7 +559,7 @@ func writeJSONAtomic(p string, v interface{}) error {
 	if err := os.MkdirAll(filepath.Dir(p), 0755); err != nil {
 		return err
 	}
-	tmp := p + ".antigem-tmp"
+	tmp := p + ".agentx-tmp"
 	if err := os.WriteFile(tmp, append(data, '\n'), mode); err != nil {
 		return err
 	}
@@ -616,7 +616,7 @@ func (a *AgentSkills) codexSkillStates(ctx context.Context) map[string]bool {
 	return out
 }
 
-// offDir is where AntiGem keeps an agent's turned-off skills (only Antigravity, which has no switch of its own).
+// offDir is where AgentX keeps an agent's turned-off skills (only Antigravity, which has no switch of its own).
 func (a *AgentSkills) offDir(agent string) string {
 	return filepath.Join(a.home, ".agentx", "disabled-skills", agent)
 }

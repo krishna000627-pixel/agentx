@@ -89,7 +89,7 @@ class LocalPtySession(
     val sshUser: String = "root",
     val sshPass: String = "root",
     var tmuxWindowIndex: Int? = null,
-    val tmuxSessionName: String = "antigem",
+    val tmuxSessionName: String = "agentx",
     initialWorkingDir: String? = null,
     initialPaneId: String? = null,
     initialWindowId: String? = null,
@@ -113,7 +113,7 @@ class LocalPtySession(
     val startupId: String? = null,
     private val preferredShell: TerminalShell = TerminalShell.SYSTEM
 ) : TerminalSessionClient {
-    private val TAG = "AntiGemTerminal"
+    private val TAG = "AgentXTerminal"
 
     var assignedPaneId: String? = initialPaneId
     var assignedWindowId: String? = initialWindowId
@@ -577,15 +577,15 @@ class LocalPtySession(
                 }
             } else if (data.isNotEmpty()) {
                 val str = String(data, Charsets.UTF_8)
-                if (str.contains("ANTIGEM_INFO:")) {
+                if (str.contains("AGENTX_INFO:")) {
                     val line =
-                        str.lines().find { it.contains("ANTIGEM_INFO:") }?.substringAfter("ANTIGEM_INFO:")?.trim()
+                        str.lines().find { it.contains("AGENTX_INFO:") }?.substringAfter("AGENTX_INFO:")?.trim()
                     if (!line.isNullOrEmpty()) {
-                        handleAntigemInfo(line)
+                        handleAgentXInfo(line)
                     }
-                } else if (str.contains("ANTIGEM_PANE_ID:")) {
+                } else if (str.contains("AGENTX_PANE_ID:")) {
                     val extracted =
-                        str.lines().find { it.contains("ANTIGEM_PANE_ID:") }?.substringAfter("ANTIGEM_PANE_ID:")?.trim()
+                        str.lines().find { it.contains("AGENTX_PANE_ID:") }?.substringAfter("AGENTX_PANE_ID:")?.trim()
                     if (!extracted.isNullOrEmpty()) {
                         assignedPaneId = extracted
                         Log.d(TAG, "[$id] Bound session to pane $assignedPaneId from command response")
@@ -615,13 +615,13 @@ class LocalPtySession(
             }
         },
         onUnhandledEvent = { event ->
-            if (event.contains("ANTIGEM_INFO:")) {
-                val line = event.substringAfter("ANTIGEM_INFO:").trim()
+            if (event.contains("AGENTX_INFO:")) {
+                val line = event.substringAfter("AGENTX_INFO:").trim()
                 if (line.isNotEmpty()) {
-                    handleAntigemInfo(line)
+                    handleAgentXInfo(line)
                 }
-            } else if (event.contains("ANTIGEM_PANE_ID:")) {
-                val extracted = event.substringAfter("ANTIGEM_PANE_ID:").trim()
+            } else if (event.contains("AGENTX_PANE_ID:")) {
+                val extracted = event.substringAfter("AGENTX_PANE_ID:").trim()
                 if (extracted.isNotEmpty()) {
                     assignedPaneId = extracted
                     Log.d(TAG, "[$id] Bound session to pane $assignedPaneId from unhandled event")
@@ -633,7 +633,7 @@ class LocalPtySession(
 
     private var isAlternateScreenActive: Boolean = false
 
-    private fun handleAntigemInfo(infoStr: String) {
+    private fun handleAgentXInfo(infoStr: String) {
         val parts = infoStr.split("|")
         val winIdx = parts.getOrNull(0)?.toIntOrNull() ?: tmuxWindowIndex ?: 1
         val winName = parts.getOrNull(1) ?: ""
@@ -718,7 +718,7 @@ class LocalPtySession(
      * reconnect and tmux stops naming it after the running command; any other session only changes its title here.
      */
     fun rename(newName: String) {
-        // ' would end the quoted tmux argument, | splits the ANTIGEM_INFO line the title is read from
+        // ' would end the quoted tmux argument, | splits the AGENTX_INFO line the title is read from
         val clean = newName.replace(Regex("[\\r\\n'|]"), " ").trim()
         if (clean.isEmpty() || _isExited.value) return
         if (startupId != null) {
@@ -756,7 +756,7 @@ class LocalPtySession(
                     val target = assignedPaneId ?: (tmuxWindowIndex?.let { "$tmuxSessionName:$it" } ?: "")
                     val targetArg = if (target.isNotEmpty()) "-t $target " else ""
                     val cmd =
-                        "display-message ${targetArg}-p \"ANTIGEM_INFO:#{window_index}|#{window_name}|#{pane_current_path}|#{pane_id}|#{alternate_on}|#{mouse_any_flag}|#{mouse_sgr_flag}|#{window_id}\"\n"
+                        "display-message ${targetArg}-p \"AGENTX_INFO:#{window_index}|#{window_name}|#{pane_current_path}|#{pane_id}|#{alternate_on}|#{mouse_any_flag}|#{mouse_sgr_flag}|#{window_id}\"\n"
                     sshOut?.write(cmd.toByteArray(Charsets.UTF_8))
                     sshOut?.flush()
                 } catch (_: Exception) {
@@ -914,7 +914,7 @@ class LocalPtySession(
                     "tmux set-option -t $tmuxSessionName mouse on 2>/dev/null; " +
                     "fi; " +
                     "targetWin=\$(if [ -n \"$winIdx\" ] && tmux list-windows -t $tmuxSessionName -F \"#{window_index}\" 2>/dev/null | grep -qx \"$winIdx\"; then echo \"$winIdx\"; else tmux list-windows -t $tmuxSessionName -F \"#{window_index}\" 2>/dev/null | head -n 1; fi); " +
-                    "tmux -CC new-session -A -t $tmuxSessionName -s ${tmuxSessionName}_\${targetWin} \\; select-window -t $tmuxSessionName:\$targetWin \\; display-message -p -t $tmuxSessionName:\$targetWin \"ANTIGEM_INFO:#{window_index}|#{window_name}|#{pane_current_path}|#{pane_id}|#{alternate_on}|#{mouse_any_flag}|#{mouse_sgr_flag}|#{window_id}\"; " +
+                    "tmux -CC new-session -A -t $tmuxSessionName -s ${tmuxSessionName}_\${targetWin} \\; select-window -t $tmuxSessionName:\$targetWin \\; display-message -p -t $tmuxSessionName:\$targetWin \"AGENTX_INFO:#{window_index}|#{window_name}|#{pane_current_path}|#{pane_id}|#{alternate_on}|#{mouse_any_flag}|#{mouse_sgr_flag}|#{window_id}\"; " +
                     "else ${preferredShell.plainSsh}; fi"
 
             Log.d(TAG, "[$id] Executing SSH command: $tmuxCmd")
@@ -1128,7 +1128,7 @@ class LocalPtySession(
                         } else {
                             check(tmuxParser.isControlModeActive && pane == assignedPaneId && window != null && window == assignedWindowId)
                             val hex = TmuxControlParser.encodeToHex(line.toByteArray())
-                            stream.write("set-window-option -t $window @antigem_startup ${task.id}\nsend-keys -t $pane -H $hex\n".toByteArray())
+                            stream.write("set-window-option -t $window @agentx_startup ${task.id}\nsend-keys -t $pane -H $hex\n".toByteArray())
                         }
                         stream.flush()
                     }
@@ -1258,8 +1258,8 @@ class LocalPtySession(
 }
 
 object LocalTerminalManager {
-    private const val TAG = "AntiGemTerminal"
-    private const val TMUX_SESSION_NAME = "antigem"
+    private const val TAG = "AgentXTerminal"
+    private const val TMUX_SESSION_NAME = "agentx"
 
     var lastKnownCols: Int = 60
     var lastKnownRows: Int = 30
@@ -1569,7 +1569,7 @@ object LocalTerminalManager {
                         "tmux set-option -t $TMUX_SESSION_NAME allow-rename on 2>/dev/null; " +
                         "tmux set-option -t $TMUX_SESSION_NAME set-titles off 2>/dev/null; " +
                         "tmux set-option -t $TMUX_SESSION_NAME mouse on 2>/dev/null; " +
-                        "tmux list-windows -t $TMUX_SESSION_NAME -F \"#{window_index}|#{window_name}|#{pane_current_path}|#{pane_id}|#{window_id}|#{@antigem_startup}\" 2>/dev/null || echo \"\""
+                        "tmux list-windows -t $TMUX_SESSION_NAME -F \"#{window_index}|#{window_name}|#{pane_current_path}|#{pane_id}|#{window_id}|#{@agentx_startup}\" 2>/dev/null || echo \"\""
                 Log.d(TAG, "[Probe] Executing: $probeCmd")
                 val channel = session.openChannel("exec") as ChannelExec
                 channel.setCommand(probeCmd)

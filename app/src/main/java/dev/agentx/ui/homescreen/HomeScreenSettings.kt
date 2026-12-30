@@ -187,9 +187,9 @@ internal fun HomeScreenSettingsCard(
             if (section == SettingsSection.HOME_WIDGETS) dev.agentx.ui.settings.home.DirectoryLinks(
                 SettingsSection.HOME_LOOK to Icons.Outlined.Palette, open = open)
         }
-        if (section == SettingsSection.HOME_WIDGETS) SearchableSetting(SettingsSection.HOME_WIDGETS, L.homescreen.settings.widgets, hint = L.homescreen.settings.liveAntigemOnYourHomeScreen, keywords = "launcher add pin live") {
+        if (section == SettingsSection.HOME_WIDGETS) SearchableSetting(SettingsSection.HOME_WIDGETS, L.homescreen.settings.widgets, hint = L.homescreen.settings.liveAgentXOnYourHomeScreen, keywords = "launcher add pin live") {
             Section(Icons.Outlined.Widgets, L.homescreen.settings.widgets) { compact ->
-                Hint(L.homescreen.settings.liveAntigemOnYourHomeScreen)
+                Hint(L.homescreen.settings.liveAgentXOnYourHomeScreen)
                 Spacer(Modifier.height(8.dp))
                 WidgetKind.entries.forEach { k ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -282,13 +282,13 @@ internal fun HomeScreenSettingsCard(
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.searchableSetting(
-                        SettingsSection.HOME_MENU, L.homescreen.settings.newestChats, hint = L.homescreen.settings.longPressTheAntigemIconYour, keywords = "recent app icon menu"
+                        SettingsSection.HOME_MENU, L.homescreen.settings.newestChats, hint = L.homescreen.settings.longPressTheAgentXIconYour, keywords = "recent app icon menu"
                     ).settingsFocusRing().toggleable(recentOn, role = Role.Switch, onValueChange = HomePrefs::setRecentInMenu)
                         .heightIn(min = 48.dp)
                 ) {
                     Column(Modifier.weight(1f).padding(end = 10.dp)) {
                         Text(L.homescreen.settings.newestChats, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                        Hint(L.homescreen.settings.longPressTheAntigemIconYour)
+                        Hint(L.homescreen.settings.longPressTheAgentXIconYour)
                     }
                     Switch(checked = recentOn, onCheckedChange = null)
                 }
@@ -480,7 +480,7 @@ internal fun HomeScreenSettingsCard(
             Section(Icons.Outlined.Palette, L.homescreen.settings.widgetLook) {
                 Text(L.homescreen.settings.colors, modifier = Modifier.searchableSetting(SettingsSection.HOME_LOOK, L.homescreen.settings.colors), fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                 FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    LookChoice(colors == HomePrefs.COLORS_APP, L.homescreen.settings.antigemTheme) {
+                    LookChoice(colors == HomePrefs.COLORS_APP, L.homescreen.settings.agentxTheme) {
                         HomePrefs.setColors(HomePrefs.COLORS_APP)
                         HomeWidgets.refreshAll(context)
                     }
@@ -591,7 +591,7 @@ private fun ChatsWidgetPreview(colors: String, opacity: Int, hide: Boolean) {
     val title = shownTitle(chat, hide)
     val detail = listOf(HomeIcons.agentLabel(chat.agentKind), chat.project).filter(String::isNotBlank).joinToString(" · ")
     val description = listOf(L.homescreen.chatsWidget.chats, title, detail,
-        if (wallpaper) L.homescreen.settings.wallpaperColors else L.homescreen.settings.antigemTheme,
+        if (wallpaper) L.homescreen.settings.wallpaperColors else L.homescreen.settings.agentxTheme,
         L.settings.shell.percent(opacity)).joinToString(" · ")
     SettingsPreview(description) {
         // A synthetic wallpaper makes the two Glance alpha levels visible even on a solid theme.

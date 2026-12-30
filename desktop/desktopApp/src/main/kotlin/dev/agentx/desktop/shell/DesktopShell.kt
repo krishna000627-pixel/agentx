@@ -349,7 +349,7 @@ internal fun DesktopShell(
                                 val headerTitle = when {
                                     nav.isSettingsOpen -> L.desktopNav.settingsTitle
                                     codexSnapshot.currentConversation != null -> codexSnapshot.currentConversation!!.title
-                                    else -> L.settings.shell.antigem
+                                    else -> L.settings.shell.agentx
                                 }
                                 Text(
                                     headerTitle,

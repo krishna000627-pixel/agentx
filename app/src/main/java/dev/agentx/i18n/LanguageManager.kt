@@ -18,7 +18,7 @@ import java.io.File
 /**
  * The app's languages ([Origin]): English (the texts in the code, keys in assets/i18n/en.json), languages shipped in
  * the APK (assets/i18n/<id>.json; none today: English is the only one), community languages downloaded from the
- * antigem_languages repository ([LanguageRepo], files/i18n/repo/<pack id>.json, id "repo.<pack id>") and the user's
+ * agentx_languages repository ([LanguageRepo], files/i18n/repo/<pack id>.json, id "repo.<pack id>") and the user's
  * own (files/i18n/languages/<id>.json, made in Settings → Language or by a model through language_mcp). All use the
  * same file format, so a user's file can be sent to the repository as it is. Only the user's own can be edited: the
  * others are duplicated first, so an update of a downloaded language never overwrites anyone's changes.
@@ -30,7 +30,7 @@ import java.io.File
  *
  * A language file (format 2; format 1 had "author" and "about" strings instead of "authors" and "description"):
  * ```
- * { "format": "antigem-language", "format_version": 2, "id": "hi", "code": "hi", "name": "Hindi", "native_name": "हिन्दी",
+ * { "format": "agentx-language", "format_version": 2, "id": "hi", "code": "hi", "name": "Hindi", "native_name": "हिन्दी",
  *   "variant": "", "rtl": false, "description": "…",
  *   "authors": [ { "name": "Sita", "github": "sita", "role": "Translation" } ], "based_on": "", "app_version": "2.0.5",
  *   "strings": { "common.cancel": "रद्द करें", "files.list.count": { "one": "{count} फ़ाइल", "other": "{count} फ़ाइलें" } },
@@ -43,7 +43,7 @@ import java.io.File
  */
 object LanguageManager {
     const val ENGLISH = "en"
-    const val FORMAT = "antigem-language"
+    const val FORMAT = "agentx-language"
     const val FORMAT_VERSION = 2
     /** Community languages' ids: "repo." + their pack id (user ids never have a dot, see [freeId]). */
     const val REPO_PREFIX = "repo."

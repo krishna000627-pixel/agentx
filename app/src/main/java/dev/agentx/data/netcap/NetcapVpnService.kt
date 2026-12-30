@@ -282,7 +282,7 @@ class NetcapVpnService : VpnService() {
             }
             fun action(action: String, code: Int): PendingIntent {
                 val intent = Intent(context, NetcapVpnService::class.java).setAction(action)
-                if (id != null) intent.setData(Uri.fromParts("antigem-netcap", id, null)).putExtra(EXTRA_CAPTURE_ID, id)
+                if (id != null) intent.setData(Uri.fromParts("agentx-netcap", id, null)).putExtra(EXTRA_CAPTURE_ID, id)
                 return PendingIntent.getService(context, code, intent, pendingFlags())
             }
             // a tap opens the Network page (in the main app, or the Interceptor window when that was used last)

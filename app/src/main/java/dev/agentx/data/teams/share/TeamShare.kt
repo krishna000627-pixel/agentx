@@ -15,7 +15,7 @@ import java.util.Locale
 /**
  * Templates, export and import (docs/teams/10-storage-and-tools.md § Export / import). A [TeamPlan] is what a template or
  * an exported file proposes; the user reviews every member (agent, model, name) and nothing exists until they tap Create.
- * Files are Markdown: front matter `antigem-team: 1`, a readable body, and the data in one ```json antigem-team block.
+ * Files are Markdown: front matter `agentx-team: 1`, a readable body, and the data in one ```json agentx-team block.
  * Never chats, letters, life log or secrets; memory and growth only when the user ticks "include memory".
  */
 @Serializable
@@ -54,7 +54,7 @@ data class PlanRoutine(val member: String, val title: String, val schedule: Stri
                        val alsoAtNight: Boolean = false)
 
 object TeamShare {
-    private const val BLOCK = "```json antigem-team"
+    private const val BLOCK = "```json agentx-team"
 
     // ------------------------------------------------------------------ export
 
@@ -87,7 +87,7 @@ object TeamShare {
     /** The file: front matter, a readable body, and the data block. */
     fun toMarkdown(title: String, plan: TeamPlan): String = buildString {
         appendLine("---")
-        appendLine("antigem-team: ${plan.version}")
+        appendLine("agentx-team: ${plan.version}")
         appendLine("name: ${title.replace('\n', ' ')}")
         appendLine("exported: ${SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())}")
         appendLine("---")
@@ -129,9 +129,9 @@ object TeamShare {
         val json = when {
             t.contains(BLOCK) -> t.substringAfter(BLOCK).substringBefore("\n```").trim()
             t.trimStart().startsWith("{") -> t.trim()
-            else -> error("This is not an AgentX team file (no antigem-team data in it).")
+            else -> error("This is not an AgentX team file (no agentx-team data in it).")
         }
-        val front = t.substringAfter("antigem-team:", "").substringBefore('\n').trim().toIntOrNull()
+        val front = t.substringAfter("agentx-team:", "").substringBefore('\n').trim().toIntOrNull()
         val plan = TeamJson.decodeFromString(TeamPlan.serializer(), json)
         check((front ?: plan.version) <= 1) { "This team file is from a newer AgentX. Update the app first." }
         require(plan.members.isNotEmpty()) { "The file has no members." }

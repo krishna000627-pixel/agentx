@@ -1,10 +1,10 @@
-#!/data/data/ai.agentx/files/usr/bin/bash
+#!/data/data/dev.agentx/files/usr/bin/bash
 # If invoked by a different shell or missing shebang interpreter, auto-detect and switch to bash
 if [ -z "${BASH_VERSION:-}" ]; then
     if [ -n "${PREFIX:-}" ] && [ -x "$PREFIX/bin/bash" ]; then
         exec "$PREFIX/bin/bash" "$0" "$@"
-    elif [ -x "/data/data/ai.agentx/files/usr/bin/bash" ]; then
-        exec "/data/data/ai.agentx/files/usr/bin/bash" "$0" "$@"
+    elif [ -x "/data/data/dev.agentx/files/usr/bin/bash" ]; then
+        exec "/data/data/dev.agentx/files/usr/bin/bash" "$0" "$@"
     elif command -v bash >/dev/null 2>&1; then
         exec bash "$0" "$@"
     fi
@@ -18,7 +18,7 @@ fi
 #   output-folder      save bootrapz_<time>.zip in this folder (default: Download/AgentX/backups)
 #
 # The zip is written as <output>.partial, tested entry by entry (unzip -t), and only then renamed to <output>:
-# a file named *.zip in the backups folder is always a complete, readable backup. Restore it in AntiGem's
+# a file named *.zip in the backups folder is always a complete, readable backup. Restore it in AgentX's
 # installer ("From a ZIP file"); a backup made in the com.termux app is rewritten for dev.agentx there.
 # Works in both apps: paths come from $PREFIX/$HOME, else from where this script is installed.
 # ==============================================================================
@@ -58,7 +58,7 @@ echo "Timestamp  : $TIMESTAMP"
 if [ "$INCLUDE_SECRETS" = 1 ]; then
     echo "Secrets    : INCLUDED (SSH keys, sign-ins, shell history)"
 else
-    echo "Secrets    : left out (SSH and GPG keys, agent and cloud logins, AntiGem's keys and tokens, agent MCP"
+    echo "Secrets    : left out (SSH and GPG keys, agent and cloud logins, AgentX's keys and tokens, agent MCP"
     echo "             configs, bridge logs, shell history). Make the backup with secrets to keep them."
 fi
 echo "========================================"
@@ -77,7 +77,7 @@ if [ ! -d "$FILES_DIR/usr" ] || [ ! -d "$FILES_DIR/home" ]; then
 fi
 
 if ! mkdir -p "$(dirname "$OUTPUT_ZIP")" 2>/dev/null || [ ! -w "$(dirname "$OUTPUT_ZIP")" ]; then
-    echo -e "\n\033[1;31m[ERROR]\033[0m Can't write to $(dirname "$OUTPUT_ZIP"). Allow AntiGem's storage access, or pick another folder." >&2
+    echo -e "\n\033[1;31m[ERROR]\033[0m Can't write to $(dirname "$OUTPUT_ZIP"). Allow AgentX's storage access, or pick another folder." >&2
     exit 1
 fi
 
@@ -119,21 +119,21 @@ if [ "$INCLUDE_SECRETS" != 1 ]; then
         "*/.aws/*"
         "*/.config/gcloud/*"
         "*/.kube/config"
-        # AntiGem's own keys: ADB key, bridge token, root-exec key, provider API keys
+        # AgentX's own keys: ADB key, bridge token, root-exec key, provider API keys
         "home/.android/adbkey"
         "home/.android/adbkey.pub"
         "home/.agentx_bridge/csrf_token.txt"
         "home/.agentx_bridge/phone_tools_key.txt"
         "home/.agentx_bridge/opencode/custom_providers.json"
         "home/.agentx_bridge/opencode/opencode.json"
-        "home/.config/antigem/device-access"
+        "home/.config/agentx/device-access"
         "home/.claude/agy_providers*.json"
         "home/.claude/agy_providers/*.settings.json"
         # agent configs with this phone's tools key (X-Device-Id) in their MCP entries
         "home/.claude.json"
         "home/.gemini/config/mcp_config.json"
         "home/.gemini/antigravity/mcp_config.json"
-        "*/.gemini/*/antigem_disabled_mcp.json"
+        "*/.gemini/*/agentx_disabled_mcp.json"
         "home/.codex/config.toml"
         # bridge logs print the bridge token and the secret header
         "home/logs/agy-ide-bridge_*.log"

@@ -8,8 +8,8 @@ If you can’t run the app yourself, a detailed [issue](ISSUE_GUIDE.md) is the b
 
 - **Report a bug or a crash:** read the [issue guide](ISSUE_GUIDE.md), then [open an issue](https://github.com/krishna000627-pixel/agentx/issues/new/choose) with the matching template, and include what the template asks for (phone, Android version, app version, steps, logs).
 - **Translate the app:** translations live in [AgentX Languages](https://github.com/krishna000627-pixel/agentx_languages), not here.
-- **Make a plugin, a mini app or a pet:** keep it in your own repository and list it in [antigem_plugins](https://github.com/krishna000627-pixel/agentx_plugins), [antigem_mini_apps](https://github.com/krishna000627-pixel/agentx_mini_apps) or [antigem_pets](https://github.com/krishna000627-pixel/agentx_pets) (each has a `community/README.md`).
-- **Improve the docs:** every page on the [website](https://antigem.github.io/docs/) has an *Edit this page* link.
+- **Make a plugin, a mini app or a pet:** keep it in your own repository and list it in [agentx_plugins](https://github.com/krishna000627-pixel/agentx_plugins), [agentx_mini_apps](https://github.com/krishna000627-pixel/agentx_mini_apps) or [agentx_pets](https://github.com/krishna000627-pixel/agentx_pets) (each has a `community/README.md`).
+- **Improve the docs:** every page on the [website](https://agentx.github.io/docs/) has an *Edit this page* link.
 - **Help other people** on [Discord](https://discord.gg/pJvvTDTc6G).
 
 ## What we focus on
@@ -102,4 +102,4 @@ By contributing, you agree that your contribution is licensed under the [GNU Gen
 
 ## Be kind
 
-Be respectful and patient with everyone: other contributors, people asking for help, and maintainers. Harassment or abuse gets you removed from the project's spaces. The full rules, and how to report a problem privately, are in our [Code of Conduct](https://github.com/antigem/.github/blob/main/CODE_OF_CONDUCT.md).
+Be respectful and patient with everyone: other contributors, people asking for help, and maintainers. Harassment or abuse gets you removed from the project's spaces. The full rules, and how to report a problem privately, are in our [Code of Conduct](https://github.com/agentx/.github/blob/main/CODE_OF_CONDUCT.md).

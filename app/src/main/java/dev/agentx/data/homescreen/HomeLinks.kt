@@ -13,8 +13,8 @@ import dev.agentx.i18n.L
 
 /**
  * Everything the home screen can open in AgentX (a chat, a new chat, a page, a web page, a script, a finished run, the
- * voice call, Jarvis, the floating chat, the mini apps or settings) as one link: `antigem://chat/claude/<id>`,
- * `antigem://page/terminal`, … Home-screen shortcuts, the app icon's long-press menu and the widgets all open
+ * voice call, Jarvis, the floating chat, the mini apps or settings) as one link: `agentx://chat/claude/<id>`,
+ * `agentx://page/terminal`, … Home-screen shortcuts, the app icon's long-press menu and the widgets all open
  * [HomeLaunchActivity] with such a link; it hands the link to the right screen.
  *
  * Each link's intent carries the app's signature of exactly that link ([AppIntentKey], purpose = the link's URI): the
@@ -30,7 +30,7 @@ object HomeLinks {
     const val ACTION_SHOW = "dev.agentx.action.HOME_SHOW"
     /** The shared key links carried before they were signed one by one: only recognized, to ask for the link again. */
     const val EXTRA_KEY = "dev.agentx.extra.HOME_KEY"
-    private const val SCHEME = "antigem"
+    private const val SCHEME = "agentx"
 
     /** The app's pages a link can open (AppViewMode names). */
     enum class Page(val viewMode: String, private val labelText: () -> String) {

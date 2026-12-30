@@ -96,7 +96,7 @@ internal fun LauncherSettings(prefs: AuthPreferences) {
                         }
                         Column(Modifier.weight(1f)) {
                             Text(if (classic) L.common.termux else L.settings.shell.antiTerm)
-                            Text(if (classic) L.settings.dialog.classicPromptIconName else L.settings.dialog.modernAntigemStyledIconName,
+                            Text(if (classic) L.settings.dialog.classicPromptIconName else L.settings.dialog.modernAgentXStyledIconName,
                                 style = MaterialTheme.typography.bodySmall)
                         }
                         RadioButton(style == option, onClick = null)

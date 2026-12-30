@@ -44,11 +44,11 @@ object MiniAppSigning {
     const val CERT = "META-INF/AGAPP.CERT.json"
     const val SIG = "META-INF/AGAPP.SIG"
     /** The type .agapp files are shared and opened with (AgentX's file provider reports it for *.agapp). */
-    const val MIME = "application/vnd.antigem.agapp"
+    const val MIME = "application/vnd.agentx.agapp"
 
     /** A zip with a signed file list: what to treat as a package before verifying it. */
     fun looksLikePackage(file: File): Boolean = runCatching { ZipFile(file).use { it.getEntry(DIGEST) != null } }.getOrDefault(false)
-    private const val WRAP_ALIAS = "antigem_miniapp_devkey_wrap"
+    private const val WRAP_ALIAS = "agentx_miniapp_devkey_wrap"
     private val ID_RE = Regex("^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
 
     fun sha256Hex(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
@@ -305,12 +305,12 @@ object MiniAppKeyBackup {
         val (developer, fp) = MiniAppSigning.keyInfo(context) ?: throw MiniAppError("NotFoundError", "There is no developer key")
         val bytes = MiniAppSigning.exportKey(context, password).toString(2).toByteArray()
         val safe = developer.replace(Regex("[^A-Za-z0-9_-]+"), "-").trim('-').take(30).ifBlank { "developer" }
-        val name = "antigem-key-$safe-${fp.take(8).lowercase()}.agkey"
+        val name = "agentx-key-$safe-${fp.take(8).lowercase()}.agkey"
         val shown: String = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
             val values = android.content.ContentValues().apply {
                 put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name)
                 put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/octet-stream")
-                put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "${android.os.Environment.DIRECTORY_DOWNLOADS}/AntiGem")
+                put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "${android.os.Environment.DIRECTORY_DOWNLOADS}/AgentX")
                 put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1)
             }
             val r = context.contentResolver

@@ -12,7 +12,7 @@
   if (!AG || AG._threads) return;
   AG._threads = true;
 
-  var SDK_URL = location.origin + '/_antigem/worker-sdk.js';
+  var SDK_URL = location.origin + '/_agentx/worker-sdk.js';
   var OrigWorker = G.Worker;
 
   if (typeof OrigWorker === 'function') {

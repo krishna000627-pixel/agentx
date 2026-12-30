@@ -216,7 +216,7 @@ fun ExportDialog(teamIds: List<String>, title: String, onDismiss: () -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { save.launch(title.filter { it.isLetterOrDigit() || it == ' ' }.trim().replace(' ', '-').ifBlank { "team" } + ".antigem-team.md") }) { Text(L.teams.planUi.export) } },
+        confirmButton = { TextButton(onClick = { save.launch(title.filter { it.isLetterOrDigit() || it == ' ' }.trim().replace(' ', '-').ifBlank { "team" } + ".agentx-team.md") }) { Text(L.teams.planUi.export) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(L.teams.planUi.cancel) } }
     )
 }

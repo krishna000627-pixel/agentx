@@ -1379,7 +1379,7 @@ private fun UserMessageDocumentItem(
  * A cost as money: "$0.22", "$0.0055"; a tiny one keeps its first two digits however small it is ("$0.000032",
  * "$0.00000041") instead of "$0.0000".
  */
-/** How many `<agentx-expansion` or legacy `<antigem-expansion` blocks (context AgentX added) a sent prompt has. */
+/** How many `<agentx-expansion` or legacy `<agentx-expansion` blocks (context AgentX added) a sent prompt has. */
 internal fun countContextBlocks(sent: String): Int {
     fun countTag(tag: String): Int {
         var n = 0
@@ -1392,5 +1392,5 @@ internal fun countContextBlocks(sent: String): Int {
         }
         return n
     }
-    return countTag("<agentx-expansion") + countTag("<antigem-expansion")
+    return countTag("<agentx-expansion") + countTag("<agentx-expansion")
 }

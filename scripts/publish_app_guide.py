@@ -1,4 +1,4 @@
-"""Publish the built-in /antigem Markdown alongside CHANGELOG.md in the repository."""
+"""Publish the built-in /agentx Markdown alongside CHANGELOG.md in the repository."""
 
 import json
 import re
@@ -47,7 +47,7 @@ def write_index(guide):
         skill = guide / name / "SKILL.md"
         if not skill.exists():
             continue
-        title = re.search(r"^# (?:AgentX|AntiGem) (.+)$", skill.read_text(encoding="utf-8"), re.MULTILINE)
+        title = re.search(r"^# (?:AgentX|AgentX) (.+)$", skill.read_text(encoding="utf-8"), re.MULTILINE)
         if not title:
             raise ValueError(f"Missing AgentX version in {skill}")
         lines += [

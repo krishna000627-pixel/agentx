@@ -85,7 +85,7 @@ object NetcapManager {
     private lateinit var appContext: Context
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val token = randomHex(16)
-    private val controlName = "antigem.netcap." + randomHex(8)
+    private val controlName = "agentx.netcap." + randomHex(8)
     private val startMutex = Mutex()
     private val writeLock = Any()
     private val pending = ConcurrentHashMap<Long, CompletableDeferred<JSONObject>>()
@@ -298,7 +298,7 @@ object NetcapManager {
         val dev = if (BuildConfig.DEBUG) context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_DEV_URL, null) else null
         val url = dev?.takeIf { it.isNotBlank() } ?: BuildConfig.NETCAP_URL
         val total = BuildConfig.NETCAP_SIZE
-        val part = File.createTempFile("antigem-netcap-", ".xz.part", context.cacheDir)
+        val part = File.createTempFile("agentx-netcap-", ".xz.part", context.cacheDir)
         _state.update { it.copy(engine = Engine.DOWNLOADING, error = null, downloaded = 0, downloadTotal = total) }
         try {
             val md = java.security.MessageDigest.getInstance("SHA-256")

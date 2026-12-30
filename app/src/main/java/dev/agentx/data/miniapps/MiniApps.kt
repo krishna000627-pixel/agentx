@@ -69,7 +69,7 @@ object MiniApps {
     private const val TAG = "MiniApps"
     const val SDK_VERSION = 1
     /** Every app gets its own origin under this (reserved, never resolvable) domain, so web storage never mixes. */
-    const val DOMAIN = "antigem.invalid"
+    const val DOMAIN = "agentx.invalid"
     private val ID_RE = Regex("^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
 
     val KNOWN_PERMISSIONS = listOf("network", "localhost", "storage", "notifications", "background", "clipboard", "camera", "microphone")

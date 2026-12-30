@@ -216,7 +216,7 @@ object MiniAppScheduler {
     private fun alarmIntent(context: Context, action: String, app: String, id: String) = PendingIntent.getBroadcast(
         context, 0,
         Intent(context, MiniAppAlarmReceiver::class.java).setAction(action)
-            .setData(Uri.parse("antigem-alarm://${if (action == ACTION_TASK) "t" else "r"}/${Uri.encode(app)}/${Uri.encode(id)}"))
+            .setData(Uri.parse("agentx-alarm://${if (action == ACTION_TASK) "t" else "r"}/${Uri.encode(app)}/${Uri.encode(id)}"))
             .putExtra("app", app).putExtra("id", id),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )

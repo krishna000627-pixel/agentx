@@ -1,7 +1,6 @@
 package dev.agentx.data.local
 
 import dev.agentx.data.preferences.AuthPreferences
-import dev.agentx.data.x11.X11DesktopManager
 import dev.agentx.i18n.L
 import android.content.Context
 import kotlinx.coroutines.CoroutineScope
@@ -45,7 +44,7 @@ internal object TermuxSystemUpdate {
             try {
                 check(available(app, prefs)) { L.settings.terminal.updateUnavailable }
                 LocalEnvironmentManager.awaitDefaultPackages()
-                check(!TermuxMirrors.applying && !TermuxApiInstall.state.value.running && X11DesktopManager.state.value.task == null) {
+                check(!TermuxMirrors.applying && !TermuxApiInstall.state.value.running) {
                     L.settings.terminal.updateBusy
                 }
                 TermuxPackages.preparePackageManager(app)

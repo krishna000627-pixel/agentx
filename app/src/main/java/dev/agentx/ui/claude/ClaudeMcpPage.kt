@@ -132,7 +132,7 @@ internal fun ClaudeMcpPage(deps: ClaudeSettingsDeps, onOpenRea: () -> Unit, onOp
     dev.agentx.ui.settings.search.searchDependency(!netcapOn, "common.quickPresets", L.common.quickPresets) { it == "netcap.preset.title" }
     val presets = listOfNotNull(
         ClaudeMcpPreset(Modifier.searchableSetting(SettingsSection.CLAUDE_PAGE, L.common.pluginDeveloper, page = "MCP"),
-            L.common.pluginDeveloper, L.claude.settings.buildTestAntigemPlugins, Icons.Outlined.DeveloperMode, local(bridge.DEVELOPER_MCP_NAME, "/extension_developer")),
+            L.common.pluginDeveloper, L.claude.settings.buildTestAgentXPlugins, Icons.Outlined.DeveloperMode, local(bridge.DEVELOPER_MCP_NAME, "/extension_developer")),
         ClaudeMcpPreset(Modifier.searchableSetting(SettingsSection.CLAUDE_PAGE, L.common.miniAppDeveloper, page = "MCP"),
             L.common.miniAppDeveloper, L.claude.settings.buildTestSignMiniApps, Icons.Outlined.Apps, local(bridge.MINI_APP_DEVELOPER_MCP_NAME, "/mini_app_developer")),
         ClaudeMcpPreset(Modifier.searchableSetting(SettingsSection.CLAUDE_PAGE, L.common.browser, page = "MCP"),

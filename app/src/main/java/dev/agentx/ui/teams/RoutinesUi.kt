@@ -78,11 +78,11 @@ fun RoutinesPage(onBack: () -> Unit, onChat: (String) -> Unit) {
             TeamsTopBar(title = L.teams.routinesUi.routines, onBack = onBack)
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 96.dp)) {
                 item {
-                    SettingSwitch(L.teams.routinesUi.runRoutines, L.teams.routinesUi.routinesRunOnlyWhileAntigemIs, company.routinesOn) {
+                    SettingSwitch(L.teams.routinesUi.runRoutines, L.teams.routinesUi.routinesRunOnlyWhileAgentXIs, company.routinesOn) {
                         TeamCore.saveCompany(company.copy(routinesOn = it))
                         dev.agentx.data.teams.timers.RoutineAlarm.schedule(TeamCore.app)
                     }
-                    SettingSwitch(L.teams.routinesUi.runAMissedRoutineLater, L.teams.routinesUi.offARunMissedWhileAntigem, company.catchUpMissed) {
+                    SettingSwitch(L.teams.routinesUi.runAMissedRoutineLater, L.teams.routinesUi.offARunMissedWhileAgentX, company.catchUpMissed) {
                         TeamCore.saveCompany(company.copy(catchUpMissed = it))
                     }
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))

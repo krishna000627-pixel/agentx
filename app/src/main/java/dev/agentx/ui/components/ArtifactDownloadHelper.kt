@@ -47,7 +47,7 @@ object ArtifactDownloadHelper {
             if (savedUri != null) {
                 if (snackbarHostState != null) {
                     val result = snackbarHostState.showSnackbar(
-                        message = L.components.artifactDownloadHelper.filenameSavedToDownloadsAntigem(fileName),
+                        message = L.components.artifactDownloadHelper.filenameSavedToDownloadsAgentX(fileName),
                         actionLabel = L.common.open,
                         duration = SnackbarDuration.Short
                     )
@@ -55,7 +55,7 @@ object ArtifactDownloadHelper {
                         openFile(context, savedUri, mimeType)
                     }
                 } else {
-                    Toast.makeText(context, L.components.artifactDownloadHelper.filenameSavedToDownloadsAntigem(fileName), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, L.components.artifactDownloadHelper.filenameSavedToDownloadsAgentX(fileName), Toast.LENGTH_SHORT).show()
                 }
             } else {
                 Toast.makeText(context, L.components.artifactDownloadHelper.failedToDownloadFilename(fileName), Toast.LENGTH_SHORT).show()
@@ -123,7 +123,7 @@ object ArtifactDownloadHelper {
                 val contentValues = ContentValues().apply {
                     put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
                     put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
-                    put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/AntiGem")
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/AgentX")
                     put(MediaStore.MediaColumns.IS_PENDING, 1)
                 }
 

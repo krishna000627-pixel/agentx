@@ -29,7 +29,7 @@ add_group aid_usb 1018
 usermod -a -G aid_inet,aid_net_raw root 2>/dev/null || true
 if getent passwd _apt >/dev/null 2>&1; then usermod -a -G aid_inet _apt 2>/dev/null || true; fi
 mkdir -p /etc/apt/apt.conf.d
-echo 'APT::Sandbox::User "root";' > /etc/apt/apt.conf.d/01-antigem-sandbox
+echo 'APT::Sandbox::User "root";' > /etc/apt/apt.conf.d/01-agentx-sandbox
 [ -f /etc/default/locale ] || echo 'LANG=C.UTF-8' > /etc/default/locale
 # a clean image (the prebuilt) has an empty machine-id: this install gets its own (dbus and the desktops need one)
 if [ ! -s /etc/machine-id ]; then od -An -tx1 -N16 /dev/urandom | tr -d ' \n' > /etc/machine-id && echo >> /etc/machine-id; fi
@@ -80,8 +80,8 @@ mkdir -p /etc/sudoers.d
 if [ ${if (keepSudoers) 1 else 0} = 1 ] && grep -rqs "^${'$'}U[[:space:]]" /etc/sudoers.d; then
     echo "keeping the sudo rule of ${'$'}U"
 else
-    echo "${'$'}U ALL=(ALL:ALL) ${if (sudoNoPassword) "NOPASSWD: " else ""}ALL" > /etc/sudoers.d/90-antigem
-    chmod 440 /etc/sudoers.d/90-antigem
+    echo "${'$'}U ALL=(ALL:ALL) ${if (sudoNoPassword) "NOPASSWD: " else ""}ALL" > /etc/sudoers.d/90-agentx
+    chmod 440 /etc/sudoers.d/90-agentx
 fi
 echo "== User ready"
 """.trimStart()
@@ -124,8 +124,8 @@ echo "== User ready"
         "set -e\nprintf '%s:%s\\n' ${sq(user)} ${sq(password)} | chpasswd\necho 'password changed'\n"
 
     fun sudoScript(user: String, noPassword: Boolean): String =
-        "set -e\nmkdir -p /etc/sudoers.d\necho ${sq("$user ALL=(ALL:ALL) ${if (noPassword) "NOPASSWD: " else ""}ALL")} > /etc/sudoers.d/90-antigem\n" +
-            "chmod 440 /etc/sudoers.d/90-antigem\necho 'sudo rule saved'\n"
+        "set -e\nmkdir -p /etc/sudoers.d\necho ${sq("$user ALL=(ALL:ALL) ${if (noPassword) "NOPASSWD: " else ""}ALL")} > /etc/sudoers.d/90-agentx\n" +
+            "chmod 440 /etc/sudoers.d/90-agentx\necho 'sudo rule saved'\n"
 
     const val CLEAN_SCRIPT = "set -e\napt-get clean\nrm -rf /var/lib/apt/lists/*\necho 'apt cache cleaned'\n"
 }

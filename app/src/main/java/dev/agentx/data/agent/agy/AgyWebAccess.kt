@@ -23,7 +23,7 @@ class AgyWebLink(
     val url: String
 ) {
     companion object {
-        private val login = Regex("""http://127\.0\.0\.1:([1-9][0-9]{0,4})/__antigem/login\?t=[A-Za-z0-9_-]{43}""")
+        private val login = Regex("""http://127\.0\.0\.1:([1-9][0-9]{0,4})/__agentx/login\?t=[A-Za-z0-9_-]{43}""")
 
         internal fun valid(url: String, port: Int, ttl: Int): Boolean =
             port in 1024..65535 && ttl in 1..120 && login.matchEntire(url)?.groupValues?.get(1)?.toIntOrNull() == port

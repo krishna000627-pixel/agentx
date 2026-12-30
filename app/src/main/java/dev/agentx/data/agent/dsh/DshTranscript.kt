@@ -71,7 +71,7 @@ class DshTranscript(var sessionId: String = "") {
     var hasOlder = false
         private set
 
-    // the model step being written right now (the bridge's live-only `antigem/stream` items); its finished
+    // the model step being written right now (the bridge's live-only `agentx/stream` items); its finished
     // `assistant/message` replaces it
     private var liveStep = false
     private val liveText = StringBuilder()
@@ -453,7 +453,7 @@ class DshTranscript(var sessionId: String = "") {
                     val id = m.str("toolCallId") ?: d.str("callId") ?: continue
                     val r = (lastResults[ev] as? ToolResult) ?: ToolResult(textOf(m.a("content")), m.bool("isError") == true,
                         d.o("error")?.let { it.str("message") ?: it.str("reason") ?: it.str("name") }, d.o("meta"), m.a("content"), ev.long("time"), ev,
-                        d.o("error").str("name") ?: d.o("error").str("code"), ev.containsKey("antigem_full_size"))
+                        d.o("error").str("name") ?: d.o("error").str("code"), ev.containsKey("agentx_full_size"))
                     nextResults[ev] = r
                     results[id] = r
                 }

@@ -344,7 +344,7 @@ class DesktopMarkdownRenderTest {
     fun sharedChatViewerAndHelpDocEnforceBrowserFreeFallbacks() {
         val openedUrls = mutableListOf<String>()
         val jsonl = """
-            {"version":1,"format":"antigem_trajectory","title":"Shared Test","conversation_id":"c1"}
+            {"version":1,"format":"agentx_trajectory","title":"Shared Test","conversation_id":"c1"}
             {"type":"chat_message","id":"m1","role":"USER","content":"Show me a diagram"}
             {"type":"chat_message","id":"m2","role":"ASSISTANT","content":"```mermaid\nsequenceDiagram\nA->>B: Hi\n```\n```html_app\n<script>alert(1)</script>\n```"}
         """.trimIndent()
@@ -367,7 +367,7 @@ class DesktopMarkdownRenderTest {
     @Test
     fun helpMarkdownDocumentAndScopedFileDialogBlockTraversalAndPreviewInScopeMd() {
         val openedUrls = mutableListOf<String>()
-        val tempDir = Files.createTempDirectory("antigem-dialog-test").toFile()
+        val tempDir = Files.createTempDirectory("agentx-dialog-test").toFile()
         try {
             val mdFile = File(tempDir, "GUIDE.md").apply { writeText("# Local Guide\n\n```mermaid\ngraph LR\nX-->Y\n```") }
             var previewed by mutableStateOf<Pair<String, String>?>(null)
@@ -459,7 +459,7 @@ class DesktopMarkdownRenderTest {
     fun bareHttpAutolinkDoesNotConsumeCjkPunctuationOrAdjacentMarkdown() {
         val openedUrls = mutableListOf<String>()
         val rich = buildDesktopRichText(
-            text = "- **新 PR**：https://github.com/antigem/antigem_languages/pull/113（*Update Chinese (Simplified) (zh-Hans) for v3.0.0-beta.2*）",
+            text = "- **新 PR**：https://github.com/agentx/agentx_languages/pull/113（*Update Chinese (Simplified) (zh-Hans) for v3.0.0-beta.2*）",
             isDark = false,
             strikethrough = false,
             primaryColor = Color.Blue,
@@ -471,7 +471,7 @@ class DesktopMarkdownRenderTest {
 
         val text = rich.annotated.text
         assertEquals(
-            "- 新 PR：https://github.com/antigem/antigem_languages/pull/113（Update Chinese (Simplified) (zh-Hans) for v3.0.0-beta.2）",
+            "- 新 PR：https://github.com/agentx/agentx_languages/pull/113（Update Chinese (Simplified) (zh-Hans) for v3.0.0-beta.2）",
             text,
         )
 
@@ -479,11 +479,11 @@ class DesktopMarkdownRenderTest {
         assertEquals(1, links.size)
         val linkRange = links.single()
         assertEquals(
-            "https://github.com/antigem/antigem_languages/pull/113",
+            "https://github.com/agentx/agentx_languages/pull/113",
             text.substring(linkRange.start, linkRange.end),
         )
         linkRange.item.linkInteractionListener?.onClick(linkRange.item)
-        assertEquals(listOf("https://github.com/antigem/antigem_languages/pull/113"), openedUrls)
+        assertEquals(listOf("https://github.com/agentx/agentx_languages/pull/113"), openedUrls)
 
         assertTrue(
             rich.annotated.spanStyles.any {

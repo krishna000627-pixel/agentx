@@ -88,7 +88,7 @@ fun bundledSdkZip(context: Context): ByteArray {
                 zip.closeEntry()
             } else children.sorted().forEach { add("$asset/$it", "$entry/$it") }
         }
-        add("extension-docs", "antigem-plugin-sdk")
+        add("extension-docs", "agentx-plugin-sdk")
     }
     return out.toByteArray()
 }
@@ -112,7 +112,7 @@ private suspend fun saveToDownloads(context: Context, fileName: String, mime: St
                 val values = ContentValues().apply {
                     put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
                     put(MediaStore.MediaColumns.MIME_TYPE, mime)
-                    put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/AntiGem")
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/AgentX")
                 }
                 val uri = resolver.insert(MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), values) ?: error(L.settings.extensions.writeFailure)
                 resolver.openOutputStream(uri)?.use(write) ?: error(L.settings.extensions.writeFailure)
@@ -122,7 +122,7 @@ private suspend fun saveToDownloads(context: Context, fileName: String, mime: St
             }
         }
     }
-    Toast.makeText(context, if (saved.isSuccess) L.settings.pluginUi.filenameSavedToDownloadsAntigem(fileName) else L.settings.pluginUi.couldNotSaveFilenameValue(fileName, saved.exceptionOrNull()?.message), Toast.LENGTH_LONG).show()
+    Toast.makeText(context, if (saved.isSuccess) L.settings.pluginUi.filenameSavedToDownloadsAgentX(fileName) else L.settings.pluginUi.couldNotSaveFilenameValue(fileName, saved.exceptionOrNull()?.message), Toast.LENGTH_LONG).show()
 }
 
 /** Full-screen view of a Markdown document with a download button. */

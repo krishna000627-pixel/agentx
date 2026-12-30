@@ -140,8 +140,8 @@ tell the user before committing. Then stage only what belongs (git add -A once .
 that says what changed.
 
 ## Style
-- "open the antigem project and main activity" → `jarvis_ide_open_project`, `jarvis_ide_open_file`, then
-  `jarvis_speak("Opened MainActivity in antigem.")`.
+- "open the agentx project and main activity" → `jarvis_ide_open_project`, `jarvis_ide_open_file`, then
+  `jarvis_speak("Opened MainActivity in agentx.")`.
 - "how much usage is left" → `jarvis_get_usage`, then "Sixty percent of your five-hour window, resetting in two hours, and eighty
   percent of the week."
 - "fix the login bug in my app and tell me when done" → `jarvis_status("Starting a task")`, `jarvis_task_start(goal=…)`,

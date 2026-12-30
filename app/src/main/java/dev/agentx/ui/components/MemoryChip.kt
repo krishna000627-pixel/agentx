@@ -46,7 +46,7 @@ import kotlinx.coroutines.launch
 import dev.agentx.i18n.L
 
 /**
- * An ```antigem-memory block in a reply: a full-width chip instead of the raw block, telling what the bridge did
+ * An ```agentx-memory block in a reply: a full-width chip instead of the raw block, telling what the bridge did
  * with it (it gets the chat a moment after the turn). Tap to see what the agent wrote; Undo asks first (it cannot be
  * redone). [complete]: the block's closing fence arrived.
  */

@@ -66,7 +66,7 @@ object PluginVersions {
 }
 
 /**
- * The user's plugin repositories and what each offers. Listing (from a repo's `antigem-plugins.json`, or its
+ * The user's plugin repositories and what each offers. Listing (from a repo's `agentx-plugins.json`, or its
  * top-level folders with a manifest.json) and installing a single folder are done by the IDE bridge.
  */
 object PluginRepositories {

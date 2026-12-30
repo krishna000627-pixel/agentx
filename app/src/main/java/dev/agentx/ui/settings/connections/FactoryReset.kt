@@ -225,7 +225,7 @@ internal fun FactoryResetDialogs(show: Boolean, onShown: () -> Unit) {
                     )
 
                     Text(
-                        text = L.settings.dialog.antigemIsWipingAllLocalApp(countdownSeconds),
+                        text = L.settings.dialog.agentxIsWipingAllLocalApp(countdownSeconds),
                         fontSize = 13.5.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,

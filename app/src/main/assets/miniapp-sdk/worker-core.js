@@ -130,7 +130,7 @@
     mkdir: function (path) { return call('fs.mkdir', { path: path }).then(function () {}); },
     delete: function (path, o) { return call('fs.delete', { path: path, recursive: !!(o && o.recursive) }).then(function () {}); },
     move: function (from, to) { return call('fs.move', { from: from, to: to }).then(function () {}); },
-    url: function (path, o) { return location.origin + '/_antigem/fs?p=' + encodeURIComponent(path) + (o && o.thumb ? '&thumb=' + Math.round(o.thumb) : ''); },
+    url: function (path, o) { return location.origin + '/_agentx/fs?p=' + encodeURIComponent(path) + (o && o.thumb ? '&thumb=' + Math.round(o.thumb) : ''); },
     folders: function () { return call('fs.folders'); }
   };
   // Dates become epoch ms, as in the page SDK (structured clone would turn them into strings the native side can't read)

@@ -159,7 +159,7 @@ fun SharedChatViewerModal(
                                 text = when {
                                     data.pageCount > 1 -> "${page + 1} / ${data.pageCount}"
                                     content == null -> if (failed || oversized) L.components.sharedChatViewerModal.readOnly else L.common.loading
-                                    else -> L.components.sharedChatViewerModal.messagescountMessagesAntigemShared(content.count)
+                                    else -> L.components.sharedChatViewerModal.messagescountMessagesAgentXShared(content.count)
                                 },
                                 fontSize = 11.5.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant

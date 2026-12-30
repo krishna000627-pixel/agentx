@@ -40,7 +40,7 @@ import dev.agentx.i18n.L
  * Connect to PC: the agents run on a PC (the AgentX bridge VS Code started there) and this app is a second screen for
  * the same chats. Inside, it is the app's Server mode through an SSH tunnel; this file only adds what makes it one tap:
  *
- *  - pairing: find the PC on the Wi-Fi (mDNS "_antigem-pc._tcp", only announced while VS Code shows "Connect phone"),
+ *  - pairing: find the PC on the Wi-Fi (mDNS "_agentx-pc._tcp", only announced while VS Code shows "Connect phone"),
  *    type the 6-digit code it shows, and the two sides exchange (protected by the code, see [PcPairingCrypto]) this
  *    phone's SSH public key for the PC's address, SSH user, host keys, bridge ports and bridge token;
  *  - the list of paired PCs, the one in use and switching (one app reopen, like any server change);
@@ -53,7 +53,7 @@ import dev.agentx.i18n.L
 object PcConnect {
 
     private const val TAG = "PcConnect"
-    const val SERVICE_TYPE = "_antigem-pc._tcp"
+    const val SERVICE_TYPE = "_agentx-pc._tcp"
 
     // kept in AuthPreferences' own file: its init reads the PC in use before anything connects
     private const val PREFS = "anti_gem_sync_prefs"
@@ -229,7 +229,7 @@ object PcConnect {
      * "Allow terminal from phone" is on there, and such a key answers any command with "This service allows sftp
      * connections only".
      */
-    fun probeShell(s: Session): Boolean = runCatching { execOut(s, "echo antigem-shell-ok").contains("antigem-shell-ok") }.getOrDefault(false)
+    fun probeShell(s: Session): Boolean = runCatching { execOut(s, "echo agentx-shell-ok").contains("agentx-shell-ok") }.getOrDefault(false)
 
     // ------------------------------------------------------------------------------------------------ this phone
 
@@ -257,7 +257,7 @@ object PcConnect {
         val kp = KeyPair.genKeyPair(JSch(), KeyPair.ECDSA, 256)
         try {
             val privOut = ByteArrayOutputStream().also { kp.writePrivateKey(it) }
-            val pubOut = ByteArrayOutputStream().also { kp.writePublicKey(it, "antigem-phone:${phoneId()}") }
+            val pubOut = ByteArrayOutputStream().also { kp.writePublicKey(it, "agentx-phone:${phoneId()}") }
             val newPriv = privOut.toString("UTF-8").trim()
             val newPub = pubOut.toString("UTF-8").trim()
             p.edit().putString(KEY_CLIENT_PRIVATE, newPriv).putString(KEY_CLIENT_PUBLIC, newPub).commit()
@@ -340,7 +340,7 @@ object PcConnect {
 
         progress.step(L.settings.connections.pcCheck)
         val side = PcPairingCrypto.PhoneSide(digits, phoneId)
-        val start = postJson("$base/antigem/pair/start", JSONObject()
+        val start = postJson("$base/agentx/pair/start", JSONObject()
             .put("v", 1).put("phoneId", phoneId).put("phoneName", phoneName).put("x", side.xHex))
         val session = start.optString("session").ifBlank { throw PairingException(L.settings.connections.pcVersion) }
         val keys = try {
@@ -360,7 +360,7 @@ object PcConnect {
             .put("app", appContext?.packageName.orEmpty())
             .toString().toByteArray(Charsets.UTF_8))
         // the PC may wait for its user here (Windows asks an admin to allow the key)
-        val done = postJson("$base/antigem/pair/finish", JSONObject()
+        val done = postJson("$base/agentx/pair/finish", JSONObject()
             .put("v", 1).put("session", session).put("confirm", PcPairingCrypto.toHex(keys.phoneConfirm)).put("box", box),
             readTimeoutMs = 150_000)
         val info = try {
@@ -555,7 +555,7 @@ object PcConnect {
     fun ownModeLabel(): String = when {
         AuthPreferences.storedRemoteMode -> L.pc.connect.useMyServer
         dev.agentx.data.local.chroot.ChrootManager.isActiveNow() -> L.pc.connect.useThisPhoneUbuntuChroot
-        appContext?.let { dev.agentx.data.local.LocalEnvironmentManager.isTermuxInstalled(it) } == true -> L.pc.connect.useThisPhoneAntigem
+        appContext?.let { dev.agentx.data.local.LocalEnvironmentManager.isTermuxInstalled(it) } == true -> L.pc.connect.useThisPhoneAgentX
         else -> L.pc.connect.useThisPhone
     }
 

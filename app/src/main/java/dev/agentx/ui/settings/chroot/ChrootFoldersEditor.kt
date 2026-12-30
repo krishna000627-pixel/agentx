@@ -129,7 +129,7 @@ internal fun ChrootFoldersEditor(user: String, binds: List<ChrootBind>, onChange
         Column {
             Text(L.settings.chrootFoldersEditor.n1TheFolderOnThePhone, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                AssistChip(onClick = { choose(home, "/home/$user/antigem_home") }, label = { Text(L.settings.chrootFoldersEditor.antigemHome) })
+                AssistChip(onClick = { choose(home, "/home/$user/agentx_home") }, label = { Text(L.settings.chrootFoldersEditor.agentxHome) })
                 AssistChip(onClick = { choose("/storage/emulated/0/Download") }, label = { Text(L.common.download) })
                 AssistChip(onClick = { choose("/storage/emulated/0/Documents") }, label = { Text(L.settings.chrootFoldersEditor.documents) })
                 AssistChip(onClick = { choose("/storage/emulated/0/DCIM") }, label = { Text(L.settings.chrootFoldersEditor.dcim) })

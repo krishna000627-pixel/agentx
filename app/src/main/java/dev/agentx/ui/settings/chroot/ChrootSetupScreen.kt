@@ -336,7 +336,7 @@ fun ChrootSetupScreen(
                                     Text(f.os.ifBlank { L.settings.chrootSetup.linux }, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
                                     if (f.running) ChrootTag(L.common.running, AppColors.success)
                                     else if (f.mounted) ChrootTag(L.settings.chrootSetup.mountedNothingRunning, AppColors.warning)
-                                    if (!f.hasManifest) ChrootTag(L.settings.chrootSetup.notAntigemsYet, AppColors.warning)
+                                    if (!f.hasManifest) ChrootTag(L.settings.chrootSetup.notAgentXsYet, AppColors.warning)
                                 }
                                 Text("${f.path} · ${f.arch}", fontSize = 11.5.sp, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
@@ -388,7 +388,7 @@ fun ChrootSetupScreen(
                 ChrootSection(L.settings.chrootSetup.source, L.settings.chrootSetup.whereTheUbuntuRootfsComesFrom, Icons.Outlined.Cloud) {
                     if (!restore) {
                     ChrootRadioRow(
-                        L.settings.chrootSetup.antigemUbuntuPrebuilt,
+                        L.settings.chrootSetup.agentxUbuntuPrebuilt,
                         L.settings.chrootSetup.ubuntu2404WithSudoGit,
                         selected = source == SourceChoice.PREBUILT,
                         enabled = prebuiltAvailable == true,
@@ -411,7 +411,7 @@ fun ChrootSetupScreen(
                         OutlinedTextField(sha, { sha = it }, label = { Text(L.settings.chrootSetup.sha256Optional) }, singleLine = true,
                             modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp))
                     }
-                    ChrootRadioRow(L.settings.chrootSetup.aFileOnThisPhone, L.settings.chrootSetup.anAntigemBackupKeepsItsUser, source == SourceChoice.FILE) {
+                    ChrootRadioRow(L.settings.chrootSetup.aFileOnThisPhone, L.settings.chrootSetup.anAgentXBackupKeepsItsUser, source == SourceChoice.FILE) {
                         if (fileUri == null) filePicker.launch(arrayOf("*/*")) else source = SourceChoice.FILE
                     }
                     } else ChrootNote(L.settings.connections.restore)
@@ -426,9 +426,9 @@ fun ChrootSetupScreen(
 
                 // ---------------- location
                 ChrootSection(L.common.location, L.settings.chrootSetup.theRootfsNeedsLinuxPermissionsSo, Icons.Outlined.Storage) {
-                    ChrootRadioRow("${ChrootManager.BASE_DIR}/<name>", L.settings.chrootSetup.staysWhenAntigemIsUninstalledOr,
+                    ChrootRadioRow("${ChrootManager.BASE_DIR}/<name>", L.settings.chrootSetup.staysWhenAgentXIsUninstalledOr,
                         location == LocationChoice.DEFAULT, tag = L.settings.connections.recommended) { location = LocationChoice.DEFAULT }
-                    ChrootRadioRow(L.settings.chrootSetup.antigemsAppStorage, L.settings.chrootSetup.removedTogetherWithTheAppUninstall,
+                    ChrootRadioRow(L.settings.chrootSetup.agentxsAppStorage, L.settings.chrootSetup.removedTogetherWithTheAppUninstall,
                         location == LocationChoice.APP) { location = LocationChoice.APP; nsMode = ChrootNsMode.PRIVATE }
                     ChrootRadioRow(L.settings.chrootSetup.anotherFolderOnData, null, location == LocationChoice.CUSTOM) { location = LocationChoice.CUSTOM }
                     if (location == LocationChoice.CUSTOM) {
@@ -442,14 +442,14 @@ fun ChrootSetupScreen(
                     val pathError = ChrootManager.validateRootPath(path)
                         ?: if (location != LocationChoice.CUSTOM && !ChrootManager.isInstallName(name)) L.settings.chrootSetup.theNameMayUseLettersDigits else null
                     if (pathError != null) ChrootNote(pathError, MaterialTheme.colorScheme.error)
-                    if (installs.any { it.path == path }) ChrootNote(L.settings.chrootSetup.antigemAlreadyHasAnInstallThere, MaterialTheme.colorScheme.error)
+                    if (installs.any { it.path == path }) ChrootNote(L.settings.chrootSetup.agentxAlreadyHasAnInstallThere, MaterialTheme.colorScheme.error)
                 }
 
                 }
                 if (panel == 2) {
                 // ---------------- user
                 ChrootSection(L.common.user, L.settings.chrootSetup.theNormalUserTheBridgeThe, Icons.Outlined.Person) {
-                    if (source == SourceChoice.FILE) ChrootNote(L.settings.chrootSetup.restoringAnAntigemBackupKeepsThe, AppColors.info)
+                    if (source == SourceChoice.FILE) ChrootNote(L.settings.chrootSetup.restoringAnAgentXBackupKeepsThe, AppColors.info)
                     OutlinedTextField(user, { user = it.trim().lowercase() }, label = { Text(L.settings.chrootSetup.userName) }, singleLine = true,
                         isError = !ChrootManager.isUserName(user), modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp))
                     Spacer(Modifier.height(6.dp))
@@ -589,7 +589,7 @@ fun ChrootSetupScreen(
                                     is ChrootSource.Url -> src.url.substringBefore('?').substringBefore('#').substringAfterLast('/')
                                     is ChrootSource.LocalFile -> src.displayName
                                     is ChrootSource.Official -> src.release.label
-                                    ChrootSource.Prebuilt -> L.settings.chrootSetup.antigemUbuntuPrebuilt
+                                    ChrootSource.Prebuilt -> L.settings.chrootSetup.agentxUbuntuPrebuilt
                                 })
                                 Text(L.settings.chrootSetup.installsIntoPath(path))
                                 if (restore) Text(L.settings.connections.restore) else {
@@ -650,7 +650,7 @@ private fun AdoptPanel(found: ChrootFound, busy: Boolean, error: String?, onAdop
     Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
         Column {
             Text(L.settings.connections.adoptionWarning(found.path))
-            Text(L.settings.chrootSetup.antigemWritesItsManifestAndSettings,
+            Text(L.settings.chrootSetup.agentxWritesItsManifestAndSettings,
                 fontSize = 13.sp, lineHeight = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(user, { user = it.trim().lowercase() }, label = { Text(L.common.user) }, singleLine = true,

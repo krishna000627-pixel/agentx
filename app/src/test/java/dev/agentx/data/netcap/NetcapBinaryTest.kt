@@ -20,7 +20,7 @@ class NetcapBinaryTest {
         val other = File(bin, "netcap").apply { writeText("libcap-ng"); setExecutable(true) }
         val binary = NetcapBinary(bin)
         val installed = binary.ensure(hash("engine")) { it.writeText("engine") }
-        assertEquals("antigem-netcap", installed.name)
+        assertEquals("agentx-netcap", installed.name)
         assertTrue(installed.canExecute())
         assertEquals("libcap-ng", other.readText())
         other.writeText("package upgrade")

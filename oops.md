@@ -1,6 +1,6 @@
 # OOM Crash Analysis & Fix Plan (`2.0.8 (161)`)
 
-Investigation notes from three release OOM crash reports on **AntiGem `2.0.8 (161)`** (`dev.agentx` release, `isChrootEnabled: false`, `Open chat agent: AGY`), which **already includes** the prior chat memory fixes (`23776a9d` `InlineMediaStore`/caches and `8fe846fc` windowed chat loading + `toolPreviews`).
+Investigation notes from three release OOM crash reports on **AgentX `2.0.8 (161)`** (`dev.agentx` release, `isChrootEnabled: false`, `Open chat agent: AGY`), which **already includes** the prior chat memory fixes (`23776a9d` `InlineMediaStore`/caches and `8fe846fc` windowed chat loading + `toolPreviews`).
 
 > **Key Android heap context:** All three crashes are on Android 9–16 (API 28–36), where `Bitmap` pixel buffers live in **native** memory. `Memory: used X MB of max 512 MB` in `CrashHandler.kt` (`Runtime.getRuntime().totalMemory() - freeMemory()`) and ART's `growth limit 536870912` measure **pure Java/Kotlin heap** (`ByteArray`, `ByteString`, `String`, Protobuf `Step`, `ByteArrayOutputStream`, `ChatMessage`, etc.).
 
@@ -166,14 +166,14 @@ Investigation notes from three release OOM crash reports on **AntiGem `2.0.8 (16
 - **Why this bug happens (exact mechanism):**
   1. `AgentMemory` is **ON by default** for all agents (`AgentMemory.kt:31–34`), while `saveHistory` ("Save chat history") is **OFF by default** (`L42–L44`).
   2. In `agy_ide_bridge/pkg/memory/history.go:59–87`:
-     - When `saveHistory == false`, the bridge writes **no history file at all**—it *only* scans assistant replies for new ```` ```antigem-memory ```` blocks (skipping already-applied blocks by hash).
+     - When `saveHistory == false`, the bridge writes **no history file at all**—it *only* scans assistant replies for new ```` ```agentx-memory ```` blocks (skipping already-applied blocks by hash).
      - When `saveHistory == true`, `writeHistoryLocked` overwrites the entire chat's `.md` history file from `req.Turns` (containing **plain text only**: `user` + `assistant` + `summary`; `MemorySync.turnsOf()` discards all tool calls, diffs, thinking, and images).
   3. Because `writeHistoryLocked` overwrote the whole file, when pagination was added (`8fe846fc`), `MemorySync.messagesOf()` (`L120`) added `!vm.hasOlderMessages(c.id)` so a paginated screen wouldn't truncate the saved `.md` file.
   4. **The bug:** `MemorySync.sync()` (`L78–L84`) calls `messagesOf(c)` **before** checking `saveHistory`! So on **any long paginated chat** (`hasOlderMessages == true`), **2.5 s after opening** and **1.5 s after every turn finishes**, `MemorySync` bypasses pagination and downloads the **entire unpreviewed history**—even when `saveHistory == false` and the chat has zero memory blocks!
   5. **Affects ALL 5 non-local agents** (only `LOCAL` is skipped):
      - **AGY** (`MemorySync.kt:130`, `AgyConversationService.kt:296–307`): `getCascadeTrajectorySteps(c.id)` -> **all steps 0..end, `UNSPECIFIED` full verbosity** (every diff, viewed file, full tool output, raw inline image/audio `ByteString`), then `TrajectoryEngine(toolPreviews = false).ingestStepsDirect(steps)` (no previews, decodes/writes inline media via `InlineMediaStore`).
      - **Claude Code** (`ClaudeChatBackend.kt:1025–1031`): `client.history(id, full = true)` -> **entire JSONL history**, no `tailBytes`, no `previews`.
-     - **OpenCode** (`OpenCodeChatBackend.kt:1194–1208`): loops up to **10 pages × 200 messages** (2,000 messages), **no `antigem_preview=1`**.
+     - **OpenCode** (`OpenCodeChatBackend.kt:1194–1208`): loops up to **10 pages × 200 messages** (2,000 messages), **no `agentx_preview=1`**.
      - **Codex** (`CodexChatBackend.kt:1260–1268`): `thread/turns/list` with `limit = 100`, **`itemsView = "full"`**, no `preview` (even though `itemsView = "summary"` already contains all user prompts + final replies!).
      - **DeepSeek Harness (DSH)** (`DshChatBackend.kt:1123–1128`): `client.transcript(id)` -> **entire transcript**, no `tail`, no `maxBytes`, no `previews`.
 - **Changes to make:**
@@ -186,7 +186,7 @@ Investigation notes from three release OOM crash reports on **AntiGem `2.0.8 (16
     3. **When `saveHistory == true` (needs full chat text):** never fetch full tool outputs / diffs / media just to discard them in `turnsOf()`:
        - AGY: request with **`CLIENT_TRAJECTORY_VERBOSITY_PROD_UI`** and extract `MemoryBridgeClient.Turn` (`user_input` + `planner_response.response`) directly from `Step`s without constructing `TrajectoryEngine` (no tool calls, no `InlineMediaStore`).
        - Codex: use **`itemsView = "summary"`** (user prompts + final replies only, ~10–15× smaller than `"full"`).
-       - Claude / OpenCode / DSH: pass **`previews = true`** (or `&antigem_preview=1`) when loading for `MemorySync` so giant tool outputs/diffs aren't transferred and parsed only to be thrown away.
+       - Claude / OpenCode / DSH: pass **`previews = true`** (or `&agentx_preview=1`) when loading for `MemorySync` so giant tool outputs/diffs aren't transferred and parsed only to be thrown away.
   - **Option B — Bridge-side AGY sync / incremental history (optional follow-up for `saveHistory == true` on giant chats):**
     - Add a bridge endpoint (e.g. `POST /api/memory/sync-agy`) where the phone sends only `{chat_id, title, project, history}` (~200 bytes) and `agy_ide_bridge` streams `GetCascadeTrajectorySteps` directly from `127.0.0.1:<hubPort>` (like `agy_ide_bridge/pkg/handlers/agy_step.go` does) extracting only user/assistant text—**0 MB on Android Java heap** even for 5,000-step AGY chats (with fallback to Option A on older bridges).
     - Longer term, `pkg/memory/history.go` could also support appending/updating individual turns instead of requiring the phone to send the entire chat on every sync.
@@ -194,7 +194,7 @@ Investigation notes from three release OOM crash reports on **AntiGem `2.0.8 (16
   - **Biggest single RAM reduction across ALL 5 agents (especially AGY).** Eliminates silent multi-hundred-MB spikes 2.5 s after opening any long chat and 1.5 s after every turn.
   - Cuts CPU, GC churn, and network traffic (especially in Server / Connect-to-PC mode).
 - **Cons / Trade-offs:**
-  - With `saveHistory == false`, if a very old `antigem-memory` block was written on another machine > 120 steps (or > 1 page) back before opening on the phone, it wouldn't be retroactively scanned on open (only blocks in the loaded tail are scanned).
+  - With `saveHistory == false`, if a very old `agentx-memory` block was written on another machine > 120 steps (or > 1 page) back before opening on the phone, it wouldn't be retroactively scanned on open (only blocks in the loaded tail are scanned).
   - With `saveHistory == true` using AGY `PROD_UI`, compaction checkpoint steps omit `session_summary` in `PROD_UI`, so saved history markdown files won't include compaction summary dividers (all user prompts and assistant replies remain intact).
 
 #### 3b. `getCheckpoint` downloading `stepIndex..end` at full verbosity

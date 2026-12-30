@@ -173,7 +173,7 @@ compose.desktop {
         mainClass = "dev.agentx.desktop.MainKt"
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "AntiGem"
+            packageName = "AgentX"
             // Development packaging only. Desktop releases will have their own version policy.
             packageVersion = "1.0.0"
             macOS {

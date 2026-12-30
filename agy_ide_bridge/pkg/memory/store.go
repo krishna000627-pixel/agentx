@@ -1,8 +1,8 @@
-// Package memory is AntiGem's agent memory: short Markdown memory files the agents read with their own file tools,
+// Package memory is AgentX's agent memory: short Markdown memory files the agents read with their own file tools,
 // and a cleaned copy of every chat (the user's messages and the assistants' replies) for looking up earlier work.
 // Everything lives on the machine the agents run on, so it works the same with the bridge on the phone or on a server.
 // The app turns it on per agent and attaches the text from /api/memory/context to the first message of a chat; the
-// agents save memories by writing an ```antigem-memory block in their reply, which the app sends back with /sync.
+// agents save memories by writing an ```agentx-memory block in their reply, which the app sends back with /sync.
 //
 //	~/.agentx/memory/                      readable by the agents (they never write here themselves)
 //	  INDEX.md                              every memory, one line each
@@ -63,7 +63,7 @@ type fileChange struct {
 	Prev *string `json:"prev"`
 }
 
-// appliedBlock records what one ```antigem-memory block did, so it is applied once and can be undone.
+// appliedBlock records what one ```agentx-memory block did, so it is applied once and can be undone.
 type appliedBlock struct {
 	ID          string       `json:"id"`
 	Action      string       `json:"action"` // saved | updated | deleted | error
@@ -220,7 +220,7 @@ func normPath(p string) string {
 	return p
 }
 
-// projectDir is a project's folder name: its own folder name plus a short hash of its full path ("antigem-3f9a1c2b").
+// projectDir is a project's folder name: its own folder name plus a short hash of its full path ("agentx-3f9a1c2b").
 func projectDir(path string) string {
 	if path == "" {
 		return ""

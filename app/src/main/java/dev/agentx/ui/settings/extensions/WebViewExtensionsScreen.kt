@@ -175,7 +175,7 @@ internal fun WebViewExtensionsScreen(section: SettingsSection, open: (SettingsSe
                 Text(L.settings.webViewExtensions.addAnEnabledPluginToYour, style = MaterialTheme.typography.bodySmall)
                 TextButton(modifier = Modifier.searchableSetting(
                     SettingsSection.WEBVIEW_EXTENSIONS, L.settings.webViewExtensions.installZip,
-                    hint = L.settings.webViewExtensions.installCustomAntigemPluginsFromZip, keywords = "plugin file add"
+                    hint = L.settings.webViewExtensions.installCustomAgentXPluginsFromZip, keywords = "plugin file add"
                 ).fillMaxWidth(), enabled = !blocked, onClick = { pickZip() }) { Text(L.settings.webViewExtensions.installZip) }
                 SettingsRule(0.dp)
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -313,7 +313,7 @@ fun WebViewExtensionMcpPicker(onDismiss: () -> Unit, onSelect: (BrowserExtension
     if (!LocalSettingsReady.current) return
     val setup = LocalToolSetup.current
     LaunchedEffect(Unit) { manager.loadExtensions() }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(L.settings.webViewExtensions.customAntigemPluginMcp) },
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(L.settings.webViewExtensions.customAgentXPluginMcp) },
         text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val available = manager.extensions.filter { it.isEnabled && (it.toolCount > 0 || it.skillCount > 0) }
             if (available.isEmpty()) Text(L.settings.webViewExtensions.enableOrInstallAPluginIn)

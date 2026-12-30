@@ -22,7 +22,7 @@ object JarvisAppGuide {
 
     private val entries: List<Entry> by lazy {
         listOf(
-            Entry("overview", listOf("what is", "antigem", "app", "features", "can you", "overview"), """
+            Entry("overview", listOf("what is", "agentx", "app", "features", "can you", "overview"), """
 AgentX runs two coding agents on the phone: Antigravity (agy, Google) and Claude Code (Anthropic's claude CLI), each in normal chats.
 It also has a Linux terminal, a code editor (IDE) with Git, an in-app browser, notes and to-dos, built-in MCP servers, and custom
 plugins. Screens: chat, ide, terminal, browser, notes (jarvis_open_screen). Settings: open the chat list (the side drawer of the

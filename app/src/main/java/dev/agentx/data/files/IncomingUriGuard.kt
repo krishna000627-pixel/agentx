@@ -21,7 +21,7 @@ import java.io.File
  */
 object IncomingUriGuard {
 
-    fun isAntiGemPrivate(context: Context, uri: Uri): Boolean = when (uri.scheme?.lowercase()) {
+    fun isAgentXPrivate(context: Context, uri: Uri): Boolean = when (uri.scheme?.lowercase()) {
         "content" -> {
             val authority = uri.authority
             if (authority.isNullOrBlank()) true
@@ -48,10 +48,10 @@ object IncomingUriGuard {
 
     /** Whether [uri] may be used for this [intent]: not a private one, or one AgentX sent itself. */
     fun allowed(context: Context, intent: Intent?, uri: Uri): Boolean =
-        !isAntiGemPrivate(context, uri) || AppIntentKey.isTrusted(context, intent, AppIntentKey.OPEN_OWN_URI)
+        !isAgentXPrivate(context, uri) || AppIntentKey.isTrusted(context, intent, AppIntentKey.OPEN_OWN_URI)
 
     fun toastRefused(context: Context) {
-        Toast.makeText(context, L.files.incomingUriGuard.antigemDoesNotOpenItsOwn, Toast.LENGTH_LONG).show()
+        Toast.makeText(context, L.files.incomingUriGuard.agentxDoesNotOpenItsOwn, Toast.LENGTH_LONG).show()
     }
 
     /** Signs an explicit intent to one of AgentX's own screens that carries one of its own files. */

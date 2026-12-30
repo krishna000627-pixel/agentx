@@ -11,7 +11,7 @@ import (
 	"agentx-bridge/pkg/cliutil"
 )
 
-const claudeWrapperMarker = "# Claude Code launcher written by AntiGem"
+const claudeWrapperMarker = "# Claude Code launcher written by AgentX"
 
 func (m *Manager) termuxPrefix() string {
 	if runtime.GOOS != "android" {

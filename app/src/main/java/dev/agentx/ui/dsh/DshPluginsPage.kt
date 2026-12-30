@@ -112,7 +112,7 @@ private const val DP_INSTALL = "install"
 private const val DP_UPDATE = "update"
 
 /** The chat-link plugin the bridge writes itself (managed like the bridge's bundles, never the user's). */
-private const val DP_WEB_LINK_PACKAGE = "antigem-dsh-web"
+private const val DP_WEB_LINK_PACKAGE = "agentx-dsh-web"
 
 /** `owner/repo` (optionally `#ref`): GitHub's shorthand, which dsh only takes as `github:owner/repo`. */
 private val DP_GITHUB_SHORT = Regex("^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9_.-]+(#\\S+)?$")

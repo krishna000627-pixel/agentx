@@ -46,7 +46,7 @@ fun rememberTalkBackOn(): Boolean {
 }
 
 /** The name [talkBackFocusMark] gives a node, for [moveTalkBackFocus] to find it by. */
-private val TalkBackFocusMarkKey = SemanticsPropertyKey<String>("AntigemTalkBackFocusMark")
+private val TalkBackFocusMarkKey = SemanticsPropertyKey<String>("AgentXTalkBackFocusMark")
 private var SemanticsPropertyReceiver.focusMark by TalkBackFocusMarkKey
 
 /**

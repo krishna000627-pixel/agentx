@@ -369,13 +369,13 @@ case "${'$'}l" in "${'$'}HOME"/.shortcuts/*) ;; *) exit 2;; esac
 
     /** [script] run by the chroot's /bin/sh with [args] (the user's own shell may be zsh or fish). */
     private fun sh(script: String, args: List<String>): String =
-        "/bin/sh -c " + quote(script) + " antigem" + args.joinToString("") { " " + quote(it) }
+        "/bin/sh -c " + quote(script) + " agentx" + args.joinToString("") { " " + quote(it) }
 
     /**
      * The folders mounted into the chroot (their paths inside), which scripts may not run from: the shared folders of
      * its settings, and whatever is mounted in it now (a folder taken out of the settings stays mounted until the
      * chroot restarts). Null when the chroot's state can't be read: then nothing runs. Only a folder of the app's own
-     * storage reached without symlinks ([privateSource], e.g. AntiGem's home as ~/antigem_home) stays allowed.
+     * storage reached without symlinks ([privateSource], e.g. AgentX's home as ~/agentx_home) stays allowed.
      */
     private suspend fun sharedFolders(context: Context, install: ChrootInstall): List<String>? {
         val known = ChrootManager.status.value?.takeIf { it.path == install.path && it.error == null }
@@ -494,7 +494,7 @@ case "${'$'}l" in "${'$'}HOME"/.shortcuts/*) ;; *) exit 2;; esac
         toast(
             context,
             if (target.chroot) L.homescreen.homeScripts.thisShortcutRunsInTheUbuntuChroot
-            else L.homescreen.homeScripts.thisShortcutRunsInAntigemsOwnTerminal
+            else L.homescreen.homeScripts.thisShortcutRunsInAgentXsOwnTerminal
         )
         return false
     }
@@ -794,7 +794,7 @@ case "${'$'}l" in "${'$'}HOME"/.shortcuts/*) ;; *) exit 2;; esac
             val n = NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notif_terminal)
                 .setContentTitle(L.homescreen.homeScripts.openNameInTheTerminal(name))
-                .setContentText(L.homescreen.homeScripts.androidDidntLetAntigemOpenBy)
+                .setContentText(L.homescreen.homeScripts.androidDidntLetAgentXOpenBy)
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .setTimeoutAfter(5 * 60_000L)

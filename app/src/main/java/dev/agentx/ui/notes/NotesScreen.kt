@@ -150,7 +150,7 @@ fun NotesScreen(
                     if (r.added + r.updated == 0) L.notes.screen.nothingNewEveryNoteInThis
                     else L.notes.screen.importedAddedNewUpdatedUpdated(r.added, r.updated)
                 },
-                onFailure = { L.notes.screen.couldntReadThisFileAsAntigem }
+                onFailure = { L.notes.screen.couldntReadThisFileAsAgentX }
             ))
         }
     }
@@ -202,7 +202,7 @@ fun NotesScreen(
                     onClose = onClose,
                     onOpen = { openId = it.id },
                     onNew = { openNew(it) },
-                    onExport = { exportFile.launch("antigem_notes_" + SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()) + ".json") },
+                    onExport = { exportFile.launch("agentx_notes_" + SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()) + ".json") },
                     onImport = { importFile.launch(arrayOf("*/*")) }
                 )
             }

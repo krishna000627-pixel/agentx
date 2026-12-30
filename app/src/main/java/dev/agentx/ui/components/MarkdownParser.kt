@@ -73,7 +73,7 @@ sealed class MarkdownBlock {
         val sitePath: String = "",
         val complete: Boolean = true
     ) : MarkdownBlock()
-    /** An ```antigem-memory block (Agent memory): shown as a chip; [complete] once its closing fence arrived. */
+    /** An ```agentx-memory block (Agent memory): shown as a chip; [complete] once its closing fence arrived. */
     @Immutable
     data class MemoryChip(val body: String, val complete: Boolean) : MarkdownBlock()
     @Immutable

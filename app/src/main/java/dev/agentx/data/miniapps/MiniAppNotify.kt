@@ -140,7 +140,7 @@ object MiniAppNotify {
             context,
             Intent(context, MiniAppLaunchActivity::class.java)
                 .setAction(Intent.ACTION_VIEW)
-                .setData(Uri.parse("antigem-notif://${Uri.encode(app.id)}/${Uri.encode(tag)}/${Uri.encode(action)}"))
+                .setData(Uri.parse("agentx-notif://${Uri.encode(app.id)}/${Uri.encode(tag)}/${Uri.encode(action)}"))
                 .putExtra(EXTRA_APP, app.id).putExtra(EXTRA_NOTIF, tag).putExtra(EXTRA_ACTION, action)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             dev.agentx.data.security.AppIntentKey.miniAppNotification(app.id, tag, action)
@@ -149,7 +149,7 @@ object MiniAppNotify {
     private fun broadcastIntent(context: Context, app: MiniApp, tag: String, action: String) =
         Intent(context, MiniAppNotificationReceiver::class.java)
             .setAction(ACTION_BUTTON)
-            .setData(Uri.parse("antigem-notif://${Uri.encode(app.id)}/${Uri.encode(tag)}/${Uri.encode(action)}"))
+            .setData(Uri.parse("agentx-notif://${Uri.encode(app.id)}/${Uri.encode(tag)}/${Uri.encode(action)}"))
             .putExtra(EXTRA_APP, app.id).putExtra(EXTRA_NOTIF, tag).putExtra(EXTRA_ACTION, action)
 
     private fun flags(mutable: Boolean = false) = PendingIntent.FLAG_UPDATE_CURRENT or

@@ -4176,7 +4176,7 @@ fun ChatScreen(
         )
     }
 
-    // Shared Conversation Viewer Modal (.antigem / .jsonl shared chats)
+    // Shared Conversation Viewer Modal (.agentx / .jsonl shared chats)
     sharedConversationPreview?.let { previewData ->
         SharedChatViewerModal(
             data = previewData,

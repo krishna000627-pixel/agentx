@@ -299,7 +299,7 @@ class BrowserSessionManager private constructor() {
 
         private const val MAX_LOGS_PER_QUERY = 150
         private const val DEFAULT_TIMEOUT_MS = 15000L
-        private const val PREFS_BROWSER = "antigem_browser_prefs"
+        private const val PREFS_BROWSER = "agentx_browser_prefs"
         private const val KEY_FILE_UPLOAD_ENABLED = "file_upload_enabled"
 
         /** Media hosts kept visible in Chromium immediately so buffering/background transitions never pause. */
@@ -333,8 +333,8 @@ class BrowserSessionManager private constructor() {
               return;
             }
             if (window.top !== window) return;
-            if (window.__antiGemMediaInjected) return;
-            window.__antiGemMediaInjected = true;
+            if (window.__agentXMediaInjected) return;
+            window.__agentXMediaInjected = true;
 
             // 1. Keep Page Visibility API reporting 'visible' so YouTube does not auto-pause on minimize / screen-off
             try {
@@ -792,7 +792,7 @@ class BrowserSessionManager private constructor() {
               return false;
             }
 
-            window.__antiGemMediaControl = function(action, arg) {
+            window.__agentXMediaControl = function(action, arg) {
               try {
                 var el = getActiveMedia();
                 var mp = getMoviePlayer();
@@ -957,8 +957,8 @@ class BrowserSessionManager private constructor() {
                     // 4. Force 1280px desktop viewport width with pinch zoom-in and zoom-out fully enabled
                     function applyDesktopViewport() {
                         try {
-                            if (window.__antigemInputLock) {
-                                window.__antigemInputLock.applyViewport();
+                            if (window.__agentxInputLock) {
+                                window.__agentxInputLock.applyViewport();
                                 return;
                             }
                             var meta = document.querySelector('meta[name="viewport"]');
@@ -1042,7 +1042,7 @@ class BrowserSessionManager private constructor() {
     fun loadShortcutsIfNeeded(context: Context) {
         if (shortcutsLoaded) return
         shortcutsLoaded = true
-        val prefs = context.applicationContext.getSharedPreferences("antigem_browser_shortcuts", Context.MODE_PRIVATE)
+        val prefs = context.applicationContext.getSharedPreferences("agentx_browser_shortcuts", Context.MODE_PRIVATE)
         val json = prefs.getString("shortcuts_json", null) ?: return
         try {
             val arr = JSONArray(json)
@@ -1067,7 +1067,7 @@ class BrowserSessionManager private constructor() {
     fun loadHistoryIfNeeded(context: Context) {
         if (historyLoaded) return
         historyLoaded = true
-        val prefs = context.applicationContext.getSharedPreferences("antigem_browser_history", Context.MODE_PRIVATE)
+        val prefs = context.applicationContext.getSharedPreferences("agentx_browser_history", Context.MODE_PRIVATE)
         val json = prefs.getString("typed_history_json", null) ?: return
         try {
             val arr = JSONArray(json)
@@ -1120,7 +1120,7 @@ class BrowserSessionManager private constructor() {
     }
 
     private fun saveHistory(context: Context) {
-        val prefs = context.applicationContext.getSharedPreferences("antigem_browser_history", Context.MODE_PRIVATE)
+        val prefs = context.applicationContext.getSharedPreferences("agentx_browser_history", Context.MODE_PRIVATE)
         try {
             val arr = JSONArray()
             typedHistory.forEach { item ->
@@ -1148,7 +1148,7 @@ class BrowserSessionManager private constructor() {
     }
 
     private fun saveShortcuts(context: Context) {
-        val prefs = context.applicationContext.getSharedPreferences("antigem_browser_shortcuts", Context.MODE_PRIVATE)
+        val prefs = context.applicationContext.getSharedPreferences("agentx_browser_shortcuts", Context.MODE_PRIVATE)
         try {
             val arr = JSONArray()
             shortcuts.forEach { sc ->
@@ -1499,7 +1499,7 @@ class BrowserSessionManager private constructor() {
     }
 
     private fun loginFailure(url: String): String =
-        if (url.contains("/__antigem/login")) L.agyAccess.browserRetry else L.opencode.chatUi.browserLinkFailed
+        if (url.contains("/__agentx/login")) L.agyAccess.browserRetry else L.opencode.chatUi.browserLinkFailed
 
     fun loadUrlInTab(tab: BrowserTabSession, url: String, context: Context? = null) {
         val ctx = context ?: appContext
@@ -2101,7 +2101,7 @@ class BrowserSessionManager private constructor() {
                         }
                         return false
                     }
-                    // another app (tel:, market:, antigem-miniapp:, …) only from the page itself, on the user's tap (or a
+                    // another app (tel:, market:, agentx-miniapp:, …) only from the page itself, on the user's tap (or a
                     // redirect right after one), and after the user agrees: a page or an iframe can't launch apps alone
                     if (!request.isForMainFrame || !(request.hasGesture() || request.isRedirect)) return true
                     confirmScope.launch {

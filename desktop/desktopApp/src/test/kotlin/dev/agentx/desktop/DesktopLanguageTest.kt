@@ -17,7 +17,7 @@ class DesktopLanguageTest {
     private val source by lazy { LanguagePacks(folder.root.toPath()) }
 
     private fun pack(strings: String) = """
-        {"format":"antigem-language","format_version":2,"code":"ar","rtl":true,
+        {"format":"agentx-language","format_version":2,"code":"ar","rtl":true,
          "strings":{$strings}}
     """.trimIndent().encodeToByteArray()
 
@@ -63,7 +63,7 @@ class DesktopLanguageTest {
             "settings.systemPages.restoreReview":"untrusted",
             "settings.systemPages.cadence":"{unknown}",
             "settings.setup.built":{"one":"no other"},
-            "settings.shell.antigem":{"other":"wrong kind"},
+            "settings.shell.agentx":{"other":"wrong kind"},
             "future.key":"ignored",
             "common.cancel":"valid"
         """))
@@ -71,7 +71,7 @@ class DesktopLanguageTest {
         assertEquals("Review destinations", L.settings.systemPages.restoreReview)
         assertEquals("every 5 days", L.settings.systemPages.cadence(5, "days"))
         assertEquals("1 APK built", L.settings.setup.built(1))
-        assertEquals("AntiGem", L.settings.shell.antigem)
+        assertEquals("AgentX", L.settings.shell.agentx)
         assertEquals("valid", L.common.cancel)
     }
 

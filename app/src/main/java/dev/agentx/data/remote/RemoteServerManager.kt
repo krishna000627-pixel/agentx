@@ -44,7 +44,7 @@ import dev.agentx.i18n.L
 object RemoteServerManager {
 
     private const val TAG = "RemoteServerManager"
-    private const val TMUX_SESSION = "antigem-bridge"
+    private const val TMUX_SESSION = "agentx-bridge"
 
     data class SshState(val connected: Boolean, val message: String)
 
@@ -675,7 +675,7 @@ object RemoteServerManager {
             _detail.value = L.remote.serverManager.connectingToPcname(pc.pcName)
             val s = session()
             syncTunnels(s)
-            _detail.value = L.remote.serverManager.checkingAntigemOnPcname(pc.pcName)
+            _detail.value = L.remote.serverManager.checkingAgentXOnPcname(pc.pcName)
             var up = false
             for (i in 0 until 12) {
                 if (bridgeReachable()) { up = true; break }
@@ -791,7 +791,7 @@ object RemoteServerManager {
     // Browser-plugin host (Node.js) on the server
     // ---------------------------------------------------------------------------------------------------------
 
-    private const val EXT_TMUX = "antigem-exthost"
+    private const val EXT_TMUX = "agentx-exthost"
     private val extLock = Mutex()
 
     /** True once the plugin host answers on the server. */
@@ -896,7 +896,7 @@ object RemoteServerManager {
 
         val home = exec(s, "printf %s \"\$HOME\"").second.trim()
         if (home.isBlank()) throw IllegalStateException(L.remote.serverManager.couldNotReadTheServersHome)
-        val base = "$home/.antigem"
+        val base = "$home/.agentx"
         val runtimeDir = "$base/browser-runtime"
         val rootDir = "$base/browser-extensions"
         exec(s, "mkdir -p ${q(runtimeDir)} ${q(rootDir)}")

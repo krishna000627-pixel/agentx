@@ -63,8 +63,8 @@ internal object TermuxPackages {
         TermuxRelocation.ensurePackageHooks(context)
         val prefix = LocalEnvironmentManager.getPrefixDir(context)
         if (!File(prefix, "bin/pkg").canExecute() ||
-            !File(prefix, "etc/apt/apt.conf.d/99antigem-relocate").isFile ||
-            !File(prefix, "libexec/antigem/relocate-debs").canExecute()
+            !File(prefix, "etc/apt/apt.conf.d/99agentx-relocate").isFile ||
+            !File(prefix, "libexec/agentx/relocate-debs").canExecute()
         ) throw IOException(L.onboarding.packages.hooksMissing)
     }
 

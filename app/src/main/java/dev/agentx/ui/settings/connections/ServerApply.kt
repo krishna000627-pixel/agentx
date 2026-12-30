@@ -176,7 +176,7 @@ internal fun ServerDraft.ApplyPlan(nav: SettingsNavigation, page: SettingsSectio
         AlertDialog(
             onDismissRequest = { showRestartDialog = false },
             icon = { Icon(Icons.Outlined.RestartAlt, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp)) },
-            title = { Text(L.settings.serversSettings.reopenAntigem, fontWeight = FontWeight.Bold, fontSize = 17.sp) },
+            title = { Text(L.settings.serversSettings.reopenAgentX, fontWeight = FontWeight.Bold, fontSize = 17.sp) },
             text = {
                 Text(
                     if (remote) L.settings.serversSettings.settingsSavedReopeningTheAppConnects

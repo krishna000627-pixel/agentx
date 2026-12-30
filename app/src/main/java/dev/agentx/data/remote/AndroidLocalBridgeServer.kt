@@ -818,7 +818,7 @@ class AndroidLocalBridgeServer private constructor() {
                     if (found.webView == null) bManager.ensureWebViewAttached(appContext!!, found, false)
                     found
                 }
-                bManager.evaluateJs(tab.id, "window.__antigemTabId=${JSONObject.quote(tab.id)}").getOrThrow()
+                bManager.evaluateJs(tab.id, "window.__agentxTabId=${JSONObject.quote(tab.id)}").getOrThrow()
                 sendResponse(out, 200, "application/json", JSONObject().put("socket", "webview_devtools_remote_${android.os.Process.myPid()}").toString())
             }
             "zoom" -> {
@@ -961,7 +961,7 @@ class AndroidLocalBridgeServer private constructor() {
                 }.toString())
             }
             "upload" -> {
-                // chrome.antigem.uploadFiles from extensions; paths were checked by the extension host
+                // chrome.agentx.uploadFiles from extensions; paths were checked by the extension host
                 val paths = bodyJson.optJSONArray("file_paths")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
                 val res = bManager.uploadFiles(
                     bodyJson.optString("tab_id").ifBlank { null }, paths, bodyJson.optString("selector").ifBlank { null },

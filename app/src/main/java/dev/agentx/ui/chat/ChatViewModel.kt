@@ -2800,7 +2800,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                         } else null
                         val label = title ?: name ?: "chat"
                         if (!UserConfirm.ask(app, L.chat.viewModel.importThisChat,
-                                L.chat.viewModel.titleWasOpenedInAntigemFrom(label), L.chat.viewModel.importChat)
+                                L.chat.viewModel.titleWasOpenedInAgentXFrom(label), L.chat.viewModel.importChat)
                         ) return@withContext null
                         val dir = File(app.cacheDir, "incoming-chats").apply { mkdirs() }
                         val file = File.createTempFile("chat-", ".part", dir)

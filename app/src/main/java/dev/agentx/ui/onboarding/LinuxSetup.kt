@@ -279,7 +279,7 @@ internal fun LinuxSetupStep(
             LinuxPhase.PICK -> SetupPage(
                 icon = Icons.Outlined.Terminal,
                 title = L.settings.fullScreenLocalToolsInstaller.setUpYourLinuxEnvironment,
-                subtitle = L.settings.fullScreenLocalToolsInstaller.antigemRunsItsTerminalIdeAnd,
+                subtitle = L.settings.fullScreenLocalToolsInstaller.agentxRunsItsTerminalIdeAnd,
                 bottom = {
                     SetupPrimaryButton(
                         text = when (source) {
@@ -333,7 +333,7 @@ internal fun LinuxSetupStep(
                     subtitle = if (chroot) L.onboarding.linuxSetup.chrootReady else L.onboarding.linuxSetup.installedSubtitle,
                     bottom = {
                         SetupPrimaryButton(
-                            text = if (standalone) L.settings.fullScreenLocalToolsInstaller.continueToAntigem else L.onboarding.linuxSetup.nextAgents,
+                            text = if (standalone) L.settings.fullScreenLocalToolsInstaller.continueToAgentX else L.onboarding.linuxSetup.nextAgents,
                             icon = Icons.AutoMirrored.Filled.ArrowForward,
                             onClick = { onDone(if (chroot) FirstSetup.Linux.CHROOT else FirstSetup.Linux.INSTALLED) }
                         )
@@ -404,7 +404,7 @@ private fun UnsupportedPage(onServerOrPc: () -> Unit, onSkip: () -> Unit) {
         }
     ) {
         SetupCard(Modifier.staggerIn(2)) {
-            Text(L.settings.fullScreenLocalToolsInstaller.youCanStillUseAntigem, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = AppColors.onBackground)
+            Text(L.settings.fullScreenLocalToolsInstaller.youCanStillUseAgentX, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = AppColors.onBackground)
             Spacer(Modifier.height(10.dp))
             listOf(
                 Icons.Outlined.Dns to L.onboarding.linuxSetup.unsupportedServer,
@@ -616,7 +616,7 @@ private fun SourcePicker(
                     icon = Icons.Outlined.Storage,
                     title = L.common.ubuntuChrootRoot,
                     tag = L.onboarding.linuxSetup.rootedTag,
-                    description = L.settings.fullScreenLocalToolsInstaller.aRealUbuntuInsteadOfAntigems,
+                    description = L.settings.fullScreenLocalToolsInstaller.aRealUbuntuInsteadOfAgentXs,
                     selected = false,
                     onClick = onOpenChroot,
                     choice = false

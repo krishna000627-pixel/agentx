@@ -9,7 +9,7 @@
  *   node agapp.mjs publish --key dev.agkey [--repo .] [--apps apps] [--name "Catalog name"] [--force]
  *
  * publish: for a GitHub repository of mini apps. Signs every app folder in <repo>/<apps> that changed into
- * <repo>/dist/<id>-<version>.agapp and writes <repo>/antigem-mini-apps.json, the catalog AntiGem's "Get apps" screen
+ * <repo>/dist/<id>-<version>.agapp and writes <repo>/agentx-mini-apps.json, the catalog AgentX's "Get apps" screen
  * reads (package URL, sha256, size, developer and key fingerprint per app). Commit and push both.
  *
  * Password: env AGAPP_PASSWORD, else asked on the terminal (keygen asks twice).
@@ -30,7 +30,7 @@ const ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
 const META = 'META-INF/';
 const SIGNED = 'META-INF/AGAPP.json', CERT = 'META-INF/AGAPP.CERT.json', SIG = 'META-INF/AGAPP.SIG';
 const ITERATIONS = 210000;
-const INDEX = 'antigem-mini-apps.json';
+const INDEX = 'agentx-mini-apps.json';
 
 class Fail extends Error {}
 const fail = (msg) => { throw new Fail(msg); };

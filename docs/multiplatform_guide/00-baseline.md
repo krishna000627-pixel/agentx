@@ -18,9 +18,9 @@ For each new run, assign a device and build ID. Record actual package, channel, 
 
 | Source owner | Reference behavior | Cases |
 |---|---|---|
-| [AntiGemApplication](../../app/src/main/java/dev/agentx/AntiGemApplication.kt) | Choose the WebView data directory before startup. The crash process exits initialization early. Load connection preferences, appearance and language before normal use. Unaccepted non-debug alpha defers background features, including hub transport, media, update workers and Mini App scheduling. Separate first consent from routine launch. | A1, A5, A9, A10 |
+| [AgentXApplication](../../app/src/main/java/dev/agentx/AgentXApplication.kt) | Choose the WebView data directory before startup. The crash process exits initialization early. Load connection preferences, appearance and language before normal use. Unaccepted non-debug alpha defers background features, including hub transport, media, update workers and Mini App scheduling. Separate first consent from routine launch. | A1, A5, A9, A10 |
 | [MainActivity](../../app/src/main/java/dev/agentx/MainActivity.kt) | Apply app font scale, defer main setup until consent, reuse the process ChatViewModelHolder and distinguish fresh launch, recreation and new intents. Check actual drafts and routing after restore even if a view-state exception was caught. | A1, A4, A10 |
-| AntiGemApplication.onTrimMemory | Trim the feed to the current chat. UI hidden saves the open tail. Low memory trims retained tails and text/code caches more aggressively. Compare warm in-memory return, process restart with disk tail and uncached history separately. | A2, A3, A9 |
+| AgentXApplication.onTrimMemory | Trim the feed to the current chat. UI hidden saves the open tail. Low memory trims retained tails and text/code caches more aggressively. Compare warm in-memory return, process restart with disk tail and uncached history separately. | A2, A3, A9 |
 | [ChatPerf](../../app/src/main/java/dev/agentx/ui/chat/ChatPerf.kt) | Debug CHAT_PERF tracks one open at a time. Separate transfer, decode, conversion, emit and rows from the next frame callback. Preserve bytes vs character counts. Ten-second stream summaries cover builds, parses and Java heap. An empty/error open can expire after 60 seconds without a row frame. Measure first usable UI independently. | A1–A4, A9 |
 
 ## Pre-existing issues and limits
@@ -32,7 +32,7 @@ For each new run, assign a device and build ID. Record actual package, channel, 
 - Antigravity P1 recorded bounded initial steps. P2 after disconnect and Claude P6 buffer continuity remain open. Distinguish a legacy PC bridge missing Claude page-size hints from a client regression. Revisit the reported DeepSeek earlier-message loader, sending during load, approvals, error handling and Jarvis reads.
 - Retained-memory soak, heap attribution, missing Codex replay inputs and live client/bridge compatibility remain gaps. A single oversized memory turn can fail sync. Preserve the last saved history. Historical Go allocation totals cannot establish phone retention. Use A2–A5 and A9.
 
-**Termux X11** — [external issue](../../notes.md) owned by antigem/termux-x11. A missing Parcelable CREATOR for ViewPager SavedState can surface in AntiGem's shared process during restore. Keep that signature separate from MainActivity failures. Record other crashes and lost state independently under A10.
+**Termux X11** — [external issue](../../notes.md) owned by agentx/termux-x11. A missing Parcelable CREATOR for ViewPager SavedState can surface in AgentX's shared process during restore. Keep that signature separate from MainActivity failures. Record other crashes and lost state independently under A10.
 
 ## Reference sheet
 

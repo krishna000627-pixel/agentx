@@ -73,8 +73,8 @@ object ConversationShareHelper {
 
                 val sanitizedTitle = title.replace(Regex("[^a-zA-Z0-9._-]"), "_").take(40).ifBlank { "conversation" }
                 val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
-                val fn = "${sanitizedTitle}_${timeStamp}.antigem"
-                val content = generateAntigemJsonl(title, conversationId, rawSteps, messages)
+                val fn = "${sanitizedTitle}_${timeStamp}.agentx"
+                val content = generateAgentXJsonl(title, conversationId, rawSteps, messages)
                 Pair(content.toByteArray(Charsets.UTF_8), fn)
             }
 
@@ -100,12 +100,12 @@ object ConversationShareHelper {
                 if (snackbarHostState != null) {
                     kotlinx.coroutines.CoroutineScope(Dispatchers.Main).launch {
                         snackbarHostState.showSnackbar(
-                            message = L.components.conversationShareHelper.savedfilenameSavedToDownloadsAntigem(savedFileName),
+                            message = L.components.conversationShareHelper.savedfilenameSavedToDownloadsAgentX(savedFileName),
                             duration = SnackbarDuration.Short
                         )
                     }
                 } else {
-                    AppToastHelper.showToast(L.components.conversationShareHelper.savedfilenameSavedToDownloadsAntigem(savedFileName), ChatToastType.SUCCESS)
+                    AppToastHelper.showToast(L.components.conversationShareHelper.savedfilenameSavedToDownloadsAgentX(savedFileName), ChatToastType.SUCCESS)
                 }
             }
         } catch (e: Exception) {
@@ -126,7 +126,7 @@ object ConversationShareHelper {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
-            val chooser = Intent.createChooser(shareIntent, L.components.conversationShareHelper.shareAntigemChat).apply {
+            val chooser = Intent.createChooser(shareIntent, L.components.conversationShareHelper.shareAgentXChat).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(chooser)
@@ -142,7 +142,7 @@ object ConversationShareHelper {
                 val contentValues = ContentValues().apply {
                     put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
                     put(MediaStore.MediaColumns.MIME_TYPE, "application/octet-stream")
-                    put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/AntiGem/Exports")
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/AgentX/Exports")
                     put(MediaStore.MediaColumns.IS_PENDING, 1)
                 }
                 val resolver = context.contentResolver
@@ -169,7 +169,7 @@ object ConversationShareHelper {
         return fileName
     }
 
-    private fun generateAntigemJsonl(
+    private fun generateAgentXJsonl(
         title: String,
         conversationId: String,
         rawSteps: List<Step>?,
@@ -181,7 +181,7 @@ object ConversationShareHelper {
         // Header Line
         val header = JSONObject().apply {
             put("version", 1)
-            put("format", "antigem_trajectory")
+            put("format", "agentx_trajectory")
             put("title", title)
             put("conversation_id", conversationId)
             put("exported_at", dateStr)

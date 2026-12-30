@@ -35,10 +35,10 @@ internal fun TermuxSupport(open: (SettingsSection) -> Unit) {
     val foreground = setupForeground(waitForTransition = false)
     val provider = remember(app, foreground) { Env.getTermuxApiProvider(app) }
     ConnectionColumn {
-        DirectoryLinks(TERMUX_API to Icons.Outlined.Api, X11_DESKTOP to Icons.Outlined.DesktopWindows, open = open)
+        DirectoryLinks(TERMUX_API to Icons.Outlined.Api, open = open)
         ConnectionCard {
             Text(L.settings.terminal.handler(when (provider) {
-                Env.TERMUX_API_PROVIDER_EXTERNAL -> L.settings.dialog.antigemsTermuxApiApp
+                Env.TERMUX_API_PROVIDER_EXTERNAL -> L.settings.dialog.agentxsTermuxApiApp
                 else -> L.common.builtIn
             }))
         }
@@ -121,13 +121,13 @@ internal fun TermuxApiPage(terminal: TerminalSettingsState, open: (SettingsSecti
             Hint(L.settings.dialog.whoHandlesTheTermuxCommandsTermux)
             Column(Modifier.selectableGroup()) {
                 SearchableSetting(SettingsSection.TERMUX_API, L.common.builtIn,
-                    hint = L.settings.dialog.antigemHandlesClipboardToastTorch, keywords = "handler commands clipboard torch") {
-                    ChrootRadioRow(L.common.builtIn, L.settings.dialog.antigemHandlesClipboardToastTorch,
+                    hint = L.settings.dialog.agentxHandlesClipboardToastTorch, keywords = "handler commands clipboard torch") {
+                    ChrootRadioRow(L.common.builtIn, L.settings.dialog.agentxHandlesClipboardToastTorch,
                         !external, !changing) { choose(Env.TERMUX_API_PROVIDER_BUILTIN) }
                 }
                 SettingsRule(0.dp)
-                SearchableSetting(SettingsSection.TERMUX_API, L.settings.dialog.antigemsTermuxApiApp, keywords = "companion handler external") {
-                    ChrootRadioRow(L.settings.dialog.antigemsTermuxApiApp, L.settings.shell.apiCommands(api),
+                SearchableSetting(SettingsSection.TERMUX_API, L.settings.dialog.agentxsTermuxApiApp, keywords = "companion handler external") {
+                    ChrootRadioRow(L.settings.dialog.agentxsTermuxApiApp, L.settings.shell.apiCommands(api),
                         external, fresh && !changing && (available?.app == true || external)) { choose(Env.TERMUX_API_PROVIDER_EXTERNAL) }
                 }
             }

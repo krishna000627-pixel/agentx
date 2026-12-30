@@ -538,7 +538,7 @@ fun IdeScreen(
                     },
                     title = {
                         Text(
-                            text = activeProject?.name ?: L.ide.screen.antigemIde,
+                            text = activeProject?.name ?: L.ide.screen.agentxIde,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -2105,7 +2105,7 @@ private fun AddRunProfileDialog(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = L.ide.screen.savedIntoAntigemRunJsonIn,
+                    text = L.ide.screen.savedIntoAgentXRunJsonIn,
                     fontSize = 11.5.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

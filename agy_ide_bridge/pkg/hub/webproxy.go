@@ -52,12 +52,12 @@ import (
 )
 
 const (
-	webCookieName   = "antigem_agy_web"
+	webCookieName   = "agentx_agy_web"
 	webCookieMaxAge = 30 * 24 * time.Hour
 	webLoginTTL     = 2 * time.Minute
-	webLoginPath    = "/__antigem/login"
+	webLoginPath    = "/__agentx/login"
 	// webPlaceholder is the CSRF value the browser sees instead of the hub's real one
-	webPlaceholder = "antigem-proxy"
+	webPlaceholder = "agentx-proxy"
 	// webMaxHTML caps an HTML page the proxy rewrites in memory (the hub's index page is ~4 KB)
 	webMaxHTML = 8 << 20
 )
@@ -407,12 +407,12 @@ func (p *WebProxy) serveProxy(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !p.cookieOK(r, key) {
-		webPage(w, http.StatusUnauthorized, "Open this from AntiGem",
-			"This page shows your Antigravity chats. Open it with the Browser chip in an Antigravity chat in AntiGem.")
+		webPage(w, http.StatusUnauthorized, "Open this from AgentX",
+			"This page shows your Antigravity chats. Open it with the Browser chip in an Antigravity chat in AgentX.")
 		return
 	}
 	if mgr == nil {
-		webPage(w, http.StatusBadGateway, "Antigravity is not running", "Start the Antigravity hub in AntiGem and reload this page.")
+		webPage(w, http.StatusBadGateway, "Antigravity is not running", "Start the Antigravity hub in AgentX and reload this page.")
 		return
 	}
 	csrf := mgr.CurrentCsrf()
@@ -473,7 +473,7 @@ func (p *WebProxy) serveLogin(w http.ResponseWriter, r *http.Request, key string
 		} else {
 			log.Printf("[AGY Web] sign-in rejected (%s)", reason)
 			webPage(w, http.StatusUnauthorized, "This link has expired",
-				"Open the page again with the Browser chip in an Antigravity chat in AntiGem.")
+				"Open the page again with the Browser chip in an Antigravity chat in AgentX.")
 			return
 		}
 	} else {
@@ -547,7 +547,7 @@ func (p *WebProxy) serveHTTP(w http.ResponseWriter, r *http.Request, hubHost, he
 		},
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
 			log.Printf("[AGY Web] %s %s: %v", r.Method, r.URL.Path, err)
-			webPage(w, http.StatusBadGateway, "Antigravity is not running", "Start the Antigravity hub in AntiGem and reload this page.")
+			webPage(w, http.StatusBadGateway, "Antigravity is not running", "Start the Antigravity hub in AgentX and reload this page.")
 		},
 	}
 	rp.ServeHTTP(w, r)

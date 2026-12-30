@@ -264,7 +264,7 @@ internal fun DesktopHistorySidebar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                L.settings.shell.antigem,
+                L.settings.shell.agentx,
                 Modifier.weight(1f).semantics { heading() },
                 color = colors.onSurface,
                 fontSize = 18.sp,

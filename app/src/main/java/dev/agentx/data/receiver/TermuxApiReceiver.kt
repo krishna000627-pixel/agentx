@@ -45,7 +45,7 @@ class TermuxApiReceiver : BroadcastReceiver() {
         )
 
         private const val TAG = "TermuxApiReceiver"
-        private const val API_NOTIFICATION_CHANNEL_ID = "antigem_termux_api_notifications"
+        private const val API_NOTIFICATION_CHANNEL_ID = "agentx_termux_api_notifications"
         private var ttsInstance: TextToSpeech? = null
         private var ttsReady = false
         // the latest text sent while the engine is still starting (QUEUE_FLUSH: a newer text replaces it)

@@ -65,7 +65,7 @@ internal class WorkspaceTest {
         val binary = System.getenv("DL03_GO_TEST")
         Assume.assumeNotNull(binary)
         val fixture = ProcessBuilder(binary, "-test.run=^TestDesktopHTTPFixture$").apply {
-            environment()["ANTIGEM_TEST_HTTP_PIPE"] = "1"
+            environment()["AGENTX_TEST_HTTP_PIPE"] = "1"
         }.start()
         try {
             val pipe = java.io.DataInputStream(fixture.inputStream)

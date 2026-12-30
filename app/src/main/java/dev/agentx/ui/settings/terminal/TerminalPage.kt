@@ -131,7 +131,7 @@ private fun TabDestination(prefs: AuthPreferences, destination: AuthPreferences.
             L.settings.terminal.ssh(destination.user, destination.host, destination.port)
         prefs.isChrootModeSync() && ChrootManager.activePath.homeValue() != null ->
             L.settings.connections.local(ChrootManager.activeInstallNow()?.name ?: L.common.ubuntuChroot)
-        else -> L.settings.connections.local(L.settings.shell.antigem)
+        else -> L.settings.connections.local(L.settings.shell.agentx)
     }
     Text(L.settings.terminal.tabs(location), fontWeight = FontWeight.Medium)
 }
@@ -171,8 +171,7 @@ private fun TerminalConnection(editor: TerminalDraft, prefs: AuthPreferences,
 internal fun LinuxIntegrations(chroot: Boolean, open: (SettingsSection) -> Unit) {
     ConnectionColumn {
         if (AuthPreferences.currentRemoteMode) ConnectionCard { Hint(L.settings.terminal.localTools) }
-        if (chroot) DirectoryLinks(X11_DESKTOP to Icons.Outlined.DesktopWindows, open = open)
-        else DirectoryLinks(TERMUX_SUPPORT to Icons.Outlined.Api, X11_DESKTOP to Icons.Outlined.DesktopWindows, open = open)
+        if (!chroot) DirectoryLinks(TERMUX_SUPPORT to Icons.Outlined.Api, open = open)
         DirectoryLinks(ADB_CONNECT to Icons.Outlined.PhonelinkSetup, SERVERS to Icons.Outlined.Dns, open = open)
     }
 }

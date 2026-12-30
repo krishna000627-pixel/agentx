@@ -77,7 +77,7 @@ internal fun WakeJarvis(open: (SettingsSection) -> Unit) {
     else if (!JarvisController.hasMic()) DirectoryLinks(SettingsSection.JARVIS_SETUP to Icons.Outlined.Checklist, open = open)
     SettingsCardRow {
         JarvisHint(L.jarvis.settings.quickSettingsTilePullDownThe)
-        JarvisHint(L.jarvis.settings.alsoLongPressTheAntigemIcon)
+        JarvisHint(L.jarvis.settings.alsoLongPressTheAgentXIcon)
         JarvisInset {
             TextButton(modifier = Modifier.searchableSetting(SettingsSection.JARVIS_WAKE, L.common.addToHomeScreen,
                 keywords = "shortcut launcher icon"), onClick = {

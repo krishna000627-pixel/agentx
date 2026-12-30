@@ -53,7 +53,7 @@ class TermuxRelocationTest {
         assertEquals(
             "#!/data/data/dev.agentx/files/usr/bin/sh\nexec app_process / com.termux.termuxam.Am\n" +
                 "-n dev.agentx/dev.agentx.app.TermuxOpenReceiver\n" +
-                "app_process / com.termux.x11.Loader; am broadcast -a com.termux.x11.CHANGE_PREFERENCE -p ai.antigem.x11\n",
+                "app_process / com.termux.x11.Loader; am broadcast -a com.termux.x11.CHANGE_PREFERENCE -p dev.agentx.x11\n",
             full
         )
         val paths = String(TermuxRelocation.rewrite(bytes, "dev.agentx", pathsOnly = true))
@@ -92,7 +92,7 @@ class TermuxRelocationTest {
     @Test
     fun generatedScriptsAreValidShell() {
         val prefix = "/data/data/dev.agentx/files/usr"
-        val relocator = "$prefix/libexec/antigem/relocate-debs"
+        val relocator = "$prefix/libexec/agentx/relocate-debs"
         val out = File("build/generated-test-scripts").apply { mkdirs() }
         val scripts = mapOf(
             "relocate-debs" to TermuxRelocation.relocateScript(prefix, "dev.agentx"),

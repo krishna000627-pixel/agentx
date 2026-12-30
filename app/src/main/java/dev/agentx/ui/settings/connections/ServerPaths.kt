@@ -117,7 +117,7 @@ internal fun ServerDraft.Paths() {
                         fontSize = 13.sp, color = subtle)
                     Text(L.settings.serversSettings.installingFromTheAppSettingsEach,
                         fontSize = 13.sp, color = subtle)
-                    Text(L.settings.serversSettings.ideBridgeAntigemPutsThisApp(dev.agentx.data.local.chroot.ChrootManager.BRIDGE_IN_CHROOT),
+                    Text(L.settings.serversSettings.ideBridgeAgentXPutsThisApp(dev.agentx.data.local.chroot.ChrootManager.BRIDGE_IN_CHROOT),
                         fontSize = 13.sp, color = subtle)
                     Spacer(Modifier.height(10.dp))
                     OutlinedButton(
@@ -137,7 +137,7 @@ internal fun ServerDraft.Paths() {
         } else {
             // ----- local binaries (AgentX's built-in environment) -----
             Card(Modifier.searchableSetting(
-                SettingsSection.SERVER_PATHS, L.settings.serversSettings.agentPathsInAntigem, hint = L.settings.serversSettings.forAdvancedUseOnlyLeaveThem,
+                SettingsSection.SERVER_PATHS, L.settings.serversSettings.agentPathsInAgentX, hint = L.settings.serversSettings.forAdvancedUseOnlyLeaveThem,
                 keywords = "binary location claude codex"
             ).fillMaxWidth(), RoundedCornerShape(16.dp), CardDefaults.cardColors(containerColor = settingsCardColor()), border = null) {
                 Column(Modifier.padding(16.dp)) {
@@ -145,7 +145,7 @@ internal fun ServerDraft.Paths() {
                         Icon(Icons.Outlined.Terminal, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
                         Spacer(Modifier.width(16.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(L.settings.serversSettings.agentPathsInAntigem, fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
+                            Text(L.settings.serversSettings.agentPathsInAgentX, fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
                             Text(L.settings.serversSettings.forAdvancedUseOnlyLeaveThem, fontSize = 13.sp, color = subtle)
                         }
                     }
@@ -170,7 +170,7 @@ internal fun ServerDraft.Paths() {
                         fontSize = 13.sp, color = subtle
                     )
                     Text(
-                        L.settings.serversSettings.claudeCodeTheDefaultIsAntigems,
+                        L.settings.serversSettings.claudeCodeTheDefaultIsAgentXs,
                         fontSize = 13.sp, color = subtle
                     )
                     Text(

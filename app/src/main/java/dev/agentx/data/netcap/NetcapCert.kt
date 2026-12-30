@@ -36,7 +36,7 @@ import javax.crypto.spec.GCMParameterSpec
  * With root the certificate is installed as a system certificate until the next reboot.
  */
 object NetcapCert {
-    private const val ALIAS = "antigem_netcap_ca"
+    private const val ALIAS = "agentx_netcap_ca"
 
     /**
      * Shell helpers for the APEX store, one call per process but one action per mount namespace: unbind removes our
@@ -162,7 +162,7 @@ rebind() { ns_new ${'$'}1 || return 0; ns_unbind ${'$'}1; nsenter --mount=/proc/
         Trust.NONE -> "not installed: net_cert action=install (root), or the user installs it as a user certificate (only apps that allow user certificates, like debug builds, then work)"
     }
 
-    const val FILE_NAME = "antigem-network-interceptor-ca.crt"
+    const val FILE_NAME = "agentx-network-interceptor-ca.crt"
 
     /**
      * Writes the certificate to Downloads (for an install by hand, or other tools) and returns where it went. Android
@@ -240,11 +240,11 @@ rebind() { ns_new ${'$'}1 || return 0; ns_unbind ${'$'}1; nsenter --mount=/proc/
         echo $GRANTED
         echo "Root access granted"
         NAME=$name
-        TMP=/data/local/tmp/antigem-netcap-ca
+        TMP=/data/local/tmp/agentx-netcap-ca
         rm -rf "${'$'}TMP"; mkdir -p -m 700 "${'$'}TMP"
-        cat > "${'$'}TMP/${'$'}NAME" <<'ANTIGEM_CA_EOF'
+        cat > "${'$'}TMP/${'$'}NAME" <<'AGENTX_CA_EOF'
         __PEM__
-        ANTIGEM_CA_EOF
+        AGENTX_CA_EOF
         if [ -d /apex/com.android.conscrypt/cacerts ]; then SRC=/apex/com.android.conscrypt/cacerts; else SRC=/system/etc/security/cacerts; fi
         N=0
         for f in "${'$'}SRC"/*; do [ "${'$'}(basename "${'$'}f")" = "${'$'}NAME" ] || { cp "${'$'}f" "${'$'}TMP"/ 2>/dev/null && N=${'$'}((N+1)); } || true; done
@@ -333,7 +333,7 @@ rebind() { ns_new ${'$'}1 || return 0; ns_unbind ${'$'}1; nsenter --mount=/proc/
 
     // ---- the root module: the same install at every boot ----
 
-    const val MODULE_ID = "antigem_netcap_ca"
+    const val MODULE_ID = "agentx_netcap_ca"
 
     /** A module was installed from here (the module itself lives in /data/adb, which only root can read). */
     fun moduleInstalled(c: Context): Boolean =
@@ -376,7 +376,7 @@ rebind() { ns_new ${'$'}1 || return 0; ns_unbind ${'$'}1; nsenter --mount=/proc/
             exec > "${'$'}MODDIR/post-fs-data.log" 2>&1
             A=/apex/com.android.conscrypt/cacerts
             [ -d "${'$'}A" ] || { echo "no APEX store: the system/ overlay does it"; exit 0; }
-            T=/data/local/tmp/antigem-cacerts
+            T=/data/local/tmp/agentx-cacerts
             umount "${'$'}T" 2>/dev/null; rm -rf "${'$'}T"; mkdir -p -m 700 "${'$'}T"
             mount -t tmpfs tmpfs "${'$'}T"
             cp -f "${'$'}A"/* "${'$'}T"/
@@ -428,7 +428,7 @@ rebind() { ns_new ${'$'}1 || return 0; ns_unbind ${'$'}1; nsenter --mount=/proc/
                 val script = """
                     echo $GRANTED
                     echo "Root access granted"
-                    Z=/data/local/tmp/antigem-netcap-module.zip
+                    Z=/data/local/tmp/agentx-netcap-module.zip
                     cp "${zip.absolutePath}" "${'$'}Z" && chmod 644 "${'$'}Z"
                     if command -v magisk >/dev/null 2>&1; then
                       echo "Installing the module with Magisk"
@@ -506,9 +506,9 @@ rebind() { ns_new ${'$'}1 || return 0; ns_unbind ${'$'}1; nsenter --mount=/proc/
                 D=/data/misc/user/0/cacerts-added
                 mkdir -p "${'$'}D"
                 chown system:system "${'$'}D"; chmod 755 "${'$'}D"
-                cat > "${'$'}D/$name" <<'ANTIGEM_CA_EOF'
+                cat > "${'$'}D/$name" <<'AGENTX_CA_EOF'
                 __PEM__
-                ANTIGEM_CA_EOF
+                AGENTX_CA_EOF
                 chown system:system "${'$'}D/$name"; chmod 644 "${'$'}D/$name"
                 chcon -R u:object_r:misc_user_data_file:s0 "${'$'}D" 2>/dev/null || true
                 echo "Added it to Android's user certificates ($name): browsers that trust those see it after they restart"

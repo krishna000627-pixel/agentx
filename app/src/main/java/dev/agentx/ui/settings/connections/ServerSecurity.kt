@@ -127,7 +127,7 @@ internal fun ServerDraft.Security() {
                     enabled = edgeValue.isNotBlank(),
                     onClick = {
                         val nginxVar = "http_" + edgeName.trim().lowercase().replace('-', '_')
-                        val snippet = L.settings.serversSettings.mapNginxvarAntigemKeyOkDefault(nginxVar, edgeValue.trim())
+                        val snippet = L.settings.serversSettings.mapNginxvarAgentXKeyOkDefault(nginxVar, edgeValue.trim())
                         dev.agentx.data.security.SecretClipboard.copy(context, L.settings.shell.nginxRule, snippet)
                         Toast.makeText(context, L.settings.serversSettings.nginxRuleCopied, Toast.LENGTH_SHORT).show()
                     },

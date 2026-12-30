@@ -254,7 +254,7 @@ internal fun StorageAnalyzer(initialPath: String? = null, startBin: Boolean = fa
             current == null -> if (locations.isEmpty()) CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
                 else Text(L.storage.unavailable, Modifier.padding(16.dp))
             !allowed -> Column(Modifier.padding(16.dp)) {
-                Text(if (current in locations) L.files.fileExplorer.antigemNeedsAllFilesAccessTo else L.storage.unmounted)
+                Text(if (current in locations) L.files.fileExplorer.agentxNeedsAllFilesAccessTo else L.storage.unmounted)
                 if (current in locations) Button({ TermuxStorageSetupManager.requestStoragePermission(ctx) }) { Text(L.common.allow) }
             }
             scan != null -> Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -1037,7 +1037,7 @@ def main():
             if c.args:
                 call += '(%s)' % ', '.join(e.strip() for _, e in c.args)
             src = src[:c.start] + call + src[c.end:]
-        if 'import dev.agentx.i18n.L\n' not in src and not re.match(r'\s*package ai\.antigem\.i18n\b', src):
+        if 'import dev.agentx.i18n.L\n' not in src and not re.match(r'\s*package ai\.agentx\.i18n\b', src):
             imports = list(re.finditer(r'^import [^\n]+\n', src, re.M))
             if imports:
                 at = imports[-1].end()

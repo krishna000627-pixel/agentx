@@ -79,7 +79,7 @@ object PetMcp {
         "hitBoxes" to prop("object", "body boxes for touches (art px): {default, wide, sleeping, byAnim: {anim: box}}"),
         "contentBox" to prop("object", "the idle body box {x,y,w,h} in art px (default: measured from the idle picture)"),
         "anchor" to prop("object", "{x, baseline}: body centre and feet line (default: measured)"),
-        "antigem" to prop("object", "AgentX extras: moves {dance, special, eat, whip, wave, hop, spin, yawn, look, love, happy, surprised, dizzy, angry → anim}, " +
+        "agentx" to prop("object", "AgentX extras: moves {dance, special, eat, whip, wave, hop, spin, yawn, look, love, happy, surprised, dizzy, angry → anim}, " +
             "lines {hello, tap, work, done, waiting ({chat}), error, wake, grab, dance, eat, whip, special, nap, bye, name → [texts]}, motion {bob, breathe, squash, tilt, spin, shadow, size}, " +
             "events {anim: [{frame, fx: hearts|sparkles|z, count, haptic: light|strong, say}]}, looks [{name, hue, sat, bright, contrast}], " +
             "emoji, tag, about, treat (emoji), special {name, emoji, anim, line}"),
@@ -93,7 +93,7 @@ object PetMcp {
         put(tool("pet_get", "One pack: its pack.json, what each state shows (own animation or which one it borrows), memory and warnings.", listOf("id"), idProp))
         put(tool("pet_create", "Make a picture pet from frames (pixel text, SVG, PNG, sheet, GIF, APNG). Checks it, prepares it for the phone, returns coverage, warnings and a picture of every animation.",
             listOf("animations"), "id" to prop("string", "Pack id (letters, digits, -). Same id again replaces it."), *buildProps))
-        put(tool("pet_update", "Change a pack: give only what changes (animations add or replace, remove [names], states, reactions, antigem extras, name...).",
+        put(tool("pet_update", "Change a pack: give only what changes (animations add or replace, remove [names], states, reactions, agentx extras, name...).",
             listOf("id"), idProp, "remove" to prop("array", "Animation names to remove"), *buildProps))
         put(tool("pet_preview", "A picture of a pack's animations (one row each, its frames in order) to check the art.", listOf("id"), idProp,
             "anims" to prop("array", "Only these animations (default: all, up to 24)"),
@@ -429,7 +429,7 @@ object PetMcp {
 
     private const val FORMAT = """# AgentX picture pets (pet packs)
 
-A picture pet is a normal pet pack: pack.json + sprite sheets, the same schema-1 format as dsh-Go (so packs work in both apps), plus an optional "antigem" block. AgentX keeps its own brain for every pet (drag, fling, tap, double-tap, long-press menu, waiting badge, the chat glance, sleep), so a pack only says which picture shows when.
+A picture pet is a normal pet pack: pack.json + sprite sheets, the same schema-1 format as dsh-Go (so packs work in both apps), plus an optional "agentx" block. AgentX keeps its own brain for every pet (drag, fling, tap, double-tap, long-press menu, waiting badge, the chat glance, sleep), so a pack only says which picture shows when.
 
 ## Make one: pet_create
 Give "animations": name → frames. Ways to give frames (each animation picks one):
@@ -448,9 +448,9 @@ Priority: error > notification > sweeping > attention > juggling > working > thi
 "tiers": {"working": [{"min": 3, "anim": "building"}, {"min": 1, "anim": "typing"}]}.
 
 ## Reactions (touch) and AgentX moves
-tapLeft / tapRight (tap on that half), tickle (3 quick taps or a double-tap), annoyed (5 quick taps), drag (while held). antigem.moves: dance (menu Dance), special (the signature move; antigem.special {name, emoji, anim, line}), eat (Treat; antigem.treat = emoji), whip (playful whip/motivate reaction via pet_whip or menu; falls back cleanly on older pets), wave, hop, spin, yawn, look (idle tricks), love/happy/surprised/dizzy/angry (moods).
+tapLeft / tapRight (tap on that half), tickle (3 quick taps or a double-tap), annoyed (5 quick taps), drag (while held). agentx.moves: dance (menu Dance), special (the signature move; agentx.special {name, emoji, anim, line}), eat (Treat; agentx.treat = emoji), whip (playful whip/motivate reaction via pet_whip or menu; falls back cleanly on older pets), wave, hop, spin, yawn, look (idle tricks), love/happy/surprised/dizzy/angry (moods).
 
-## AgentX extras ("antigem" block)
+## AgentX extras ("agentx" block)
 - lines: {"hello": ["Hop hop!"], "tap": [...], "work": [...], "done": [...], "waiting": ["{chat} needs you!"], "error": [...], "wake": [...], "whip": ["CRACK! Back to work! ⚡"], "name": ["I'm Bun 🐰"]}
 - motion: {"bob": 1, "breathe": 1, "squash": 1, "tilt": 1, "spin": true, "shadow": 1, "size": 1}. Default: a pet with one idle picture gets all of these; an animated pack only light squash/tilt and no shadow (draw your own shadow, or set shadow).
 - events: {"happy": [{"frame": 2, "fx": "hearts", "count": 4, "haptic": "light", "say": "Yay"}]} - things that happen when an animation reaches a frame.
@@ -461,7 +461,7 @@ tapLeft / tapRight (tap on that half), tickle (3 quick taps or a double-tap), an
 The idle body (contentBox, measured from the first idle picture) is drawn about 53 dp tall at size 1. Art size is up to you: 24-64 px pixel art, or bigger smooth art with scale. Pixel art is drawn with whole pixels. Keep frame counts sensible: the phone wakes only when the picture changes, so 6-12 fps loops cost less than 20+ fps. Identical frames are stored once, so holding a pose by repeating a frame is free.
 
 ## The Pet Store
-pet_store_list shows pets published on GitHub (the AgentX Pets repository and any the user added); pet_store_install gets one. To publish a pet, the user adds it to a pet repository (see https://github.com/antigem/antigem_pets): pet_export gives the zip.
+pet_store_list shows pets published on GitHub (the AgentX Pets repository and any the user added); pet_store_install gets one. To publish a pet, the user adds it to a pet repository (see https://github.com/krishna000627-pixel/agentx-pets): pet_export gives the zip.
 
 ## Check it
 pet_create returns what every state shows, warnings and a picture of the frames. Fix with pet_update (give only what changes, e.g. one animation). pet_play shows a state on the pet on screen. pet_export makes a zip to share (works in dsh-Go too).

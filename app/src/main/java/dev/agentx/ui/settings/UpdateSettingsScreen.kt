@@ -56,7 +56,7 @@ internal fun UpdateSettingsScreen(agentsFirst: Boolean = false) {
                 AppUpdateManager(context).checkForUpdates().fold({ info ->
                     error = false
                     updateInfo = info
-                    result = if (info == null) L.settings.dialog.antigemIsUpToDateV(BuildConfig.VERSION_NAME)
+                    result = if (info == null) L.settings.dialog.agentxIsUpToDateV(BuildConfig.VERSION_NAME)
                         else "${L.settings.systemPages.updateAvailable} v${info.versionName}"
                 }, {
                     error = true
@@ -152,8 +152,8 @@ internal fun UpdateSettingsScreen(agentsFirst: Boolean = false) {
             SearchableSetting(SettingsSection.UPDATES, L.settings.updateSettings.checkInTheBackground,
                 hint = L.settings.updateSettings.notifiesYouWhenANewVersion, keywords = "automatic schedule interval notify") {
                 SettingsSwitch(t.checkInTheBackground, backgroundOn, { backgroundOn = it; saveInterval() },
-                    hint = if (backgroundOn) t.antigemChecksDescribeInTheBackground(L.settings.systemPages.cadence(every, unit.label.lowercase()))
-                    else t.noBackgroundChecksAntigemStillChecks)
+                    hint = if (backgroundOn) t.agentxChecksDescribeInTheBackground(L.settings.systemPages.cadence(every, unit.label.lowercase()))
+                    else t.noBackgroundChecksAgentXStillChecks)
             }
             SettingsRule()
             SearchableSetting(SettingsSection.UPDATES, L.settings.updateSettings.every) {

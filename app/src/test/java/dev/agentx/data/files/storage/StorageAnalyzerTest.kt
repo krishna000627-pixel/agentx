@@ -66,7 +66,7 @@ class StorageAnalyzerTest {
         assertTrue(local.includes(File("/app/files/usr/bin/sh")))
         assertTrue(local.removable(File("/app/files/home/projects/app/node_modules")))
         for (rel in listOf("", "home", "home/projects", "usr", "usr/bin/sh", "home/.ssh/id",
-            "home/.antigem_bridge/checkpoints", "home/../usr", "home/.", "home/..", "home2/file", ".antigem-recycle/a")) {
+            "home/.agentx_bridge/checkpoints", "home/../usr", "home/.", "home/..", "home2/file", ".agentx-recycle/a")) {
             assertFalse(rel, local.removable(File(local.root, rel)))
         }
         assertFalse(local.includes(File("/app/files/cache")))
@@ -79,7 +79,7 @@ class StorageAnalyzerTest {
         assertTrue(card.removable(File("/storage/123/Android/media/photos")))
         for (path in listOf("/storage/123", "/storage/1234/file", "/storage/123/../card",
             "/storage/123/Android", "/storage/123/Android/obb/file", "/storage/123/android/DATA/app",
-            "/storage/123/.antigem-recycle/whatever")) {
+            "/storage/123/.agentx-recycle/whatever")) {
             assertFalse(path, card.removable(File(path)))
         }
     }

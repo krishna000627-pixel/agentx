@@ -13,7 +13,7 @@ set -euo pipefail
 
 BUNDLE_VERSION=1
 BUNDLE_TAG="render-v${BUNDLE_VERSION}"
-ZIP_NAME="antigem-render-bundle-v${BUNDLE_VERSION}.zip"
+ZIP_NAME="agentx-render-bundle-v${BUNDLE_VERSION}.zip"
 
 MERMAID_V="10.9.8"          # same major as the CDN copy the app already uses (mermaid@10)
 SMILES_V="2.4.1"

@@ -92,7 +92,7 @@ object PhoneSource : ExplorerSource {
     private fun noAccess(f: File): String {
         val ctx = appContext
         val allowed = ctx != null && dev.agentx.data.local.TermuxStorageSetupManager.hasStoragePermission(ctx)
-        return if (!allowed && f.absolutePath.startsWith("/storage")) L.files.explorerSource.allowAntigemToAccessThisPhones
+        return if (!allowed && f.absolutePath.startsWith("/storage")) L.files.explorerSource.allowAgentXToAccessThisPhones
         else L.files.explorerSource.cannotOpenAbsolutepath(f.absolutePath)
     }
 
@@ -119,7 +119,7 @@ object PhoneSource : ExplorerSource {
             val root = f.absolutePath.substringBefore("/Android/")
             if (root != home && root.startsWith("/storage/")) add(L.files.explorerSource.sdCardName(root.substringAfterLast('/')), File(root), "removable")
         }
-        appContext?.let { add(L.files.explorerSource.antigemHome, dev.agentx.data.local.LocalEnvironmentManager.getHomeDir(it), "home") }
+        appContext?.let { add(L.files.explorerSource.agentxHome, dev.agentx.data.local.LocalEnvironmentManager.getHomeDir(it), "home") }
         home to out
     }
 

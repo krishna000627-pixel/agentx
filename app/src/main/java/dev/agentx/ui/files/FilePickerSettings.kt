@@ -93,9 +93,9 @@ fun FilePickerSettingsCard(modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         // The provider exposes two roots. Dot directories are children, never another root.
         val roots = buildList {
-            if (enabled && homeReady) add(L.settings.shell.antigem to L.files.antiGemDocumentsProvider.homeFolder)
+            if (enabled && homeReady) add(L.settings.shell.agentx to L.files.agentXDocumentsProvider.homeFolder)
             if (enabled && chrootShown && chroot != null) {
-                add(L.settings.systemPages.pickerUbuntu to L.files.antiGemDocumentsProvider.ubuntuHome)
+                add(L.settings.systemPages.pickerUbuntu to L.files.agentXDocumentsProvider.ubuntuHome)
             }
         }
         val description = if (roots.isEmpty()) L.settings.systemPages.noRoots else buildList {
@@ -128,8 +128,8 @@ fun FilePickerSettingsCard(modifier: Modifier = Modifier) {
                 L.files.filePickerSettings.otherAppsCanOpenAndSave
             )
             Spacer(Modifier.height(4.dp))
-            SearchableSetting(SettingsSection.FILE_PICKER, L.files.filePickerSettings.showAntigemInTheFilePicker, keywords = "documents provider other apps saf") {
-                SwitchLine(L.files.filePickerSettings.showAntigemInTheFilePicker, null, enabled) {
+            SearchableSetting(SettingsSection.FILE_PICKER, L.files.filePickerSettings.showAgentXInTheFilePicker, keywords = "documents provider other apps saf") {
+                SwitchLine(L.files.filePickerSettings.showAgentXInTheFilePicker, null, enabled) {
                     enabled = it
                     AgentXDocumentsProvider.setEnabled(context, it)
                 }
@@ -143,9 +143,9 @@ fun FilePickerSettingsCard(modifier: Modifier = Modifier) {
             }
         }
 
-        SearchableSetting(SettingsSection.FILE_PICKER, L.files.filePickerSettings.antigemHome, hint = L.files.filePickerSettings.theHomeFolderOfAntigemsOwn, keywords = "folder files open") {
-            Section(Icons.Outlined.Home, L.files.filePickerSettings.antigemHome) {
-                Hint(L.files.filePickerSettings.theHomeFolderOfAntigemsOwn)
+        SearchableSetting(SettingsSection.FILE_PICKER, L.files.filePickerSettings.agentxHome, hint = L.files.filePickerSettings.theHomeFolderOfAgentXsOwn, keywords = "folder files open") {
+            Section(Icons.Outlined.Home, L.files.filePickerSettings.agentxHome) {
+                Hint(L.files.filePickerSettings.theHomeFolderOfAgentXsOwn)
                 Spacer(Modifier.height(6.dp))
                 PathText(homeDir.absolutePath)
                 if (!homeReady) {
@@ -172,8 +172,8 @@ fun FilePickerSettingsCard(modifier: Modifier = Modifier) {
                 Spacer(Modifier.height(6.dp))
                 PathText(home)
                 Spacer(Modifier.height(4.dp))
-                SearchableSetting(SettingsSection.FILE_PICKER, L.files.filePickerSettings.showUbuntusHome, hint = L.files.filePickerSettings.asAntigemUbuntuInThePicker, keywords = "chroot folder") {
-                    SwitchLine(L.files.filePickerSettings.showUbuntusHome, L.files.filePickerSettings.asAntigemUbuntuInThePicker, chrootShown && enabled, enabled = enabled) {
+                SearchableSetting(SettingsSection.FILE_PICKER, L.files.filePickerSettings.showUbuntusHome, hint = L.files.filePickerSettings.asAgentXUbuntuInThePicker, keywords = "chroot folder") {
+                    SwitchLine(L.files.filePickerSettings.showUbuntusHome, L.files.filePickerSettings.asAgentXUbuntuInThePicker, chrootShown && enabled, enabled = enabled) {
                         chrootShown = it
                         AgentXDocumentsProvider.setChrootShown(context, it)
                     }

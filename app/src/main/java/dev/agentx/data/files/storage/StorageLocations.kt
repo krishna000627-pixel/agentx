@@ -16,7 +16,7 @@ internal fun File.inside(root: File) = this == root || path.startsWith(root.path
 internal data class StorageLocation(val root: File, val title: String, val termux: Boolean = false, val bridge: StorageBridge? = null) {
     val home = File(root, "home")
     val prefix = File(root, "usr")
-    val bin = File(root, if (termux) ".antigem-recycle" else ".AgentX-Recycle")
+    val bin = File(root, if (termux) ".agentx-recycle" else ".AgentX-Recycle")
     fun accessible(ctx: Context) = bridge != null || termux || TermuxStorageSetupManager.hasStoragePermission(ctx)
 
     fun includes(file: File): Boolean {

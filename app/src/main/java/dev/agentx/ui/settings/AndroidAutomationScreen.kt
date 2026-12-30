@@ -128,7 +128,7 @@ fun AndroidAutomationScreen(cardBg: Color, cardBorder: BorderStroke, onOpenAdbCo
         SearchableSetting(SettingsSection.ANDROID_AUTOMATION, L.settings.androidAutomation.accessibilityService, hint = L.settings.androidAutomation.readsTheScreenTapsSwipesTypes, keywords = "permission tap control") {
             StepCard(1, L.settings.androidAutomation.accessibilityService, if (running) L.common.allowed else L.common.required, cardBg, cardBorder, badgeColor = if (running) QuotaGreen else Amber) {
                 Hint(L.settings.androidAutomation.readsTheScreenTapsSwipesTypes)
-                CheckRow(L.settings.androidAutomation.antigemAndroidAutomation, enabledInSettings)
+                CheckRow(L.settings.androidAutomation.agentxAndroidAutomation, enabledInSettings)
                 CheckRow(L.common.running, running)
                 if (!running) {
                     SettingsActions(Modifier.fillMaxWidth()) {

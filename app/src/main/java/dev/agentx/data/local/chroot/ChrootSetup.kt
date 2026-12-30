@@ -11,16 +11,16 @@ import java.io.File
  *
  * In AgentX's own environment (Termux) their scripts run in the terminal and install into a proot-distro container.
  * When the chroot is this phone's runtime, the agents run in it, so the tools must be there: the same scripts run
- * inside the chroot as root with ANTIGEM_RUNTIME=chroot and install into the chroot itself (tools in /opt/antigem,
+ * inside the chroot as root with AGENTX_RUNTIME=chroot and install into the chroot itself (tools in /opt/agentx,
  * commands in /usr/local/bin, the user's settings in their home). The app cannot read the chroot's files (SELinux keeps
  * apps out of /data/local), so it copies the setup files in through root, asks the scripts what is installed
  * (`status`), and runs commands as the chroot's user for everything that belongs to them (adb, its keys).
  */
 object ChrootSetup {
     /** Where the scripts put the tools (shared by every user of the chroot). */
-    const val OPT = "/opt/antigem"
+    const val OPT = "/opt/agentx"
 
-    /** Where the setup files of [name] (antigem-rea, antigem-android) go in the chroot. */
+    /** Where the setup files of [name] (agentx-rea, agentx-android) go in the chroot. */
     fun shareDir(name: String) = "$OPT/share/$name"
 
     /**
@@ -77,7 +77,7 @@ object ChrootSetup {
     }
 
     /**
-     * Runs `bash <script> <args>` in [dir] of the chroot as root (ANTIGEM_RUNTIME=chroot, ANTIGEM_USER = the chroot's
+     * Runs `bash <script> <args>` in [dir] of the chroot as root (AGENTX_RUNTIME=chroot, AGENTX_USER = the chroot's
      * user), its output (stdout and stderr) going to [onLine]. It runs in its own session, whose id is written to
      * <dir>/.task.pid for [stopScript].
      */
@@ -93,7 +93,7 @@ object ChrootSetup {
         val argText = args.joinToString(" ") { quote(it) }
         // the pid file goes when the script ends: a stale one must never point Stop at a process that reused the id
         val command = "cd ${quote(dir)} || exit 1\n" +
-            "setsid -w /usr/bin/env ANTIGEM_RUNTIME=chroot ANTIGEM_USER=${quote(install.user)} " +
+            "setsid -w /usr/bin/env AGENTX_RUNTIME=chroot AGENTX_USER=${quote(install.user)} " +
             "/bin/bash -c 'echo \$\$ > .task.pid; exec /bin/bash ./${script} \"\$@\"' _ $argText < /dev/null 2>&1\n" +
             "rc=\$?; rm -f .task.pid; exit \$rc"
         return ChrootManager.runCtl(context, execArgs(install, asUser = false, script = command), onLine = onLine, timeoutMs = timeoutMs)
@@ -116,7 +116,7 @@ object ChrootSetup {
      */
     suspend fun status(context: Context, install: ChrootInstall, dir: String, script: String): Map<String, String>? {
         val command = "cd ${quote(dir)} 2>/dev/null && [ -f ./$script ] || exit 3\n" +
-            "ANTIGEM_RUNTIME=chroot ANTIGEM_USER=${quote(install.user)} exec /bin/bash ./$script status 2>/dev/null"
+            "AGENTX_RUNTIME=chroot AGENTX_USER=${quote(install.user)} exec /bin/bash ./$script status 2>/dev/null"
         val r = ChrootManager.runCtl(context, execArgs(install, asUser = false, script = command), timeoutMs = 30_000L)
         if (!r.ok) return null
         return r.out.mapNotNull { line ->

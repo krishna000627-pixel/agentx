@@ -87,7 +87,7 @@ Keep `DSH` and `DSH_PAGE`, using `dsh/DshSettingsScreen.kt` and the sibling prov
 
 ## 8.9 · Extensions and agent tools
 
-The home destination **Extensions** is a directory with three clear routes. **Custom commands** expands text in chat. **App plugins** changes AntiGem. **Agent tools** opens a chooser for an enabled agent and the supported MCP, skills or plugin page. Show which agent will receive a tool before any changes. All paths reach the same editor. Keep the originating list when returning.
+The home destination **Extensions** is a directory with three clear routes. **Custom commands** expands text in chat. **App plugins** changes AgentX. **Agent tools** opens a chooser for an enabled agent and the supported MCP, skills or plugin page. Show which agent will receive a tool before any changes. All paths reach the same editor. Keep the originating list when returning.
 
 ### MCP servers
 
@@ -110,10 +110,10 @@ Keep Quick presets visible on arrival for all five supported agents. Use a compa
 
 ### 2026-12-25 · Codex plugin pagination
 
-Codex Plugins retains AntiGem's grouped Settings controls and per-plugin actions. The pinned Eta reference (`0fbbd4b0`, `ui/components/pane/ConversationPanePanel.kt`, project-more row) expands an existing collection. Here Previous page and Next page replace the visible results and only cursor history is kept. Remote browsing is opt-in. Discover search includes remote results without fetching the full list first.
+Codex Plugins retains AgentX's grouped Settings controls and per-plugin actions. The pinned Eta reference (`0fbbd4b0`, `ui/components/pane/ConversationPanePanel.kt`, project-more row) expands an existing collection. Here Previous page and Next page replace the visible results and only cursor history is kept. Remote browsing is opt-in. Discover search includes remote results without fetching the full list first.
 
 Android CodexPluginsTest passed. Live Codex 0.177.4 returned installed plugins, local marketplace summaries, two local pages and two cursor-based search pages. A synthetic 24,347-plugin bridge test streamed 222 MiB of keywords. Phone testing with 0.179.0 remains pending.
 
 ### 2026-12-28 · Codex MCP save feedback
 
-Compared Mangi-11/Eta `0fbbd4b` (GPL-3.0), `ui/components/pane/ConversationPanePanel.kt` and its inline project action. AntiGem keeps its shared configured-server row, wrapping text actions and existing editor. Retry checks the selected server. Retry MCP reload applies saved changes without rewriting them. Both command and HTTP entries support optional startup seconds. Compilation, automated tests and phone review remain pending.
+Compared Mangi-11/Eta `0fbbd4b` (GPL-3.0), `ui/components/pane/ConversationPanePanel.kt` and its inline project action. AgentX keeps its shared configured-server row, wrapping text actions and existing editor. Retry checks the selected server. Retry MCP reload applies saved changes without rewriting them. Both command and HTTP entries support optional startup seconds. Compilation, automated tests and phone review remain pending.

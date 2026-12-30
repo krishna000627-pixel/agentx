@@ -206,7 +206,7 @@ internal object PackImport {
             put("reactions", JSONObject().put("tapLeft", "waving").put("tapRight", "waving").put("tickle", "jumping").put("drag", "running-right"))
             put("roam", JSONObject().put("anim", "running-right").put("faces", "right"))
             put("timings", JSONObject().put("playMs", JSONObject().apply { for ((n, t) in tracks) put(n, t.duration) }))
-            put("antigem", JSONObject().apply {
+            put("agentx", JSONObject().apply {
                 put("version", 1)
                 put("moves", JSONObject().put("wave", "waving").put("hop", "jumping").put("dance", "jumping").put("dizzy", "failed").put("special", "review"))
                 // Codex pictures have no ground shadow of their own

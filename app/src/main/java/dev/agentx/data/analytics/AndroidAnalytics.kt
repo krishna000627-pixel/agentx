@@ -123,7 +123,7 @@ private class InstallationStore(private val app: Context, private val preview: B
         val scoped = Settings.Secure.getString(app.contentResolver, Settings.Secure.ANDROID_ID)
             ?.lowercase()?.takeIf { it.matches(Regex("[0-9a-f]{1,16}")) && it.any { c -> c != '0' } }
             ?: return null
-        val input = "antigem.analytics.v1\u0000${app.packageName}\u0000$scoped"
+        val input = "agentx.analytics.v1\u0000${app.packageName}\u0000$scoped"
         return MessageDigest.getInstance("SHA-256").digest(input.encodeToByteArray()).toHexString()
     }
 

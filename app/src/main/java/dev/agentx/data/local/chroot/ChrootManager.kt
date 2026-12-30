@@ -34,13 +34,13 @@ import dev.agentx.i18n.L
  */
 object ChrootManager {
     private const val TAG = "ChrootManager"
-    private const val PREFS = "antigem_chroot"
+    private const val PREFS = "agentx_chroot"
     private const val KEY_INSTALLS = "installs"
     private const val KEY_ACTIVE = "active_path"
     private const val KEY_EXIT = "exit_behavior"
     private const val KEY_BRIDGE_UNPACKED = "linux_bridge_unpacked_for"
 
-    const val BASE_DIR = "/data/local/antigem"
+    const val BASE_DIR = "/data/local/agentx"
     const val LEGACY_DIR = "/data/local/ubuntu"
     const val BRIDGE_IN_CHROOT = "/usr/local/bin/agy_ide_bridge"
     private const val CTL_ASSET = "chroot/chrootctl.sh"
@@ -372,7 +372,7 @@ object ChrootManager {
 
     // ------------------------------------------------------------------ discovery
 
-    /** Looks for rootfs folders on the phone (the registry, the folders in /data/local/antigem, the first version's folder, [extraPath]). */
+    /** Looks for rootfs folders on the phone (the registry, the folders in /data/local/agentx, the first version's folder, [extraPath]). */
     suspend fun scan(context: Context, extraPath: String? = null): List<ChrootFound> {
         init(context)
         val args = mutableListOf("scan")

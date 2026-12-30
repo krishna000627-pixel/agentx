@@ -20,7 +20,7 @@ Please don’t use another form to request a new feature. Thanks for helping us 
 ## 1. Is it really an issue?
 
 - **A question** ("How do I…?", "Why does…?") is not an issue. Ask on [Discord](https://discord.gg/pJvvTDTc6G) or in the [WhatsApp community](https://chat.whatsapp.com/IGQX8q9zSVV0RarG70sclV): you get an answer faster there.
-- **Read the docs first.** The [guides on the website](https://antigem.github.io/docs/) explain every screen and setting, and [Troubleshooting](https://antigem.github.io/docs/help/troubleshooting/) and the [FAQ](https://antigem.github.io/docs/help/faq/) answer the common problems.
+- **Read the docs first.** The [guides on the website](https://agentx.github.io/docs/) explain every screen and setting, and [Troubleshooting](https://agentx.github.io/docs/help/troubleshooting/) and the [FAQ](https://agentx.github.io/docs/help/faq/) answer the common problems.
 - **File and permission bugs** usually belong in a normal issue. If someone could use the details to access private data or act without permission, [report it privately](SECURITY.md). The guide gives examples of both.
 - **A translation** goes to [AgentX Languages](https://github.com/krishna000627-pixel/agentx_languages). A **plugin, mini app or pet** goes to its own repository.
 

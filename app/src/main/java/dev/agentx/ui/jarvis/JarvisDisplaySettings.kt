@@ -169,7 +169,7 @@ internal fun OutsideApp() {
     }
     SettingsCardRow {
         SearchableSetting(
-            SettingsSection.JARVIS_OUTSIDE, L.jarvis.settings.floatOverOtherApps, hint = L.jarvis.settings.outsideAntigemTheOrbFloatsOver,
+            SettingsSection.JARVIS_OUTSIDE, L.jarvis.settings.floatOverOtherApps, hint = L.jarvis.settings.outsideAgentXTheOrbFloatsOver,
             keywords = "overlay draw orb bubble"
         ) {
             SettingsSwitch(
@@ -178,7 +178,7 @@ internal fun OutsideApp() {
                     P.floating.set(on)
                     if (on) P.floatingHidden.set(false)
                     if (on && !canDraw) openOverlaySettings()
-                }, hint = L.jarvis.settings.outsideAntigemTheOrbFloatsOver
+                }, hint = L.jarvis.settings.outsideAgentXTheOrbFloatsOver
             )
         }
         JarvisHint(if (canDraw) L.common.allowed else L.jarvis.settings.needsDisplayOverOtherAppsFor)

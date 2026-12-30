@@ -11,7 +11,7 @@ import top.yukonga.miuix.kmp.theme.lightColorScheme
 
 class EtaAppearanceTest {
     @Test fun migrationOnlyWritesForAnOlderOrMalformedVersion() {
-        val legacy = mapOf("light_id" to "antigem_light", "dark_id" to "custom_1",
+        val legacy = mapOf("light_id" to "agentx_light", "dark_id" to "custom_1",
             "eta_version" to "invalid", "eta_accent" to "green")
         val writes = mutableListOf<EtaAppearance>()
         assertEquals(EtaAppearance(), EtaAppearance.restore(emptyMap<String, Any>()) { writes.add(it) })

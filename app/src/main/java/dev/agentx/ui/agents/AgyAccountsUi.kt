@@ -57,7 +57,7 @@ private class AccountsAsk(val title: String, val text: String, val confirm: Stri
 
 /**
  * Settings > Antigravity > Account & CLI, under the account card: saved Antigravity logins and switching between them.
- * The bridge keeps the copies (~/.gemini/antigem-accounts) and swaps agy's login file; after a switch the app re-checks
+ * The bridge keeps the copies (~/.gemini/agentx-accounts) and swaps agy's login file; after a switch the app re-checks
  * the sign-in at once, so the new account is used without restarting anything.
  */
 @Composable

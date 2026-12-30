@@ -194,8 +194,8 @@ object MiniAppPermissions {
                     (!(tool.isEmpty() && spec.optBoolean("readOnly")) && MiniAppMcpAccess.isSensitiveTool(server, tool.ifEmpty { null }))
                 when {
                     tool.isNotEmpty() -> Info("$server: $tool", if (sensitive) L.miniapps.miniAppPermissions.useTheToolToolItCan(tool) else L.miniapps.miniAppPermissions.useTheToolTool(tool), sensitive)
-                    spec.optBoolean("readOnly") -> Info(L.miniapps.miniAppPermissions.antigemToolsServer(server), L.miniapps.miniAppPermissions.onlyItsReadOnlyTools, sensitive)
-                    else -> Info(L.miniapps.miniAppPermissions.antigemToolsServer(server), if (sensitive) L.miniapps.miniAppPermissions.everyServerToolItCanControl(server) else L.miniapps.miniAppPermissions.everyServerTool(server), sensitive)
+                    spec.optBoolean("readOnly") -> Info(L.miniapps.miniAppPermissions.agentxToolsServer(server), L.miniapps.miniAppPermissions.onlyItsReadOnlyTools, sensitive)
+                    else -> Info(L.miniapps.miniAppPermissions.agentxToolsServer(server), if (sensitive) L.miniapps.miniAppPermissions.everyServerToolItCanControl(server) else L.miniapps.miniAppPermissions.everyServerTool(server), sensitive)
                 }
             }
             else -> Info(name, "", false)
@@ -275,7 +275,7 @@ object MiniAppPermissions {
     }
 
     /**
-     * Never reachable, whatever was granted: AgentX's own folder ~/.antigem (every app's data, the browser profile,
+     * Never reachable, whatever was granted: AgentX's own folder ~/.agentx (every app's data, the browser profile,
      * uploads), every app's code, and anything outside home and shared storage. The other dot folders in home (keys,
      * logins) too, unless [allowDot]: [resolve] lets those through only for a manifest folder declared inside them.
      */

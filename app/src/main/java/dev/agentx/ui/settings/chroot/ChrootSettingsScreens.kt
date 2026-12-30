@@ -151,8 +151,8 @@ fun TermuxRuntimeCard(onInstall: () -> Unit) {
     val installed = remember(state) { LocalEnvironmentManager.isTermuxInstalled(context) }
     var alternate by rememberSaveable { mutableStateOf(false) }
     if (alternate && LocalSettingsPresented.current) ChrootSetupDialog(onDismiss = { alternate = false }, activate = false) { alternate = false }
-    ChrootSection(L.settings.connections.appEnvironment, if (installed) L.settings.chrootSettingsScreens.antigemsBuiltInLinuxEnvironmentIn
-        else L.settings.chrootSettingsScreens.notInstalledAntigemsBuiltInLinux,
+    ChrootSection(L.settings.connections.appEnvironment, if (installed) L.settings.chrootSettingsScreens.agentxsBuiltInLinuxEnvironmentIn
+        else L.settings.chrootSettingsScreens.notInstalledAgentXsBuiltInLinux,
         Icons.Outlined.Terminal, AppColors.accentIndigo) {
         Text(if (installed) L.settings.connections.ready else L.settings.troubleshoot.notInstalled)
         Text(LocalEnvironmentManager.getInstallPath(context), fontFamily = FontFamily.Monospace)
@@ -165,8 +165,8 @@ fun TermuxRuntimeCard(onInstall: () -> Unit) {
                 L.settings.chrootSettingsScreens.getTheChrootBuild)) { Text(L.settings.chrootSettingsScreens.getTheChrootBuild) }
         }
         if (!installed) Button(onClick = onInstall,
-            modifier = Modifier.searchableSetting(SettingsSection.SERVERS, L.settings.chrootSettingsScreens.installAntigemsEnvironment, keywords = "termux linux setup")) {
-            Text(L.settings.chrootSettingsScreens.installAntigemsEnvironment)
+            modifier = Modifier.searchableSetting(SettingsSection.SERVERS, L.settings.chrootSettingsScreens.installAgentXsEnvironment, keywords = "termux linux setup")) {
+            Text(L.settings.chrootSettingsScreens.installAgentXsEnvironment)
         }
     }
 }
@@ -233,7 +233,7 @@ fun ChrootManageScreen(
         when (section) {
             UBUNTU_NETWORK -> true
             UBUNTU_STORAGE -> it != "settings.chrootSettingsScreens.storage" && it != "settings.chrootSettingsScreens.cleanAptCache"
-            UBUNTU_SESSION -> it != "settings.chrootSettingsScreens.whenAntigemExits"
+            UBUNTU_SESSION -> it != "settings.chrootSettingsScreens.whenAgentXExits"
             else -> false
         }
     }
@@ -516,7 +516,6 @@ fun ChrootManageScreen(
                 UBUNTU_NETWORK to Icons.Outlined.Dns, UBUNTU_PACKAGES to Icons.Outlined.Inventory2,
                 UBUNTU_BACKUP to Icons.Outlined.Backup, UBUNTU_MAINTENANCE to Icons.Outlined.Build,
                 open = { open(it, install.path) })
-            if (isActiveRuntime) DirectoryLinks(X11_DESKTOP to Icons.Outlined.Computer, open = link)
         }
         if (section == UBUNTU_MAINTENANCE) ConnectionCard {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -649,10 +648,10 @@ fun ChrootManageScreen(
         } else if (sshTerminal == true) DirectoryLinks(TERMINAL to Icons.Outlined.Terminal, open = link)
             // ---------------- exit
             SearchableSetting(
-                SettingsSection.UBUNTU_SESSION, L.settings.chrootSettingsScreens.whenAntigemExits, hint = L.settings.chrootSettingsScreens.exitFromTheMenuOrThe,
+                SettingsSection.UBUNTU_SESSION, L.settings.chrootSettingsScreens.whenAgentXExits, hint = L.settings.chrootSettingsScreens.exitFromTheMenuOrThe,
                 keywords = "close quit stop chroot"
             ) {
-                ChrootSection(L.settings.chrootSettingsScreens.whenAntigemExits, L.settings.chrootSettingsScreens.exitFromTheMenuOrThe,
+                ChrootSection(L.settings.chrootSettingsScreens.whenAgentXExits, L.settings.chrootSettingsScreens.exitFromTheMenuOrThe,
                     Icons.Outlined.ExitToApp, AppColors.warning) {
                     ChrootExitBehavior.entries.forEach { b ->
                         ChrootRadioRow(b.label, b.description, exitBehavior == b) {
@@ -737,7 +736,7 @@ private fun formatAge(sinceEpochSec: Long): String {
 @Composable
 fun TermuxOnlyNotice(title: String, note: String? = null, onOpenEnvironment: () -> Unit) {
     ConnectionColumn {
-        ChrootSection(L.settings.chrootSettingsScreens.titleWorksWithAntigemsBuiltIn(title), L.settings.chrootSettingsScreens.thisPhoneRunsTheUbuntuChroot(title), Icons.Outlined.Info, AppColors.warning) {
+        ChrootSection(L.settings.chrootSettingsScreens.titleWorksWithAgentXsBuiltIn(title), L.settings.chrootSettingsScreens.thisPhoneRunsTheUbuntuChroot(title), Icons.Outlined.Info, AppColors.warning) {
             if (note != null) ChrootNote(note, AppColors.info)
         }
         DirectoryLinks(SERVERS to Icons.Outlined.Dns, open = { onOpenEnvironment() })

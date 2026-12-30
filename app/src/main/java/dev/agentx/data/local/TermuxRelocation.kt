@@ -38,14 +38,14 @@ object TermuxRelocation {
      * "com.termux" followed by one of these stays: names inside Java code (in skipped zip files) that keep their Java
      * package. termux-am's `am` script starts com.termux.termuxam.Am from am.apk. termux-x11's scripts start
      * com.termux.x11.Loader from loader.apk and send its app actions (com.termux.x11.CHANGE_PREFERENCE): AgentX's
-     * Termux:X11 (ai.antigem.x11) keeps those Java names. "com.termux.x11" as the app's package name (followed by
+     * Termux:X11 (dev.agentx.x11) keeps those Java names. "com.termux.x11" as the app's package name (followed by
      * anything else) is still rewritten.
      */
     private val KEPT_SUFFIXES: List<ByteArray> = listOf(".termuxam", ".x11.").map { it.toByteArray(Charsets.US_ASCII) }
     private val LOOKAHEAD = KEPT_SUFFIXES.maxOf { it.size }
     private const val CHUNK = 256 * 1024
     /** The bridge's relocate-debs marker (Capability in agy_ide_bridge/pkg/relocate): the hook runs it only when found. */
-    private const val FAST_RELOCATOR_MARKER = "antigem-relocate-debs/1"
+    private const val FAST_RELOCATOR_MARKER = "agentx-relocate-debs/1"
     private const val SLASH = '/'.code.toByte()
 
     data class Stats(var files: Int = 0, var patchedFiles: Int = 0, var links: Int = 0)
@@ -234,7 +234,7 @@ object TermuxRelocation {
     /**
      * Keeps package installs working: Termux .debs are built for com.termux.
      * - apt (`pkg install`, `apt upgrade`, `apt install ./x.deb`): the `DPkg::Pre-Install-Pkgs` hook in
-     *   apt.conf.d/99antigem-relocate rewrites each .deb before dpkg unpacks it. The dpkg wrapper handles
+     *   apt.conf.d/99agentx-relocate rewrites each .deb before dpkg unpacks it. The dpkg wrapper handles
      *   conffile prompts when apt configures packages without a terminal.
      * - dpkg run by hand (`dpkg -i x.deb`): dpkg is diverted to bin/dpkg.distrib with dpkg-divert (dpkg upgrades
      *   then keep the real binary there) and a wrapper in its place rewrites copies of the .debs first.
@@ -246,7 +246,7 @@ object TermuxRelocation {
         if (!File(prefixDir, "etc/apt").isDirectory) return
         // the path dpkg knows its files by (its database lists /data/data/…, not /data/user/0/…)
         val prefix = "/data/data/$pkg/files/usr"
-        val relocator = "$prefix/libexec/antigem/relocate-debs"
+        val relocator = "$prefix/libexec/agentx/relocate-debs"
         try {
             // the bridge holds the fast .deb relocator (relocate-debs) these hooks run: unpacked here too, so it always
             // comes from the same app version as them
@@ -255,9 +255,9 @@ object TermuxRelocation {
             Log.w(TAG, "bridge unpack failed (the shell relocator is used): ${e.message}")
         }
         try {
-            writeIfChanged(File(prefixDir, "libexec/antigem/relocate-debs"), relocateScript(prefix, pkg), executable = true)
+            writeIfChanged(File(prefixDir, "libexec/agentx/relocate-debs"), relocateScript(prefix, pkg), executable = true)
             writeIfChanged(
-                File(prefixDir, "etc/apt/apt.conf.d/99antigem-relocate"),
+                File(prefixDir, "etc/apt/apt.conf.d/99agentx-relocate"),
                 """
                 |// Written by AgentX (edits are overwritten). Termux packages are built for $TERMUX_PACKAGE: this hook
                 |// rewrites each .deb for $pkg before dpkg installs it.
@@ -413,7 +413,7 @@ object TermuxRelocation {
         return """
             |#!$prefix/bin/sh
             |# Written by AgentX (edits are overwritten). Termux packages are built for /data/data/$TERMUX_PACKAGE.
-            |# Reads .deb paths on stdin (apt's DPkg::Pre-Install-Pkgs hook, apt.conf.d/99antigem-relocate, and the dpkg
+            |# Reads .deb paths on stdin (apt's DPkg::Pre-Install-Pkgs hook, apt.conf.d/99agentx-relocate, and the dpkg
             |# wrapper call it) and rewrites each .deb in place for $pkg: every "$TERMUX_PACKAGE" in paths, file contents,
             |# symlinks and maintainer scripts becomes "$pkg" (same length, so binaries keep their layout).
             |# --apt (the hook): only the .debs apt downloaded are rewritten; a .deb of the user's (apt install ./x.deb)
@@ -435,7 +435,7 @@ object TermuxRelocation {
             |[ "${'$'}{1:-}" = "--apt" ] && APT_MODE=1
             |
             |relocate_deb() {
-            |    work=${'$'}(mktemp -d "${'$'}TMP/antigem-deb.XXXXXX") || return 1
+            |    work=${'$'}(mktemp -d "${'$'}TMP/agentx-deb.XXXXXX") || return 1
             |    if ! dpkg-deb -R "${'$'}1" "${'$'}work/pkg"; then rm -rf "${'$'}work"; return 1; fi
             |    # already for ${'$'}NEW (or nothing of ${'$'}OLD in it): left as it is
             |    if [ ! -d "${'$'}work/pkg/data/data/${'$'}OLD" ] && ! grep -rqF "${'$'}OLD" "${'$'}work/pkg" 2>/dev/null; then
@@ -498,7 +498,7 @@ object TermuxRelocation {
         |# dpkg upgrades keep it there). Termux .debs are built for /data/data/$TERMUX_PACKAGE: when dpkg installs .deb
         |# files given by hand (dpkg -i x.deb, dpkg -R folder), copies of them are rewritten for this app first; the
         |# files themselves stay. apt (which holds the frontend lock) has rewritten the .debs it downloaded already
-        |# (apt.conf.d/99antigem-relocate) and passes them by path, or, when they are many, as symlinks in a folder of its
+        |# (apt.conf.d/99agentx-relocate) and passes them by path, or, when they are many, as symlinks in a folder of its
         |# own (dpkg --recursive): those go through untouched; only a .deb of the user's (apt install ./x.deb) gets a copy.
         |REAL='$prefix/bin/dpkg.distrib'
         |locked=0
@@ -557,7 +557,7 @@ object TermuxRelocation {
         |[ "${'$'}found" = 1 ] || exec "${'$'}REAL" "${'$'}@"
         |
         |TMP="${'$'}{TMPDIR:-$prefix/tmp}"
-        |work=${'$'}(mktemp -d "${'$'}TMP/antigem-dpkg.XXXXXX") || exit 1
+        |work=${'$'}(mktemp -d "${'$'}TMP/agentx-dpkg.XXXXXX") || exit 1
         |trap 'rm -rf "${'$'}work"' EXIT
         |trap 'exit 130' INT TERM
         |n=0

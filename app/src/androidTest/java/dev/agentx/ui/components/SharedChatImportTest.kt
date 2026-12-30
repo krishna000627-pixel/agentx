@@ -19,7 +19,7 @@ class SharedChatImportTest {
         val file = temp()
         try {
             val lines = (1..241).map { """{"id":"same","role":"ASSISTANT","content":"reply $it ☀"}""" }
-            val header = """{"format":"antigem_trajectory","title":"History"}"""
+            val header = """{"format":"agentx_trajectory","title":"History"}"""
             val bytes = (listOf(header) + lines).joinToString("\r\n").toByteArray()
             var staged = 0L
             stageSharedChat(bytes.inputStream(), file) { staged = it }

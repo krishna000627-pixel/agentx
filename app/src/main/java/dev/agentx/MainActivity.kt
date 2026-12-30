@@ -1451,7 +1451,7 @@ class MainActivity : ComponentActivity() {
     private var incomingFileJob: kotlinx.coroutines.Job? = null
 
     /**
-     * Files opened with or shared to AgentX. Shared conversations (.antigem) import directly; everything else (one file,
+     * Files opened with or shared to AgentX. Shared conversations (.agentx) import directly; everything else (one file,
      * many files, or plain text / code) asks first: open in the code editor, preview, or save to a folder.
      */
     private fun handleIncomingFileIntent(intent: Intent?) {
@@ -1489,11 +1489,11 @@ class MainActivity : ComponentActivity() {
                     val install = Intent(this@MainActivity, dev.agentx.ui.miniapps.MiniAppInstallActivity::class.java).setAction(Intent.ACTION_VIEW)
                         .setDataAndType(item.uri, dev.agentx.data.miniapps.MiniAppSigning.MIME).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     // a private uri got here only from AgentX itself (checked above): the installer may open it too
-                    if (dev.agentx.data.files.IncomingUriGuard.isAntiGemPrivate(this@MainActivity, item.uri!!)) dev.agentx.data.files.IncomingUriGuard.signOwn(this@MainActivity, install)
+                    if (dev.agentx.data.files.IncomingUriGuard.isAgentXPrivate(this@MainActivity, item.uri!!)) dev.agentx.data.files.IncomingUriGuard.signOwn(this@MainActivity, install)
                     startActivity(install)
                     return@launch
                 }
-                // exported trajectories can arrive without the .antigem name: peek at the header
+                // exported trajectories can arrive without the .agentx name: peek at the header
                 val kind = item.kind
                 if (kind == dev.agentx.data.files.FileKind.DATA || kind == dev.agentx.data.files.FileKind.TEXT ||
                     kind == dev.agentx.data.files.FileKind.BINARY
@@ -1507,7 +1507,7 @@ class MainActivity : ComponentActivity() {
                             }.orEmpty()
                         }.getOrDefault("")
                     }
-                    if (header.contains("\"antigem_trajectory\"")) {
+                    if (header.contains("\"agentx_trajectory\"")) {
                         chatViewModel.loadSharedConversationFromUri(this@MainActivity, item.uri!!, item.name)
                         return@launch
                     }

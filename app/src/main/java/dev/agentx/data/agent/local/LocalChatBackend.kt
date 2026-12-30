@@ -48,7 +48,7 @@ enum class LocalState(private val labelText: () -> String) {
 
 /**
  * The Local agent: plain chat with an on-device model (LiteRT-LM on the phone's GPU, see LocalLlmEngine). No tools,
- * no automatic app context or memory. Explicit /antigem requests include offline guide excerpts. Chats are kept on the phone
+ * no automatic app context or memory. Explicit /agentx requests include offline guide excerpts. Chats are kept on the phone
  * (LocalChatStore). When a chat fills the model's context, older messages are summarized ("compacted") by the model
  * itself, by hand or automatically.
  *

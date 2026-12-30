@@ -83,13 +83,13 @@ object ConversationExportHelper {
             }
 
             // Save to Downloads/AgentX/Exports
-            val (savedUri, mimeType, savedFileName) = saveToAntiGemExports(context, fileName, content, format.mimeType)
+            val (savedUri, mimeType, savedFileName) = saveToAgentXExports(context, fileName, content, format.mimeType)
 
             withContext(Dispatchers.Main) {
                 if (savedUri != null) {
                     if (snackbarHostState != null) {
                         val result = snackbarHostState.showSnackbar(
-                            message = L.components.conversationExportHelper.savedfilenameSavedToDownloadsAntigem(savedFileName),
+                            message = L.components.conversationExportHelper.savedfilenameSavedToDownloadsAgentX(savedFileName),
                             actionLabel = L.common.open,
                             duration = SnackbarDuration.Short
                         )
@@ -97,7 +97,7 @@ object ConversationExportHelper {
                             openFile(context, savedUri, mimeType)
                         }
                     } else {
-                        AppToastHelper.showToast(L.components.conversationExportHelper.savedfilenameSavedToDownloadsAntigem(savedFileName), ChatToastType.SUCCESS)
+                        AppToastHelper.showToast(L.components.conversationExportHelper.savedfilenameSavedToDownloadsAgentX(savedFileName), ChatToastType.SUCCESS)
                         openFile(context, savedUri, mimeType)
                     }
                 } else {
@@ -131,7 +131,7 @@ object ConversationExportHelper {
         }
     }
 
-    private fun saveToAntiGemExports(
+    private fun saveToAgentXExports(
         context: Context,
         fileName: String,
         content: String,
@@ -143,7 +143,7 @@ object ConversationExportHelper {
                 val contentValues = ContentValues().apply {
                     put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
                     put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
-                    put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/AntiGem/Exports")
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/AgentX/Exports")
                     put(MediaStore.MediaColumns.IS_PENDING, 1)
                 }
 

@@ -56,11 +56,11 @@ object YouTubeMediaSessionManager {
     private const val CHANNEL_ID = "antigravity_youtube_playback"
     internal const val NOTIFICATION_ID = 8092
 
-    const val ACTION_YT_PLAY = "com.antigem.action.YT_PLAY"
-    const val ACTION_YT_PAUSE = "com.antigem.action.YT_PAUSE"
-    const val ACTION_YT_NEXT = "com.antigem.action.YT_NEXT"
-    const val ACTION_YT_PREV = "com.antigem.action.YT_PREV"
-    const val ACTION_YT_STOP = "com.antigem.action.YT_STOP"
+    const val ACTION_YT_PLAY = "com.agentx.action.YT_PLAY"
+    const val ACTION_YT_PAUSE = "com.agentx.action.YT_PAUSE"
+    const val ACTION_YT_NEXT = "com.agentx.action.YT_NEXT"
+    const val ACTION_YT_PREV = "com.agentx.action.YT_PREV"
+    const val ACTION_YT_STOP = "com.agentx.action.YT_STOP"
 
     private const val EXTRA_OPEN_BROWSER_TOKEN = "dev.agentx.media.open_browser_token"
 
@@ -604,7 +604,7 @@ object YouTubeMediaSessionManager {
                 wv.evaluateJavascript(
                     """
                     (function() {
-                      if (window.__antiGemMediaControl) { window.__antiGemMediaControl('play'); return; }
+                      if (window.__agentXMediaControl) { window.__agentXMediaControl('play'); return; }
                       var v = document.querySelector('#movie_player video, video, audio');
                       if (v) { if (v.ended) v.currentTime = 0; v.play(); }
                     })();
@@ -629,7 +629,7 @@ object YouTubeMediaSessionManager {
                 wv.evaluateJavascript(
                     """
                     (function() {
-                      if (window.__antiGemMediaControl) { window.__antiGemMediaControl('pause'); return; }
+                      if (window.__agentXMediaControl) { window.__agentXMediaControl('pause'); return; }
                       document.querySelectorAll('video, audio').forEach(function(m) { try { m.pause(); } catch(e) {} });
                     })();
                     """.trimIndent(),
@@ -649,7 +649,7 @@ object YouTubeMediaSessionManager {
             wv.evaluateJavascript(
                 """
                 (function() {
-                  if (window.__antiGemMediaControl) { window.__antiGemMediaControl('next'); return; }
+                  if (window.__agentXMediaControl) { window.__agentXMediaControl('next'); return; }
                   var mp = document.getElementById('movie_player');
                   if (mp && typeof mp.nextVideo === 'function') { mp.nextVideo(); return; }
                   var btn = document.querySelector('.ytp-next-button, .next-button, button[aria-label*="Next" i]');
@@ -669,7 +669,7 @@ object YouTubeMediaSessionManager {
             wv.evaluateJavascript(
                 """
                 (function() {
-                  if (window.__antiGemMediaControl) { window.__antiGemMediaControl('previous'); return; }
+                  if (window.__agentXMediaControl) { window.__agentXMediaControl('previous'); return; }
                   var mp = document.getElementById('movie_player');
                   if (mp && typeof mp.previousVideo === 'function') { mp.previousVideo(); return; }
                   var btn = document.querySelector('.ytp-prev-button, .previous-button, button[aria-label*="Previous" i]');
@@ -692,7 +692,7 @@ object YouTubeMediaSessionManager {
                 wv.evaluateJavascript(
                     """
                     (function() {
-                      if (window.__antiGemMediaControl) { window.__antiGemMediaControl('seek', $sec); return; }
+                      if (window.__agentXMediaControl) { window.__agentXMediaControl('seek', $sec); return; }
                       var v = document.querySelector('#movie_player video, video, audio');
                       if (v) { v.currentTime = $sec; }
                     })();
@@ -732,7 +732,7 @@ object YouTubeMediaSessionManager {
                 } else {
                     runCatching {
                         previousWebView.evaluateJavascript(
-                            "if (window.__antiGemMediaControl) window.__antiGemMediaControl('pause');",
+                            "if (window.__agentXMediaControl) window.__agentXMediaControl('pause');",
                             null
                         )
                     }
@@ -1184,7 +1184,7 @@ object YouTubeMediaSessionManager {
                     activeWebView?.evaluateJavascript(
                         """
                         (function() {
-                          if (window.__antiGemMediaControl) { window.__antiGemMediaControl('pause'); return; }
+                          if (window.__agentXMediaControl) { window.__agentXMediaControl('pause'); return; }
                           document.querySelectorAll('video, audio').forEach(function(m) { try { m.pause(); } catch(e) {} });
                         })();
                         """.trimIndent(),

@@ -330,7 +330,7 @@ object DeviceAccess {
             "PORT=${port()}\nTOKEN=${token()}\n"
 
     /**
-     * Writes `rish` into AgentX's own environment ($PREFIX/bin) and its settings file (~/.config/antigem/device-access).
+     * Writes `rish` into AgentX's own environment ($PREFIX/bin) and its settings file (~/.config/agentx/device-access).
      * A `rish` not written by AgentX (e.g. Shizuku's own, exported there) is left alone. Cheap: only writes what changed.
      */
     fun ensureTerminalCommands(context: Context) {
@@ -340,7 +340,7 @@ object DeviceAccess {
             val bin = LocalEnvironmentManager.getBinDir(context)
             if (!bin.isDirectory) return
             val prefix = LocalEnvironmentManager.getPrefixDir(context).absolutePath
-            writeIfChanged(File(LocalEnvironmentManager.getHomeDir(context), ".config/antigem/device-access"), configText(), executable = false)
+            writeIfChanged(File(LocalEnvironmentManager.getHomeDir(context), ".config/agentx/device-access"), configText(), executable = false)
             val rish = File(bin, "rish")
             if (!rish.exists() || rish.readText().contains(MARKER)) writeIfChanged(rish, clientScript("rish", Mode.SHIZUKU, "$prefix/bin/bash"), executable = true)
         } catch (e: Exception) {
@@ -371,9 +371,9 @@ object DeviceAccess {
             "w /usr/local/bin/rish '${b(rish)}'\n" +
             "w /usr/local/bin/android-su '${b(su)}'\n"
         val userScript = "set -e; umask 077; h=\"\${HOME:-\$(getent passwd \"\$(id -un)\" | cut -d: -f6)}\"; " +
-            "mkdir -p \"\$h/.config/antigem\"; " +
-            "printf '%s' '${b(config)}' | base64 -d > \"\$h/.config/antigem/device-access.tmp\"; " +
-            "mv -f \"\$h/.config/antigem/device-access.tmp\" \"\$h/.config/antigem/device-access\""
+            "mkdir -p \"\$h/.config/agentx\"; " +
+            "printf '%s' '${b(config)}' | base64 -d > \"\$h/.config/agentx/device-access.tmp\"; " +
+            "mv -f \"\$h/.config/agentx/device-access.tmp\" \"\$h/.config/agentx/device-access\""
         val r1 = ChrootSetup.asRoot(context, install, rootScript)
         val r2 = ChrootSetup.asUser(context, install, userScript)
         if (r1.ok && r2.ok) chrootWritten = key
@@ -402,7 +402,7 @@ object DeviceAccess {
             |# $MARKER (Settings > ADB Connect); edits are overwritten. AgentX must be running.
             |NAME=$name
             |MODE=${mode.key}
-            |CONF="${d}HOME/.config/antigem/device-access"
+            |CONF="${d}HOME/.config/agentx/device-access"
             |if [ ! -r "${d}CONF" ]; then
             |    echo "${d}NAME: ${d}CONF is missing. Open AgentX once (it writes this file), then try again." >&2
             |    exit 1

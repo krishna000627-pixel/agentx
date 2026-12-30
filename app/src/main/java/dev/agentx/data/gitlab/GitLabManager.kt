@@ -35,8 +35,8 @@ import java.io.File
 object GitLabManager {
     private const val TAG = "GitLabManager"
     const val DEFAULT_HOST = "gitlab.com"
-    private const val PREFS_NAME = "antigem_gitlab"
-    private const val LOGIN_PID_FILE = "\"\${TMPDIR:-/tmp}/antigem-glab-login.pid\""
+    private const val PREFS_NAME = "agentx_gitlab"
+    private const val LOGIN_PID_FILE = "\"\${TMPDIR:-/tmp}/agentx-glab-login.pid\""
     const val INSTALL_DOCS_URL = "https://gitlab.com/gitlab-org/cli#installation"
 
     private val HOST_REGEX = Regex("""^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?(?::[0-9]{1,5})?$""")
@@ -234,7 +234,7 @@ object GitLabManager {
         // Local commands take no stdin: [stdin] goes through a private temp file instead of the command line
         var stdinFile: File? = null
         val redirect = if (stdin != null) {
-            stdinFile = File(LocalEnvironmentManager.getTmpDir(appContext), "antigem-glab-${System.nanoTime()}.in").apply {
+            stdinFile = File(LocalEnvironmentManager.getTmpDir(appContext), "agentx-glab-${System.nanoTime()}.in").apply {
                 writeText(stdin)
                 setReadable(false, false); setReadable(true, true)
             }
@@ -577,8 +577,8 @@ object GitLabManager {
                 EXTRA=""
                 echo "${'$'}HELP" | grep -q -- '--setup-git-credential-helper' && EXTRA="${'$'}EXTRA --setup-git-credential-helper"
                 echo "${'$'}HELP" | grep -q -- '--insecure-storage' && EXTRA="${'$'}EXTRA --insecure-storage"
-                export ANTIGEM_GLAB_EXTRA="${'$'}EXTRA"
-                sh -c 'echo ${'$'}${'$'} > "${'$'}0"; exec timeout 960 glab auth login --hostname "${'$'}1" --device --git-protocol https --api-protocol https ${'$'}ANTIGEM_GLAB_EXTRA' $LOGIN_PID_FILE $qHost
+                export AGENTX_GLAB_EXTRA="${'$'}EXTRA"
+                sh -c 'echo ${'$'}${'$'} > "${'$'}0"; exec timeout 960 glab auth login --hostname "${'$'}1" --device --git-protocol https --api-protocol https ${'$'}AGENTX_GLAB_EXTRA' $LOGIN_PID_FILE $qHost
             """.trimIndent()
             val r = shell(command, 1000) { line ->
                 lines += line
@@ -793,7 +793,7 @@ object GitLabManager {
         val log = mutableListOf<String>()
         var path: String? = null
         val sink: (String) -> Unit = { line ->
-            if (line.startsWith("ANTIGEM_CLONED_PATH=")) path = line.removePrefix("ANTIGEM_CLONED_PATH=").trim()
+            if (line.startsWith("AGENTX_CLONED_PATH=")) path = line.removePrefix("AGENTX_CLONED_PATH=").trim()
             else if (line.isNotBlank() && !line.contains('%')) log += line
         }
         val exit = if (remote || dev.agentx.data.local.chroot.ChrootManager.isActiveNow()) {

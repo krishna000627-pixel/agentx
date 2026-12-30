@@ -1,4 +1,4 @@
-# Everyday ACP in AntiGem
+# Everyday ACP in AgentX
 
 [Overview](README.md) · [Setup and variables](PROFILES.md) · [Protocol](PROTOCOL.md) · [Repairs](RECOVERY.md)
 

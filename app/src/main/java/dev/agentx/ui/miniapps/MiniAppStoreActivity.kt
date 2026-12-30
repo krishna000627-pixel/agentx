@@ -88,7 +88,7 @@ import dev.agentx.i18n.L
  */
 class MiniAppStoreActivity : SafeComponentActivity() {
     companion object {
-        /** Debug builds: another catalog URL (e.g. http://127.0.0.1:8099/antigem-mini-apps.json through adb reverse). */
+        /** Debug builds: another catalog URL (e.g. http://127.0.0.1:8099/agentx-mini-apps.json through adb reverse). */
         const val EXTRA_CATALOG = "catalog"
     }
 

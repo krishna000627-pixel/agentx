@@ -1,12 +1,12 @@
-# Universal ACP in AntiGem
+# Universal ACP in AgentX
 
 **App implementation plan · 28 December 2026 · 0 of 24 phases accepted**
 
 [Start with ACP00](ROADMAP.md#acp00) · [Progress and handoff](PROGRESS.md) · [Original discussion](DISCUSSION.md) · [App rules](../../AGENTS.md)
 
-A user on a phone should be able to find an agent, see whether it runs on their laptop, connect an existing account, review exactly what it can access and start a chat. If the phone disconnects during a tool request, the user should come back to the right question in the right project. An advanced user should be able to bring an unlisted adapter, two different account environments and a new model selector without waiting for an AntiGem release.
+A user on a phone should be able to find an agent, see whether it runs on their laptop, connect an existing account, review exactly what it can access and start a chat. If the phone disconnects during a tool request, the user should come back to the right question in the right project. An advanced user should be able to bring an unlisted adapter, two different account environments and a new model selector without waiting for an AgentX release.
 
-The initial release target is a **full ACP v1 client and a separately selectable v2 Preview client**. Both must work with the Rust model loop unloaded and no AntiGem model API key. An external agent can require its own login, billing and runtime. Keep built-in AGY, Codex, Claude Code, OpenCode, DeepSeek Harness and offline Local available independently. Preserve native features when the same product also appears in the ACP catalog.
+The initial release target is a **full ACP v1 client and a separately selectable v2 Preview client**. Both must work with the Rust model loop unloaded and no AgentX model API key. An external agent can require its own login, billing and runtime. Keep built-in AGY, Codex, Claude Code, OpenCode, DeepSeek Harness and offline Local available independently. Preserve native features when the same product also appears in the ACP catalog.
 
 ## Where to look
 
@@ -25,7 +25,7 @@ The initial release target is a **full ACP v1 client and a separately selectable
 
 1. Open [progress](PROGRESS.md) and the first unaccepted phase. Check current code, app instructions and the named source owners. Do only the requested scope. Append evidence and leave incomplete checks open. This is a separate ACP track. The [multiplatform](../multiplatform_guide/README.md) and [Device Link](../device_link_guide/README.md) phase numbers and current next actions stay intact.
 2. Build one vertical slice early. A scripted agent should appear in a test picker, request approval, stream a reply, stop and reopen before catalog automation or commercial accounts are required. The same scenario must run with both dialects.
-3. Use the existing Go bridge on the execution host, shared Kotlin for app behavior, platform adapters for local services. Make the app ACP client available to direct chats first. Use the same host operations later from Teams, Jarvis and the [AntiGem Agent integration](../antigem_agent/README.md). See [ownership](ARCHITECTURE.md). No change to standalone Rust P20 is required.
+3. Use the existing Go bridge on the execution host, shared Kotlin for app behavior, platform adapters for local services. Make the app ACP client available to direct chats first. Use the same host operations later from Teams, Jarvis and the [AgentX Agent integration](../agentx_agent/README.md). See [ownership](ARCHITECTURE.md). No change to standalone Rust P20 is required.
 4. For every feature distinguish implemented in this build, permitted on this host, offered by this agent, enabled for this profile, and usable **right now**. Make the first unmet condition actionable. A saved conversation remains readable if an executable disappears.
 5. Treat every supported feature as a user journey with a failure case. A happy handshake, a listed agent and a verified coding workflow are different levels of evidence.
 

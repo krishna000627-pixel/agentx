@@ -112,23 +112,23 @@ object GlobalContext {
     // ------------------------------------------------------------------ the built-in text
 
     /** Where the agents run right now: what the built-in context tells them. */
-    enum class RunPlace { ANTIGEM, CHROOT, SERVER, PC }
+    enum class RunPlace { AGENTX, CHROOT, SERVER, PC }
 
     val runPlace: RunPlace
         get() = when {
             AuthPreferences.pcOverride != null -> RunPlace.PC
             AuthPreferences.isRemoteEndpoint() -> RunPlace.SERVER
             dev.agentx.data.local.chroot.ChrootManager.isActiveNow() -> RunPlace.CHROOT
-            else -> RunPlace.ANTIGEM
+            else -> RunPlace.AGENTX
         }
 
     /** The bridge runs on this phone: AgentX's built-in environment or the Ubuntu chroot. */
     val runsOnPhone: Boolean
-        get() = runPlace == RunPlace.ANTIGEM || runPlace == RunPlace.CHROOT
+        get() = runPlace == RunPlace.AGENTX || runPlace == RunPlace.CHROOT
 
     /** The agents can read files in the app's own folder: only in AgentX's built-in environment (not the chroot, a server or a PC). */
     val canReadAppFiles: Boolean
-        get() = runPlace == RunPlace.ANTIGEM
+        get() = runPlace == RunPlace.AGENTX
 
     /** Every place: root only when the user asks. */
     private const val ROOT_RULE = "- Root: never use `sudo`, `su` or any other root access on your own. Only when the user asks you to; if a task needs it, ask the user first.\n"
@@ -137,7 +137,7 @@ object GlobalContext {
     fun builtInText(h: String = "##"): String = buildString {
         append("$h Where you run\n")
         when (runPlace) {
-            RunPlace.ANTIGEM -> {
+            RunPlace.AGENTX -> {
                 append("- Android, in the AgentX app's built-in Linux environment (Termux packages), as the app's own user. There is no sudo; /tmp, /usr and /etc are not usable.\n")
                 append("- Temporary files: use \$TMPDIR ($filesDir/usr/tmp), never /tmp. Install packages with `pkg install <name>`.\n")
                 append("- Home is \$HOME ($filesDir/home); phone storage is /sdcard.\n")

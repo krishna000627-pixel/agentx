@@ -17,8 +17,8 @@ import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
 /*
- * The Pet Store: pets published in GitHub repositories (antigem/antigem_pets built in, plus any the user adds by
- * link). Each repository has an index.json (tools/build.py in antigem_pets writes it) listing every pet with its store
+ * The Pet Store: pets published in GitHub repositories (krishna000627-pixel/agentx-pets built in, plus any the user adds by
+ * link). Each repository has an index.json (tools/build.py in agentx-pets writes it) listing every pet with its store
  * picture and its zip; downloads are pinned to the commit that holds them and checked against their SHA-256, then go
  * through the normal pack import. A pet shows Update when the store's zip differs from the one installed from it.
  * Lists are fetched only when the store opens (or Refresh), and kept for offline viewing.
@@ -198,7 +198,7 @@ object PetStore {
         val old = _catalogs.value[s.key]
         _catalogs.value = _catalogs.value + (s.key to Catalog(old?.entries.orEmpty(), null, old?.fetchedAt ?: 0L, true))
         val result = try {
-            val req = Request.Builder().url(s.indexUrl).header("Cache-Control", "no-cache").header("User-Agent", "AntiGem").build()
+            val req = Request.Builder().url(s.indexUrl).header("Cache-Control", "no-cache").header("User-Agent", "AgentX").build()
             val text = client.newCall(req).execute().use { r ->
                 if (r.code == 404) throw IllegalStateException("no index.json there")
                 if (!r.isSuccessful) throw IllegalStateException("the server answered ${r.code}")
@@ -218,7 +218,7 @@ object PetStore {
 
     private fun parse(s: Source, text: String): List<Entry> {
         val o = JSONObject(text)
-        if (o.optString("format") != INDEX_FORMAT) throw IllegalStateException("not a pet list (format must be $INDEX_FORMAT)")
+        if (o.optString("format") !in setOf("agentx-pet-index", INDEX_FORMAT)) throw IllegalStateException("not a pet list (format must be agentx-pet-index)")
         if (o.optInt("format_version", 1) > 1) throw IllegalStateException("this list needs a newer AgentX")
         val arr = o.optJSONArray("pets") ?: return emptyList()
         return (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }.mapNotNull { p -> runCatching { entry(s, p) }.getOrNull() }
@@ -234,7 +234,7 @@ object PetStore {
         val commit = p.optString("commit").lowercase().takeIf { COMMIT.matches(it) }.orEmpty()
         val preview = p.optString("preview")
         val previewCommit = p.optString("preview_commit").lowercase().takeIf { COMMIT.matches(it) }.orEmpty()
-        // A community pet (antigem_pets community/<id>.json): its files are in its maker's repository, always read at
+        // A community pet (agentx-pets community/<id>.json): its files are in its maker's repository, always read at
         // the reviewed commit (never a branch), and the zip is still checked against sha256 before it is imported.
         val upstream = p.optString("repo").takeIf { it.isNotEmpty() }
         if (upstream != null && (!REPO.matches(upstream) || commit.isEmpty() || !COMMUNITY_PATH.matches(zip))) return null
@@ -303,7 +303,7 @@ object PetStore {
     }
 
     private fun download(url: String, to: File, e: Entry): Boolean {
-        val req = Request.Builder().url(url).header("User-Agent", "AntiGem").build()
+        val req = Request.Builder().url(url).header("User-Agent", "AgentX").build()
         return client.newCall(req).execute().use { r ->
             if (!r.isSuccessful) return false
             val body = r.body ?: return false

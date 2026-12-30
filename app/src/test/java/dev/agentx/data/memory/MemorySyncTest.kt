@@ -34,7 +34,7 @@ class MemorySyncTest {
     }
 
     @Test fun memoryBlocksStillWorkAndDoNotIncludePromptsOrThoughts() = runBlocking {
-        val block = "```antigem-memory\nfile: note.md\n---\nRemember\n```"
+        val block = "```agentx-memory\nfile: note.md\n---\nRemember\n```"
         val msg = reply.copy(content = "<thinking>private</thinking>\n$block")
         var sent = emptyList<Turn>()
         MemorySync.syncWindow(chat, false, page + msg + msg.copy(isStreaming = true), true,
@@ -98,12 +98,12 @@ class MemorySyncTest {
     }
 
     @Test fun mixedCaseMemoryFenceSurvivesHistoryOff() = runBlocking {
-        val text = "~~~Antigem-Memory\nfile: note.md\n---\nRemember\n~~~"
+        val text = "~~~AgentX-Memory\nfile: note.md\n---\nRemember\n~~~"
         var sent = emptyList<Turn>()
         MemorySync.syncWindow(chat, false, listOf(
             reply.copy(content = "before\n$text\nafter"),
             reply.copy(content = "~~~~example\n$text\n~~~~"),
-            reply.copy(content = "antigem-memory in ordinary prose")
+            reply.copy(content = "agentx-memory in ordinary prose")
         ), true,
             { _, _ -> error("read") }, { turns, _ -> sent = turns; SyncResult() })
         assertEquals(listOf(Turn("assistant", text)), sent)

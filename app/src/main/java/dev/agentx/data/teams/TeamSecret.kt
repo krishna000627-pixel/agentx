@@ -8,7 +8,7 @@ import javax.crypto.spec.SecretKeySpec
 
 /**
  * Who is calling `team_mcp` (docs/teams/02-runtime.md § Engine adapters): a member session's token is
- * `<sessionId>.<HMAC(secret, sessionId)>`. The secret stays in app-private storage, never in `~/.antigem` where members
+ * `<sessionId>.<HMAC(secret, sessionId)>`. The secret stays in app-private storage, never in `~/.agentx` where members
  * could read it.
  */
 object TeamSecret {

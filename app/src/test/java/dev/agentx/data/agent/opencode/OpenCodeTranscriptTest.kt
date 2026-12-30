@@ -350,7 +350,7 @@ class OpenCodeTranscriptTest {
                         "type":"tool",
                         "id":"call_1",
                         "name":"execute",
-                        "antigem_full_size":42000,
+                        "agentx_full_size":42000,
                         "state":{
                             "status":"completed",
                             "content":[
@@ -363,7 +363,7 @@ class OpenCodeTranscriptTest {
                         "type":"tool",
                         "id":"call_2",
                         "name":"execute",
-                        "antigem_full_size":42000,
+                        "agentx_full_size":42000,
                         "state":{
                             "status":"completed",
                             "content":[

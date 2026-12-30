@@ -390,7 +390,7 @@ internal class DesktopNavigationController(
     }
 
     /**
-     * Evaluates and routes an incoming `antigem://` deep link using [DesktopDeepLinkPolicy].
+     * Evaluates and routes an incoming `agentx://` deep link using [DesktopDeepLinkPolicy].
      * Permanently rejects Browser and Mini Apps destinations.
      */
     fun handleDeepLink(rawUri: String): Boolean {

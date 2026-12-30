@@ -131,7 +131,7 @@ internal object AgentXGuide {
 
     private const val UNAVAILABLE = "The AgentX guide is unavailable. Explain what you know and flag any uncertain steps."
     private val words = Regex("""[\p{L}\p{N}]+""")
-    private val common = setOf("the", "for", "can", "how", "what", "where", "antigem", "settings", "change",
+    private val common = setOf("the", "for", "can", "how", "what", "where", "agentx", "settings", "change",
         "with", "from", "this", "and", "any", "app", "do", "to", "in", "is", "my", "an", "on", "of", "it", "me")
 
     /** Keep the page path attached to every matching control, even on models with no file tools. */

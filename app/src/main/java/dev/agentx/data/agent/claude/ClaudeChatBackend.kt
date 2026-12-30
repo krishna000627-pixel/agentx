@@ -1887,7 +1887,7 @@ class ClaudeChatBackend(
                         val state = data?.get("state")?.jsonPrimitive?.contentOrNull
                         if (state != "queued") data?.get("command_uuid")?.jsonPrimitive?.contentOrNull?.let { dequeue(attachedId, it) }
                     }
-                    "antigem_prompt", "user" -> data?.get("uuid")?.jsonPrimitive?.contentOrNull?.let { dequeue(attachedId, it) }
+                    "agentx_prompt", "user" -> data?.get("uuid")?.jsonPrimitive?.contentOrNull?.let { dequeue(attachedId, it) }
                 }
                 val replayTarget = replayUntilSeq
                 if (replayTarget != null) {
@@ -1910,7 +1910,7 @@ class ClaudeChatBackend(
                         pendingDelivery = null
                     }
                 }
-                if (awaitingProcess && type != "antigem_prompt" && type != "stream_event" &&
+                if (awaitingProcess && type != "agentx_prompt" && type != "stream_event" &&
                     type != "rate_limit_event" && type != "command_lifecycle") {
                     awaitingProcess = false
                     clearStartupNotice()

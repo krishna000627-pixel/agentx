@@ -69,14 +69,14 @@ fun AdbConnectScreen(cardBg: Color, cardBorder: BorderStroke) {
     }
     val target = LocalSettingsSearchNav.current?.target?.row
     val required = when (target) {
-        null, "settings.adbConnect.howAntigemReachesThisPhone" -> null
-        "settings.adbConnect.allowAntigemRoot" -> DeviceAccess.Mode.ROOT
+        null, "settings.adbConnect.howAgentXReachesThisPhone" -> null
+        "settings.adbConnect.allowAgentXRoot" -> DeviceAccess.Mode.ROOT
         "settings.adbConnect.installShizuku", "settings.adbConnect.startShizuku",
-        "settings.adbConnect.allowAntigem" -> DeviceAccess.Mode.SHIZUKU
+        "settings.adbConnect.allowAgentX" -> DeviceAccess.Mode.SHIZUKU
         else -> DeviceAccess.Mode.ADB
     }
-    searchDependency(required != null && required != mode, "settings.adbConnect.howAntigemReachesThisPhone",
-        L.settings.adbConnect.howAntigemReachesThisPhone) { true }
+    searchDependency(required != null && required != mode, "settings.adbConnect.howAgentXReachesThisPhone",
+        L.settings.adbConnect.howAgentXReachesThisPhone) { true }
     Column(
         Modifier.fillMaxSize().settingsScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = SettingsGap),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -97,9 +97,9 @@ private fun ModePicker(mode: DeviceAccess.Mode) {
     val shizuku by ShizukuShell.status.collectAsState()
     val root by RootShell.state.collectAsState()
     SettingsCardRow {
-        Column(Modifier.searchableSetting(SettingsSection.ADB_CONNECT, L.settings.adbConnect.howAntigemReachesThisPhone,
+        Column(Modifier.searchableSetting(SettingsSection.ADB_CONNECT, L.settings.adbConnect.howAgentXReachesThisPhone,
             keywords = "adb connect shizuku root mode access").selectableGroup()) {
-            Text(L.settings.adbConnect.howAntigemReachesThisPhone, Modifier.padding(16.dp),
+            Text(L.settings.adbConnect.howAgentXReachesThisPhone, Modifier.padding(16.dp),
                 fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium)
             DeviceAccess.Mode.entries.forEach { method ->
                 val (label, hint, ready) = when (method) {
@@ -272,7 +272,7 @@ private fun AdbSection(cardBg: Color, cardBorder: BorderStroke) {
                     if (notificationsOn == false) {
                         Surface(shape = RoundedCornerShape(10.dp), color = Amber.copy(alpha = 0.12f)) {
                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text(L.settings.adbConnect.notificationsAreOffForAntigemThe, fontSize = 12.sp)
+                                Text(L.settings.adbConnect.notificationsAreOffForAgentXThe, fontSize = 12.sp)
                                 TextButton(onClick = {
                                     val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
                                         Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
@@ -438,7 +438,7 @@ private fun ShizukuSection(cardBg: Color, cardBorder: BorderStroke) {
         status.appOff -> Quad(Icons.Outlined.PowerSettingsNew, Amber, L.settings.adbConnect.shizukuAppOff, L.settings.adbConnect.shizukuAppOffHint)
         !status.running -> Quad(Icons.Outlined.PowerSettingsNew, Amber, L.settings.adbConnect.shizukuNotRunning, L.settings.adbConnect.startItInTheShizukuApp)
         status.tooOld -> Quad(Icons.Outlined.ErrorOutline, MaterialTheme.colorScheme.error, L.settings.adbConnect.shizukuTooOld, L.settings.adbConnect.updateShizukuV11OrNewer)
-        !status.granted -> Quad(Icons.Outlined.Lock, Amber, L.settings.adbConnect.permissionNeeded, L.settings.adbConnect.allowAntigemBelow)
+        !status.granted -> Quad(Icons.Outlined.Lock, Amber, L.settings.adbConnect.permissionNeeded, L.settings.adbConnect.allowAgentXBelow)
         else -> Quad(Icons.Outlined.PhonelinkSetup, QuotaGreen, L.common.ready, L.settings.adbConnect.commandsRunAsUserlabelShizukuVersion(status.userLabel, status.version))
     }
     HeaderCard(icon, tint, title, subtitle, cardBg, cardBorder) { ShizukuShell.refresh() }
@@ -465,14 +465,14 @@ private fun ShizukuSection(cardBg: Color, cardBorder: BorderStroke) {
             }
         }
     }
-    SearchableSetting(SettingsSection.ADB_CONNECT, L.settings.adbConnect.allowAntigem, keywords = "shizuku permission grant") {
-        StepCard(3, L.settings.adbConnect.allowAntigem, if (status.granted) L.common.allowed else null, cardBg, cardBorder) {
-            Hint(L.settings.adbConnect.shizukuAsksYouOnceWhetherAntigem)
+    SearchableSetting(SettingsSection.ADB_CONNECT, L.settings.adbConnect.allowAgentX, keywords = "shizuku permission grant") {
+        StepCard(3, L.settings.adbConnect.allowAgentX, if (status.granted) L.common.allowed else null, cardBg, cardBorder) {
+            Hint(L.settings.adbConnect.shizukuAsksYouOnceWhetherAgentX)
             if (serviceWithoutApp && !status.granted) Hint(L.settings.adbConnect.allowInServiceApp)
             if (status.denied) Text(L.settings.adbConnect.deniedTapAllowAgainOrAllow, fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.error)
             if (!status.granted) Button(enabled = status.running && !status.tooOld, onClick = { ShizukuShell.requestPermission() }) {
-                Text(L.settings.adbConnect.allowAntigem)
+                Text(L.settings.adbConnect.allowAgentX)
             }
         }
     }
@@ -495,7 +495,7 @@ private fun RootSection(cardBg: Color, cardBorder: BorderStroke) {
     val (icon, tint, title, subtitle) = when (state.check) {
         RootShell.Check.GRANTED -> Quad(Icons.Outlined.PhonelinkSetup, QuotaGreen, L.settings.adbConnect.rootGranted, L.settings.adbConnect.commandsRunAsRootThroughSu)
         RootShell.Check.CHECKING -> Quad(Icons.Outlined.Sync, MaterialTheme.colorScheme.primary, L.common.checking, L.settings.adbConnect.answerYourRootManagersPrompt)
-        RootShell.Check.DENIED -> Quad(Icons.Outlined.Block, MaterialTheme.colorScheme.error, L.settings.adbConnect.rootDenied, L.settings.adbConnect.allowAntigemInYourRootManager)
+        RootShell.Check.DENIED -> Quad(Icons.Outlined.Block, MaterialTheme.colorScheme.error, L.settings.adbConnect.rootDenied, L.settings.adbConnect.allowAgentXInYourRootManager)
         RootShell.Check.NO_SU -> Quad(Icons.Outlined.ErrorOutline, MaterialTheme.colorScheme.error, L.settings.adbConnect.noSu, L.settings.adbConnect.thisPhoneIsntRooted)
         RootShell.Check.UNKNOWN -> Quad(Icons.Outlined.Lock, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f), L.settings.adbConnect.notChecked, L.settings.adbConnect.checkRootBelow)
     }
@@ -510,8 +510,8 @@ private fun RootSection(cardBg: Color, cardBorder: BorderStroke) {
         }
     }
 
-    SearchableSetting(SettingsSection.ADB_CONNECT, L.settings.adbConnect.allowAntigemRoot, keywords = "su magisk superuser") {
-        StepCard(1, L.settings.adbConnect.allowAntigemRoot, if (state.check == RootShell.Check.GRANTED) L.settings.adbConnect.granted else null, cardBg, cardBorder) {
+    SearchableSetting(SettingsSection.ADB_CONNECT, L.settings.adbConnect.allowAgentXRoot, keywords = "su magisk superuser") {
+        StepCard(1, L.settings.adbConnect.allowAgentXRoot, if (state.check == RootShell.Check.GRANTED) L.settings.adbConnect.granted else null, cardBg, cardBorder) {
             Hint(L.settings.adbConnect.tapCheckRootYourRootManager)
             state.message?.let { Text(it, fontSize = 12.sp, color = if (state.check == RootShell.Check.GRANTED) QuotaGreen else MaterialTheme.colorScheme.error) }
             Button(enabled = state.check != RootShell.Check.CHECKING, onClick = { scope.launch { RootShell.check() } }) {

@@ -5,7 +5,7 @@ package handlers
 // agy keeps its Google login in ~/.gemini/jetski-standalone-oauth-token when there is no OS keyring (Android/Termux,
 // headless Linux servers): that file is the only per-account state agy has. agy reads it again on every sign-in
 // status check, so switching accounts is: keep copies of the file, write another copy in its place, then let the
-// app ask for the sign-in status. Saved copies live in ~/.gemini/antigem-accounts/<email>.json; tokens never leave
+// app ask for the sign-in status. Saved copies live in ~/.gemini/agentx-accounts/<email>.json; tokens never leave
 // the bridge (the app only gets emails and dates).
 //
 // One thing a running hub does not reload on its own after the file is swapped: its account feature switches (agy's
@@ -36,7 +36,7 @@ import (
 
 const (
 	agyTokenFileName   = "jetski-standalone-oauth-token"
-	agyAccountsDirName = "antigem-accounts"
+	agyAccountsDirName = "agentx-accounts"
 )
 
 var (

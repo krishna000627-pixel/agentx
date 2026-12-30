@@ -112,7 +112,7 @@ object MiniAppFs {
         MiniAppPermissions.grants(context, app).distinctBy { it.root.path }.forEach { put(JSONObject().put("path", it.root.path).put("access", it.access).put("source", it.source)) }
     }
 
-    /** /_antigem/fs?p=<path>: streams a file (with Range support, so video seeking works). */
+    /** /_agentx/fs?p=<path>: streams a file (with Range support, so video seeking works). */
     fun serve(context: Context, app: MiniApp, path: String, range: String?, thumb: Int? = null): WebResourceResponse {
         val f = try { MiniAppPermissions.resolve(context, app, path, MiniAppPermissions.Need.READ) } catch (e: MiniAppError) {
             return plain(403, "Forbidden", e.message ?: "Forbidden")

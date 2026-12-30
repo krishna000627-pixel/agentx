@@ -39,7 +39,7 @@ object AgyProvider {
         val generation: Long = 0
     )
 
-    private const val ALIAS = "antigem.agy.gemini"
+    private const val ALIAS = "agentx.agy.gemini"
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val lock = Mutex()
     private val current = MutableStateFlow(State())

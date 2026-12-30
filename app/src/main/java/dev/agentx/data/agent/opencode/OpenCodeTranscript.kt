@@ -307,7 +307,7 @@ class OpenCodeTranscript(var sessionId: String = "") {
                         "reasoning" -> Part("reasoning:${reasoningN++}", Part.Kind.REASONING).also { it.text.append(co.str("text").orEmpty()); msg.parts.add(it) }
                         "tool" -> {
                             val p = Part("tool:${co.str("id")}", Part.Kind.TOOL)
-                            p.detailPending = co.containsKey("antigem_full_size")
+                            p.detailPending = co.containsKey("agentx_full_size")
                             p.toolName = co.str("name").orEmpty()
                             val state = co.o("state")
                             state.o("input")?.let { p.toolInput = it }

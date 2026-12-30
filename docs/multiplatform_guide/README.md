@@ -1,4 +1,4 @@
-# AntiGem on Android, macOS, Windows and Linux
+# AgentX on Android, macOS, Windows and Linux
 
 **26 December 2026 • [21a · Settings availability and ownership](21a.md) planned • [15 · Latest source handoff](15.md#source-handoff) • [Evidence pending](PROGRESS.md)**
 

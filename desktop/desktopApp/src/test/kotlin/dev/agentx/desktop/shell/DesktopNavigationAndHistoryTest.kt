@@ -424,12 +424,12 @@ internal class DesktopNavigationAndHistoryTest {
 
             // Deep links: reject Browser and Mini Apps, accept valid Codex chat link
             runOnIdle {
-                assertFalse(nav.handleDeepLink("antigem://page/browser"))
+                assertFalse(nav.handleDeepLink("agentx://page/browser"))
                 assertEquals(L.desktopNav.deepLinkBrowserBlocked, nav.deepLinkNotice)
-                assertFalse(nav.handleDeepLink("antigem://miniapps"))
+                assertFalse(nav.handleDeepLink("agentx://miniapps"))
                 assertEquals(L.desktopNav.deepLinkMiniAppsBlocked, nav.deepLinkNotice)
                 assertEquals(AppViewMode.CHAT, nav.stack.activeMode)
-                assertTrue(nav.handleDeepLink("antigem://chat/codex/t-2"))
+                assertTrue(nav.handleDeepLink("agentx://chat/codex/t-2"))
             }
             waitUntil(timeoutMillis = 5000L) { workspace.codex.state.value.currentConversation?.id == "t-2" }
 

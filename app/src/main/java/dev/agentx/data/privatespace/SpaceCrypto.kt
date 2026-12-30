@@ -141,5 +141,5 @@ internal object SpaceCrypto {
     }
 
     fun recoveryKeyBytes(normalized: String, salt: ByteArray): ByteArray =
-        hkdf(normalized.toByteArray(Charsets.US_ASCII), salt, "antigem.privatespace.recovery.v1")
+        hkdf(normalized.toByteArray(Charsets.US_ASCII), salt, "agentx.privatespace.recovery.v1")
 }

@@ -215,7 +215,7 @@ object MiniAppNet {
     }
 
     private fun ua(context: Context): String = userAgent ?: runCatching { WebSettings.getDefaultUserAgent(context) }.getOrDefault("Mozilla/5.0 (Linux; Android)")
-        .plus(" AntiGemMiniApp/${MiniApps.SDK_VERSION}").also { userAgent = it }
+        .plus(" AgentXMiniApp/${MiniApps.SDK_VERSION}").also { userAgent = it }
 
     private fun check(context: Context, app: MiniApp, url: HttpUrl) {
         MiniAppPermissions.checkNetwork(context, app, url.host, url.port)?.let { throw MiniAppError("NotAllowedError", "Network request to ${url.host} blocked: $it") }
@@ -225,7 +225,7 @@ object MiniAppNet {
 
     /**
      * p: {rid, url, method, headers: [[k, v]], body?: base64, redirect?: "follow"|"manual"|"error"}
-     * → {status, statusText, headers: [[k, v]], url, redirected, sid?}. The body is read from /_antigem/net/<sid>.
+     * → {status, statusText, headers: [[k, v]], url, redirected, sid?}. The body is read from /_agentx/net/<sid>.
      */
     fun fetch(context: Context, app: MiniApp, pageId: String, p: JSONObject, reply: (Result<Any?>) -> Unit) {
         val url = p.optString("url").toHttpUrlOrNull() ?: return reply(Result.failure(MiniAppError("TypeError", "Invalid URL: ${p.optString("url")}")))
@@ -298,7 +298,7 @@ object MiniAppNet {
         calls.remove(rid)?.second?.cancel()
     }
 
-    /** The response body for /_antigem/net/<sid>, streamed as it arrives. One use only. */
+    /** The response body for /_agentx/net/<sid>, streamed as it arrives. One use only. */
     fun openStream(sid: String): WebResourceResponse? {
         val pending = streams.remove(sid) ?: return null
         val body = pending.response.body ?: return null

@@ -14,7 +14,7 @@ import (
 func setup(t *testing.T) (*Manager, string) {
 	t.Helper()
 	home := t.TempDir()
-	project := filepath.Join(home, "work", "antigem")
+	project := filepath.Join(home, "work", "agentx")
 	if err := os.MkdirAll(project, 0o700); err != nil {
 		t.Fatal(err)
 	}
@@ -38,7 +38,7 @@ func exists(path string) bool {
 const tick = "```"
 
 func memBlock(lines ...string) string {
-	return tick + "antigem-memory\n" + strings.Join(lines, "\n") + "\n" + tick
+	return tick + "agentx-memory\n" + strings.Join(lines, "\n") + "\n" + tick
 }
 
 func TestFindBlocksTopLevelOnly(t *testing.T) {
@@ -49,7 +49,7 @@ func TestFindBlocksTopLevelOnly(t *testing.T) {
 		"````markdown",
 		memBlock("file: example.md", "---", "Example"),
 		"````",
-		tick + "antigem-memory",
+		tick + "agentx-memory",
 		"file: unfinished.md",
 	}, "\n")
 	got := FindBlocks(reply)

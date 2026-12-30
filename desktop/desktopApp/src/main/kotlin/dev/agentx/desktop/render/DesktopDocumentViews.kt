@@ -80,7 +80,7 @@ private const val MAX_SHARED_CHAT_LINES = 50_000
 private const val MAX_SHARED_CHAT_LINE_CHARS = 4 * 1024 * 1024
 
 /**
- * Read-only in-memory no-op media cache for viewing imported `.antigem` / `.jsonl` shared chats
+ * Read-only in-memory no-op media cache for viewing imported `.agentx` / `.jsonl` shared chats
  * without touching disk or sharing any active profile's cache.
  */
 private object ReadOnlyNoOpMediaCache : InlineMediaCache() {
@@ -94,7 +94,7 @@ private object ReadOnlyNoOpMediaCache : InlineMediaCache() {
 }
 
 /**
- * Parses an `.antigem` or `.jsonl` shared conversation stream with strict line and size bounds.
+ * Parses an `.agentx` or `.jsonl` shared conversation stream with strict line and size bounds.
  */
 internal fun parseDesktopSharedChat(
     inputStream: InputStream,
@@ -117,7 +117,7 @@ internal fun parseDesktopSharedChat(
             if (trimmed.isEmpty()) continue
             runCatching {
                 val json = JSONObject(trimmed)
-                if (json.optString("format") == "antigem_trajectory" || json.has("version")) {
+                if (json.optString("format") == "agentx_trajectory" || json.has("version")) {
                     title = json.optString("title", title)
                     conversationId = json.optString("conversation_id", conversationId)
                     exportedAt = json.optString("exported_at", "")
@@ -266,7 +266,7 @@ internal fun DesktopMarkdownDocDialog(
 }
 
 /**
- * Browser-free read-only shared chat viewer for `.antigem` / `.jsonl` archives on Desktop.
+ * Browser-free read-only shared chat viewer for `.agentx` / `.jsonl` archives on Desktop.
  * Uses the same browser-free Markdown, media, and safe link rules as the live Codex feed.
  */
 @Composable

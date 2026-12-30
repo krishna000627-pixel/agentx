@@ -72,7 +72,7 @@ func switchMirror(prefix, id string, refresh func() error) int {
 		}
 		saved = append(saved, source{path, data})
 	}
-	tmp, err := os.MkdirTemp(base, ".antigem-mirror-")
+	tmp, err := os.MkdirTemp(base, ".agentx-mirror-")
 	if err != nil {
 		return invalidChoice
 	}
@@ -117,7 +117,7 @@ func switchMirror(prefix, id string, refresh func() error) int {
 }
 
 func apply(prefix, id string, terminal bool) int {
-	lock, err := os.OpenFile(filepath.Join(prefix, "etc/termux/.antigem-mirror.lock"), os.O_CREATE|os.O_RDWR, 0600)
+	lock, err := os.OpenFile(filepath.Join(prefix, "etc/termux/.agentx-mirror.lock"), os.O_CREATE|os.O_RDWR, 0600)
 	if err != nil {
 		return invalidChoice
 	}

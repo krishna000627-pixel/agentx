@@ -233,7 +233,7 @@ private fun CodexMcpContent(mcp: CodexMcpSettings, onOpenRea: () -> Unit, onOpen
         CodexMcpPreset(Modifier.searchableSetting(SettingsSection.CODEX_PAGE, L.common.customPluginMcp, page = "MCP"),
             L.common.customPluginMcp, L.common.pickAnInstalledPlugin, Icons.Outlined.Extension, null),
         CodexMcpPreset(Modifier.searchableSetting(SettingsSection.CODEX_PAGE, L.common.pluginDeveloper, page = "MCP"),
-            L.common.pluginDeveloper, L.codex.mcp.buildTestAntigemPlugins, Icons.Outlined.DeveloperMode, local(bridge.DEVELOPER_MCP_NAME, "/extension_developer")),
+            L.common.pluginDeveloper, L.codex.mcp.buildTestAgentXPlugins, Icons.Outlined.DeveloperMode, local(bridge.DEVELOPER_MCP_NAME, "/extension_developer")),
         CodexMcpPreset(Modifier.searchableSetting(SettingsSection.CODEX_PAGE, L.common.miniAppDeveloper, page = "MCP"),
             L.common.miniAppDeveloper, L.codex.mcp.buildTestSignMiniApps, Icons.Outlined.Apps, local(bridge.MINI_APP_DEVELOPER_MCP_NAME, "/mini_app_developer")),
         CodexMcpPreset(Modifier.searchableSetting(SettingsSection.CODEX_PAGE, L.common.browser, page = "MCP"),

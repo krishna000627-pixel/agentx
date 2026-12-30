@@ -74,7 +74,7 @@ import dev.agentx.i18n.L
 
 /** The last folder the Run panel worked in, and the recent ones, kept across app starts. */
 private class RunPanelPrefs(context: Context) {
-    private val prefs = context.getSharedPreferences("antigem_run_panel", Context.MODE_PRIVATE)
+    private val prefs = context.getSharedPreferences("agentx_run_panel", Context.MODE_PRIVATE)
     var folder: String?
         get() = prefs.getString("folder", null)
         set(value) { prefs.edit().putString("folder", value).apply() }
@@ -716,7 +716,7 @@ private fun CommandEditorDialog(
                 }
                 Text(
                     if (global) "Kept in the app's home (~/.agentx/global-run.json); runs in the folder picked in the panel."
-                    else L.run.screen.savedInTheProjectsAntigemRun,
+                    else L.run.screen.savedInTheProjectsAgentXRun,
                     fontSize = 11.5.sp, color = AppColors.editorMuted
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {

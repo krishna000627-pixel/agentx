@@ -10,8 +10,8 @@
   try { delete window.__AG_BOOT; } catch (e) { window.__AG_BOOT = undefined; }
 
   // ------------------------------------------------------------------ transport
-  var nativeObj = window.__antigemNative;
-  var legacyObj = window.__antigemNativeLegacy;
+  var nativeObj = window.__agentxNative;
+  var legacyObj = window.__agentxNativeLegacy;
   var nextId = 1;
   var pending = new Map();
   var listeners = Object.create(null);
@@ -121,14 +121,14 @@
   // ------------------------------------------------------------------ base look & theme
   var head = document.head || document.documentElement;
   var base = document.createElement('style');
-  base.id = 'antigem-base';
+  base.id = 'agentx-base';
   base.textContent =
     ':where(html){-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}' +
     ':where(body){overscroll-behavior:none;-webkit-touch-callout:none}' +
     ':where(img,a){-webkit-user-drag:none;-webkit-touch-callout:none}';
   head.appendChild(base);
   var themeStyle = document.createElement('style');
-  themeStyle.id = 'antigem-theme';
+  themeStyle.id = 'agentx-theme';
   head.appendChild(themeStyle);
 
   var theme = {};
@@ -267,7 +267,7 @@
     delete: function (path, o) { return call('fs.delete', { path: path, recursive: !!(o && o.recursive) }).then(function () {}); },
     move: function (from, to) { return call('fs.move', { from: from, to: to }).then(function () {}); },
     /** URL for <img>/<video>/fetch. {thumb: px}: a native JPEG thumbnail (photos and video frames). HEIC/HEIF become JPEG. */
-    url: function (path, o) { return location.origin + '/_antigem/fs?p=' + encodeURIComponent(path) + (o && o.thumb ? '&thumb=' + Math.round(o.thumb) : ''); },
+    url: function (path, o) { return location.origin + '/_agentx/fs?p=' + encodeURIComponent(path) + (o && o.thumb ? '&thumb=' + Math.round(o.thumb) : ''); },
     pick: function (o) { return call('fs.pick', { accept: (o && o.accept) || '*/*', multiple: !!(o && o.multiple) }); },
     /** The user picks a folder in AgentX's file explorer; the app gets the manifest's "pick" access to it. → {path, access} | null */
     pickFolder: function () { return call('fs.pickFolder'); },

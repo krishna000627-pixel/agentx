@@ -63,7 +63,7 @@ open class AgentXService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
 
     companion object {
         private const val TAG = "AgentXService"
-        private const val CHANNEL_ID = "antigem_termux_service_channel"
+        private const val CHANNEL_ID = "agentx_termux_service_channel"
         private const val NOTIFICATION_ID = 1337
         private const val ACTION_RESTORE_AFTER_BOOT = "dev.agentx.service_restore_after_boot"
         private val foreground = MutableStateFlow<AgentXService?>(null)
@@ -299,8 +299,8 @@ open class AgentXService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
 
     private fun setupNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val name = L.service.antiGemService.antigemTerminalExecutionService
-            val descriptionText = L.service.antiGemService.terminalSessionsAndBackgroundExecution
+            val name = L.service.agentXService.agentxTerminalExecutionService
+            val descriptionText = L.service.agentXService.terminalSessionsAndBackgroundExecution
             val importance = NotificationManager.IMPORTANCE_LOW
             val channel = NotificationChannel(CHANNEL_ID, name, importance).apply {
                 description = descriptionText
@@ -325,7 +325,7 @@ open class AgentXService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
 
         val sessionText = "$currentSessionCount " + (if (currentSessionCount == 1) "session" else "sessions") +
             (if (currentRunCount > 0) " · $currentRunCount running" else "")
-        val baseText = if (wakeLockHeld) L.service.antiGemService.sessiontextWakeLockHeld(sessionText) else sessionText
+        val baseText = if (wakeLockHeld) L.service.agentXService.sessiontextWakeLockHeld(sessionText) else sessionText
         val wifiTag = if (WorkPower.status.value.wifiHeld) "Wi-Fi locked" else null
         val automatic = L.settings.power.automaticActive.takeIf { WorkPower.status.value.automatic }
         val notificationText = listOfNotNull(workingLine, tasksLine, automatic, wifiTag, baseText).joinToString(" · ")
@@ -364,7 +364,7 @@ open class AgentXService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
             this, 2, toggleWakeLockIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val wakeActionTitle = if (wakeLockHeld) L.service.antiGemService.releaseWakelock else L.service.antiGemService.acquireWakelock
+        val wakeActionTitle = if (wakeLockHeld) L.service.agentXService.releaseWakelock else L.service.agentXService.acquireWakelock
         val wakeActionIcon = if (wakeLockHeld) android.R.drawable.ic_lock_idle_lock else android.R.drawable.ic_lock_lock
 
         val priority = if (wakeLockHeld) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_LOW
@@ -377,9 +377,9 @@ open class AgentXService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
             .setOngoing(true)
             .setShowWhen(false)
             .setPriority(priority)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, L.service.antiGemService.exit, exitPendingIntent)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, L.service.agentXService.exit, exitPendingIntent)
             .addAction(wakeActionIcon, wakeActionTitle, wakePendingIntent)
-            .addAction(android.R.drawable.ic_menu_view, L.service.antiGemService.float, floatPendingIntent)
+            .addAction(android.R.drawable.ic_menu_view, L.service.agentXService.float, floatPendingIntent)
             .build()
     }
 
@@ -394,7 +394,7 @@ open class AgentXService : Service(), LifecycleOwner, ViewModelStoreOwner, Saved
 
     private fun actionReleaseWakeLock() {
         WorkPower.setManual(false)
-        Toast.makeText(this, L.service.antiGemService.wakeLockReleased, Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, L.service.agentXService.wakeLockReleased, Toast.LENGTH_SHORT).show()
         updateNotification()
     }
 

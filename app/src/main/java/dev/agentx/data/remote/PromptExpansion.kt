@@ -5,12 +5,12 @@ import dev.agentx.ui.browser.BrowserExtensionManager
 
 /**
  * Turns `/plu:<plugin>[:<skill>]` and custom slash commands into instructions for the model when a message is sent.
- * Each expansion is wrapped in an `<antigem-expansion command="…">` block; [collapse] puts the command back for
+ * Each expansion is wrapped in an `<agentx-expansion command="…">` block; [collapse] puts the command back for
  * display, so the chat shows what the user typed even after the history is reloaded from the backend.
  */
 object PromptExpansion {
     private const val TAG = "agentx-expansion"
-    private const val LEGACY_TAG = "antigem-expansion"
+    private const val LEGACY_TAG = "agentx-expansion"
     // `/plu:<plugin>:` with no skill after the colon (left by the picker) counts as `/plu:<plugin>`
     private val TOKEN = Regex("(?<=^|\\s)/(plu:[A-Za-z0-9_-]+(?::[A-Za-z0-9._-]*)?|[A-Za-z0-9][A-Za-z0-9_-]{0,47})(?=\\s|$)")
     private val BLOCK = Regex("<(?:$TAG|$LEGACY_TAG) command=\"([^\"]*)\">[\\s\\S]*?</(?:$TAG|$LEGACY_TAG)>")
@@ -172,7 +172,7 @@ object PromptExpansion {
     /** The `/plu` entry point, the EGM commands (when installed) and the user's custom commands, shown in the normal `/` list. */
     fun baseSlashItems(atStart: Boolean = true): List<SlashCommandItem> = buildList {
         if (atStart && CustomSlashCommands.find(AgentXGuide.COMMAND) == null) {
-            add(SlashCommandItem(AgentXGuide.COMMAND, "/antigem", dev.agentx.i18n.L.chat.appGuide.description,
+            add(SlashCommandItem(AgentXGuide.COMMAND, "/agentx", dev.agentx.i18n.L.chat.appGuide.description,
                 "skill", argumentHint = dev.agentx.i18n.L.chat.appGuide.question, pinned = true))
         }
         add(SlashCommandItem("plu", "/plu:", "Use a custom AgentX plugin and its skills", "plugin"))

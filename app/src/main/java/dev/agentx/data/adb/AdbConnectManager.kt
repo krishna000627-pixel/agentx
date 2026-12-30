@@ -149,7 +149,7 @@ object AdbConnectManager {
             )
         }
         // AgentX switched Wireless debugging on before the app last stopped: switch it off again after the idle time
-        if (prefs.getBoolean(WIRELESS_BY_ANTIGEM, false)) scheduleWirelessOff()
+        if (prefs.getBoolean(WIRELESS_BY_AGENTX, false)) scheduleWirelessOff()
         // adbd picks a new port each time Wireless debugging turns on (also after Wi-Fi drops)
         runCatching {
             appContext.contentResolver.registerContentObserver(
@@ -158,7 +158,7 @@ object AdbConnectManager {
                     override fun onChange(selfChange: Boolean) {
                         if (isWirelessDebuggingOn(appContext)) maybeAutoConnect()
                         // off (by the user, Wi-Fi or us): a later "on" is AgentX's only when AgentX switches it on again
-                        else prefs.edit().putBoolean(WIRELESS_BY_ANTIGEM, false).apply()
+                        else prefs.edit().putBoolean(WIRELESS_BY_AGENTX, false).apply()
                     }
                 }
             )
@@ -292,14 +292,14 @@ object AdbConnectManager {
         return runCatching { Settings.Global.putInt(appContext.contentResolver, ADB_WIFI_ENABLED, 1) }
             .onSuccess {
                 Log.d(TAG, "Turned Wireless debugging on")
-                prefs.edit().putBoolean(WIRELESS_BY_ANTIGEM, true).apply()
+                prefs.edit().putBoolean(WIRELESS_BY_AGENTX, true).apply()
                 scheduleWirelessOff() // also when nothing uses adb afterwards
             }
             .onFailure { Log.w(TAG, "Turning Wireless debugging on failed: ${it.message}") }
             .isSuccess
     }
 
-    private const val WIRELESS_BY_ANTIGEM = "wireless_turned_on_by_antigem"
+    private const val WIRELESS_BY_AGENTX = "wireless_turned_on_by_agentx"
     /** Wireless debugging that AgentX switched on goes off again after this many minutes without a tool using adb
      *  (Settings → ADB Connect; 0 = it stays on). */
     private const val WIRELESS_IDLE_OFF_KEY = "wireless_idle_off_min"
@@ -312,7 +312,7 @@ object AdbConnectManager {
     fun setWirelessIdleOff(minutes: Int) {
         prefs.edit().putInt(WIRELESS_IDLE_OFF_KEY, minutes).apply()
         _state.update { it.copy(wirelessIdleOffMin = minutes) }
-        if (prefs.getBoolean(WIRELESS_BY_ANTIGEM, false)) scheduleWirelessOff() else cancelWirelessOff()
+        if (prefs.getBoolean(WIRELESS_BY_AGENTX, false)) scheduleWirelessOff() else cancelWirelessOff()
     }
 
     @Synchronized
@@ -334,8 +334,8 @@ object AdbConnectManager {
         if (minutes <= 0) return // the user chose Off: it stays on
         wirelessOffJob = scope.launch {
             delay(minutes * 60_000L)
-            if (!prefs.getBoolean(WIRELESS_BY_ANTIGEM, false)) return@launch
-            prefs.edit().putBoolean(WIRELESS_BY_ANTIGEM, false).apply()
+            if (!prefs.getBoolean(WIRELESS_BY_AGENTX, false)) return@launch
+            prefs.edit().putBoolean(WIRELESS_BY_AGENTX, false).apply()
             if (isWirelessDebuggingOn(appContext) && hasSecureSettings()) {
                 runCatching { Settings.Global.putInt(appContext.contentResolver, ADB_WIFI_ENABLED, 0) }
                     .onSuccess { Log.d(TAG, "Turned Wireless debugging off again (idle)") }
@@ -590,7 +590,7 @@ object AdbConnectManager {
     suspend fun ensureConnected(): Device? {
         if (!::appContext.isInitialized) return null
         // each use of adb by a tool restarts the idle time of a Wireless debugging AgentX switched on
-        if (prefs.getBoolean(WIRELESS_BY_ANTIGEM, false)) scheduleWirelessOff()
+        if (prefs.getBoolean(WIRELESS_BY_AGENTX, false)) scheduleWirelessOff()
         refreshNow()
         _state.value.connectedDevice?.let { return it }
         if (_state.value.adbInstalled != true || !_state.value.pairedOnce) return null
@@ -843,7 +843,7 @@ object AdbConnectManager {
             val device = _state.value.connectedDevice?.serial
             postResult(
                 if (connected) L.adb.connectManager.adbConnected else L.adb.connectManager.adbPaired,
-                if (connected) L.adb.connectManager.connectedToDeviceUseAdbIn(device) else L.adb.connectManager.pairedOpenAntigemSettingsAdbConnect
+                if (connected) L.adb.connectManager.connectedToDeviceUseAdbIn(device) else L.adb.connectManager.pairedOpenAgentXSettingsAdbConnect
             )
             if (!connected) report(L.adb.connectManager.pairedButCouldntFindTheWireless, true)
             attempt.codeJob = null
@@ -961,7 +961,7 @@ object AdbConnectManager {
             else -> PendingIntent.FLAG_IMMUTABLE
         }
         val intent = Intent(context, AdbPairingService::class.java).setAction(action)
-            .setData(Uri.fromParts("antigem-adb-pairing", attemptId, null))
+            .setData(Uri.fromParts("agentx-adb-pairing", attemptId, null))
             .putExtra(AdbPairingService.EXTRA_ATTEMPT, attemptId)
         return PendingIntent.getService(context, requestCode, intent, flags)
     }

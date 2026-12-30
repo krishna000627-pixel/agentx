@@ -47,14 +47,14 @@ class ComposerOverlayTest {
                 }
             }
         }
-        val guide = compose.onNodeWithText("/antigem", substring = true).assertIsDisplayed()
+        val guide = compose.onNodeWithText("/agentx", substring = true).assertIsDisplayed()
         val plugins = compose.onNodeWithText("/plu:").assertIsDisplayed()
         assertTrue(guide.fetchSemanticsNode().boundsInRoot.top < plugins.fetchSemanticsNode().boundsInRoot.top)
     }
 
     @Test fun exactSkillAppearsAboveDescriptionMatchesEvenWhenItLoadsLate() {
-        val commands = List(12) { SlashCommandItem("cmd$it", "/cmd$it", "Use AntiGem", "command") }
-        val skill = SlashCommandItem("antigem", "/antigem", "Ask about the app")
+        val commands = List(12) { SlashCommandItem("cmd$it", "/cmd$it", "Use AgentX", "command") }
+        val skill = SlashCommandItem("agentx", "/agentx", "Ask about the app")
         var items by mutableStateOf(commands)
         var picked: SlashCommandItem? = null
         compose.setContent {
@@ -62,7 +62,7 @@ class ComposerOverlayTest {
                 ChatWindow(true, false, "slash-search", AgentKind.CODEX) {
                     Box(Modifier.height(240.dp)) {
                         SlashCommandOverlay(
-                            items = slashMatches(items, "antigem"), query = "antigem",
+                            items = slashMatches(items, "agentx"), query = "agentx",
                             runsOnTap = { false }, onPick = { picked = it }, onDismiss = {}
                         )
                     }
@@ -71,7 +71,7 @@ class ComposerOverlayTest {
         }
         compose.onNodeWithText("/cmd0").assertIsDisplayed()
         compose.runOnIdle { items = commands + skill }
-        compose.onNodeWithText("/antigem").assertIsDisplayed().performClick()
+        compose.onNodeWithText("/agentx").assertIsDisplayed().performClick()
         compose.runOnIdle { assertEquals(skill, picked) }
     }
 

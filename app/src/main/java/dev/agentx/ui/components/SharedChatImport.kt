@@ -80,7 +80,7 @@ class SharedConversationData private constructor(
                         val size = if (newline < 0) minOf(source.buffer.size, 64L * 1024) else newline + 1
                         if (position == 0L && newline >= 0) {
                             val header = runCatching { JSONObject(source.peek().readUtf8(size)) }.getOrNull()
-                            if (header != null && (header.optString("format") == "antigem_trajectory" || header.has("version"))) {
+                            if (header != null && (header.optString("format") == "agentx_trajectory" || header.has("version"))) {
                                 title = header.optString("title").take(256).ifBlank { fallback }
                                 offsets[0] = size
                             }

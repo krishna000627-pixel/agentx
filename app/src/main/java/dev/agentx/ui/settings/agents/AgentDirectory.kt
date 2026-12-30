@@ -164,7 +164,7 @@ internal fun AgentDirectory(
 }
 
 internal fun agentLocation(): String = when (GlobalContext.runPlace) {
-    GlobalContext.RunPlace.ANTIGEM -> L.common.thisPhone
+    GlobalContext.RunPlace.AGENTX -> L.common.thisPhone
     GlobalContext.RunPlace.CHROOT -> L.common.ubuntuChroot
     GlobalContext.RunPlace.SERVER -> L.common.server
     GlobalContext.RunPlace.PC -> dev.agentx.data.preferences.AuthPreferences.pcOverride?.pcName?.takeIf { it.isNotBlank() } ?: L.settings.agents.computer

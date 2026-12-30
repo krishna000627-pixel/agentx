@@ -355,7 +355,7 @@ class CodexTranscript(
 
     private fun fillFromJson(item: Item, o: JsonObject) {
         item.type = o.str("type") ?: item.type
-        item.detailPending = o.containsKey("antigem_full_size")
+        item.detailPending = o.containsKey("agentx_full_size")
         item.json = if (item.type == "userMessage") withStoredImages(o) else o
         item.readImages = emptyList()
         if (item.type == "mcpToolCall" && !item.detailPending) {
@@ -1052,7 +1052,7 @@ class CodexTranscript(
 }
 
 /** Key of an image part of a user message whose data URL was kept as a file (its `file://` uri). */
-private const val STORED_IMAGE_KEY = "antigemStoredFile"
+private const val STORED_IMAGE_KEY = "agentxStoredFile"
 
 /**
  * Unified exec can send item/completed long after idle, even after turn/interrupt.

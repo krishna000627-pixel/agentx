@@ -4,7 +4,7 @@
 
 ## Two routes to the same profile
 
-**Guided** · Add agent → Browse → choose an agent → choose where it runs → use an existing installation or review setup → review account and access → connect → start chat. Preselect a compatible installed route when unambiguous. Keep its identity visible. One review can show related choices together, with separate decisions for installation, launch and workspace disclosure. Someone using defaults should never need JSON, a terminal command or an AntiGem provider profile.
+**Guided** · Add agent → Browse → choose an agent → choose where it runs → use an existing installation or review setup → review account and access → connect → start chat. Preselect a compatible installed route when unambiguous. Keep its identity visible. One review can show related choices together, with separate decisions for installation, launch and workspace disclosure. Someone using defaults should never need JSON, a terminal command or an AgentX provider profile.
 
 **Advanced** · Add agent → Custom → choose existing executable, adapter, package, local manifest or trusted catalog → edit the same structured fields → inspect effective launch → test independently → save as a named profile. Save incomplete configurations as inactive drafts. A failed test never replaces a working profile. Deep links and imported files open a review only.
 
@@ -57,7 +57,7 @@ Guided controls and raw JSON share one versioned model and one validator. Every 
 | Session | Actual options, legacy mode, model, effort, speed, arbitrary advertised selectors and booleans, commands, initial values, required choices and fallback behavior |
 | Tools and grants | MCP allowlist by identity and transport, v1 file reads/writes, terminal, command policy, questions, persistent choice policy, network disclosures, child visibility and delegation eligibility |
 | Reliability | Separate startup, initialize, sign-in, callback, first output, inactivity, total work, reconnect, cancellation grace and idle unload policies. Distinguish warning, wait, extend once, detach and stop. Show host bounds and effective values. |
-| Resources and privacy | Process slots, output tails, context and media limits, replay bytes, storage quota, purge, log retention, cost display, metered-network policy and notification previews. Show which limits AntiGem can actually enforce. |
+| Resources and privacy | Process slots, output tails, context and media limits, replay bytes, storage quota, purge, log retention, cost display, metered-network policy and notification previews. Show which limits AgentX can actually enforce. |
 | Network | Selected proxy and CA configuration, inherited names, offline mode, package mirror, custom agent endpoint when supported, certificate failure guidance. No silent global OS changes or automatic TLS bypass. |
 | Maintenance | Pin version, check channel, apply update, last-known-good pointer, repair, export diagnostics, remove profile and uninstall owned files |
 

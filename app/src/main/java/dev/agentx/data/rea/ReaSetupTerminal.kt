@@ -155,7 +155,7 @@ internal object ReaSetupTerminal {
         return """
             rea_step() {
                 local id="${'$'}1"; shift
-                ( cd $dir || exit 1; exec /usr/bin/env ANTIGEM_RUNTIME=chroot ANTIGEM_USER=${quote(user)} DEBIAN_FRONTEND=noninteractive /bin/bash -c 'echo ${'$'}${'$'} > .task.pid; exec /bin/bash ./rea-setup.sh "${'$'}@"' _ "${'$'}@" )
+                ( cd $dir || exit 1; exec /usr/bin/env AGENTX_RUNTIME=chroot AGENTX_USER=${quote(user)} DEBIAN_FRONTEND=noninteractive /bin/bash -c 'echo ${'$'}${'$'} > .task.pid; exec /bin/bash ./rea-setup.sh "${'$'}@"' _ "${'$'}@" )
                 local rc=${'$'}?
                 rm -f $dir/.task.pid
                 printf '\033[8m[rea-step %s %d]\033[0m\n' "${'$'}id" "${'$'}rc"

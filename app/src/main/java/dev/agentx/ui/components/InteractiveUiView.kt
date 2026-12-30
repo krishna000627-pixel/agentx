@@ -505,7 +505,7 @@ private fun updateBlockWebView(view: WebView, origin: String, site: BlockSite?, 
 
 /**
  * The block page stays the block page: it can't navigate itself (or be navigated by a script) to another site, where
- * it would keep the antiGemini bridge. A web link the user taps opens in the browser; any other scheme is dropped.
+ * it would keep the agentXini bridge. A web link the user taps opens in the browser; any other scheme is dropped.
  * Frames inside the block load as before. [kept]: the chat's own view (a dead renderer is handed to the cache).
  * [site]: a site of several files, served at [origin] (pages of the site navigate inside the block).
  */
@@ -541,7 +541,7 @@ private class BlockClient(@Volatile var origin: String, private val kept: Boolea
 }
 
 /**
- * window.antiGemini (showToast, copyToClipboard) for the block's own page only. Where the WebView can, it is a message
+ * window.agentXini (showToast, copyToClipboard) for the block's own page only. Where the WebView can, it is a message
  * channel limited to the block's origin and its top frame, so iframes inside the block (other sites, or srcdoc) never
  * get it; old WebViews fall back to the JavascriptInterface (every frame, but it only toasts, and copies after a tap).
  */
@@ -563,11 +563,11 @@ private fun installBlockBridge(view: WebView, context: Context, origin: String) 
             view,
             "window.agentX={showToast:function(t){__agBlock.postMessage(JSON.stringify({m:'toast',t:String(t)}))}," +
                 "copyToClipboard:function(t){__agBlock.postMessage(JSON.stringify({m:'copy',t:String(t)}))}};" +
-                "window.antiGemini=window.agentX;",
+                "window.agentXini=window.agentX;",
             rule
         )
     } else {
         view.addJavascriptInterface(bridge, "agentX")
-        view.addJavascriptInterface(bridge, "antiGemini")
+        view.addJavascriptInterface(bridge, "agentXini")
     }
 }

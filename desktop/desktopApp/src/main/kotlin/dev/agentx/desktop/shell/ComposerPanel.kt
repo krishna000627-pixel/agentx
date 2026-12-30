@@ -1,5 +1,5 @@
 // Compared with Mangi-11/Eta 0fbbd4b AgentChatInputBar.kt, AgentChatFileAttachments.kt
-// and AgentChatQueueStrip.kt (GPL-3.0). AntiGem keeps its taller editor and separate Stop.
+// and AgentChatQueueStrip.kt (GPL-3.0). AgentX keeps its taller editor and separate Stop.
 package dev.agentx.desktop.shell
 
 import dev.agentx.data.agent.PromptText

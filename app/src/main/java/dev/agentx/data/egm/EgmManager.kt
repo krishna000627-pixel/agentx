@@ -41,7 +41,7 @@ import dev.agentx.i18n.L
  *   planner task chat (or Jarvis itself). The planner writes each reviewer's prompt to a file and asks Jarvis for the
  *   reviewers; Jarvis starts them with a fixed goal and adds nothing of its own, so they stay fresh.
  *
- * The rules for the planner and the reviewers are files the app writes into ~/.agentx/egm-antigem from the settings
+ * The rules for the planner and the reviewers are files the app writes into ~/.agentx/egm-agentx from the settings
  * here, so Jarvis passes only short goals that point at them.
  */
 object EgmManager {
@@ -190,7 +190,7 @@ object EgmManager {
     /** EGM's own files, exactly as released. */
     val rootDir: File get() = File(home, ".agentx/egm")
     /** The app's rules for the planner and the reviewers of a Jarvis run (rewritten from the settings). */
-    val adapterDir: File get() = File(home, ".agentx/egm-antigem")
+    val adapterDir: File get() = File(home, ".agentx/egm-agentx")
     private val plannerFile get() = File(adapterDir, "planner.md")
     private val goldfishFile get() = File(adapterDir, "goldfish.md")
 

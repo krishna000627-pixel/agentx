@@ -107,7 +107,7 @@ internal fun AgentUpdateSettings() {
                 updates.configure(agents = if (it) updates.included + agent else updates.included - agent)
             }
         }
-        if (AgentKind.CODEX in agents && dev.agentx.data.context.GlobalContext.runPlace == dev.agentx.data.context.GlobalContext.RunPlace.ANTIGEM) {
+        if (AgentKind.CODEX in agents && dev.agentx.data.context.GlobalContext.runPlace == dev.agentx.data.context.GlobalContext.RunPlace.AGENTX) {
             Text(t.termuxNote, Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall)
         }
         SettingsRule()
@@ -198,7 +198,7 @@ internal fun AgentUpdateHost(vm: ChatViewModel) {
                         }
                     }
                     if (AgentKind.AGY in selected) Text(t.restart)
-                    if (AgentKind.CODEX in selected && dev.agentx.data.context.GlobalContext.runPlace == dev.agentx.data.context.GlobalContext.RunPlace.ANTIGEM) Text(t.termuxNote)
+                    if (AgentKind.CODEX in selected && dev.agentx.data.context.GlobalContext.runPlace == dev.agentx.data.context.GlobalContext.RunPlace.AGENTX) Text(t.termuxNote)
                     if (busy) Text(t.working)
                     if (online != true) Text(t.offline)
                 } else {

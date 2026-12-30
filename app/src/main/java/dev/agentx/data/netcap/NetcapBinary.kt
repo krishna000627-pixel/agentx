@@ -6,7 +6,7 @@ import java.security.MessageDigest
 
 /** libcap-ng owns bin/netcap. Never launch, overwrite or remove that path, even during migration. */
 internal class NetcapBinary(private val binDir: File) {
-    private val target = File(binDir, "antigem-netcap")
+    private val target = File(binDir, "agentx-netcap")
     private val legacy = File(binDir, "netcap")
 
     /** Cheap UI hint only. The executable is checked on the IO dispatcher at every engine start. */
@@ -16,7 +16,7 @@ internal class NetcapBinary(private val binDir: File) {
         if (target.canExecute() && target.matchesHash(expectedSha256)) return target
 
         binDir.mkdirs()
-        val tmp = File.createTempFile(".antigem-netcap-", ".tmp", binDir)
+        val tmp = File.createTempFile(".agentx-netcap-", ".tmp", binDir)
         try {
             // A matching engine from an older APK can migrate offline. Recheck the copy before publishing it.
             if (!target.exists() && legacy.matchesHash(expectedSha256)) {

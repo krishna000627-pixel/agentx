@@ -87,7 +87,7 @@ netcap/
 ## Data folder
 
 ```
-$HOME/.antigem/netcap/
+$HOME/.agentx/netcap/
   config.json             global settings: limits, default ignore list, AI options
   ca/ca.crt               public certificate (export, install)
   ca/ca.key.enc           private key, encrypted with an Android Keystore key (only the app can open it)
@@ -103,7 +103,7 @@ $HOME/.antigem/netcap/
     out/                  script outputs, reports, exports
 ```
 
-On a PC (VS Code, desktop) the same layout lives under `~/.antigem/netcap/`; there the CA key is protected by the
+On a PC (VS Code, desktop) the same layout lives under `~/.agentx/netcap/`; there the CA key is protected by the
 OS keychain instead of the Android Keystore.
 
 ## Reuse beyond Android

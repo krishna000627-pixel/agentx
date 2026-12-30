@@ -54,7 +54,7 @@ object MemoryBridgeClient {
         val projectName get() = project.trimEnd('/').substringAfterLast('/').ifBlank { projectDir.substringBeforeLast('-') }
     }
 
-    /** What happened to one ```antigem-memory block. */
+    /** What happened to one ```agentx-memory block. */
     @Serializable
     data class Applied(
         val key: String = "",

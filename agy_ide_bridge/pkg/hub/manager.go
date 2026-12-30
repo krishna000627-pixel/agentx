@@ -376,7 +376,7 @@ func (m *HubManager) FetchCsrfToken() string {
 		log.Printf("[FetchCsrfToken] NewRequest error: %v", err)
 		return ""
 	}
-	req.Header.Set("User-Agent", "antiGem-Go-Supervisor")
+	req.Header.Set("User-Agent", "agentX-Go-Supervisor")
 
 	resp, err := client.Do(req)
 	if err != nil {
@@ -894,7 +894,7 @@ func (m *HubManager) start(recoverExited bool) error {
 		err := cmd.Wait()
 		// Android can kill just agy. End any helpers still in its dedicated
 		// process group before advertising the exit to the phone.
-		if runtime.GOOS == "android" && os.Getenv("ANTIGEM_SERVER_RUN") != "" {
+		if runtime.GOOS == "android" && os.Getenv("AGENTX_SERVER_RUN") != "" {
 			procgroup.Terminate(cmd.Process.Pid, true)
 		}
 		cancel()

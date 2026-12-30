@@ -7,7 +7,7 @@ import kotlin.math.min
 
 /*
  * A picture pet ("pet pack"): one pack.json plus PNG/WebP sprite sheets. The format is dsh-Go's schema 1 (so their packs
- * import unchanged and ours open there), plus one optional "antigem" block with what only AgentX uses (moves for the
+ * import unchanged and ours open there), plus one optional "agentx" block with what only AgentX uses (moves for the
  * menu and the tricks, speech lines, colour looks, frame events, body motion). Unknown keys are kept and ignored.
  * docs/pets/pack-format.md is the author guide.
  */
@@ -106,7 +106,7 @@ internal class PackEvent(val frame: Int, val fx: String?, val count: Int, val ha
 /** A colour look made from the pack's own pictures (applied by a colour filter while drawing: no extra memory). */
 internal class PackLookDef(val name: String, val hue: Float, val sat: Float, val bright: Float, val contrast: Float)
 
-/** The "antigem" block. Everything optional. */
+/** The "agentx" block. Everything optional. */
 internal class PackExt(
     val emoji: String,
     val tag: String,
@@ -452,7 +452,7 @@ internal object PackParser {
             hitBoxes = hitBoxes,
             idlePool = idlePool,
             bonus = bonus,
-            ext = parseExt(o.optJSONObject("antigem"), anims, warnings),
+            ext = parseExt(o.optJSONObject("agentx"), anims, warnings),
             warnings = warnings
         )
     }
@@ -462,7 +462,7 @@ internal object PackParser {
         val moves = HashMap<String, List<String>>()
         e.optJSONObject("moves")?.let { mj ->
             for (k in mj.keys()) {
-                val list = names(mj.opt(k)).filter { n -> (n in anims).also { if (!it) warnings += "antigem.moves.$k: no animation \"$n\"" } }
+                val list = names(mj.opt(k)).filter { n -> (n in anims).also { if (!it) warnings += "agentx.moves.$k: no animation \"$n\"" } }
                 if (list.isNotEmpty()) moves[k] = list
             }
         }

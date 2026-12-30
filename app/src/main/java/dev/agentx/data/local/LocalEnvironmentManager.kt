@@ -61,7 +61,7 @@ object LocalEnvironmentManager {
 
     const val BOOTSTRAP_SIZE_LABEL = "~35 MB"
 
-    private const val NOTIFICATION_CHANNEL_ID = "antigem_bootstrap_install"
+    private const val NOTIFICATION_CHANNEL_ID = "agentx_bootstrap_install"
     private const val NOTIFICATION_ID = 4096
     @Volatile
     private var lastNotificationTime = 0L
@@ -2213,7 +2213,7 @@ alias cls='clear'
 alias proj='cd ${projectsDir.absolutePath}'
 
 # Termux styled color prompt
-PS1='\[\033[01;32m\]antigem\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
+PS1='\[\033[01;32m\]agentx\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
 """.trimIndent()
             )
             try { Os.chmod(bashrc.absolutePath, 420) } catch (_: Exception) {} // 0644
@@ -2224,7 +2224,7 @@ PS1='\[\033[01;32m\]antigem\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
                 val oldPrompt = """PS1='\[\033[01;32m\]gemini\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '"""
                 val text = bashrc.readText()
                 if (text.contains(oldPrompt)) {
-                    bashrc.writeText(text.replace(oldPrompt, oldPrompt.replace("]gemini\\[", "]antigem\\[")))
+                    bashrc.writeText(text.replace(oldPrompt, oldPrompt.replace("]gemini\\[", "]agentx\\[")))
                 }
             } catch (e: Exception) {
                 Log.w(TAG, "Could not update the prompt in ${bashrc.absolutePath}: ${e.message}")

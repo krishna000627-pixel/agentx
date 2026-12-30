@@ -12,10 +12,10 @@ The following evidence describes the code before command tracking was added. Fil
 
 ## 1. Protocol & Transport (Evidence)
 - **Bridge ↔ `dsh`:** Single `dsh --profile sdk` process speaking JSON-RPC 2.0 over stdin/stdout (`agy_ide_bridge/pkg/dsh/manager.go:7-15`).
-- **Control plugin:** `antigem-dsh-control` injected via profile patch (`agy_ide_bridge/pkg/dsh/runtime.go:400-668`), listening on Unix socket `ANTIGEM_DSH_CONTROL`.
+- **Control plugin:** `agentx-dsh-control` injected via profile patch (`agy_ide_bridge/pkg/dsh/runtime.go:400-668`), listening on Unix socket `AGENTX_DSH_CONTROL`.
 - **App ↔ Bridge:**
   - REST under `/api/dsh/*` (`agy_ide_bridge/pkg/dsh/handlers.go:29-111`).
-  - WebSocket `/api/dsh/ws?since=N` (`handlers.go:794-828`) emitting `bridge_state`, `bridge_line` (`session.event`, `session.status`, `subagent.*`), and unbuffered `bridge_live` (`antigem/stream`).
+  - WebSocket `/api/dsh/ws?since=N` (`handlers.go:794-828`) emitting `bridge_state`, `bridge_line` (`session.event`, `session.status`, `subagent.*`), and unbuffered `bridge_live` (`agentx/stream`).
 
 ## 2. Foreground Command Detection
 - **Tool name:** `bash` (`ToolType.BASH` in `DshTranscript.kt:869, 912`; step kind `"run"` in `attention.go:185-186`).
@@ -54,7 +54,7 @@ In DSH, *"a shell command is a job the chat owns from its start; a cancelled tur
 ## 5. Killing / Stopping Commands
 ### Already Implemented
 - **Kill a single job (ready to wire, currently unused):**
-  - Control plugin `killJob` (`runtime.go:609-614`): `jobs.kill(jobId, sessionId, "stopped from AntiGem")`.
+  - Control plugin `killJob` (`runtime.go:609-614`): `jobs.kill(jobId, sessionId, "stopped from AgentX")`.
   - Bridge: `POST /api/dsh/kill-job {"session_id","job_id"}` (`handlers.go:46, 89-90, 441-455`).
   - Client: `DshBridgeClient.killJob(sessionId, jobId)` (`DshBridgeClient.kt:614-616`).
 - **Cancel turn AND all session jobs (Stop button):**

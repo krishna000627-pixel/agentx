@@ -38,7 +38,7 @@ import kotlinx.coroutines.launch
 import java.io.File
 import dev.agentx.i18n.L
 
-private const val CLONED_PATH_MARKER = "ANTIGEM_CLONED_PATH="
+private const val CLONED_PATH_MARKER = "AGENTX_CLONED_PATH="
 
 /** The folder name git gives a clone of [url]: "https://github.com/a/my-repo.git" → "my-repo". */
 private fun repoNameOf(url: String): String =
@@ -142,7 +142,7 @@ internal fun CloneEditorDialog(
                     clonedPath = line.removePrefix(CLONED_PATH_MARKER).trim()
                     return@runClone
                 }
-                if (line.isBlank() || line.startsWith("ANTIGEM_EXIT=")) return@runClone
+                if (line.isBlank() || line.startsWith("AGENTX_EXIT=")) return@runClone
                 // git redraws its progress ("Receiving objects:  45% (450/1000)"): keep one line per phase
                 val phase = line.substringBefore(':', "")
                 val prevPhase = logs.lastOrNull()?.substringBefore(':', "")

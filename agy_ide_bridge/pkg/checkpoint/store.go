@@ -418,7 +418,7 @@ func newID() string {
 	return strconv.FormatInt(time.Now().UnixMilli(), 36) + hex.EncodeToString(b[:])
 }
 
-func cpRef(id string) string { return "refs/antigem/cp/" + id }
+func cpRef(id string) string { return "refs/agentx/cp/" + id }
 
 // ---------------------------------------------------------------------------------------------- turns
 

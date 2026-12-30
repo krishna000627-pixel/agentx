@@ -32,7 +32,7 @@ internal data class AgyAccessTarget private constructor(
             val place = GlobalContext.runPlace
             val remote = AuthPreferences.isRemoteEndpoint()
             val (environment, name) = when (place) {
-                GlobalContext.RunPlace.ANTIGEM -> "termux/$hub" to "Termux"
+                GlobalContext.RunPlace.AGENTX -> "termux/$hub" to "Termux"
                 GlobalContext.RunPlace.CHROOT -> {
                     val root = checkNotNull(ChrootManager.activeInstallNow()) { L.agyAccess.targetChanged }
                     "chroot/${root.path}/${root.user}/$hub" to "${root.name} · ${root.user}"

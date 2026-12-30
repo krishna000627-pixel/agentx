@@ -51,17 +51,17 @@ class NavigationCoreTest {
 
     @Test fun desktopDeepLinkPolicyRejectsBrowserAndMiniAppsAndAcceptsValidTargets() {
         val rejected = listOf(
-            "antigem://page/browser" to DesktopDeepLinkDecision.Reason.BROWSER_EXCLUDED,
-            "antigem://web?u=https://example.com" to DesktopDeepLinkDecision.Reason.BROWSER_EXCLUDED,
-            "antigem://miniapps" to DesktopDeepLinkDecision.Reason.MINI_APPS_EXCLUDED,
-            "antigem://page/miniapps" to DesktopDeepLinkDecision.Reason.MINI_APPS_EXCLUDED,
-            "antigem://settings/browser" to DesktopDeepLinkDecision.Reason.BROWSER_EXCLUDED,
-            "antigem://settings/mini_apps" to DesktopDeepLinkDecision.Reason.MINI_APPS_EXCLUDED,
-            "antigem://voice" to DesktopDeepLinkDecision.Reason.ANDROID_ONLY,
-            "antigem://float" to DesktopDeepLinkDecision.Reason.ANDROID_ONLY,
-            "antigem://page/notes" to DesktopDeepLinkDecision.Reason.FEATURE_DISABLED,
-            "antigem://chat/claude/c-1" to DesktopDeepLinkDecision.Reason.FEATURE_DISABLED,
-            "antigem://page/999" to DesktopDeepLinkDecision.Reason.UNKNOWN_DESTINATION,
+            "agentx://page/browser" to DesktopDeepLinkDecision.Reason.BROWSER_EXCLUDED,
+            "agentx://web?u=https://example.com" to DesktopDeepLinkDecision.Reason.BROWSER_EXCLUDED,
+            "agentx://miniapps" to DesktopDeepLinkDecision.Reason.MINI_APPS_EXCLUDED,
+            "agentx://page/miniapps" to DesktopDeepLinkDecision.Reason.MINI_APPS_EXCLUDED,
+            "agentx://settings/browser" to DesktopDeepLinkDecision.Reason.BROWSER_EXCLUDED,
+            "agentx://settings/mini_apps" to DesktopDeepLinkDecision.Reason.MINI_APPS_EXCLUDED,
+            "agentx://voice" to DesktopDeepLinkDecision.Reason.ANDROID_ONLY,
+            "agentx://float" to DesktopDeepLinkDecision.Reason.ANDROID_ONLY,
+            "agentx://page/notes" to DesktopDeepLinkDecision.Reason.FEATURE_DISABLED,
+            "agentx://chat/claude/c-1" to DesktopDeepLinkDecision.Reason.FEATURE_DISABLED,
+            "agentx://page/999" to DesktopDeepLinkDecision.Reason.UNKNOWN_DESTINATION,
             "https://example.com" to DesktopDeepLinkDecision.Reason.INVALID_URI,
         )
         for ((uri, expectedReason) in rejected) {
@@ -69,13 +69,13 @@ class NavigationCoreTest {
             assertEquals("Expected $expectedReason for $uri", DesktopDeepLinkDecision.Reject(expectedReason), decision)
         }
 
-        val chat = DesktopDeepLinkPolicy.evaluate("antigem://chat/codex/thread-42", desktopModes, desktopAgents, desktopSettings)
+        val chat = DesktopDeepLinkPolicy.evaluate("agentx://chat/codex/thread-42", desktopModes, desktopAgents, desktopSettings)
         assertEquals(DesktopDeepLinkDecision.Accept(AppDeepLink.Chat(AgentKind.CODEX, "thread-42")), chat)
 
-        val newChat = DesktopDeepLinkPolicy.evaluate("antigem://new/default", desktopModes, desktopAgents, desktopSettings)
+        val newChat = DesktopDeepLinkPolicy.evaluate("agentx://new/default", desktopModes, desktopAgents, desktopSettings)
         assertEquals(DesktopDeepLinkDecision.Accept(AppDeepLink.NewChat(null)), newChat)
 
-        val settings = DesktopDeepLinkPolicy.evaluate("antigem://settings/appearance", desktopModes, desktopAgents, desktopSettings)
+        val settings = DesktopDeepLinkPolicy.evaluate("agentx://settings/appearance", desktopModes, desktopAgents, desktopSettings)
         assertEquals(DesktopDeepLinkDecision.Accept(AppDeepLink.Settings("APPEARANCE")), settings)
     }
 

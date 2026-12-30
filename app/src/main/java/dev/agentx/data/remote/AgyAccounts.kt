@@ -16,7 +16,7 @@ import dev.agentx.i18n.L
 
 /**
  * Antigravity account switcher (Settings > Antigravity > Account & CLI). The bridge does the work: it keeps copies of
- * agy's login file in ~/.gemini/antigem-accounts and swaps them in (see agy_accounts.go). The app only gets emails
+ * agy's login file in ~/.gemini/agentx-accounts and swaps them in (see agy_accounts.go). The app only gets emails
  * and dates, never tokens. After a switch the app re-checks the sign-in right away ([AgyBridgeService.agyAccountEvents]).
  */
 object AgyAccounts {

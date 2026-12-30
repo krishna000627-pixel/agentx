@@ -105,7 +105,7 @@ Proposed groups for [DL10](../device_link_guide/DL10.md) and later capability ph
 | `HOME_SCRIPTS` | Android host | Pending | Keep on phone, review any portable controls |
 | `HOME_TERMINAL` | Android host | Pending | Keep on phone, review any portable controls |
 | `HOME_SECURITY` | Android host | Pending | Keep on phone, review any portable controls |
-| `BATTERY` | Android host | Android · `LOCAL` in every connection mode. Automatic timeout is available offline and defaults to 60 minutes for each of the display and background CPU timers. With automatic locking enabled, the running service holds the CPU lock during eligible work while AntiGem is hidden or the screen is off. | Phone only. No change to a connected host. |
+| `BATTERY` | Android host | Android · `LOCAL` in every connection mode. Automatic timeout is available offline and defaults to 60 minutes for each of the display and background CPU timers. With automatic locking enabled, the running service holds the CPU lock during eligible work while AgentX is hidden or the screen is off. | Phone only. No change to a connected host. |
 | `NOTIFICATIONS` | [37](37.md) | Android · `LOCAL` | Chat sound defaults on for this installation across all agent hosts. Requires Chat notifications and the matching event. Foreground also requires the banner. Phone notifications follow Android permission and channel settings. No host write or new remote control. |
 | `CONNECTIONS` | [22](22.md) | Pending | Pending |
 | `DEVICE_TOOLS` | [38](38.md) | Pending | Pending |
@@ -152,7 +152,7 @@ Proposed groups for [DL10](../device_link_guide/DL10.md) and later capability ph
 | `GITHUB_IDENTITY` | [29](29.md) | Pending | Pending |
 | `GITHUB_REPOS` | [29](29.md) | Pending | Pending |
 | `APP_RESET` | [38](38.md) | Pending | Pending |
-| `CONNECT_PC` | [DL10](../device_link_guide/DL10.md) | Android · `LOCAL`. The switch works offline in every mode. Pairing requires a reachable PC running AntiGem in VS Code. Turning off while using a PC requires confirmation and a restart. | Redirect to trusted device setup, never inherit old trust |
+| `CONNECT_PC` | [DL10](../device_link_guide/DL10.md) | Android · `LOCAL`. The switch works offline in every mode. Pairing requires a reachable PC running AgentX in VS Code. Turning off while using a PC requires confirmation and a restart. | Redirect to trusted device setup, never inherit old trust |
 | `AGENT_TOOLS` | [25](25.md) | Pending | Pending |
 | `PLUGIN_REPOSITORIES` | [25](25.md) | Pending | Pending |
 | `PLUGIN_AUTHORS` | [25](25.md) | Pending | Pending |

@@ -331,7 +331,7 @@ internal class DesktopCodexTest {
         val previewPage = """{"success":true,"result":{"nextCursor":"page-2","data":[""" +
             """{"id":"turn-2","status":"completed","items":[""" +
             """{"id":"u2","type":"userMessage","content":[{"type":"text","text":"Check tools"}]},""" +
-            """{"id":"cmd1","type":"commandExecution","command":"/bin/bash -lc \"ls -la\"","status":"completed","exitCode":0,"aggregatedOutput":"preview...","antigem_full_size":9999},""" +
+            """{"id":"cmd1","type":"commandExecution","command":"/bin/bash -lc \"ls -la\"","status":"completed","exitCode":0,"aggregatedOutput":"preview...","agentx_full_size":9999},""" +
             """{"id":"fc1","type":"fileChange","status":"completed","changes":[{"path":"/workspace/demo/App.kt","kind":{"type":"update"},"diff":"@@ -1 +1 @@\n-old\n+new"}]},""" +
             """{"id":"mcp1","type":"mcpToolCall","server":"notes","tool":"list","status":"completed","result":{"content":[{"type":"text","text":"ok"}]}},""" +
             """{"id":"ws1","type":"webSearch","query":"kotlin compose"},""" +

@@ -102,8 +102,8 @@ private fun SwitchConfirm(target: PairedPc?, onDismiss: () -> Unit) {
         title = { Text(if (target != null) L.settings.connections.usePc(target.name) else L.settings.connections.pcBack(back), fontWeight = FontWeight.Bold, fontSize = 17.sp) },
         text = {
             Text(
-                if (target != null) L.pc.connectPc.antigemReopensAndConnectsToName(target.name)
-                else L.pc.connectPc.antigemReopensWithYourOwnSettings,
+                if (target != null) L.pc.connectPc.agentxReopensAndConnectsToName(target.name)
+                else L.pc.connectPc.agentxReopensWithYourOwnSettings,
                 fontSize = 13.5.sp, lineHeight = 19.sp
             )
         },
@@ -228,7 +228,7 @@ fun ConnectPcScreen(onTerminal: () -> Unit) {
         AlertDialog(
             onDismissRequest = { confirmOff = false },
             title = { Text(L.pc.connectPc.turnOffConnectToPc, fontWeight = FontWeight.Bold, fontSize = 17.sp) },
-            text = { Text(L.pc.connectPc.youAreUsingNameAntigemReopens(active?.name), fontSize = 13.5.sp) },
+            text = { Text(L.pc.connectPc.youAreUsingNameAgentXReopens(active?.name), fontSize = 13.5.sp) },
             confirmButton = {
                 Button(onClick = {
                     PcConnect.setEnabled(false)
@@ -444,13 +444,13 @@ private fun PickPc(onPick: (name: String, host: String, port: Int) -> Unit) {
 
                 Text(L.settings.connections.pcSteps, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
-                Step(1, L.pc.connectPc.installAntigemInVsCodeAnd)
+                Step(1, L.pc.connectPc.installAgentXInVsCodeAnd)
                 Step(2, L.pc.connectPc.turnOnThePcsSshServer)
-                Step(3, L.pc.connectPc.inAntigemOnThePcOpen)
+                Step(3, L.pc.connectPc.inAgentXOnThePcOpen)
                 Step(4, L.pc.connectPc.hereAddAPcPickIt)
                 Hint(L.pc.connectPc.thePhoneGetsItsOwnKey)
             
-    Text(L.pc.connectPc.onThePcOpenAntigemIn, fontSize = 13.sp, lineHeight = 18.sp)
+    Text(L.pc.connectPc.onThePcOpenAgentXIn, fontSize = 13.sp, lineHeight = 18.sp)
     if (nearby.isEmpty()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (searchError == null) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
@@ -598,7 +598,7 @@ fun PcUnreachablePrompt() {
         title = { Text(L.pc.connectPc.nameIsNotReachable(pc.name), fontWeight = FontWeight.Bold, fontSize = 17.sp) },
         text = {
             Text(
-                L.pc.connectPc.antigemUsesTheAgentsOnName(pc.name, pc.orderedAddresses().joinToString(", "), pc.sshPort, (ssh.message.takeIf { it.isNotBlank() && !ssh.connected }?.let { L.pc.connectPc.lastTryValue(it) } ?: "")),
+                L.pc.connectPc.agentxUsesTheAgentsOnName(pc.name, pc.orderedAddresses().joinToString(", "), pc.sshPort, (ssh.message.takeIf { it.isNotBlank() && !ssh.connected }?.let { L.pc.connectPc.lastTryValue(it) } ?: "")),
                 fontSize = 13.5.sp, lineHeight = 19.sp
             )
         },

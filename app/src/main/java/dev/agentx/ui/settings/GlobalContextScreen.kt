@@ -194,14 +194,14 @@ fun GlobalContextScreen(
         Surface(shape = RoundedCornerShape(16.dp), color = dev.agentx.ui.settings.components.settingsCardColor(), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
                 Row(Modifier.searchableSetting(
-                    SettingsSection.GLOBAL_CONTEXT, L.settings.globalContext.builtInContext, hint = L.settings.globalContext.byAntigemReadOnlyFirstMessage, keywords = "system prompt environment"
+                    SettingsSection.GLOBAL_CONTEXT, L.settings.globalContext.builtInContext, hint = L.settings.globalContext.byAgentXReadOnlyFirstMessage, keywords = "system prompt environment"
                 ).settingsToggle(builtInOn, { GlobalContext.setBuiltInEnabled(it) }), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(L.settings.globalContext.builtInContext, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Outlined.Lock, null, tint = muted, modifier = Modifier.size(12.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text(L.settings.globalContext.byAntigemReadOnlyFirstMessage, fontSize = 12.sp, color = muted)
+                            Text(L.settings.globalContext.byAgentXReadOnlyFirstMessage, fontSize = 12.sp, color = muted)
                         }
                     }
                     Switch(checked = builtInOn, onCheckedChange = null)
@@ -209,7 +209,7 @@ fun GlobalContextScreen(
                 Spacer(Modifier.height(8.dp))
                 Text(
                     L.settings.globalContext.tellsTheAgentWhereItRuns(when (place) {
-                        GlobalContext.RunPlace.ANTIGEM -> L.settings.globalContext.antigemsBuiltInEnvironmentOnThis
+                        GlobalContext.RunPlace.AGENTX -> L.settings.globalContext.agentxsBuiltInEnvironmentOnThis
                         GlobalContext.RunPlace.CHROOT -> L.settings.globalContext.theUbuntuChrootOnThisPhone
                         GlobalContext.RunPlace.SERVER -> L.settings.globalContext.yourServer
                         GlobalContext.RunPlace.PC -> L.settings.globalContext.yourComputerThroughConnectToPc

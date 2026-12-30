@@ -100,11 +100,11 @@ func ExpandHome(p string) string {
 	return p
 }
 
-const legacyAntiGemPkg = "ai.antigem"
+const legacyAgentXPkg = "dev.agentx"
 
 var legacyAppRoots = []string{
-	"/data/user/0/" + legacyAntiGemPkg + "/",
-	"/data/data/" + legacyAntiGemPkg + "/",
+	"/data/user/0/" + legacyAgentXPkg + "/",
+	"/data/data/" + legacyAgentXPkg + "/",
 }
 
 // RemapLegacyAndroidPath rewrites a legacy dev.agentx app path to the current Android app root
@@ -133,7 +133,7 @@ func RemapLegacyAndroidPath(dir, home string) string {
 	}
 	if idx := strings.Index(home, "/files/home"); idx > 0 {
 		appRoot := home[:idx]
-		if !strings.HasSuffix(appRoot, "/"+legacyAntiGemPkg) {
+		if !strings.HasSuffix(appRoot, "/"+legacyAgentXPkg) {
 			suffix := strings.TrimPrefix(d, strings.TrimSuffix(matched, "/"))
 			candidate := appRoot + suffix
 			if fi, err := os.Stat(candidate); err == nil && fi.IsDir() {

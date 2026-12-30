@@ -291,7 +291,7 @@ class ClaudeTranscript {
                 if ((data["error"] as? JsonPrimitive)?.contentOrNull == "authentication_failed" && !isCustomProvider()) needsLogin = true
                 onAssistant(decode(data) ?: return type, live = !replay)
             }
-            "antigem_prompt", "user" -> onUser(decode(data) ?: return type, live = true, preview = data["antigem_full_size"] != null)
+            "agentx_prompt", "user" -> onUser(decode(data) ?: return type, live = true, preview = data["agentx_full_size"] != null)
             "result" -> onResult(decode(data) ?: return type)
             "system" -> onSystem(decode(data) ?: return type)
             "control_request" -> onControlRequest(decode(data) ?: return type)
@@ -325,7 +325,7 @@ class ClaudeTranscript {
     private fun applyEntry(entry: JsonObject) {
         when (entry["type"]?.jsonPrimitive?.contentOrNull) {
             "assistant" -> onAssistant(decode(entry) ?: return)
-            "user" -> onUser(decode(entry) ?: return, live = false, preview = entry["antigem_full_size"] != null)
+            "user" -> onUser(decode(entry) ?: return, live = false, preview = entry["agentx_full_size"] != null)
             "system" -> {
                 val sys = decode<ClaudeSystemEvent>(entry) ?: return
                 when (sys.subtype) {

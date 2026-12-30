@@ -339,7 +339,7 @@ fun AppPermissionsDialog(
                 Spacer(modifier = Modifier.height(24.dp))
 
                 Text(
-                    text = L.components.appPermissions.welcomeToAntigem,
+                    text = L.components.appPermissions.welcomeToAgentX,
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Bold,
                     color = textPrimary,
@@ -347,7 +347,7 @@ fun AppPermissionsDialog(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = L.components.appPermissions.allowAFewThingsSoAntigem,
+                    text = L.components.appPermissions.allowAFewThingsSoAgentX,
                     fontSize = 14.sp,
                     lineHeight = 20.sp,
                     color = textSecondary,

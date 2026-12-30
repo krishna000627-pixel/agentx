@@ -64,7 +64,7 @@ internal fun runtimeName(): String {
         AuthPreferences.currentRemoteMode -> host.ifBlank { AuthPreferences.hostOf(AuthPreferences.currentBridgeHttpUrl).takeUnless {
             AuthPreferences.isLoopbackHost(it) } ?: L.common.server }
         ChrootManager.isActiveNow() -> L.settings.connections.local(ChrootManager.activeInstallNow()?.name ?: L.common.ubuntuChroot)
-        else -> L.settings.connections.local(L.settings.shell.antigem)
+        else -> L.settings.connections.local(L.settings.shell.agentx)
     }
 }
 
@@ -89,7 +89,7 @@ internal fun ResetPage() {
     ConnectionColumn {
         ConnectionCard {
             if (eligible) {
-                Text(L.settings.chrootSettingsScreens.wipesEverythingOfAntigemItsBuilt(ChrootManager.BASE_DIR))
+                Text(L.settings.chrootSettingsScreens.wipesEverythingOfAgentXItsBuilt(ChrootManager.BASE_DIR))
                 Text(L.settings.systemPages.outside)
                 TextButton(onClick = { show = true }, modifier = Modifier.searchableSetting(SettingsSection.APP_RESET,
                     L.settings.chrootSettingsScreens.deleteAllAppDataFactoryReset, keywords = "wipe erase clear everything")) {
@@ -145,7 +145,7 @@ internal fun ServerPage(vm: ChatViewModel, nav: SettingsNavigation, visit: Setti
             "settings.serversSettings.headerName", "settings.serversSettings.headerValueSecret", "settings.serversSettings.bridgeListensOn",
             "settings.serversSettings.hubListensOn", "settings.serversSettings.bridgeBindAddress")
         val needsUbuntu = target == "settings.serversSettings.agentPathsInTheUbuntuChroot"
-        val needsPhone = target == "settings.serversSettings.agentPathsInAntigem"
+        val needsPhone = target == "settings.serversSettings.agentPathsInAgentX"
         val needsServer = target == "settings.serversSettings.advancedServerPathsAndPorts"
         val blocked = (needsUbuntu && (remote || !phoneChroot)) || (needsPhone && (remote || phoneChroot)) ||
             (needsServer && !remote) || (needsDirect && (!remote || tunnel)) || (page == SERVER_SSH || page == SERVER_FORWARDS) && !remote ||
@@ -184,7 +184,7 @@ internal fun ServerPage(vm: ChatViewModel, nav: SettingsNavigation, visit: Setti
                             when (it) {
                                 "settings.connections.installChoice", "common.ubuntuChroot", "settings.chrootSettingsScreens.restoreABackup" -> remote || (BuildConfig.HAS_CHROOT && !phoneChroot)
                                 "settings.chrootSettingsScreens.getTheChrootBuild" -> remote || phoneChroot || BuildConfig.HAS_CHROOT
-                                "settings.chrootSettingsScreens.installAntigemsEnvironment" -> remote || phoneChroot || LocalEnvironmentManager.isTermuxInstalled(context)
+                                "settings.chrootSettingsScreens.installAgentXsEnvironment" -> remote || phoneChroot || LocalEnvironmentManager.isTermuxInstalled(context)
                                 else -> false
                             }
                         }
@@ -267,7 +267,7 @@ private fun ServerDraft.Location() {
                     RadioButton(mode == key, null)
                 }
             }
-            option("phone", Icons.Outlined.PhoneAndroid, L.settings.connections.phone, L.settings.serversSettings.thisPhoneInAntigemsBuiltIn) { selectPhone(false) }
+            option("phone", Icons.Outlined.PhoneAndroid, L.settings.connections.phone, L.settings.serversSettings.thisPhoneInAgentXsBuiltIn) { selectPhone(false) }
             if (BuildConfig.HAS_CHROOT) {
                 SettingsRule(56.dp)
                 option("ubuntu", Icons.Outlined.Storage, L.common.ubuntuChroot, L.settings.serversSettings.thisPhoneInTheRootedUbuntu) { selectPhone(true) }

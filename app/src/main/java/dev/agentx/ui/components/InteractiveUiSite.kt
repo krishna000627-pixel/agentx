@@ -66,7 +66,7 @@ internal class DiskSite(htmlPath: String) : BlockSite() {
         val base = AuthPreferences.currentBridgeHttpUrl.trimEnd('/')
         return runCatching {
             val resp = fetch("$base/api/fs/site?root=${enc(root)}&path=${enc(rel)}", request)
-            if (resp.code == 404 && resp.header("X-Antigem-Site") == null) {
+            if (resp.code == 404 && resp.header("X-AgentX-Site") == null) {
                 resp.close()
                 toResponse(fetch("$base/api/fs/raw?path=${enc("$root/$rel")}", request), rel)
             } else toResponse(resp, rel)

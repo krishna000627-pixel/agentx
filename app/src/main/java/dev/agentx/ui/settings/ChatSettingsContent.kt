@@ -184,7 +184,6 @@ internal fun ChatSettingsContent(
                 TERMINAL_LINUX -> LinuxIntegrations(chroot, nav::open)
                 TERMUX_SUPPORT -> TermuxSupport(nav::open)
                 TERMUX_API -> TermuxApiPage(terminal, nav::open)
-                X11_DESKTOP -> X11DesktopPage(vm.authPreferences, nav::open)
                 BACKUPS -> when {
                     access.allows(BACKUPS) && dev.agentx.data.local.LocalEnvironmentManager.isTermuxInstalled(context) -> BackupsSubScreen({ nav.open(SERVERS) }) { LocalServerManager.stopServer() }
                     access.localInstalled == null && !access.remote && !access.pcActive -> LegacySettingsBody { androidx.compose.material3.Text(L.common.loading) }
@@ -306,7 +305,7 @@ private fun SettingsDestination(
             HOME_WIDGETS, HOME_LOOK, HOME_CHATS, HOME_MENU, HOME_SCRIPTS, HOME_TERMINAL, HOME_SECURITY,
             MESSAGE_QUEUE, STEM_RENDERING, STEM_BUNDLE, STEM_INSTRUCTIONS, CHAT_NAVIGATION, THEMES, TEXT_SIZE, GLASS_MOTION, CHAT_WALLPAPER, CUSTOM_FONTS, APPEARANCE, FLOATING_PILLS, TERMUX_SUPPORT, TERMUX_API, TERMINAL,
             TERMINAL_TEXT, TERMINAL_STARTUP, TERMINAL_SESSIONS, TERMINAL_KEYBOARD, TERMINAL_KEYS,
-            TERMINAL_CONNECTION, TERMINAL_GESTURES, TERMINAL_LINUX, X11_DESKTOP,
+            TERMINAL_CONNECTION, TERMINAL_GESTURES, TERMINAL_LINUX,
             LANGUAGE, LANGUAGE_TEXTS, PETS, MY_PETS, PET_ADD, PET_BEHAVIOR, PET_OUTSIDE, PET_POWER, PET_EDIT, PET_STORE, REA, REA_GROUPS, ANDROID_DEV, ANDROID_AUTOMATION, NETWORK_INTERCEPTOR, ADB_CONNECT, SERVERS, OPENCODE_PAGE,
             JARVIS, JARVIS_AGENT, JARVIS_PERSONALITY, JARVIS_SETUP,
             JARVIS_WAKE, JARVIS_LISTEN, JARVIS_VOICE, JARVIS_TASKS,

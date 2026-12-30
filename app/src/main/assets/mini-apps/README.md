@@ -21,9 +21,9 @@ only renders. Everything else is native and gated by permissions the user grants
 ```
 
 - No build step. Write plain HTML, CSS and JS. ES modules (`<script type="module">`) and relative imports work.
-- Each app is served at its own origin, `https://<slug>.antigem.invalid/`, where the app folder is the root
+- Each app is served at its own origin, `https://<slug>.agentx.invalid/`, where the app folder is the root
   (`/style.css` is `my-app/style.css`).
-- The runtime injects `/_antigem/sdk.js` at the top of `<head>` of every HTML page, so `window.AgentX` exists before
+- The runtime injects `/_agentx/sdk.js` at the top of `<head>` of every HTML page, so `window.AgentX` exists before
   your scripts run. Don't include it yourself.
 - Paths that aren't files and have no extension fall back to the entry page, so SPA routing works.
 
@@ -121,7 +121,7 @@ const groups = (await AgentX.fs.folders()).filter(f => f.source === 'shared'); /
   its `data/` for the whole group.
 - The install screen and App info show which apps share data.
 
-Never reachable, whatever is granted: other mini apps' code (`~/mini-apps/`) and data (`~/.antigem/`; only its
+Never reachable, whatever is granted: other mini apps' code (`~/mini-apps/`) and data (`~/.agentx/`; only its
 `shared_id` group's `data/` folders), hidden folders in home (`~/.ssh`, `~/.codex`, …), anything outside home and `/sdcard`, and AgentX's own local ports.
 Widening a permission in the manifest (more hosts, ports or access) asks the user again; narrowing or reordering
 keeps the user's choice. Ignored or suspicious manifest entries are printed as warnings in the app's console.
@@ -285,14 +285,14 @@ typed array returned is moved without copying. For a long-running thread with it
 ```js
 // send: the user picks the app (mini apps that accept it, or "Other apps…" = Android's share sheet)
 await AgentX.intent.send({ action: 'share', path: '/sdcard/DCIM/x.jpg', title: 'Sunset' });   // → {to}
-await AntiGem.intent.send({ action: 'share', text: 'Hello', url: 'https://example.com' });
+await AgentX.intent.send({ action: 'share', text: 'Hello', url: 'https://example.com' });
 // receive (declare "intents" in the manifest)
 AgentX.on('intent', (it) => { /* {action, type, text?, url?, path?, title?, data?, from: {id, name}} */ });
 AgentX.intent.current   // the last one received
 ```
 A file goes along as a one-day read grant for that file only: copy it into your `data/` if you keep it. Android's
 share sheet has "Mini app" too: what's shared there arrives the same way (files copied into `data/inbox/`).
-Links `antigem-miniapp://app/<id>/<path>?a=1` open the app and arrive as `{action: "view", path, params, url}`.
+Links `agentx-miniapp://app/<id>/<path>?a=1` open the app and arrive as `{action: "view", path, params, url}`.
 
 ## Notifications
 
@@ -390,12 +390,12 @@ console log. Force-stopping AgentX stops everything until it is opened again.
   permissions, then Open / Done. Updates go the same way. In AgentX: Mini Apps → install icon → "Install from a file"
   or "Install from a link" (https:// only, e.g. a GitHub release asset). An installed app's App info → "Share app" sends
   the exact package it was installed from, still with the developer's signature.
-- Hosting packages: serve them as `application/vnd.antigem.agapp` (or `application/octet-stream`) with the `.agapp`
+- Hosting packages: serve them as `application/vnd.agentx.agapp` (or `application/octet-stream`) with the `.agapp`
   name, so phones open them in AgentX.
 
 ## UI kit
 
-Add `<link rel="stylesheet" href="/_antigem/ui.css">` for Material 3 components that follow the user's AgentX theme
+Add `<link rel="stylesheet" href="/_agentx/ui.css">` for Material 3 components that follow the user's AgentX theme
 (light and dark) automatically. Its main classes:
 
 - **Layout:** `ag-page`, `ag-appbar` (`ag-large` for a big title that shrinks while scrolling), `ag-appbar-title`,
@@ -445,9 +445,9 @@ color in kit components, set `--ag-accent` and `--ag-on-accent`.
 
 - **Hot reload:** saving any file in the app folder reloads every open page of the app within about 100 ms. Edits to
   only `.css` files hot-swap the stylesheets without a reload, so state is kept. Storage persists across reloads.
-- **Logs:** `~/.antigem/mini-apps/<app id>/console.log` (`tail -f` it while testing), or the native console
+- **Logs:** `~/.agentx/mini-apps/<app id>/console.log` (`tail -f` it while testing), or the native console
   (`AgentX.dev.console()`).
-- **Data:** `~/.antigem/mini-apps/<app id>/` holds `kv.db` (localStorage + AgentX.storage, SQLite), `idb.db`
+- **Data:** `~/.agentx/mini-apps/<app id>/` holds `kv.db` (localStorage + AgentX.storage, SQLite), `idb.db`
   (IndexedDB), `cookies.db` (the cookie jar) and `files/` (the app's `data/` folder). Reminders and background tasks
   are kept by AgentX itself (not in this folder) and survive reboots.
 

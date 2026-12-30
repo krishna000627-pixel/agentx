@@ -114,7 +114,7 @@ internal fun DataProtectionSubScreen() {
             Text(t.accidentalUninstallProtection, Modifier.searchTarget(SettingsSection.DATA_PROTECTION, alternate).searchableSetting(SettingsSection.DATA_PROTECTION,
                 L.settings.dialog.accidentalUninstallProtection, keywords = "device admin remove app lock"), style = MaterialTheme.typography.titleMedium)
             Text(if (isAdminActive) t.statusProtectedDeviceAdminActive else t.statusInactiveOptional)
-            Text(t.whyEnableThisAntigemHostsA)
+            Text(t.whyEnableThisAgentXHostsA)
             if (isAdminActive) {
                 TextButton(onClick = { showDeactivateAdminDialog = true }, modifier = Modifier.searchableSetting(
                     SettingsSection.DATA_PROTECTION, L.settings.dialog.deactivateUninstallProtection)) { Text(t.deactivateUninstallProtection) }
@@ -154,7 +154,7 @@ internal fun DataProtectionSubScreen() {
             title = { Text(L.settings.dialog.disableUninstallProtection) },
             text = {
                 SettingsDialogText(
-                    L.settings.dialog.thisWillRemoveAntigemsDeviceAdmin,
+                    L.settings.dialog.thisWillRemoveAgentXsDeviceAdmin,
                     fontSize = 13.sp
                 )
             },

@@ -72,7 +72,7 @@ internal class LanguagePacks(private val root: Path) {
         require(bytes.size <= MAX_BYTES)
         val json = bytes.decodeToString(throwOnInvalidSequence = true).removePrefix("\uFEFF")
         val pack = StrictJson.parse(json, maxDepth = 32)
-        require(pack is Map<*, *> && pack["format"] == "antigem-language")
+        require(pack is Map<*, *> && pack["format"] == "agentx-language")
         require(pack["format_version"] == 1L || pack["format_version"] == 2L)
         require(pack["strings"] is Map<*, *>)
         return pack

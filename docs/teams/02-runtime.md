@@ -10,7 +10,7 @@ both Jarvis and Teams (Jarvis behaviour unchanged).
 
 ```mermaid
 flowchart LR
-  subgraph App[AntiGem app process]
+  subgraph App[AgentX app process]
     UI[Teams screens, pet, notifications] <--> CORE
     subgraph CORE[Team core]
       MB[(Mailboxes)] --> SCH[Scheduler]
@@ -166,18 +166,18 @@ written by a model (`[Maya]: …` inside a reply) are quoted so they cannot pose
 ## Engine adapters
 
 Each agent gets the member's persona, its own `team_mcp` identity and its access level, as firmly as the agent allows.
-Verified for the VS Code Crew on 2026-11-22 (antigem-vscode/docs/crew/ENGINES.md); to re-check on the phone in Phase 0.
+Verified for the VS Code Crew on 2026-11-22 (agentx-vscode/docs/crew/ENGINES.md); to re-check on the phone in Phase 0.
 
 | Need | Claude Code | Codex | OpenCode | Antigravity | DeepSeek Harness |
 |---|---|---|---|---|---|
 | Persona (fixed part) | `--append-system-prompt-file` + `--system-prompt-snapshot off` (port `CrewSpawn` from the VS Code bridge fork) | `thread/start developerInstructions`; later changes as turn `additionalContext` | hidden agent `team-<session>` with `system` (port the fork's `/crew` handler) | hidden block in the message (soft) | hidden block in the message (soft) |
-| `team_mcp` with identity | `--mcp-config` per process with URL `/team/s/<token>` (+ `--strict-mcp-config` at Talk) | per-thread `config.mcp_servers.team`, URL with token, re-applied by `thread/resume` | shared server, session id from `_meta` | one global entry `antigem_team` (added after the user says yes) + `me` token argument | global entry in dsh's MCP config + `me` token argument |
-| Team tools never ask | `--allowedTools mcp__team` | `default_tools_approval_mode: approve` | agent rule allow `antigem_team_*` | auto-approved by the core (it answers the hub's request) | auto-approved by the core |
+| `team_mcp` with identity | `--mcp-config` per process with URL `/team/s/<token>` (+ `--strict-mcp-config` at Talk) | per-thread `config.mcp_servers.team`, URL with token, re-applied by `thread/resume` | shared server, session id from `_meta` | one global entry `agentx_team` (added after the user says yes) + `me` token argument | global entry in dsh's MCP config + `me` token argument |
+| Team tools never ask | `--allowedTools mcp__team` | `default_tools_approval_mode: approve` | agent rule allow `agentx_team_*` | auto-approved by the core (it answers the hub's request) | auto-approved by the core |
 | Access level | `--tools` / permission mode / ask rules | sandbox + approval policy | permission rules | soft (core answers approvals) | the app's approval modes |
 
 Token: `HMAC(secret, sessionId)` in the URL path (`/team/s/<sessionId>.<mac>`); the app's MCP server routes `/team/s/*`
 (today it drops query strings, so the identity goes in the path). A call only counts while that session has a turn
-running (+15 s). The secret lives in app-private storage, never in `~/.antigem`.
+running (+15 s). The secret lives in app-private storage, never in `~/.agentx`.
 
 Where an agent only gets the **soft** persona (Antigravity, dsh), the member profile shows "Personality is a hint on
 this agent, not enforced" and the access level shows "asked through the app".
@@ -226,14 +226,14 @@ itself after the reset.
 
 ## Background, battery, process death
 
-- **While any member works or a letter is due**, the app's foreground service (`AntiGemService`) holds the process and
+- **While any member works or a letter is due**, the app's foreground service (`AgentXService`) holds the process and
   its notification line reads "Teams: 2 working · 1 needs you" (06-notifications.md). No extra service.
-- **Routines** (04-tasks.md § Recurring) run only while AntiGem runs: a minute clock in the core, plus one
+- **Routines** (04-tasks.md § Recurring) run only while AgentX runs: a minute clock in the core, plus one
   AlarmManager alarm at the next routine's time (`setExactAndAllowWhileIdle` when exact alarms are allowed, else
   `setAndAllowWhileIdle`) so screen-off Doze doesn't delay them. The alarm's receiver does nothing when Teams isn't
-  running: **a closed AntiGem is never started by Teams** (no WorkManager wake-ups; maybe later as an opt-in).
+  running: **a closed AgentX is never started by Teams** (no WorkManager wake-ups; maybe later as an opt-in).
 - **Process killed** (force stop, OOM) — changed 2026-12-05 (user): **nothing re-runs by itself after a restart.**
-  Letters left from before this process started are **held**; the Teams page shows "N things wait from before AntiGem
+  Letters left from before this process started are **held**; the Teams page shows "N things wait from before AgentX
   closed · Raj · Core, Lin · task #9" with **Continue** (each turn is told it may have been cut and to check what is
   done first) or **Drop** (their task trees are cancelled quietly: no reports, nobody is woken).
 - **Low power:** see the scheduler's concurrency rule. Members never keep the screen on.

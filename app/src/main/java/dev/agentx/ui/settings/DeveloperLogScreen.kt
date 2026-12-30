@@ -221,7 +221,7 @@ private suspend fun shareLog(context: Context, text: String) {
     val file = withContext(Dispatchers.IO) {
         val dir = File(context.cacheDir, "devlog").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() }
-        File(dir, "antigem-log-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())}.txt").apply {
+        File(dir, "agentx-log-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())}.txt").apply {
             writeText(Troubleshoot.scrubForShare(context, text))
         }
     }

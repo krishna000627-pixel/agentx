@@ -1017,7 +1017,7 @@ object Troubleshoot {
     fun share(context: Context, r: Result) {
         val dir = File(context.cacheDir, "troubleshoot").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() }
-        val name = "antigem-debug-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date(r.startedMs))}.md"
+        val name = "agentx-debug-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date(r.startedMs))}.md"
         val file = File(dir, name)
         file.writeText(reportMarkdown(context, r))
         val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)

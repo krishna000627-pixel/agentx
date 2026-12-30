@@ -21,7 +21,7 @@ internal val AgentKind.settingsSection: SettingsSection
  * `Modifier.searchableSetting(…)` (see ui/settings/search/SettingsSearchApi.kt and the top of AGENTS.md).
  */
 enum class SettingsSection(private val titleText: () -> String, private val subtitleText: () -> String) {
-    MAIN({ L.common.settings }, { L.settings.dialog.configureYourAntigemExperience }),
+    MAIN({ L.common.settings }, { L.settings.dialog.configureYourAgentXExperience }),
     CHAT_NAVIGATION({ L.settings.home.chat }, { L.settings.home.chatHint }),
     READ_ALOUD({ L.components.readAloud.readAloud }, { L.speech.chatHint }),
     MESSAGE_DETAILS({ L.settings.personal.messageDetails }, { L.settings.personal.messageDetailsHint }),
@@ -38,7 +38,7 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
     PILL_POSITION({ L.settings.personal.pillPosition }, { L.settings.personal.pillPositionHint }),
     LANGUAGE_STORE({ L.settings.language.getMore }, { L.settings.language.getMoreAbout }),
     LANGUAGE_CREATE({ L.settings.personal.languageCreate }, { L.settings.personal.languageCreateHint }),
-    HOME_WIDGETS({ L.homescreen.settings.widgets }, { L.homescreen.settings.liveAntigemOnYourHomeScreen }),
+    HOME_WIDGETS({ L.homescreen.settings.widgets }, { L.homescreen.settings.liveAgentXOnYourHomeScreen }),
     HOME_LOOK({ L.homescreen.settings.widgetLook }, { L.settings.personal.homeLookHint }),
     HOME_CHATS({ L.settings.personal.homeChats }, { L.settings.personal.homeChatsHint }),
     HOME_MENU({ L.homescreen.settings.appIconMenu }, { L.settings.personal.homeMenuHint }),
@@ -75,11 +75,11 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
     /** Settings → Pets → Pet Store: pets published on GitHub. */
     PET_STORE({ L.pets.store.title }, { L.pets.store.subtitle }),
     HOME_SCREEN({ L.settings.dialog.homeScreen }, { L.settings.dialog.widgetsShortcutsToChatsAndPages }),
-    FILE_PICKER({ L.settings.systemPages.filePicker }, { L.settings.dialog.antigemsAndUbuntusHomeFoldersIn }),
+    FILE_PICKER({ L.settings.systemPages.filePicker }, { L.settings.dialog.agentxsAndUbuntusHomeFoldersIn }),
     STEM_BUNDLE({ L.settings.stemRendering.offlineBundle }, { L.settings.stemRendering.smilesdrawerFunctionPlotJsxgraphMatterJs }),
     STEM_INSTRUCTIONS({ L.settings.alpha.instructions }, { L.settings.stemRendering.globalContextFirstMessageOfEach }),
     STEM_RENDERING({ L.settings.dialog.stemDiagrams }, { L.settings.dialog.chemistryGraphsGeometrySimulations }),
-    SERVERS({ L.settings.dialog.whereAgentsRun }, { L.settings.dialog.thisPhoneAntigemOrUbuntuChroot }),
+    SERVERS({ L.settings.dialog.whereAgentsRun }, { L.settings.dialog.thisPhoneAgentXOrUbuntuChroot }),
     SERVER_ADDRESSES({ L.settings.connections.addresses }, { L.settings.connections.serverInfo }),
     SERVER_SSH({ L.settings.serversSettings.sshAccess }, { L.settings.connections.sshInfo }),
     SERVER_CONTROL({ L.settings.connections.control }, { L.settings.connections.controlInfo }),
@@ -129,7 +129,7 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
     AGY_ACCOUNT({ L.settings.agents.account }, { L.settings.dialog.googleSignInAgyVersionAnd }),
     AGY_ACCOUNTS({ L.agents.agyAccountsUi.savedAccounts }, { L.settings.dialog.googleSignInAgyVersionAnd }),
     AGY_PROVIDER({ L.agyProvider.title }, { L.agyProvider.hint }),
-    AGY_PRIVACY({ L.settings.agents.privacy }, { L.agents.agyHubConnectionCard.antigemTalksToTheAntigravityHub }),
+    AGY_PRIVACY({ L.settings.agents.privacy }, { L.agents.agyHubConnectionCard.agentxTalksToTheAntigravityHub }),
     AGY_RULES({ L.settings.agents.rules }, { L.settings.dialog.explicitAllowDenyAndAskRules }),
     AGY_PROJECTS({ L.settings.agents.projects }, { L.settings.dialog.projectsCanInheritTheGlobalPolicy }),
     AGY_APPROVAL({ L.settings.agents.approval }, { L.settings.dialog.whenYouClickApproveOnA }),
@@ -212,9 +212,8 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
     ANDROID_DEV({ L.settings.dialog.androidDevelopment }, { L.settings.dialog.buildKotlinComposeFlutterAndReact }),
     TERMUX_SUPPORT({ L.settings.dialog.termuxSupport }, { L.settings.dialog.termuxApiAndTheX11Desktop }),
     TERMUX_API({ L.settings.shell.termuxApi }, { L.settings.dialog.howTermuxApiCommandsAreHandled }),
-    X11_DESKTOP({ L.settings.dialog.x11Desktop }, { L.settings.dialog.linuxDesktopAppsWithTermuxX11 }),
     UPDATES({ L.settings.dialog.updates }, {
-        if (BuildConfig.IS_ALPHA) L.settings.updateSettings.backgroundChecks else L.settings.dialog.betaUpdatesAndHowOftenAntigem
+        if (BuildConfig.IS_ALPHA) L.settings.updateSettings.backgroundChecks else L.settings.dialog.betaUpdatesAndHowOftenAgentX
     }),
     /** Unlocked by tapping the version in About 7 times (dev.agentx.data.debug.DeveloperOptions). */
     DEVELOPER({ L.settings.developer.title }, { L.settings.developer.subtitle }),
@@ -222,7 +221,7 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
     DEV_RUNTIME({ L.settings.developer.runtimeTitle }, { L.settings.developer.runtimeSubtitle }),
     TROUBLESHOOT({ L.settings.dialog.troubleshoot }, { L.settings.dialog.troubleshootSubtitle }),
     DONATE({ L.settings.systemPages.support }, { L.settings.dialog.donateSubtitle }),
-    CHANGELOG({ L.settings.dialog.whatsNew }, { L.settings.dialog.everyAntigemVersionAndWhatChanged }),
+    CHANGELOG({ L.settings.dialog.whatsNew }, { L.settings.dialog.everyAgentXVersionAndWhatChanged }),
     ABOUT({ L.settings.systemPages.appInfo }, { L.settings.dialog.appVersionPackageDetailsAndBridge });
     val title: String get() = titleText()
     val subtitle: String get() = subtitleText()
@@ -259,7 +258,7 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
     }
 
     /** Canonical parent for breadcrumbs and fallback. MAIN is the root. */
-    val parent: SettingsSection get() = parentFor(this == X11_DESKTOP && chrootRunsPhone())
+    val parent: SettingsSection get() = parentFor(chroot = false)
 
     internal fun parentFor(chroot: Boolean): SettingsSection = when (this) {
         JARVIS_SEND, JARVIS_FOLLOW_UP, JARVIS_INTERRUPTIONS, JARVIS_RECOGNITION, JARVIS_SHORTCUTS -> JARVIS_LISTEN
@@ -297,7 +296,6 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
         CODEX_PAGE -> CODEX
         DSH_PAGE -> DSH
         TERMUX_API -> TERMUX_SUPPORT
-        X11_DESKTOP -> if (chroot) TERMINAL_LINUX else TERMUX_SUPPORT
         REA_GROUPS -> REA
         SERVER_ADDRESSES, SERVER_SSH, SERVER_CONTROL, SERVER_FORWARDS, SERVER_SECURITY, SERVER_PATHS, UBUNTU_CHROOT -> SERVERS
         UBUNTU_SESSION, UBUNTU_STORAGE, UBUNTU_NETWORK, UBUNTU_PACKAGES, UBUNTU_BACKUP, UBUNTU_MAINTENANCE -> UBUNTU_CHROOT

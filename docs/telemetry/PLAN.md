@@ -1,12 +1,12 @@
 # Telemetry rollout plan
 
-[Privacy and purpose](README.md) · [Service repository](https://github.com/antigem/analytics) · [Multiplatform roadmap](../multiplatform_guide/README.md)
+[Privacy and purpose](README.md) · [Service repository](https://github.com/agentx/analytics) · [Multiplatform roadmap](../multiplatform_guide/README.md)
 
 **27 December 2026** · [Deployment and activation](DEPLOY.md). Production accepts check-ins and empty declines. Staging remains closed. No Android release or sponsor figures have been published as part of setup.
 
 | Phase | State |
 | --- | --- |
-| 1. Service source | [Source, tests and workflows](https://github.com/antigem/analytics) deployed. All 11 service tests passed locally. |
+| 1. Service source | [Source, tests and workflows](https://github.com/agentx/analytics) deployed. All 11 service tests passed locally. |
 | 2. Staging | Deployed with collection off. Synthetic intake rehearsal pending. |
 | 3. Reporting | Production dashboard and hourly trigger active. First closed day and capacity review pending. Optional release archive off. |
 | 4. Client | Official stable and beta source added, with a local debug preview. Device review pending. |
@@ -31,7 +31,7 @@
 - Run the service tests and try duplicate, concurrent and invalid requests. Exercise a UTC date change, a release change, days with no check-ins, a month boundary, cleanup and deletion. Compare distinct totals with a small hand-counted sample. Confirm that small groups and raw tokens never reach public output.
 - Exercise the decline counter on staging only. Check both switches, invalid requests, bursts, UTC month rollover and the private total after cleanup. Confirm that 19 responses stay hidden, 20 appear at month close and the public sum excludes unpublished months. Verify no change to active devices or new devices.
 - Measure D1 rows read and written, storage, CPU time, request volume, retries and cleanup latency. Model 20,000 and 50,000 participating devices on a busy day. Check free-tier headroom using [current limits](https://developers.cloudflare.com/d1/platform/pricing/). Define alerts and record any missing days. Never extrapolate active users from APK downloads.
-- Compare the private [HyperLogLog estimates](https://github.com/antigem/analytics/blob/main/src/sketch.js) with exact counts while the same dates are still retained. Exercise inactive days, a missing summary, a device that returns across months and a post-deletion report. Keep the registers private.
+- Compare the private [HyperLogLog estimates](https://github.com/agentx/analytics/blob/main/src/sketch.js) with exact counts while the same dates are still retained. Exercise inactive days, a missing summary, a device that returns across months and a post-deletion report. Keep the registers private.
 
 ## Phase 3 • Reporting and operations
 

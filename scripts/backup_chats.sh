@@ -1,10 +1,10 @@
-#!/data/data/ai.agentx/files/usr/bin/bash
+#!/data/data/dev.agentx/files/usr/bin/bash
 # If invoked by a different shell or missing shebang interpreter, auto-detect and switch to bash
 if [ -z "${BASH_VERSION:-}" ]; then
     if [ -n "${PREFIX:-}" ] && [ -x "$PREFIX/bin/bash" ]; then
         exec "$PREFIX/bin/bash" "$0" "$@"
-    elif [ -x "/data/data/ai.agentx/files/usr/bin/bash" ]; then
-        exec "/data/data/ai.agentx/files/usr/bin/bash" "$0" "$@"
+    elif [ -x "/data/data/dev.agentx/files/usr/bin/bash" ]; then
+        exec "/data/data/dev.agentx/files/usr/bin/bash" "$0" "$@"
     elif command -v bash >/dev/null 2>&1; then
         exec bash "$0" "$@"
     fi
@@ -26,7 +26,7 @@ fi
 # ==============================================================================
 set -euo pipefail
 
-HOME_DIR="${HOME:-/data/data/ai.agentx/files/home}"
+HOME_DIR="${HOME:-/data/data/dev.agentx/files/home}"
 BACKUP_DIR="/sdcard/Download/AgentX/backups"
 TIMESTAMP="$(date +"%Y-%m-%d-%H-%M-%S")"
 
@@ -171,7 +171,7 @@ TOTAL_FILES=$((TOTAL_FILES + 0))
 echo "      Total items to back up: $TOTAL_FILES"
 
 if ! mkdir -p "$(dirname "$OUTPUT_ZIP")" 2>/dev/null || [ ! -w "$(dirname "$OUTPUT_ZIP")" ]; then
-    echo "❌ Error: can't write to $(dirname "$OUTPUT_ZIP"). Allow AntiGem's storage access, or pick another folder."
+    echo "❌ Error: can't write to $(dirname "$OUTPUT_ZIP"). Allow AgentX's storage access, or pick another folder."
     exit 1
 fi
 rm -f "$PARTIAL_ZIP"

@@ -17,29 +17,29 @@ class AgentXGuideTest {
             ## Settings → Agents → Codex → Permissions
             - Permission mode (search terms: sandbox ask auto)
         """.trimIndent(),
-        "SKILL.md" to "# AntiGem"
+        "SKILL.md" to "# AgentX"
     )
 
     @Test fun onlyALeadingCommandLoadsTheGuideAndPreservesTheDraft() {
-        val typed = "  /AntiGem How do I use /compact?\nKeep \"this\" & <that>."
+        val typed = "  /AgentX How do I use /compact?\nKeep \"this\" & <that>."
         assertEquals("How do I use /compact?\nKeep \"this\" & <that>.", AgentXGuide.question(typed))
         val outgoing = PromptExpansion.withGuide(typed, "Read ~/guide/SKILL.md")
         assertTrue(outgoing.contains("Read ~/guide/SKILL.md"))
         assertTrue(outgoing.contains("How do I use /compact?"))
         assertEquals(typed, PromptExpansion.collapse(outgoing))
         assertEquals(listOf(2..9), PromptExpansion.commandRanges(typed))
-        assertEquals("", AgentXGuide.question("/antigem"))
-        for (other in listOf("What is /antigem", "/antigem-test", "/antigem/project", "x/antigem", "/antigem:other")) {
+        assertEquals("", AgentXGuide.question("/agentx"))
+        for (other in listOf("What is /agentx", "/agentx-test", "/agentx/project", "x/agentx", "/agentx:other")) {
             assertNull(AgentXGuide.question(other))
         }
     }
 
     @Test fun aPreexistingCustomCommandStillWins() {
-        val old = CustomSlashCommand("antigem", expansion = "old command")
+        val old = CustomSlashCommand("agentx", expansion = "old command")
         CustomSlashCommands.commands.add(old)
         try {
-            assertNull(AgentXGuide.question("/antigem hello"))
-            assertTrue(PromptExpansion.expand("/antigem hello").contains(old.expansion))
+            assertNull(AgentXGuide.question("/agentx hello"))
+            assertTrue(PromptExpansion.expand("/agentx hello").contains(old.expansion))
         } finally {
             CustomSlashCommands.commands.remove(old)
         }
@@ -93,7 +93,7 @@ class AgentXGuideTest {
             true
         }
         val skill = requireNotNull(sync())
-        assertTrue(skill.startsWith("~/.antigem/guides/") && skill.endsWith("/antigem/SKILL.md"))
+        assertTrue(skill.startsWith("~/.agentx/guides/") && skill.endsWith("/agentx/SKILL.md"))
         assertEquals(skill, sync())
         assertEquals(3, writes)
         disk.remove(skill.substringBeforeLast('/') + "/references/app.md")

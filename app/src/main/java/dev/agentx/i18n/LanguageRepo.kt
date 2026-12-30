@@ -17,7 +17,7 @@ import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
 /**
- * Community languages: translations hosted in the antigem_languages repository on GitHub. The app ships only English,
+ * Community languages: translations hosted in a GitHub repository. The app ships only English,
  * so every other language comes from here (or is made by the user).
  *
  * The repository's index.json (rebuilt by its publish workflow) lists every pack with its SHA-256; a pack is
@@ -27,7 +27,7 @@ import java.util.concurrent.TimeUnit
  * or, on launch while the app is in a community language, [LanguageUpdateCheck] looks for that language's update.
  */
 object LanguageRepo {
-    const val REPO = "antigem/antigem_languages"
+    const val REPO = "krishna000627-pixel/agentx-languages"
     const val PAGE = "https://github.com/$REPO"
     const val CONTRIBUTING = "$PAGE/blob/HEAD/CONTRIBUTING.md"
     const val SHARE_FORM = "$PAGE/issues/new?template=share-translation.yml"
@@ -192,7 +192,7 @@ object LanguageRepo {
 
     private fun parse(text: String): List<Pack> {
         val o = runCatching { JSONObject(text) }.getOrElse { throw RepoException(Kind.BAD_DATA, "The language list isn't valid JSON") }
-        if (o.optString("format") != "antigem-language-index") throw RepoException(Kind.BAD_DATA, "Not a language list")
+        if (o.optString("format") != "agentx-language-index") throw RepoException(Kind.BAD_DATA, "Not a language list")
         if (o.optInt("format_version", 1) > 1) throw RepoException(Kind.NEWER_APP, "The language list needs a newer AgentX")
         val arr = o.optJSONArray("languages") ?: return emptyList()
         return (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }.mapNotNull { p -> runCatching { pack(p) }.getOrNull() }

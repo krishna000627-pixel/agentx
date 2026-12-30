@@ -40,8 +40,8 @@ import dev.agentx.i18n.L
  * Kotlin / Java / Jetpack Compose with Gradle, Flutter and React Native, in the proot-distro Ubuntu container of the
  * terminal. It is the same container REA uses, so Java 21 and Node.js are shared.
  *
- * Nothing ships in the APK: the setup scripts live in the antigem_plugins repository
- * (android-dev/skills/android-dev/scripts) and are downloaded into $PREFIX/share/antigem-android when needed. Every
+ * Nothing ships in the APK: the setup scripts live in the agentx_plugins repository
+ * (android-dev/skills/android-dev/scripts) and are downloaded into $PREFIX/share/agentx-android when needed. Every
  * install step runs `android-setup.sh <step>`, the same script the Android Development skill tells agents to run.
  * Agents build with the `adev` command (a command in the container with the tools on PATH) and create projects
  * with `adev-new`.
@@ -61,7 +61,7 @@ object AndroidDevManager {
     /** Where the test builds (and, by default, agents' new projects) go, under the Termux home. */
     const val PROJECTS_DIR = "AndroidProjects"
     /** Where the setup files go in the Ubuntu chroot. */
-    private val CHROOT_SHARE = ChrootSetup.shareDir("antigem-android")
+    private val CHROOT_SHARE = ChrootSetup.shareDir("agentx-android")
 
     private const val JAVA_HOME = "usr/lib/jvm/java-21-openjdk-arm64"
     private const val SDK = "root/android-sdk"
@@ -198,7 +198,7 @@ object AndroidDevManager {
 
     private val prefix get() = LocalEnvironmentManager.getPrefixDir(appContext)
     private val home get() = LocalEnvironmentManager.getHomeDir(appContext)
-    private val shareDir get() = File(prefix, "share/antigem-android")
+    private val shareDir get() = File(prefix, "share/agentx-android")
     private val pidFile get() = File(shareDir, ".task.pid")
     private fun rootfs() = File(prefix, "var/lib/proot-distro/containers/$CONTAINER/rootfs")
     val setupScriptPath: String get() = File(shareDir, "android-setup.sh").absolutePath
@@ -557,7 +557,7 @@ object AndroidDevManager {
                     android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:${ctx.packageName}"))
                         .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
                 )
-                report(L.androiddev.manager.allowAntigemToInstallAppsThen)
+                report(L.androiddev.manager.allowAgentXToInstallAppsThen)
                 return
             }
             val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", File(path))

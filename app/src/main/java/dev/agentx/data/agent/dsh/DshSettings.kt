@@ -131,7 +131,7 @@ class DshSettings(private val scope: CoroutineScope, val client: DshBridgeClient
 
     companion object {
         /** The variable a custom provider's key reaches dsh through (the bridge's customKeyEnv). */
-        fun customKeyEnv(id: String) = "ANTIGEM_DSH_KEY_" + id.uppercase().replace('-', '_')
+        fun customKeyEnv(id: String) = "AGENTX_DSH_KEY_" + id.uppercase().replace('-', '_')
 
         /** A free custom provider id from its name: lowercase letters, digits and - (up to 32, starting with a letter). */
         fun customIdFor(name: String, taken: Set<String>): String {

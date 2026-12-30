@@ -255,7 +255,7 @@ private fun ManageSpaceScreen(
                 Spacer(modifier = Modifier.width(8.dp))
                 Column {
                     Text(
-                        text = L.settings.manageSpaceActivity.antigemSpaceManager,
+                        text = L.settings.manageSpaceActivity.agentxSpaceManager,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground

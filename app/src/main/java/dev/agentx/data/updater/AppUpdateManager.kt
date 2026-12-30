@@ -160,13 +160,13 @@ class AppUpdateManager(private val context: Context) {
                 return@withContext Result.failure(Exception(it))
             }
             val request = Request.Builder().url(apk.url)
-                .header("User-Agent", "antiGem-Updater/${BuildConfig.VERSION_NAME}")
+                .header("User-Agent", "agentX-Updater/${BuildConfig.VERSION_NAME}")
                 .build()
             val file = httpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) throw Exception("Download failed: HTTP ${response.code}")
                 val body = response.body ?: throw Exception("Empty download body")
                 if (body.contentLength() >= 0 && body.contentLength() != apk.size) throw InvalidApk()
-                val temp = File.createTempFile("antiGem_update_", ".apk", dir)
+                val temp = File.createTempFile("agentX_update_", ".apk", dir)
                 targetFile = temp
                 temp.outputStream().use { output ->
                     apk.copyVerified(body.byteStream(), output) { done ->

@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit
 import dev.agentx.i18n.L
 
 /**
- * "Get apps": a catalog of signed mini app packages hosted on GitHub (antigem-mini-apps.json, written by
+ * "Get apps": a catalog of signed mini app packages hosted on GitHub (agentx-mini-apps.json, written by
  * `agapp.mjs publish`). Each entry names its package's sha256 and the signing key's fingerprint, and a download that
  * doesn't match is refused before the install screen. The packages themselves are installed like any other .agapp.
  */

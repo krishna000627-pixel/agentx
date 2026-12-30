@@ -9,14 +9,14 @@ import (
 	"time"
 )
 
-// BlockLang is the fence an agent writes a memory in: ```agentx-memory … ``` (legacy ```antigem-memory still accepted).
+// BlockLang is the fence an agent writes a memory in: ```agentx-memory … ``` (legacy ```agentx-memory still accepted).
 const BlockLang = "agentx-memory"
-const LegacyBlockLang = "antigem-memory"
+const LegacyBlockLang = "agentx-memory"
 
 // ---------------------------------------------------------------------------------------------- fences
 
 type fence struct {
-	info  string   // the text after the opening fence ("antigem-memory", "kotlin", …)
+	info  string   // the text after the opening fence ("agentx-memory", "kotlin", …)
 	body  []string // the lines inside
 	start int      // line of the opening fence
 	end   int      // line of the closing fence
@@ -86,7 +86,7 @@ func isMemoryFence(f fence) bool {
 	return strings.EqualFold(tag, BlockLang) || strings.EqualFold(tag, LegacyBlockLang)
 }
 
-// FindBlocks returns the bodies of the top-level ```antigem-memory blocks in a reply.
+// FindBlocks returns the bodies of the top-level ```agentx-memory blocks in a reply.
 func FindBlocks(text string) []string {
 	var out []string
 	for _, f := range topFences(splitLines(text)) {

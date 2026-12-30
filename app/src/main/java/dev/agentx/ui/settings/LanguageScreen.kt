@@ -135,7 +135,7 @@ internal fun shortDate(day: String): String = runCatching {
 
 /**
  * Settings → Language: which language the app shows; community languages to download (and their updates) from the
- * antigem_languages repository; the user's own languages (new, edit, import, export, share, send to the community);
+ * agentx_languages repository; the user's own languages (new, edit, import, export, share, send to the community);
  * the language agents reply in, and how to have an agent translate the app through language_mcp.
  * Downloaded and built-in languages are read-only: duplicate one to change it, so an update never overwrites edits.
  *
@@ -251,7 +251,7 @@ internal fun LanguageScreen(
 
     fun saveFile(info: LanguageManager.Info) {
         exportId = info.id
-        saveLauncher.launch(L.settings.language.antigemLanguageIdJson(info.id))
+        saveLauncher.launch(L.settings.language.agentxLanguageIdJson(info.id))
     }
 
     fun share(info: LanguageManager.Info) {
@@ -259,7 +259,7 @@ internal fun LanguageScreen(
             val uri = withContext(Dispatchers.IO) {
                 runCatching {
                     val json = LanguageManager.export(info.id) ?: return@runCatching null
-                    val f = File(context.cacheDir, "share/antigem-language-${info.id}.json")
+                    val f = File(context.cacheDir, "share/agentx-language-${info.id}.json")
                     f.parentFile?.mkdirs()
                     f.writeText(json)
                     androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", f)

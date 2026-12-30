@@ -21,9 +21,9 @@ class TeamsPhase7Test {
 
     @Test fun exportReadsBackTheSame() {
         val md = TeamShare.toMarkdown("Dev squad", plan)
-        assertTrue(md.startsWith("---\nantigem-team: 1\nname: Dev squad\n"))
+        assertTrue(md.startsWith("---\nagentx-team: 1\nname: Dev squad\n"))
         assertTrue(md.contains("### Maya · Lead"))
-        assertTrue(md.contains("```json antigem-team"))
+        assertTrue(md.contains("```json agentx-team"))
         assertEquals(plan, TeamShare.parse(md).getOrThrow())
         // Windows line ends and a bare JSON file read too
         assertEquals(plan, TeamShare.parse(md.replace("\n", "\r\n")).getOrThrow())
@@ -32,7 +32,7 @@ class TeamsPhase7Test {
 
     @Test fun badFilesAreRefused() {
         assertTrue(TeamShare.parse("# just a note").isFailure)
-        assertTrue(TeamShare.parse("---\nantigem-team: 2\n---\n```json antigem-team\n{\"version\":2,\"members\":[{\"name\":\"A\"}]}\n```").isFailure)
-        assertTrue(TeamShare.parse("```json antigem-team\n{\"members\":[]}\n```").isFailure)
+        assertTrue(TeamShare.parse("---\nagentx-team: 2\n---\n```json agentx-team\n{\"version\":2,\"members\":[{\"name\":\"A\"}]}\n```").isFailure)
+        assertTrue(TeamShare.parse("```json agentx-team\n{\"members\":[]}\n```").isFailure)
     }
 }

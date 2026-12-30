@@ -65,7 +65,7 @@
 
     // the body streams from a one-time local URL: no base64, no copies, real streaming (SSE, downloads)
     var stream = null;
-    if (meta.sid) stream = (await origFetch(location.origin + '/_antigem/net/' + meta.sid, { signal: signal, cache: 'no-store' })).body;
+    if (meta.sid) stream = (await origFetch(location.origin + '/_agentx/net/' + meta.sid, { signal: signal, cache: 'no-store' })).body;
     var status = meta.status;
     var resp;
     try {

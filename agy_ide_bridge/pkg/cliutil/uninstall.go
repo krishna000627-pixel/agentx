@@ -268,7 +268,7 @@ func FormatBytes(n int64) string {
 }
 
 // ValidateRemovePath verifies that path is safe to delete: absolute, not a root/protected directory
-// (such as $HOME, $PREFIX, ~/.local, ~/.config, ~/.antigem, ~/.agentx_bridge), and has no intermediate
+// (such as $HOME, $PREFIX, ~/.local, ~/.config, ~/.agentx, ~/.agentx_bridge), and has no intermediate
 // symlink inside home/prefix that would redirect deletion outside its intended tree.
 func ValidateRemovePath(home, prefix, path string) error {
 	if strings.TrimSpace(path) == "" {

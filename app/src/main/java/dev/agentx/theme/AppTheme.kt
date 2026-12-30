@@ -83,7 +83,7 @@ object ThemeTokens {
     /** AgentX's own colors (cards, chat, code, status). */
     val app = listOf(
         Token("card", "surface", L.theme.appTheme.cardsAndPanelsSettingsCardsPickers),
-        Token("text_secondary", "text", L.theme.appTheme.secondaryTextInAntigemsOwnScreens),
+        Token("text_secondary", "text", L.theme.appTheme.secondaryTextInAgentXsOwnScreens),
         Token("user_bubble", "chat", L.theme.appTheme.yourMessagesInTheChat),
         Token("thinking_bg", "chat", L.theme.appTheme.thinkingSummaryBlocksInTheChat),
         Token("code_bg", "code", L.theme.appTheme.codeBlockBackgroundInChats),
@@ -320,10 +320,10 @@ object ThemeTokens {
 
 /** The themes that come with the app. */
 object BuiltInThemes {
-    const val LIGHT_DEFAULT = "antigem_light"
+    const val LIGHT_DEFAULT = "agentx_light"
     const val DARK_DEFAULT = "discord"
     /** The original AgentX dark look (no longer the default; the id stays so a saved choice still finds it). */
-    private const val ANTIGEM_DARK = "antigem_dark"
+    private const val AGENTX_DARK = "agentx_dark"
 
     /** How many themes at the top of each side's list are marked as recommended (the first is the default). */
     const val RECOMMENDED_COUNT = 3
@@ -332,11 +332,11 @@ object BuiltInThemes {
     private val syntaxKeys = listOf("syntax_keyword", "syntax_type", "syntax_string", "syntax_number", "syntax_comment", "syntax_function", "syntax_annotation", "syntax_punctuation")
 
     /** The original AgentX look, exactly as before themes existed (other Material slots stay at Material's defaults). */
-    private fun antigem(dark: Boolean) = AppTheme(
-        id = if (dark) ANTIGEM_DARK else LIGHT_DEFAULT,
+    private fun agentx(dark: Boolean) = AppTheme(
+        id = if (dark) AGENTX_DARK else LIGHT_DEFAULT,
         name = if (dark) L.theme.appTheme.amberNight else L.theme.appTheme.porcelain,
         dark = dark, builtIn = true,
-        about = if (dark) L.theme.appTheme.antigemsOriginalWarmDarkLookWith else L.theme.appTheme.antigemsOriginalCleanLightLookWith,
+        about = if (dark) L.theme.appTheme.agentxsOriginalWarmDarkLookWith else L.theme.appTheme.agentxsOriginalCleanLightLookWith,
         colors = buildMap {
             put("primary", 0xFFD97706); put("secondary", 0xFFB45309); put("on_primary", 0xFFFFFFFF)
             if (dark) {
@@ -457,7 +457,7 @@ object BuiltInThemes {
         listOf(
             // light, best first: the first is the default and the first RECOMMENDED_COUNT are marked as recommended. The
             // themes with a wallpaper come right after the default (TEST)
-            antigem(false),
+            agentx(false),
             seeded("lavender", L.theme.appTheme.lavender, L.theme.appTheme.softLilacWithAVioletAccent, false,
                 0xFFF8F6FD, 0xFFF8F6FD, 0xFFFFFFFF, 0xFFECE7F8, 0xFF241B3A, 0xFF655B7F,
                 0xFF7C3AED, 0xFFA855F7, 0xFFDB2777, 0xFF15803D, 0xFFB45309, 0xFFDC2626, 0xFF2563EB,
@@ -597,7 +597,7 @@ object BuiltInThemes {
                 0xFF000000, 0xFF000000, 0xFF0D0D0D, 0xFF1F1F1F, 0xFFFFFFFF, 0xFFD4D4D4,
                 0xFFFFD60A, 0xFF00E5FF, 0xFFFF6EFF, 0xFF00E676, 0xFFFFC400, 0xFFFF5252, 0xFF40C4FF,
                 0xFF000000, listOf(0xFFFF6EFF, 0xFFFFD60A, 0xFF00E676, 0xFFFF9E40, 0xFFBDBDBD, 0xFF40C4FF, 0xFFFFD60A, 0xFFFFFFFF)),
-            antigem(true),
+            agentx(true),
             seeded("mocha", L.theme.appTheme.mocha, L.theme.appTheme.cozyPastelDarkLavenderPinkAnd, true,
                 0xFF1E1E2E, 0xFF1E1E2E, 0xFF252536, 0xFF313244, 0xFFCDD6F4, 0xFFA6ADC8,
                 0xFFCBA6F7, 0xFFF5C2E7, 0xFF89B4FA, 0xFFA6E3A1, 0xFFF9E2AF, 0xFFF38BA8, 0xFF89DCEB,
@@ -685,7 +685,7 @@ object BuiltInThemes {
         return copy(colors = m)
     }
 
-    private val fallbackLight by lazy { antigem(false) }
+    private val fallbackLight by lazy { agentx(false) }
     private val fallbackDark by lazy { discord() }
     fun default(dark: Boolean): AppTheme = if (dark) fallbackDark else fallbackLight
 

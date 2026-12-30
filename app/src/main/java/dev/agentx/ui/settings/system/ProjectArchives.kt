@@ -36,7 +36,7 @@ private data class Destination(val source: String, val target: String, val exist
 
 private fun inspectProjects(file: File): ProjectArchive = ZipFile(file).use { zip ->
     val invalid = L.settings.systemPages.archiveInvalid
-    val entry = zip.getEntry("antigem_project_manifest.json")
+    val entry = zip.getEntry("agentx_project_manifest.json")
     if (entry == null) {
         // The bundled restorer extracts a plain ZIP as one unit.
         require(zip.size() > 0) { invalid }

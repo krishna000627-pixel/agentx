@@ -7,7 +7,7 @@ import android.content.SharedPreferences
 import android.net.Uri
 
 /**
- * Where donations go (Settings → Donate), and when the one-time "Is AntiGem being good to you?" ask may show.
+ * Where donations go (Settings → Donate), and when the one-time "Is AgentX being good to you?" ask may show.
  *
  * The ask comes after an agent reply finishes, never at start-up: not before [WAIT_MS] after the app first got here
  * (a fresh install and an update alike) and not before replies finished on [MIN_DAYS_USED] different days. "Maybe
@@ -16,7 +16,7 @@ import android.net.Uri
  */
 object Donate {
     /**
-     * Turn on once the donate page (buymemomo.com/antigem) is verified and public. While off, release builds show no
+     * Turn on once the donate page (buymemomo.com/agentx) is verified and public. While off, release builds show no
      * Donate row or page in Settings and never ask; debug builds always have it, to try it out.
      */
     private const val LINK_VERIFIED = false

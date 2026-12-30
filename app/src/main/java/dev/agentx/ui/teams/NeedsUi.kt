@@ -156,11 +156,11 @@ fun HeldStrip() {
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)
             .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(10.dp)).padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
-        Text(L.teams.needsUi.countThingsWaitFromBeforeAntigem(held.count), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+        Text(L.teams.needsUi.countThingsWaitFromBeforeAgentX(held.count), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSecondaryContainer)
         Text(held.places.take(4).joinToString(", "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer,
             maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(L.teams.needsUi.nothingRunsByItselfAfterAntigem, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+        Text(L.teams.needsUi.nothingRunsByItselfAfterAgentX, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             TextButton(onClick = { dev.agentx.data.teams.mail.Scheduler.continueHeld() }) { Text(L.teams.needsUi.continueText) }
             TextButton(onClick = { dev.agentx.data.teams.mail.Scheduler.dropHeld() }) { Text(L.teams.needsUi.drop) }

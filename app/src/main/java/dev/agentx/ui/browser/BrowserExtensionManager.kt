@@ -81,13 +81,13 @@ data class BrowserExtension(
     }
 }
 
-/** Written as `.antigem-source.json` into plugins installed from a repository, so updates can be found later. */
+/** Written as `.agentx-source.json` into plugins installed from a repository, so updates can be found later. */
 data class PluginSource(val repo: String, val ref: String, val path: String, val commit: String = "") {
     fun toJson(): JSONObject = JSONObject().put("repo", repo).put("ref", ref).put("path", path)
         .apply { if (commit.isNotBlank()) put("commit", commit) }
 
     companion object {
-        const val FILE = ".antigem-source.json"
+        const val FILE = ".agentx-source.json"
         fun read(dir: File): PluginSource? = runCatching {
             JSONObject(File(dir, FILE).readText()).let { PluginSource(it.getString("repo"), it.optString("ref"), it.getString("path"), it.optString("commit")) }
         }.getOrNull()
@@ -157,14 +157,14 @@ class BrowserExtensionManager private constructor() {
         }
     }
 
-    /** Once: plugins left in /sdcard/antiGem/extensions (no longer a plugin folder) must be installed again. */
+    /** Once: plugins left in /sdcard/agentX/extensions (no longer a plugin folder) must be installed again. */
     private fun noteSharedStoragePlugins(context: Context) {
         val prefs = context.getSharedPreferences("browser_extensions", Context.MODE_PRIVATE)
         if (prefs.getBoolean("sdcard_plugins_noted", false)) return
         val left = runCatching {
-            File("/sdcard/antiGem/extensions").listFiles().orEmpty().any { it.isDirectory && File(it, "manifest.json").isFile }
+            File("/sdcard/agentX/extensions").listFiles().orEmpty().any { it.isDirectory && File(it, "manifest.json").isFile }
         }.getOrDefault(false)
-        if (left) dev.agentx.ui.components.AppToastHelper.showToast(L.browser.extensionManager.pluginsInSdcardAntigemExtensionsNo,
+        if (left) dev.agentx.ui.components.AppToastHelper.showToast(L.browser.extensionManager.pluginsInSdcardAgentXExtensionsNo,
             dev.agentx.ui.components.ChatToastType.INFO)
         prefs.edit().putBoolean("sdcard_plugins_noted", true).apply()
     }
@@ -343,7 +343,7 @@ class BrowserExtensionManager private constructor() {
 
     /**
      * The plugin folders: ~/extensions (every install goes there) and the app's built-in plugins. No folder in shared
-     * storage (/sdcard/antiGem/extensions): any app with storage access could put a plugin there.
+     * storage (/sdcard/agentX/extensions): any app with storage access could put a plugin there.
      */
     fun getExtensionsDirectories(context: Context): List<File> {
         val list = mutableListOf<File>()
@@ -558,7 +558,7 @@ class BrowserExtensionManager private constructor() {
         if (ctx != null && !approvedInDialog(installed, shown)) {
             val perms = installed.permissions.joinToString(", ").ifBlank { L.browser.extensionManager.nothingExtra }
             val message = buildString {
-                append(L.browser.extensionManager.nameVersionRunsCodeWithAntigems(installed.name, installed.version, perms))
+                append(L.browser.extensionManager.nameVersionRunsCodeWithAgentXs(installed.name, installed.version, perms))
                 // what an update changes: permissions it didn't have before
                 if (previous != null) {
                     val added = installed.permissions.filter { it !in previous.permissions }

@@ -62,7 +62,7 @@ fun AgyHubConnectionCard(modifier: Modifier = Modifier) {
             text = {
                 Text(
                     if (target) L.agents.agyHubConnectionCard.thisConnectionIsStillNewAnd
-                    else L.agents.agyHubConnectionCard.antigemRestartsToGoBackTo,
+                    else L.agents.agyHubConnectionCard.agentxRestartsToGoBackTo,
                     fontSize = 13.5.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -99,7 +99,7 @@ fun AgyHubConnectionCard(modifier: Modifier = Modifier) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.searchableSetting(
-                    SettingsSection.AGY_PRIVACY, L.agents.agyHubConnectionCard.websocketConnection, hint = L.agents.agyHubConnectionCard.antigemTalksToTheAntigravityHub,
+                    SettingsSection.AGY_PRIVACY, L.agents.agyHubConnectionCard.websocketConnection, hint = L.agents.agyHubConnectionCard.agentxTalksToTheAntigravityHub,
                     keywords = "grpc hub transport protocol"
                 ).fillMaxWidth().settingsToggle(on, { pending = it })
             ) {
@@ -109,7 +109,7 @@ fun AgyHubConnectionCard(modifier: Modifier = Modifier) {
                 Switch(checked = on, onCheckedChange = null)
             }
             Spacer(Modifier.height(6.dp))
-            Text(L.agents.agyHubConnectionCard.antigemTalksToTheAntigravityHub, fontSize = 12.5.sp, color = subtle())
+            Text(L.agents.agyHubConnectionCard.agentxTalksToTheAntigravityHub, fontSize = 12.5.sp, color = subtle())
             Spacer(Modifier.height(6.dp))
             Text(L.agents.agyHubConnectionCard.ifAntigravityStopsConnectingAfterAn, fontSize = 12.5.sp, color = subtle())
         }

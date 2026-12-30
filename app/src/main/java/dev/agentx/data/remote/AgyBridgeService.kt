@@ -631,7 +631,7 @@ class AgyBridgeService(
                 if (filename.isBlank()) {
                     val sanitized = title.replace(Regex("[^a-zA-Z0-9._-]"), "_").take(40).ifBlank { "conversation" }
                     val timeStamp = java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).format(java.util.Date())
-                    filename = "${sanitized}_${timeStamp}.antigem"
+                    filename = "${sanitized}_${timeStamp}.agentx"
                 }
 
                 Result.success(ExportedArchiveResult(bytes, filename, title))
@@ -649,7 +649,7 @@ class AgyBridgeService(
             .build()
     }
 
-    /** Restores a `.antigem` archive. An existing chat with its id answers HTTP 409 unless [replace] (the user agreed). */
+    /** Restores a `.agentx` archive. An existing chat with its id answers HTTP 409 unless [replace] (the user agreed). */
     suspend fun restoreConversationArchive(
         archive: File,
         httpBaseUrl: String = AuthPreferences.currentBridgeHttpUrl,
@@ -720,7 +720,7 @@ class AgyBridgeService(
 
     /**
      * Clones a public https repository on the machine the bridge runs on and reports its output line by line.
-     * Returns the exit code (0 = cloned). The last lines are `ANTIGEM_CLONED_PATH=<dir>` or `ANTIGEM_EXIT=<code>`.
+     * Returns the exit code (0 = cloned). The last lines are `AGENTX_CLONED_PATH=<dir>` or `AGENTX_EXIT=<code>`.
      */
     suspend fun cloneRepository(
         repoUrl: String,
@@ -745,8 +745,8 @@ class AgyBridgeService(
                 response.body?.source()?.let { source ->
                     while (true) {
                         val line = source.readUtf8Line() ?: break
-                        if (line.startsWith("ANTIGEM_EXIT=")) exit = line.removePrefix("ANTIGEM_EXIT=").trim().toIntOrNull() ?: 1
-                        if (line.startsWith("ANTIGEM_CLONED_PATH=")) exit = 0
+                        if (line.startsWith("AGENTX_EXIT=")) exit = line.removePrefix("AGENTX_EXIT=").trim().toIntOrNull() ?: 1
+                        if (line.startsWith("AGENTX_CLONED_PATH=")) exit = 0
                         onLine(line)
                     }
                 }

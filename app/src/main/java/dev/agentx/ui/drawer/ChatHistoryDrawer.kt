@@ -431,7 +431,7 @@ internal fun ChatHistoryDrawer(
             },
             title = {
                 Text(
-                    text = L.drawer.chatHistoryDrawer.exitAntigem,
+                    text = L.drawer.chatHistoryDrawer.exitAgentX,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -1093,7 +1093,7 @@ internal fun chatActionGroups(
     }
     val share = buildList {
         add(action(Icons.Outlined.Share, L.common.share) {
-            AppToastHelper.showToast(L.drawer.chatHistoryDrawer.preparingAntigemShare, ChatToastType.INFO)
+            AppToastHelper.showToast(L.drawer.chatHistoryDrawer.preparingAgentXShare, ChatToastType.INFO)
             scope.launch(Dispatchers.IO) {
                 ConversationShareHelper.shareConversation(
                     context = context,

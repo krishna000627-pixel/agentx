@@ -32,8 +32,8 @@ import javax.crypto.spec.GCMParameterSpec
 internal object SpaceHardwareKeys {
     private const val TAG = "SpaceHardwareKeys"
     private const val KEYSTORE = "AndroidKeyStore"
-    private const val BIO_ALIAS = "antigem_private_space_fingerprint"
-    private const val PIN_ALIAS_PREFIX = "antigem_private_space_pin_"
+    private const val BIO_ALIAS = "agentx_private_space_fingerprint"
+    private const val PIN_ALIAS_PREFIX = "agentx_private_space_pin_"
 
     /** Wrong PINs allowed before the PIN stops working. */
     const val PIN_TRIES = 5

@@ -20,7 +20,7 @@ fun SettingsResetNoticeDialog(onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         properties = androidx.compose.ui.window.DialogProperties(dismissOnClickOutside = false),
         title = { Text(L.components.settingsResetNotice.settingsWereReset) },
-        text = { Text(L.components.settingsResetNotice.antigemsSettingsFileOnThisPhone) },
+        text = { Text(L.components.settingsResetNotice.agentxsSettingsFileOnThisPhone) },
         confirmButton = {
             Button(onClick = onDismiss, colors = ButtonDefaults.buttonColors(containerColor = ClaudeTerracotta)) {
                 Text(L.common.ok, fontWeight = FontWeight.Bold)

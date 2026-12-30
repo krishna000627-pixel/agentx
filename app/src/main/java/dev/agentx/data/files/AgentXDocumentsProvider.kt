@@ -74,9 +74,9 @@ import dev.agentx.i18n.L
 class AgentXDocumentsProvider : DocumentsProvider() {
 
     companion object {
-        private const val TAG = "AntiGemDocs"
+        private const val TAG = "AgentXDocs"
 
-        const val ROOT_HOME = "antigem"
+        const val ROOT_HOME = "agentx"
         const val ROOT_CHROOT = "ubuntu"
 
         private const val PREFS = "file_picker"
@@ -197,7 +197,7 @@ class AgentXDocumentsProvider : DocumentsProvider() {
         /** A file or folder name the picker asked for, made safe; files get the extension of their type when missing. */
         private fun cleanName(displayName: String?, mime: String): String {
             var name = (displayName ?: "").replace('/', '_').replace('\u0000', '_').trim()
-            if (name.isEmpty() || name == "." || name == "..") name = if (mime == Document.MIME_TYPE_DIR) L.files.antiGemDocumentsProvider.newFolder else L.files.antiGemDocumentsProvider.untitled
+            if (name.isEmpty() || name == "." || name == "..") name = if (mime == Document.MIME_TYPE_DIR) L.files.agentXDocumentsProvider.newFolder else L.files.agentXDocumentsProvider.untitled
             if (mime != Document.MIME_TYPE_DIR && mime != "application/octet-stream") {
                 val ext = MimeTypeMap.getSingleton().getExtensionFromMimeType(mime)
                 if (!ext.isNullOrEmpty() && !name.endsWith(".$ext", ignoreCase = true) && mimeOf(name) != mime) name += ".$ext"
@@ -292,7 +292,7 @@ class AgentXDocumentsProvider : DocumentsProvider() {
                     .add(Root.COLUMN_ROOT_ID, ROOT_HOME)
                     .add(Root.COLUMN_DOCUMENT_ID, "$ROOT_HOME:")
                     .add(Root.COLUMN_TITLE, "AgentX")
-                    .add(Root.COLUMN_SUMMARY, L.files.antiGemDocumentsProvider.homeFolder)
+                    .add(Root.COLUMN_SUMMARY, L.files.agentXDocumentsProvider.homeFolder)
                     .add(Root.COLUMN_FLAGS, flags)
                     .add(Root.COLUMN_ICON, icon)
                     .add(Root.COLUMN_AVAILABLE_BYTES, free)
@@ -329,7 +329,7 @@ class AgentXDocumentsProvider : DocumentsProvider() {
             else -> {
                 val ch = chroot()
                 val path = chrootPath(id, ch)
-                if (path == ch.home) addRemoteRow(c, RemoteEntry(L.files.antiGemDocumentsProvider.ubuntuHome, path, true, 0, 0), ch)
+                if (path == ch.home) addRemoteRow(c, RemoteEntry(L.files.agentXDocumentsProvider.ubuntuHome, path, true, 0, 0), ch)
                 else {
                     val parent = parentOf(path)
                     val name = path.substringAfterLast('/')
@@ -725,7 +725,7 @@ class AgentXDocumentsProvider : DocumentsProvider() {
         }
         c.newRow()
             .add(Document.COLUMN_DOCUMENT_ID, "$ROOT_HOME:$rel")
-            .add(Document.COLUMN_DISPLAY_NAME, if (isRoot) L.files.antiGemDocumentsProvider.antigemHome else file.name)
+            .add(Document.COLUMN_DISPLAY_NAME, if (isRoot) L.files.agentXDocumentsProvider.agentxHome else file.name)
             .add(Document.COLUMN_MIME_TYPE, mime)
             .add(Document.COLUMN_SIZE, if (isDir) null else file.length())
             .add(Document.COLUMN_LAST_MODIFIED, file.lastModified())
@@ -869,7 +869,7 @@ class AgentXDocumentsProvider : DocumentsProvider() {
     private fun bridgePost(ch: Chroot, path: String, body: JSONObject): JSONObject {
         val o = execute(ch, request(ch, path).post(body.toString().toRequestBody(JSON)).build())
         if (o.has("success") && !o.optBoolean("success") && !o.has("results")) {
-            throw IllegalStateException(o.optString("error").ifBlank { L.files.antiGemDocumentsProvider.ubuntusIdeBridgeCouldNotDo })
+            throw IllegalStateException(o.optString("error").ifBlank { L.files.agentXDocumentsProvider.ubuntusIdeBridgeCouldNotDo })
         }
         return o
     }
@@ -1001,7 +1001,7 @@ class AgentXDocumentsProvider : DocumentsProvider() {
             runCatching { context.contentResolver.notifyChange(DocumentsContract.buildDocumentUri(authority(context), documentId), null) }
         } catch (e: Throwable) {
             Log.w(TAG, "Saving $path into Ubuntu failed", e)
-            toast(context, L.files.antiGemDocumentsProvider.couldNotSaveNameIntoUbuntu(path.substringAfterLast('/'), e.message ?: L.files.antiGemDocumentsProvider.unknownError))
+            toast(context, L.files.agentXDocumentsProvider.couldNotSaveNameIntoUbuntu(path.substringAfterLast('/'), e.message ?: L.files.agentXDocumentsProvider.unknownError))
         } finally {
             tmp.delete()
         }

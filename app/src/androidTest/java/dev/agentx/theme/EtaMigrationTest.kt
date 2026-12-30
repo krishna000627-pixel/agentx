@@ -12,7 +12,7 @@ class EtaMigrationTest {
         val name = "eta-migration-${UUID.randomUUID()}"
         val prefs = context.getSharedPreferences(name, Context.MODE_PRIVATE)
         try {
-            prefs.edit().putString("light_id", "antigem_light").putString("dark_id", "custom_night")
+            prefs.edit().putString("light_id", "agentx_light").putString("dark_id", "custom_night")
                 .putString("chat_wallpaper_mode", "picture").putBoolean("eta_black", true)
                 .putString("eta_palette", "fidelity").putString("eta_accent", "pink").apply()
             val original = prefs.all

@@ -77,7 +77,7 @@ internal class PublishedUpdates(
 ) {
     private fun read(url: String): JsonObject {
         val request = Request.Builder().url(url)
-            .header("User-Agent", "antiGem-Updater/$installedName")
+            .header("User-Agent", "agentX-Updater/$installedName")
             .header("Cache-Control", "no-cache")
             .build()
         return client.newCall(request).execute().use { response ->

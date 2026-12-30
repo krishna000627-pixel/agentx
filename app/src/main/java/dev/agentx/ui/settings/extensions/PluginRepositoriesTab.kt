@@ -256,7 +256,7 @@ internal fun PluginAuthors() {
             SettingsRule(0.dp)
             TextButton({ read {
                 val markdown = withContext(Dispatchers.IO) { readBundledGuide(context) }
-                saveToDownloads(context, "antigem-plugin-repository.md", markdown)
+                saveToDownloads(context, "agentx-plugin-repository.md", markdown)
             } }, Modifier.searchableSetting(SettingsSection.PLUGIN_AUTHORS, L.settings.pluginRepositoriesTab.downloadGuide),
                 enabled = !reading) { Text(L.settings.pluginRepositoriesTab.downloadGuide) }
         }
@@ -267,7 +267,7 @@ internal fun PluginAuthors() {
             Text(L.settings.pluginRepositoriesTab.allPluginDocsAndExamplesAs, style = MaterialTheme.typography.bodySmall)
             TextButton({ read {
                 val bytes = withContext(Dispatchers.IO) { bundledSdkZip(context) }
-                saveToDownloads(context, "antigem-plugin-sdk.zip", bytes, "application/zip")
+                saveToDownloads(context, "agentx-plugin-sdk.zip", bytes, "application/zip")
             } }, Modifier.searchableSetting(SettingsSection.PLUGIN_AUTHORS, L.settings.pluginRepositoriesTab.downloadPluginSdkZip),
                 enabled = !reading) { Text(L.settings.pluginRepositoriesTab.downloadPluginSdkZip) }
         }
@@ -275,6 +275,6 @@ internal fun PluginAuthors() {
         failure?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     }
     if (LocalSettingsPresented.current) guide?.let {
-        MarkdownViewerDialog(L.settings.pluginRepositoriesTab.pluginRepositoryGuide, it, "antigem-plugin-repository.md") { guide = null }
+        MarkdownViewerDialog(L.settings.pluginRepositoriesTab.pluginRepositoryGuide, it, "agentx-plugin-repository.md") { guide = null }
     }
 }

@@ -2,7 +2,7 @@
 
 [Roadmap](ROADMAP.md) · [Wire behavior](PROTOCOL.md) · [Host decisions](PROGRESS.md#decisions)
 
-Use the existing **agy_ide_bridge** executable as the ACP client on the execution host. A shared Kotlin backend projects that service into AntiGem. Keep connection ownership independent of a screen, Teams, Jarvis or the embedded Rust model loop. An external agent remains a separate program with its own access and billing. These are proposed boundaries for the app.
+Use the existing **agy_ide_bridge** executable as the ACP client on the execution host. A shared Kotlin backend projects that service into AgentX. Keep connection ownership independent of a screen, Teams, Jarvis or the embedded Rust model loop. An external agent remains a separate program with its own access and billing. These are proposed boundaries for the app.
 
 ```mermaid
 flowchart TB

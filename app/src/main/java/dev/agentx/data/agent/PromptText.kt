@@ -5,7 +5,7 @@ import dev.agentx.domain.model.ChatAttachment
 /** Pure text helpers shared by PromptExpansion, AttachedFiles and portable agent backends. */
 internal object PromptText {
     private const val TAG = "agentx-expansion"
-    private const val LEGACY_TAG = "antigem-expansion"
+    private const val LEGACY_TAG = "agentx-expansion"
     private val BLOCK = Regex("<(?:$TAG|$LEGACY_TAG) command=\"([^\"]*)\">[\\s\\S]*?</(?:$TAG|$LEGACY_TAG)>")
     private val ATTACHED_FILES = Regex("<attached-files>[\\s\\S]*?</attached-files>")
 

@@ -313,7 +313,7 @@ object VScreen {
         try {
             val apk = appContext.applicationInfo.sourceDir
             val uid = Process.myUid()
-            val command = "CLASSPATH=${DeviceAccess.quote(apk)} setsid app_process /system/bin --nice-name=antigem_vscreen " +
+            val command = "CLASSPATH=${DeviceAccess.quote(apk)} setsid app_process /system/bin --nice-name=agentx_vscreen " +
                 "${VScreenMain::class.java.name} ${VScreenBinderProvider.authority(appContext.packageName)} $token ${uid / 100_000} $uid " +
                 "</dev/null >/dev/null 2>&1 &"
             val result = DeviceAccess.shell(command, 30, mode)

@@ -61,7 +61,7 @@ class ClaudeLiveTurnTest {
         transcript.restoreTurn(process.copy(turn = turn.copy(state = "waiting", recent = listOf(tool), waiting = listOf(ask))))
         assertTrue(transcript.isTurnActive)
         assertEquals("r", transcript.pendingList().single().requestId)
-        transcript.applyLive(row("""{"type":"user","uuid":"o","antigem_full_size":20000,"message":{"content":[{"type":"tool_result","tool_use_id":"t","content":"preview"}]}}"""))
+        transcript.applyLive(row("""{"type":"user","uuid":"o","agentx_full_size":20000,"message":{"content":[{"type":"tool_result","tool_use_id":"t","content":"preview"}]}}"""))
         assertFalse(transcript.hasPending())
         assertTrue(transcript.toChatMessages().last().toolCalls.single().detailPending)
         transcript.applyFullResult(row("""{"type":"user","uuid":"o","message":{"content":[{"type":"tool_result","tool_use_id":"t","content":"full result"}]}}"""))

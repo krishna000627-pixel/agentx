@@ -78,7 +78,7 @@ class EnvironmentVariablesTest {
     }
 
     @Test fun systemNamesAndInvalidLinesAreRejected() {
-        for (name in listOf("PATH", "LD_PRELOAD", "ANTIGEM_SERVER_RUN", "1KEY", "BAD-NAME", "A=B", "")) {
+        for (name in listOf("PATH", "LD_PRELOAD", "AGENTX_SERVER_RUN", "1KEY", "BAD-NAME", "A=B", "")) {
             assertFalse(LaunchEnvironment.validName(name))
         }
         assertTrue(LaunchEnvironment.validName("_OK2"))

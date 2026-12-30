@@ -190,7 +190,7 @@ private fun CrashScreen(
                         Text(L.crash.buddy.tapOrPetToCheerUp, fontSize = 12.sp, lineHeight = 16.sp,
                             color = colors.onSurfaceVariant, textAlign = TextAlign.Center)
                         Text(
-                            L.crash.activity.oopsAntigemTrippedOverSomething,
+                            L.crash.activity.oopsAgentXTrippedOverSomething,
                             Modifier.padding(top = 12.dp).semantics { heading() },
                             fontSize = 21.sp, lineHeight = 27.sp, fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center

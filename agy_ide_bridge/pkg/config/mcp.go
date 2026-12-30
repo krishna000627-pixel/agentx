@@ -44,7 +44,7 @@ func parseMCP(data []byte) (mcpObject, mcpObject, error) {
 }
 
 func disabledPath(path string) string {
-	return filepath.Join(filepath.Dir(path), "antigem_disabled_mcp.json")
+	return filepath.Join(filepath.Dir(path), "agentx_disabled_mcp.json")
 }
 
 func readDisabled(path string) (mcpObject, error) {
@@ -91,7 +91,7 @@ func ReadMCP(home string) ([]byte, string, error) {
 		if err != nil || len(disabled) == 0 {
 			return data, path, err
 		}
-		// A definition explicitly added outside AntiGem takes precedence over a saved copy.
+		// A definition explicitly added outside AgentX takes precedence over a saved copy.
 		maps.Copy(disabled, servers)
 		root["mcpServers"], _ = json.Marshal(disabled)
 		merged, err := json.MarshalIndent(root, "", "  ")

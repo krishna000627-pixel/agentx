@@ -27,7 +27,7 @@ class BrowserNavigationTest {
     @Test fun loginUrlsAreNeverRestoredOrShownInDiagnostics() {
         val base = "http://127.0.0.1:39411/"
         val code = "a".repeat(43)
-        val agy = "${base}__antigem/login?t=$code"
+        val agy = "${base}__agentx/login?t=$code"
         val oc = "http://127.2.1.1:9999/auth/connect/$code"
         assertTrue(AgyWebLink.valid(agy, 39411, 120))
         assertFalse(AgyWebLink.valid(agy, 39411, 0))

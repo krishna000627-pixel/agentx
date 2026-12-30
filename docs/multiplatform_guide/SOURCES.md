@@ -42,7 +42,7 @@ Markers are lexical cues for inspection, including fully qualified references. T
 
 ### app/src/main/java/dev/agentx
 
-[AntiGemApplication](../../app/src/main/java/dev/agentx/AntiGemApplication.kt) `ACGW` · [InterceptorActivity](../../app/src/main/java/dev/agentx/InterceptorActivity.kt) `AC` · [MainActivity](../../app/src/main/java/dev/agentx/MainActivity.kt) `AVJCGW` · [Navigation](../../app/src/main/java/dev/agentx/Navigation.kt) `C` · [NavigationKeys](../../app/src/main/java/dev/agentx/NavigationKeys.kt) · [SafeActivity](../../app/src/main/java/dev/agentx/SafeActivity.kt) `A` · [TerminalActivity](../../app/src/main/java/dev/agentx/TerminalActivity.kt) `ACG`
+[AgentXApplication](../../app/src/main/java/dev/agentx/AgentXApplication.kt) `ACGW` · [InterceptorActivity](../../app/src/main/java/dev/agentx/InterceptorActivity.kt) `AC` · [MainActivity](../../app/src/main/java/dev/agentx/MainActivity.kt) `AVJCGW` · [Navigation](../../app/src/main/java/dev/agentx/Navigation.kt) `C` · [NavigationKeys](../../app/src/main/java/dev/agentx/NavigationKeys.kt) · [SafeActivity](../../app/src/main/java/dev/agentx/SafeActivity.kt) `A` · [TerminalActivity](../../app/src/main/java/dev/agentx/TerminalActivity.kt) `ACG`
 
 ### app/src/main/java/dev/agentx/app
 
@@ -62,7 +62,7 @@ Markers are lexical cues for inspection, including fully qualified references. T
 
 ### app/src/main/java/dev/agentx/data/admin
 
-[AntiGemDeviceAdminReceiver](../../app/src/main/java/dev/agentx/data/admin/AntiGemDeviceAdminReceiver.kt) `A`
+[AgentXDeviceAdminReceiver](../../app/src/main/java/dev/agentx/data/admin/AgentXDeviceAdminReceiver.kt) `A`
 
 ### app/src/main/java/dev/agentx/data/agent
 
@@ -146,7 +146,7 @@ Markers are lexical cues for inspection, including fully qualified references. T
 
 ### app/src/main/java/dev/agentx/data/files
 
-[AntiGemDocumentsProvider](../../app/src/main/java/dev/agentx/data/files/AntiGemDocumentsProvider.kt) `AJG` · [AntiGemFileProvider](../../app/src/main/java/dev/agentx/data/files/AntiGemFileProvider.kt) `A` · [AttachedFiles](../../app/src/main/java/dev/agentx/data/files/AttachedFiles.kt) `A` · [CacheJanitor](../../app/src/main/java/dev/agentx/data/files/CacheJanitor.kt) `AJ` · [ExplorerPrefs](../../app/src/main/java/dev/agentx/data/files/ExplorerPrefs.kt) `A` · [ExplorerSource](../../app/src/main/java/dev/agentx/data/files/ExplorerSource.kt) `AJ` · [FileExplorerApi](../../app/src/main/java/dev/agentx/data/files/FileExplorerApi.kt) `AJ` · [FileKinds](../../app/src/main/java/dev/agentx/data/files/FileKinds.kt) `AJC` · [FileOpener](../../app/src/main/java/dev/agentx/data/files/FileOpener.kt) `AJ` · [FileProbe](../../app/src/main/java/dev/agentx/data/files/FileProbe.kt) `J` · [IdeFileLauncher](../../app/src/main/java/dev/agentx/data/files/IdeFileLauncher.kt) `J` · [ImageShrinker](../../app/src/main/java/dev/agentx/data/files/ImageShrinker.kt) `AJ` · [IncomingShare](../../app/src/main/java/dev/agentx/data/files/IncomingShare.kt) `AJ` · [IncomingUriGuard](../../app/src/main/java/dev/agentx/data/files/IncomingUriGuard.kt) `AJ`
+[AgentXDocumentsProvider](../../app/src/main/java/dev/agentx/data/files/AgentXDocumentsProvider.kt) `AJG` · [AgentXFileProvider](../../app/src/main/java/dev/agentx/data/files/AgentXFileProvider.kt) `A` · [AttachedFiles](../../app/src/main/java/dev/agentx/data/files/AttachedFiles.kt) `A` · [CacheJanitor](../../app/src/main/java/dev/agentx/data/files/CacheJanitor.kt) `AJ` · [ExplorerPrefs](../../app/src/main/java/dev/agentx/data/files/ExplorerPrefs.kt) `A` · [ExplorerSource](../../app/src/main/java/dev/agentx/data/files/ExplorerSource.kt) `AJ` · [FileExplorerApi](../../app/src/main/java/dev/agentx/data/files/FileExplorerApi.kt) `AJ` · [FileKinds](../../app/src/main/java/dev/agentx/data/files/FileKinds.kt) `AJC` · [FileOpener](../../app/src/main/java/dev/agentx/data/files/FileOpener.kt) `AJ` · [FileProbe](../../app/src/main/java/dev/agentx/data/files/FileProbe.kt) `J` · [IdeFileLauncher](../../app/src/main/java/dev/agentx/data/files/IdeFileLauncher.kt) `J` · [ImageShrinker](../../app/src/main/java/dev/agentx/data/files/ImageShrinker.kt) `AJ` · [IncomingShare](../../app/src/main/java/dev/agentx/data/files/IncomingShare.kt) `AJ` · [IncomingUriGuard](../../app/src/main/java/dev/agentx/data/files/IncomingUriGuard.kt) `AJ`
 
 ### app/src/main/java/dev/agentx/data/github
 
@@ -226,7 +226,7 @@ Markers are lexical cues for inspection, including fully qualified references. T
 
 ### app/src/main/java/dev/agentx/data/remote/core
 
-[AgyCsrfManager](../../app/src/main/java/dev/agentx/data/remote/core/AgyCsrfManager.kt) `A` · [AgyOkHttpClient](../../app/src/main/java/dev/agentx/data/remote/core/AgyOkHttpClient.kt) `J` · [AntiGemLiveDiagnostics](../../app/src/main/java/dev/agentx/data/remote/core/AntiGemLiveDiagnostics.kt) `J` · [LocalDirectProxySelector](../../app/src/main/java/dev/agentx/data/remote/core/LocalDirectProxySelector.kt) `J`
+[AgyCsrfManager](../../app/src/main/java/dev/agentx/data/remote/core/AgyCsrfManager.kt) `A` · [AgyOkHttpClient](../../app/src/main/java/dev/agentx/data/remote/core/AgyOkHttpClient.kt) `J` · [AgentXLiveDiagnostics](../../app/src/main/java/dev/agentx/data/remote/core/AgentXLiveDiagnostics.kt) `J` · [LocalDirectProxySelector](../../app/src/main/java/dev/agentx/data/remote/core/LocalDirectProxySelector.kt) `J`
 
 ### app/src/main/java/dev/agentx/data/remote/core/hubws
 
@@ -254,7 +254,7 @@ Markers are lexical cues for inspection, including fully qualified references. T
 
 ### app/src/main/java/dev/agentx/data/service
 
-[AntiGemService](../../app/src/main/java/dev/agentx/data/service/AntiGemService.kt) `AG` · [BackgroundRecovery](../../app/src/main/java/dev/agentx/data/service/BackgroundRecovery.kt) `A`
+[AgentXService](../../app/src/main/java/dev/agentx/data/service/AgentXService.kt) `AG` · [BackgroundRecovery](../../app/src/main/java/dev/agentx/data/service/BackgroundRecovery.kt) `A`
 
 ### app/src/main/java/dev/agentx/data/skills
 

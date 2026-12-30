@@ -160,8 +160,8 @@ class MarkdownParserAndSafetyTest {
         assertEquals(setOf("index.html", "app.js"), closedMultiBlock.files.keys)
 
         // Partial vs closed MemoryChip and Details
-        val openMem = parseMarkdownBlocks("```antigem-memory\nfile: notes\n---\nhello").single() as MarkdownBlock.MemoryChip
-        val closedMem = parseMarkdownBlocks("```antigem-memory\nfile: notes\n---\nhello\n```").single() as MarkdownBlock.MemoryChip
+        val openMem = parseMarkdownBlocks("```agentx-memory\nfile: notes\n---\nhello").single() as MarkdownBlock.MemoryChip
+        val closedMem = parseMarkdownBlocks("```agentx-memory\nfile: notes\n---\nhello\n```").single() as MarkdownBlock.MemoryChip
         assertFalse(openMem.complete)
         assertTrue(closedMem.complete)
 
@@ -281,8 +281,8 @@ class MarkdownParserAndSafetyTest {
 
     @Test
     fun scopedFileLinkRouterEnforcesWorkspaceContainmentAndSymlinks() {
-        val tempRoot = Files.createTempDirectory("antigem-scope-root").toFile()
-        val outsideDir = Files.createTempDirectory("antigem-scope-outside").toFile()
+        val tempRoot = Files.createTempDirectory("agentx-scope-root").toFile()
+        val outsideDir = Files.createTempDirectory("agentx-scope-outside").toFile()
         try {
             val insideFile = File(tempRoot, "docs/guide.md").apply {
                 parentFile?.mkdirs()
@@ -380,13 +380,13 @@ class MarkdownParserAndSafetyTest {
         }
 
         // Exact issue #431 reproduction: bare URL between fullwidth colon and fullwidth paren + italic text
-        val prLine = "- **新 PR**：https://github.com/antigem/antigem_languages/pull/113（*Update Chinese (Simplified) (zh-Hans) for v3.0.0-beta.2*）"
+        val prLine = "- **新 PR**：https://github.com/agentx/agentx_languages/pull/113（*Update Chinese (Simplified) (zh-Hans) for v3.0.0-beta.2*）"
         val prMatcher = INLINE_MARKDOWN_PATTERN.matcher(prLine)
         assertTrue(prMatcher.find())
         assertEquals("**新 PR**", prMatcher.group(21))
         assertEquals("新 PR", prMatcher.group(22))
         assertTrue(prMatcher.find())
-        assertEquals("https://github.com/antigem/antigem_languages/pull/113", prMatcher.group())
+        assertEquals("https://github.com/agentx/agentx_languages/pull/113", prMatcher.group())
         assertTrue(prMatcher.find())
         assertEquals("*Update Chinese (Simplified) (zh-Hans) for v3.0.0-beta.2*", prMatcher.group(39))
         assertEquals("Update Chinese (Simplified) (zh-Hans) for v3.0.0-beta.2", prMatcher.group(40))
@@ -443,8 +443,8 @@ class MarkdownParserAndSafetyTest {
         // Unmatched trailing Markdown delimiters are excluded/trimmed
         assertEquals(listOf("https://example.com" to ""), bareUrlsIn("https://example.com**"))
         assertEquals(
-            listOf("https://github.com/antigem/antigem_languages/pull/113" to "__"),
-            bareUrlsIn("https://github.com/antigem/antigem_languages/pull/113__")
+            listOf("https://github.com/agentx/agentx_languages/pull/113" to "__"),
+            bareUrlsIn("https://github.com/agentx/agentx_languages/pull/113__")
         )
         assertEquals(listOf("https://example.com/a" to "~"), bareUrlsIn("https://example.com/a~"))
 

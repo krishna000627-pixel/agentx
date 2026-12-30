@@ -25,7 +25,7 @@ enum class HomeAction(
     NEW_DSH("new_dsh", { L.homescreen.homeAction.dshChat }, { L.homescreen.homeAction.aNewDshChat }, 0xFF4D6BFE, R.drawable.ic_home_add_chat, AgentKind.DSH),
     TERMINAL("terminal", { L.homescreen.homeAction.terminal }, { L.homescreen.homeAction.theTerminalPage }, 0xFF334155, R.drawable.ic_home_terminal),
     TERMINAL_WINDOW("terminal_window", { "AntiTerm" }, { L.homescreen.homeAction.theTerminalInAWindowOf }, 0xFF1E293B, R.drawable.ic_home_window),
-    BROWSER("browser", { L.homescreen.homeAction.browser }, { L.homescreen.homeAction.antigemsWebBrowser }, 0xFF0EA5E9, R.drawable.ic_home_browser),
+    BROWSER("browser", { L.homescreen.homeAction.browser }, { L.homescreen.homeAction.agentxsWebBrowser }, 0xFF0EA5E9, R.drawable.ic_home_browser),
     IDE("ide", { L.homescreen.homeAction.code }, { L.homescreen.homeAction.theCodeEditor }, 0xFF6366F1, R.drawable.ic_home_code),
     FILES("files", { L.homescreen.homeAction.files }, { L.homescreen.homeAction.theFileManager }, 0xFFF59E0B, R.drawable.ic_home_folder),
     NOTES("notes", { L.homescreen.homeAction.notes }, { L.homescreen.homeAction.yourNotes }, 0xFFEC4899, R.drawable.ic_home_notes),
@@ -34,7 +34,7 @@ enum class HomeAction(
     VOICE_CALL("voice", { L.homescreen.homeAction.voiceCall }, { L.homescreen.homeAction.callAntigravityInTheLastChat }, 0xFF3E6FE0, R.drawable.ic_voice_call),
     JARVIS("jarvis", { "Jarvis" }, { L.homescreen.homeAction.talkToJarvis }, 0xFF0F172A, R.drawable.ic_jarvis_mic),
     MINI_APPS("miniapps", { L.homescreen.homeAction.miniApps }, { L.homescreen.homeAction.yourMiniApps }, 0xFFA855F7, R.drawable.ic_home_apps),
-    SETTINGS("settings", { L.homescreen.homeAction.settings }, { L.homescreen.homeAction.antigemsSettings }, 0xFF64748B, R.drawable.ic_home_settings);
+    SETTINGS("settings", { L.homescreen.homeAction.settings }, { L.homescreen.homeAction.agentxsSettings }, 0xFF64748B, R.drawable.ic_home_settings);
     val label: String get() = labelText()
     val description: String get() = descriptionText()
 

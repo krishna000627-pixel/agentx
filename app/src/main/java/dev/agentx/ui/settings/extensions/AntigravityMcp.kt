@@ -98,7 +98,7 @@ internal fun AntigravityMcp(
                     hint = L.common.pickAnInstalledPlugin), L.common.customPluginMcp, L.common.pickAnInstalledPlugin,
                     Icons.Outlined.Extension, null, onClick = { choosePlugin = true }),
                 McpPreset(Modifier.searchableSetting(SettingsSection.MCP, L.common.pluginDeveloper),
-                    L.common.pluginDeveloper, L.settings.dialog.buildTestAntigemPlugins, Icons.Outlined.DeveloperMode,
+                    L.common.pluginDeveloper, L.settings.dialog.buildTestAgentXPlugins, Icons.Outlined.DeveloperMode,
                     localSpec(bridge.DEVELOPER_MCP_NAME, "/extension_developer")),
                 McpPreset(Modifier.searchableSetting(SettingsSection.MCP, L.common.miniAppDeveloper),
                     L.common.miniAppDeveloper, L.settings.dialog.buildTestSignMiniApps, androidx.compose.material.icons.Icons.Outlined.Apps,

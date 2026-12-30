@@ -120,7 +120,7 @@ fun AgyVoiceCallSettingsCard(modifier: Modifier = Modifier) {
         Surface(
             shape = RoundedCornerShape(16.dp), color = dev.agentx.ui.settings.components.settingsCardColor(),
             modifier = Modifier.searchableSetting(
-                SettingsSection.AGY_VOICE, L.voice.agyVoiceCallSettings.floatingCallWindow, hint = L.voice.agyVoiceCallSettings.whileACallRunsAndAntigem, keywords = "bubble overlay pip voice"
+                SettingsSection.AGY_VOICE, L.voice.agyVoiceCallSettings.floatingCallWindow, hint = L.voice.agyVoiceCallSettings.whileACallRunsAndAgentX, keywords = "bubble overlay pip voice"
             ).fillMaxWidth()
         ) {
             Column(Modifier.padding(14.dp)) {
@@ -136,7 +136,7 @@ fun AgyVoiceCallSettingsCard(modifier: Modifier = Modifier) {
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    L.voice.agyVoiceCallSettings.whileACallRunsAndAntigem,
+                    L.voice.agyVoiceCallSettings.whileACallRunsAndAgentX,
                     fontSize = 12.5.sp, color = subtleText()
                 )
                 if (bubbleOn && !canDraw) {

@@ -13,7 +13,7 @@
 #   global            the mounts are made in init's namespace (visible to the whole phone) until stop or reboot.
 CTL_VERSION=1
 SELF="$0"
-BASE_DIR=/data/local/antigem
+BASE_DIR=/data/local/agentx
 REGISTRY=$BASE_DIR/registry
 CPATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
@@ -98,12 +98,12 @@ check_root_path() {
         /data/data/*|/data/user/*|/data/user/*/*) die "refusing to use $R as a rootfs";;
     esac
     ROOT="$R"
-    META="$ROOT/.antigem"
+    META="$ROOT/.agentx"
     RUN="$META/run"
     CONF="$META/chroot.conf"
 }
 
-# ---------------------------------------------------------------- the chroot's settings (.antigem/chroot.conf)
+# ---------------------------------------------------------------- the chroot's settings (.agentx/chroot.conf)
 NS_MODE=private; SDCARD=1; SDCARD_RO=0; STORAGE=1; SHM_MB=256; DNS_MODE=auto; DNS_CUSTOM=""; BINDS=""
 read_conf() {
     [ -f "$CONF" ] || return 0
@@ -488,13 +488,13 @@ b64d() { printf '%s' "$1" | $BASE64 -d 2>/dev/null; }
 write_exec_file() {  # $1 = uid, $2 = gid
     [ -d "$ROOT/tmp" ] || mkdir -p "$ROOT/tmp"
     chmod 1777 "$ROOT/tmp" 2>/dev/null
-    name=".antigem-exec.$$.$RANDOM"
+    name=".agentx-exec.$$.$RANDOM"
     f="$ROOT/tmp/$name"
     rm -f "$f" 2>/dev/null
     ( set -C; : > "$f" ) 2>/dev/null || die "cannot create $f"
     cwd=""
     [ -n "$CWD_B64" ] && cwd=$(b64d "$CWD_B64")
-    # ls's colors, once per user (a marker in .antigem, made like the file above: never through a symlink): see below
+    # ls's colors, once per user (a marker in .agentx, made like the file above: never through a symlink): see below
     lsfix=0
     if [ "$1" != 0 ] && [ -d "$META" ] && [ ! -e "$META/dircolors.$1" ] && [ ! -L "$META/dircolors.$1" ]; then
         ( set -C; : > "$META/dircolors.$1" ) 2>/dev/null && lsfix=1
@@ -549,7 +549,7 @@ write_resolv() {  # $1 = comma separated servers
     mkdir -p "$ROOT/etc"
     # replaced in one step (rewritten while programs run when the phone's network changes: a lookup never finds it
     # missing); a dead server (the last network's) costs 2 s instead of glibc's 5 s
-    tmp="$ROOT/etc/.resolv.conf.antigem.$$"  # own name: start and dns may run at the same time
+    tmp="$ROOT/etc/.resolv.conf.agentx.$$"  # own name: start and dns may run at the same time
     rm -f "$tmp"
     {
         for s in "$@"; do [ -n "$s" ] && echo "nameserver $s"; done
@@ -592,7 +592,7 @@ require_rootfs() {
 }
 
 owned_rootfs() {
-    [ -f "$META/manifest" ] || [ -f "$ROOT/.antigem_chroot_user" ] || [ -f "$ROOT/start-ubuntu.sh" ]
+    [ -f "$META/manifest" ] || [ -f "$ROOT/.agentx_chroot_user" ] || [ -f "$ROOT/start-ubuntu.sh" ]
 }
 
 # ---------------------------------------------------------------- commands
@@ -635,10 +635,10 @@ cmd_scan() {
         if [ -e "$d/lib/ld-linux-aarch64.so.1" ] || [ -e "$d/usr/lib/ld-linux-aarch64.so.1" ]; then echo "ARCH=aarch64"
         elif [ -e "$d/lib64/ld-linux-x86-64.so.2" ] || [ -e "$d/usr/lib64/ld-linux-x86-64.so.2" ]; then echo "ARCH=x86_64"
         fi
-        [ -f "$d/.antigem/manifest" ] && sed 's/^/M_/' "$d/.antigem/manifest"
-        [ -f "$d/.antigem/chroot.conf" ] && echo "CONF=1"
-        [ -f "$d/.antigem_chroot_user" ] && echo "LEGACY_USER=$(head -1 "$d/.antigem_chroot_user")"
-        ROOT="$d"; META="$d/.antigem"; RUN="$META/run"
+        [ -f "$d/.agentx/manifest" ] && sed 's/^/M_/' "$d/.agentx/manifest"
+        [ -f "$d/.agentx/chroot.conf" ] && echo "CONF=1"
+        [ -f "$d/.agentx_chroot_user" ] && echo "LEGACY_USER=$(head -1 "$d/.agentx_chroot_user")"
+        ROOT="$d"; META="$d/.agentx"; RUN="$META/run"
         # running = processes inside; mounted = mounts left anywhere (e.g. by an older launcher) with nothing running
         sc_procs=$(chroot_pids | wc -l | tr -d ' ')
         echo "PROCS=$sc_procs"
@@ -684,7 +684,7 @@ cmd_extract() {  # stdin = an uncompressed tar stream
     echo "extracted"
 }
 
-cmd_put_meta() {  # stdin = content of .antigem/manifest or .antigem/chroot.conf
+cmd_put_meta() {  # stdin = content of .agentx/manifest or .agentx/chroot.conf
     case "$META_NAME" in manifest|chroot.conf) ;; *) die "unknown file: $META_NAME";; esac
     mkdir -p "$META" "$RUN"
     chmod 755 "$META"
@@ -917,7 +917,7 @@ backup_tar() {
     rm -f "$ex"
     {
         for d in proc sys dev tmp var/tmp sdcard storage; do echo "./$d/*"; done
-        echo "./.antigem/run/*"
+        echo "./.agentx/run/*"
         echo "./var/cache/apt/archives/*.deb"
         echo "./var/cache/apt/*.bin"
         # shared folders (their mount points stay, empty)
@@ -930,11 +930,11 @@ backup_tar() {
             for e in "$@"; do bt=${e#*|}; bt=${bt%%|*}; bt=${bt%/}; plain "$bt" && [ -n "$bt" ] && echo ".$bt/*"; done
         fi
         if [ "$CLEAN" = 1 ]; then
-            echo "./.antigem"
+            echo "./.agentx"
             echo "./home/*"
             for f in .bash_history .zsh_history .zhistory .lesshst .viminfo .python_history .node_repl_history .wget-hsts \
                 .mysql_history .psql_history .sqlite_history .sudo_as_admin_successful \
-                .cache .local .config .npm .ssh .gnupg .claude .claude.json .codex .gemini .opencode .antigem .agy; do echo "./root/$f"; done
+                .cache .local .config .npm .ssh .gnupg .claude .claude.json .codex .gemini .opencode .agentx .agy; do echo "./root/$f"; done
             echo "./var/lib/apt/lists/*"
             echo "./var/cache/apt/*"
             echo "./var/log/*.log"
@@ -944,7 +944,7 @@ backup_tar() {
             echo "./var/log/*.[0-9]"
             echo "./var/log/apt/*"
             echo "./var/log/journal/*"
-            echo "./etc/sudoers.d/90-antigem"
+            echo "./etc/sudoers.d/90-agentx"
             echo "./etc/ssh/ssh_host_*"
             # the "-" copies tools leave hold the old account files (password hashes)
             for f in passwd shadow group gshadow subuid subgid; do echo "./etc/$f-"; done
@@ -1029,7 +1029,7 @@ cmd__bridge_run() {
     leave_app_cgroup
     read_conf
     pre=$(ns_prefix) || exit 1
-    exec $ENV -i PATH="$CPATH" TERM=xterm-256color LANG=C.UTF-8 $pre $CHROOT "$ROOT" /bin/su -l "$USER_NAME" -c "export ANTIGEM_CHROOT=1; . $EXEC_FILE"
+    exec $ENV -i PATH="$CPATH" TERM=xterm-256color LANG=C.UTF-8 $pre $CHROOT "$ROOT" /bin/su -l "$USER_NAME" -c "export AGENTX_CHROOT=1; . $EXEC_FILE"
 }
 
 [ "$(id -u)" = 0 ] || die "chrootctl must run as root"

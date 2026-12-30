@@ -35,9 +35,9 @@ enum class ChrootExitBehavior(private val labelText: () -> String, private val d
 /** A host folder shown inside the chroot. */
 data class ChrootBind(val source: String, val target: String, val readOnly: Boolean) {
     companion object {
-        /** AntiGem's Termux home (files/home: projects, configs, everything) inside the chroot at ~/antigem_home. */
+        /** AgentX's Termux home (files/home: projects, configs, everything) inside the chroot at ~/agentx_home. */
         fun termuxHome(context: android.content.Context, user: String) = ChrootBind(
-            dev.agentx.data.local.LocalEnvironmentManager.getHomeDir(context).absolutePath, "/home/$user/antigem_home", false
+            dev.agentx.data.local.LocalEnvironmentManager.getHomeDir(context).absolutePath, "/home/$user/agentx_home", false
         )
     }
 }
@@ -106,7 +106,7 @@ data class ChrootInstall(
 
     /** .agentx/manifest */
     fun toManifest(): String = buildString {
-        appendLine("ANTIGEM_MANIFEST=1")
+        appendLine("AGENTX_MANIFEST=1")
         appendLine("NAME=$name")
         appendLine("OS=${os.replace('\n', ' ')}")
         appendLine("ARCH=$arch")
@@ -149,7 +149,7 @@ data class ChrootFound(
     /** It carries its own settings (.agentx/chroot.conf): an AgentX install or a backup of one. */
     val hasConf: Boolean = false
 ) {
-    val hasManifest: Boolean get() = manifest["ANTIGEM_MANIFEST"] == "1"
+    val hasManifest: Boolean get() = manifest["AGENTX_MANIFEST"] == "1"
 
     fun toInstall(): ChrootInstall = ChrootInstall(
         path = path,

@@ -10,8 +10,8 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.*
 import kotlin.random.Random
 
-internal const val LINK_SERVICE = "_antigem-link._udp."
-private const val QR = "antigem-route-v1"
+internal const val LINK_SERVICE = "_agentx-link._udp."
+private const val QR = "agentx-route-v1"
 private val scopeName = Regex("[a-zA-Z0-9_.-]{1,64}")
 
 private fun invalid(): Nothing = throw PairFailure("invalid_route")

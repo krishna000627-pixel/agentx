@@ -107,7 +107,7 @@ fun ReaScreen(
         if (!state.bootstrapInstalled) {
             dev.agentx.ui.settings.search.missingSearchItem(true)
             InfoCard(L.settings.rea.installTheTerminalFirst, cardBg, cardBorder) {
-                Hint(L.settings.rea.reaInstallsIntoAntigemsTerminalInstall)
+                Hint(L.settings.rea.reaInstallsIntoAgentXsTerminalInstall)
             }
             SettingsRowGroup(listOf(SettingsRowItem(Icons.Outlined.Terminal, MaterialTheme.colorScheme.primary,
                 SettingsSection.TERMINAL.title, onClick = onOpenTerminalSetup)))
@@ -150,7 +150,7 @@ fun ReaScreen(
                 Hint(L.settings.rea.reasSetupScriptsReaSetupSh)
                 if (state.previousSource) Hint(L.settings.setup.sourceChanged)
                 SetupFiles(state.source, ReaManager.DEFAULT_SOURCE, !busy && !state.checkingSource,
-                    L.settings.rea.aForkOfTheAntigemPlugins,
+                    L.settings.rea.aForkOfTheAgentXPlugins,
                     Modifier.searchableSetting(SettingsSection.REA, L.settings.shell.repoLabel)) {
                     ReaManager.setSource(it)
                     ReaManager.checkForUpdate()
@@ -563,9 +563,9 @@ private fun ManualSetupCard(state: ReaManager.State, cardBg: Color, cardBorder: 
         mutableStateOf(requested == "settings.rea.setUpInTheTerminal")
     }
     val repo = runCatching { dev.agentx.ui.browser.PluginRepositories.parse(state.source) }.getOrNull()
-    val raw = "https://raw.githubusercontent.com/${repo?.slug ?: "antigem/antigem_plugins"}/${repo?.ref?.ifBlank { "main" } ?: "main"}/rea/skills/rea/scripts"
-    // In the Ubuntu chroot the scripts run inside it, as root (AgentX copies the files to /opt/antigem/share/antigem-rea)
-    val chrootSetup = "sudo env ANTIGEM_RUNTIME=chroot bash /opt/antigem/share/antigem-rea/rea-setup.sh"
+    val raw = "https://raw.githubusercontent.com/${repo?.slug ?: "krishna000627-pixel/agentx_plugins"}/${repo?.ref?.ifBlank { "main" } ?: "main"}/rea/skills/rea/scripts"
+    // In the Ubuntu chroot the scripts run inside it, as root (AgentX copies the files to /opt/agentx/share/agentx-rea)
+    val chrootSetup = "sudo env AGENTX_RUNTIME=chroot bash /opt/agentx/share/agentx-rea/rea-setup.sh"
     val steps = if (state.chroot) listOf(
         L.settings.rea.n1TheSetupFilesAreIn to "$chrootSetup help",
         L.settings.rea.n2InstallWhatApkAnalysisNeeds to "$chrootSetup android",
@@ -576,11 +576,11 @@ private fun ManualSetupCard(state: ReaManager.State, cardBg: Color, cardBorder: 
         L.settings.rea.n6RunReasToolsByHand to "rea-shell"
     ) else listOf(
         L.settings.rea.n1DownloadTheSetupFiles to
-            "mkdir -p \$PREFIX/share/antigem-rea && cd \$PREFIX/share/antigem-rea && for f in files.json rea-setup.sh rea-mcp rea-shell rea-filter.mjs groups.default.json; do curl -fsSLO $raw/\$f; done",
-        L.settings.rea.n2SeeEveryStep to "bash \$PREFIX/share/antigem-rea/rea-setup.sh help",
+            "mkdir -p \$PREFIX/share/agentx-rea && cd \$PREFIX/share/agentx-rea && for f in files.json rea-setup.sh rea-mcp rea-shell rea-filter.mjs groups.default.json; do curl -fsSLO $raw/\$f; done",
+        L.settings.rea.n2SeeEveryStep to "bash \$PREFIX/share/agentx-rea/rea-setup.sh help",
         L.settings.rea.n3InstallWhatApkAnalysisNeeds to
-            "bash \$PREFIX/share/antigem-rea/rea-setup.sh android",
-        L.settings.rea.n4OptionalExtras to "bash \$PREFIX/share/antigem-rea/rea-setup.sh adb hermes debug firmware",
+            "bash \$PREFIX/share/agentx-rea/rea-setup.sh android",
+        L.settings.rea.n4OptionalExtras to "bash \$PREFIX/share/agentx-rea/rea-setup.sh adb hermes debug firmware",
         L.settings.rea.n5CheckIt to L.settings.rea.reaMcpDoctor,
         L.settings.rea.n6ConnectItToAnAgent to
             "${ReaManager.LAUNCHER}   REA_MODE=lazy  REA_GROUPS=all",

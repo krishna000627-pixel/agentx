@@ -86,7 +86,7 @@ func protected(rel string) bool {
 	first, _, _ := strings.Cut(filepath.ToSlash(rel), "/")
 	switch strings.ToLower(first) {
 	case ".", ".ssh", ".gnupg", ".termux", ".config", ".agentx", ".agentx_bridge", ".aws", ".kube",
-		".netrc", ".git-credentials", ".bashrc", ".profile", ".zshrc", ".codex", ".claude", ".gemini", ".antigem-recycle",
+		".netrc", ".git-credentials", ".bashrc", ".profile", ".zshrc", ".codex", ".claude", ".gemini", ".agentx-recycle",
 		"appdata", "library", "ntuser.dat":
 		return true
 	}
@@ -141,7 +141,7 @@ func (h *Host) allowed(path string) bool {
 		} else {
 			return false
 		}
-		if len(parts) > 0 && strings.EqualFold(parts[0], ".AntiGem-Recycle") {
+		if len(parts) > 0 && strings.EqualFold(parts[0], ".AgentX-Recycle") {
 			return false
 		}
 		return len(parts) < 2 || !strings.EqualFold(parts[0], "Android") || !(strings.EqualFold(parts[1], "data") || strings.EqualFold(parts[1], "obb"))

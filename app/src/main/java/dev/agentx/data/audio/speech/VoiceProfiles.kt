@@ -170,4 +170,4 @@ internal class VoiceProfiles(private val prefs: SharedPreferences, private val o
     }
 }
 
-private val VoiceKeys = BoundSecrets("antigem.speech")
+private val VoiceKeys = BoundSecrets("agentx.speech")

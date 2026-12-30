@@ -1,6 +1,6 @@
 plugins {
     id("com.android.application") version "9.5.1"
-    // not used: pins the Kotlin Gradle plugin to the AntiGem build's version (2.3.20), which is in the Gradle cache
+    // not used: pins the Kotlin Gradle plugin to the AgentX build's version (2.3.20), which is in the Gradle cache
     id("org.jetbrains.kotlin.plugin.compose") version "2.3.20" apply false
 }
 
@@ -30,7 +30,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 }
 
-// the same library versions as the AntiGem build (they are in the Gradle cache)
+// the same library versions as the AgentX build (they are in the Gradle cache)
 configurations.all {
     resolutionStrategy {
         force("com.squareup.okio:okio:3.18.2", "com.squareup.okio:okio-jvm:3.18.2")

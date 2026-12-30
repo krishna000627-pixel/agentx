@@ -38,22 +38,22 @@ import dev.agentx.i18n.L
 /**
  * Settings → REA: sets up REA (Reverse Engineer Anything, github.com/morluto/rea), an MCP server that lets agents
  * take apart APKs, Flutter and React Native apps and native code, in a proot-distro Ubuntu container of the
- * terminal. When AntiGem's Ubuntu chroot is the phone's runtime, REA installs into the chroot itself instead (the same
+ * terminal. When AgentX's Ubuntu chroot is the phone's runtime, REA installs into the chroot itself instead (the same
  * scripts, run there as root: see [ChrootSetup]), since the agents run there.
  *
- * Nothing of REA ships in the APK: the setup scripts live in the antigem_plugins repository
- * (rea/skills/rea/scripts) and are downloaded into $PREFIX/share/antigem-rea when the user asks for them. Every
+ * Nothing of REA ships in the APK: the setup scripts live in the agentx_plugins repository
+ * (rea/skills/rea/scripts) and are downloaded into $PREFIX/share/agentx-rea when the user asks for them. Every
  * install step runs `rea-setup.sh <step>`, the same script the REA skill plugin tells agents to run.
  *
  * Agents start the `rea-mcp` launcher, which shows only the tools of the chosen tool groups
- * (~/.config/antigem/rea/groups.json, edited on the Tool groups page).
+ * (~/.config/agentx/rea/groups.json, edited on the Tool groups page).
  */
 object ReaManager {
     private const val TAG = "ReaManager"
     private const val PREFS = "rea_settings"
 
     /** Where the setup files and the skill plugin come from (owner/repo@branch). */
-    const val DEFAULT_SOURCE = "antigem/antigem_plugins@main"
+    const val DEFAULT_SOURCE = "krishna000627-pixel/agentx_plugins@main"
     private const val SCRIPTS_PATH = "rea/skills/rea/scripts"
     const val PLUGIN_ID = "rea"
     const val CONTAINER = "ubuntu"
@@ -63,10 +63,10 @@ object ReaManager {
     const val TERMUX_LAUNCHER = "$TERMUX/usr/bin/rea-mcp"
     /** rea-mcp in the Ubuntu chroot (the setup's launcher step writes it). */
     const val CHROOT_LAUNCHER = "/usr/local/bin/rea-mcp"
-    /** The command agents start: rea-mcp of the runtime the agents run in (AntiGem's environment or the Ubuntu chroot). */
+    /** The command agents start: rea-mcp of the runtime the agents run in (AgentX's environment or the Ubuntu chroot). */
     val LAUNCHER: String get() = if (ChrootSetup.install() != null) CHROOT_LAUNCHER else TERMUX_LAUNCHER
     /** Where the setup files go in the Ubuntu chroot. */
-    private val CHROOT_SHARE = ChrootSetup.shareDir("antigem-rea")
+    private val CHROOT_SHARE = ChrootSetup.shareDir("agentx-rea")
     // Ubuntu names the JDK folder after the CPU: -arm64 on phones, -amd64 in the x86_64 build
     private val JAVA_BIN = "usr/lib/jvm/java-21-openjdk-${if (BuildConfig.TARGET_ABI == "x86_64") "amd64" else "arm64"}/bin/java"
     private const val JADX_JAR = "jadx-headless-mcp.jar"
@@ -142,7 +142,7 @@ object ReaManager {
     data class State(
         val ready: Boolean = false,
         val bootstrapInstalled: Boolean = false,
-        /** REA lives in the Ubuntu chroot (the phone's runtime), not in a proot container of AntiGem's environment. */
+        /** REA lives in the Ubuntu chroot (the phone's runtime), not in a proot container of AgentX's environment. */
         val chroot: Boolean = false,
         val source: String = DEFAULT_SOURCE,
         /** Version of the downloaded setup files, null when not downloaded. */
@@ -247,7 +247,7 @@ object ReaManager {
     @Volatile private var job: Job? = null
     @Volatile private var runInstall: ChrootInstall? = null
     @Volatile private var stopJob: Job? = null
-    private val wakeLock = dev.agentx.data.power.CpuLock("AntiGem:rea-setup")
+    private val wakeLock = dev.agentx.data.power.CpuLock("AgentX:rea-setup")
 
     private val http by lazy {
         OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build()
@@ -259,8 +259,8 @@ object ReaManager {
 
     private val prefix get() = LocalEnvironmentManager.getPrefixDir(appContext)
     private val home get() = LocalEnvironmentManager.getHomeDir(appContext)
-    private val shareDir get() = File(prefix, "share/antigem-rea")
-    private val confDir get() = File(home, ".config/antigem/rea")
+    private val shareDir get() = File(prefix, "share/agentx-rea")
+    private val confDir get() = File(home, ".config/agentx/rea")
     private val groupsFile get() = File(confDir, "groups.json")
     private val toolsFile get() = File(confDir, "tools.json")
     private val pidFile get() = File(shareDir, ".task.pid")
@@ -510,18 +510,18 @@ object ReaManager {
         return r.ok
     }
 
-    /** The app's tool groups (its own copy is the one the pages edit) into the chroot user's ~/.config/antigem/rea. */
+    /** The app's tool groups (its own copy is the one the pages edit) into the chroot user's ~/.config/agentx/rea. */
     private suspend fun pushGroupsToChroot(install: ChrootInstall) {
         val bytes = runCatching { groupsFile.readBytes() }.getOrNull() ?: return
         val r = ChrootSetup.asUser(appContext, install,
-            "mkdir -p ~/.config/antigem/rea && cat > ~/.config/antigem/rea/groups.json.part && mv -f ~/.config/antigem/rea/groups.json.part ~/.config/antigem/rea/groups.json",
+            "mkdir -p ~/.config/agentx/rea && cat > ~/.config/agentx/rea/groups.json.part && mv -f ~/.config/agentx/rea/groups.json.part ~/.config/agentx/rea/groups.json",
             stdin = bytes)
         if (!r.ok) Log.w(TAG, "copying the tool groups into the chroot: ${r.message()}")
     }
 
     /** REA's tool list, written in the chroot by the setup's tools step, into the app's copy (the pages read it). */
     private suspend fun pullToolsFromChroot(install: ChrootInstall) {
-        val r = ChrootSetup.asUser(appContext, install, "cat ~/.config/antigem/rea/tools.json", timeoutMs = 60_000L)
+        val r = ChrootSetup.asUser(appContext, install, "cat ~/.config/agentx/rea/tools.json", timeoutMs = 60_000L)
         if (!r.ok || r.out.isEmpty()) return
         val text = r.out.joinToString("\n")
         if (runCatching { JSONObject(text) }.isFailure) return
@@ -967,7 +967,7 @@ object ReaManager {
         _state.update { it.copy(progress = L.rea.manager.addingLabelToThePluginRepositories(wanted.label)) }
         val repo = PluginRepositories.repos.firstOrNull { it.slug.equals(wanted.slug, ignoreCase = true) }
             ?: withContext(Dispatchers.Main) {
-                // The default branch is what Custom AntiGem Plugins shows; "main" is spelled out only when asked
+                // The default branch is what Custom AgentX Plugins shows; "main" is spelled out only when asked
                 val plain = if (wanted.ref == "main") wanted.copy(ref = "") else wanted
                 PluginRepositories.add(plain)
                 plain
@@ -1186,7 +1186,7 @@ object ReaManager {
     }
 
     private suspend fun httpGet(url: String): String = withContext(Dispatchers.IO) {
-        val request = Request.Builder().url(url).header("User-Agent", "AntiGem/${BuildConfig.VERSION_NAME}").build()
+        val request = Request.Builder().url(url).header("User-Agent", "AgentX/${BuildConfig.VERSION_NAME}").build()
         http.newCall(request).execute().use { response ->
             if (response.code == 404) throw IllegalStateException(L.rea.manager.notFoundUrlIsTheRepository(url))
             if (!response.isSuccessful) throw IllegalStateException(L.rea.manager.downloadFailedHttpCodeUrl(response.code, url))

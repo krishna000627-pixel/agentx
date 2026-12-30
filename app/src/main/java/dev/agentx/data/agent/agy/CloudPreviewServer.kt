@@ -31,7 +31,7 @@ object CloudPreviewServer {
         val cookieName: String get() = "ag_preview_${server.localPort}"
     }
 
-    private const val AUTH_PATH = "/__antigem_auth"
+    private const val AUTH_PATH = "/__agentx_auth"
 
     private val servers = ConcurrentHashMap<String, Running>()
     private val pool = Executors.newCachedThreadPool { r -> Thread(r, "cloud-preview").apply { isDaemon = true } }
@@ -97,7 +97,7 @@ object CloudPreviewServer {
                         .associate { it.substringBefore('=') to java.net.URLDecoder.decode(it.substringAfter('=', ""), "UTF-8") }
                     val to = q["to"]?.takeIf { it.startsWith("/") && !it.startsWith("//") } ?: "/"
                     if (!java.security.MessageDigest.isEqual(q["t"].orEmpty().toByteArray(), r.token.toByteArray())) {
-                        write(out, 403, "Forbidden", mapOf("Content-Type" to "text/plain"), dev.agentx.i18n.L.agent.cloudPreviewServer.openThePreviewFromAntigemAgain.toByteArray())
+                        write(out, 403, "Forbidden", mapOf("Content-Type" to "text/plain"), dev.agentx.i18n.L.agent.cloudPreviewServer.openThePreviewFromAgentXAgain.toByteArray())
                         return
                     }
                     write(out, 302, "Found", mapOf(
@@ -110,7 +110,7 @@ object CloudPreviewServer {
                 val cookies = cookieHeader.split(';').map { it.trim() }.filter { it.isNotEmpty() }
                 val ours = cookies.firstOrNull { it.startsWith("${r.cookieName}=") }?.substringAfter('=').orEmpty()
                 if (!java.security.MessageDigest.isEqual(ours.toByteArray(), r.token.toByteArray())) {
-                    write(out, 403, "Forbidden", mapOf("Content-Type" to "text/plain"), dev.agentx.i18n.L.agent.cloudPreviewServer.openThePreviewFromAntigemAgain.toByteArray())
+                    write(out, 403, "Forbidden", mapOf("Content-Type" to "text/plain"), dev.agentx.i18n.L.agent.cloudPreviewServer.openThePreviewFromAgentXAgain.toByteArray())
                     return
                 }
                 // the preview's own cookie never goes on to the VM

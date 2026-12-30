@@ -231,12 +231,12 @@ internal object CdpTabs {
 
     /**
      * The DevTools target id of [tab]'s WebView: the browser MCP's connection when it has one, else the page whose
-     * window.__antigemTabId (set here through the WebView) names the tab. [known] ids belong to other tabs already.
+     * window.__agentxTabId (set here through the WebView) names the tab. [known] ids belong to other tabs already.
      */
     suspend fun targetId(tab: BrowserTabSession, known: Set<String>): String? {
         BrowserCdp.targetIdOf(tab.id)?.let { return it }
         repeat(2) {
-            manager.evaluateJs(tab.id, "window.__antigemTabId=${JSONObject.quote(tab.id)};true").getOrElse { return null }
+            manager.evaluateJs(tab.id, "window.__agentxTabId=${JSONObject.quote(tab.id)};true").getOrElse { return null }
             val url = withContext(Dispatchers.Main) { tab.webView?.url.orEmpty() }
             val found = withContext(Dispatchers.IO) {
                 val list = runCatching { CdpSession.listTargets() }.getOrNull() ?: return@withContext null
@@ -248,7 +248,7 @@ internal object CdpTabs {
                     val session = runCatching { CdpSession.open(id) }.getOrNull() ?: continue
                     try {
                         val marker = runCatching {
-                            session.send("Runtime.evaluate", JSONObject().put("expression", "window.__antigemTabId").put("returnByValue", true), 3000)
+                            session.send("Runtime.evaluate", JSONObject().put("expression", "window.__agentxTabId").put("returnByValue", true), 3000)
                                 .optJSONObject("result")?.optString("value")
                         }.getOrNull()
                         if (marker == tab.id) return@withContext id
@@ -355,7 +355,7 @@ internal class CdpBrowserMux(
 ) {
     companion object {
         private const val TAG = "CdpBrowserMux"
-        const val DEFAULT_CONTEXT = "ANTIGEM-DEFAULT-CONTEXT"
+        const val DEFAULT_CONTEXT = "AGENTX-DEFAULT-CONTEXT"
         private const val SCREENSHOT_WAIT_MS = 5_000L
         private const val WATCH_MS = 500L
         private const val NO_CONTEXTS = "AgentX's browser has one profile, so separate browser contexts (incognito) are not " +

@@ -40,10 +40,10 @@ object ChatAutoTitle {
         RegexOption.IGNORE_CASE
     )
     private val autoStubRe = Regex(
-        """(focus-brick|^initialize\b|^configure agent\b|^configure (?:agentx|antigem)\b|^review agent memory|^process system\b)""",
+        """(focus-brick|^initialize\b|^configure agent\b|^configure (?:agentx|agentx)\b|^review agent memory|^process system\b)""",
         RegexOption.IGNORE_CASE
     )
-    private val legacyBrandRe = Regex("""\bantigem\b""", RegexOption.IGNORE_CASE)
+    private val legacyBrandRe = Regex("""\bagentx\b""", RegexOption.IGNORE_CASE)
     private val pbtxtTitleRe = Regex("""title\s*:\s*"((?:[^"\\]|\\.)*)"""")
 
     fun init(context: Context) {
@@ -119,7 +119,7 @@ object ChatAutoTitle {
 
     /**
      * Live background sync (zero LLM calls): pushes real titles from annotation pbtxt files,
-     * replaces leftover "AntiGem" -> "AgentX", and derives clean titles for generic chats
+     * replaces leftover "AgentX" -> "AgentX", and derives clean titles for generic chats
      * directly through AgentX's authenticated hub connection (no restart needed).
      */
     suspend fun syncAllLive(
@@ -149,7 +149,7 @@ object ChatAutoTitle {
                         ?.takeIf { !isGenericOrLegacyTitle(it) }
                 } else null
 
-                // 2) Replace leftover "AntiGem" -> "AgentX"
+                // 2) Replace leftover "AgentX" -> "AgentX"
                 if (candidate == null && legacyBrandRe.containsMatchIn(cur)) {
                     candidate = legacyBrandRe.replace(cur, "AgentX")
                 }
@@ -189,9 +189,9 @@ object ChatAutoTitle {
         ).use { c ->
             if (!c.moveToFirst()) return null
             var body = c.getString(0).orEmpty()
-            body = body.replace(Regex("""<(?:agentx|antigem)-expansion.*?</(?:agentx|antigem)-expansion>""", RegexOption.DOT_MATCHES_ALL), " ")
+            body = body.replace(Regex("""<(?:agentx|agentx)-expansion.*?</(?:agentx|agentx)-expansion>""", RegexOption.DOT_MATCHES_ALL), " ")
             body = body.replace(Regex("""<voice_instructions>.*?</voice_instructions>""", RegexOption.DOT_MATCHES_ALL), " ")
-            body = body.replace(Regex("""\[(?:AntiGem|AgentX) (?:agent memory|app context).*?\n\n""", RegexOption.DOT_MATCHES_ALL), " ")
+            body = body.replace(Regex("""\[(?:AgentX|AgentX) (?:agent memory|app context).*?\n\n""", RegexOption.DOT_MATCHES_ALL), " ")
             body = body.replace(Regex("""\s+"""), " ").trim()
             if (body.length < 4) return null
             body.split(' ').filter { it.isNotBlank() }.take(6).joinToString(" ").take(50)
@@ -218,7 +218,7 @@ object ChatAutoTitle {
             sent
         }
 
-    /** Batch-cleans all loaded conversations containing leftover "AntiGem" in their titles. */
+    /** Batch-cleans all loaded conversations containing leftover "AgentX" in their titles. */
     fun fixLegacyBrandTitles(viewModel: ChatViewModel): Int {
         var changed = 0
         for (conv in viewModel.allConversations.value) {

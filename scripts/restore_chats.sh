@@ -1,10 +1,10 @@
-#!/data/data/ai.agentx/files/usr/bin/bash
+#!/data/data/dev.agentx/files/usr/bin/bash
 # If invoked by a different shell or missing shebang interpreter, auto-detect and switch to bash
 if [ -z "${BASH_VERSION:-}" ]; then
     if [ -n "${PREFIX:-}" ] && [ -x "$PREFIX/bin/bash" ]; then
         exec "$PREFIX/bin/bash" "$0" "$@"
-    elif [ -x "/data/data/ai.agentx/files/usr/bin/bash" ]; then
-        exec "/data/data/ai.agentx/files/usr/bin/bash" "$0" "$@"
+    elif [ -x "/data/data/dev.agentx/files/usr/bin/bash" ]; then
+        exec "/data/data/dev.agentx/files/usr/bin/bash" "$0" "$@"
     elif command -v bash >/dev/null 2>&1; then
         exec bash "$0" "$@"
     fi
@@ -38,7 +38,7 @@ if [ ${#POSITIONAL[@]} -ge 1 ]; then INPUT_ZIP="${POSITIONAL[0]}"; fi
 if [ ${#POSITIONAL[@]} -ge 2 ] && [ -z "$PASSWORD" ]; then PASSWORD="${POSITIONAL[1]}"; fi
 
 TIMESTAMP="$(date +"%Y-%m-%d-%H-%M-%S")"
-HOME_DIR="${HOME:-/data/data/ai.agentx/files/home}"
+HOME_DIR="${HOME:-/data/data/dev.agentx/files/home}"
 ALL_AGENTS="agy claude codex opencode dsh"
 
 agent_label() {
@@ -108,7 +108,7 @@ echo "      ✅ Archive and password verified."
 
 # 2. Extract into a private staging folder in the home (same storage, so moving folders out is instant)
 echo "[2/5] Extracting archive..."
-STAGE_DIR="${HOME_DIR}/.antigem_restore_chats.$$"
+STAGE_DIR="${HOME_DIR}/.agentx_restore_chats.$$"
 rm -rf "$STAGE_DIR"
 mkdir -p "$STAGE_DIR"
 chmod 700 "$STAGE_DIR"

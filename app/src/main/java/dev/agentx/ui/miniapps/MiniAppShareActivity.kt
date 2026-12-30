@@ -48,7 +48,7 @@ class MiniAppShareActivity : SafeComponentActivity() {
                     val install = Intent(this@MiniAppShareActivity, MiniAppInstallActivity::class.java).setAction(Intent.ACTION_VIEW)
                         .setDataAndType(stream, dev.agentx.data.miniapps.MiniAppSigning.MIME)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-                    if (dev.agentx.data.files.IncomingUriGuard.isAntiGemPrivate(this@MiniAppShareActivity, stream)) dev.agentx.data.files.IncomingUriGuard.signOwn(this@MiniAppShareActivity, install)
+                    if (dev.agentx.data.files.IncomingUriGuard.isAgentXPrivate(this@MiniAppShareActivity, stream)) dev.agentx.data.files.IncomingUriGuard.signOwn(this@MiniAppShareActivity, install)
                     startActivity(install)
                     finish()
                 } else showTargets(type, text, subject, stream)

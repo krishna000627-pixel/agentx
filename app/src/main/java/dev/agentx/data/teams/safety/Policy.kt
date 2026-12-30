@@ -44,7 +44,7 @@ object Policy {
         // questions and plans are for a person: the requester or the user
         if (kind != "approval") return Decision.ASK
         val t = tool.lowercase()
-        if (t.contains("team") || text.contains("antigem_team") || text.contains("mcp__team__")) return Decision.ALLOW
+        if (t.contains("team") || text.contains("agentx_team") || text.contains("mcp__team__")) return Decision.ALLOW
         if (keyOf(tool, text) in alwaysKeys) return Decision.ALLOW
         val isRead = readTools.any { t.contains(it) }
         if (isOutward(t, text)) return Decision.ASK

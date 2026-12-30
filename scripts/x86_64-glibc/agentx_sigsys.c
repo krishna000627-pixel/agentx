@@ -1,5 +1,5 @@
 /*
- * antigem_sigsys: lets glibc programs (Claude Code, OpenCode, agy's Linux build) run in an x86_64 Android app.
+ * agentx_sigsys: lets glibc programs (Claude Code, OpenCode, agy's Linux build) run in an x86_64 Android app.
  *
  * Android puts every app process under a seccomp filter made for its CPU. On x86_64 the kernel still has the old
  * syscalls (access, open, pipe, dup2, poll, epoll_wait, mkdir, unlink, rename…) and glibc uses them, but bionic does

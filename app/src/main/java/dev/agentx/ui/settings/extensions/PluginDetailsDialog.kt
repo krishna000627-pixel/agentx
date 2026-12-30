@@ -34,7 +34,7 @@ import java.io.File
 private data class PermissionInfo(val icon: ImageVector, val title: String, val text: String, val sensitive: Boolean)
 
 private fun permissionInfo(name: String): PermissionInfo = when (name) {
-    "antigemFiles" -> PermissionInfo(Icons.Outlined.Folder, L.settings.pluginDetails.permFilesTitle, L.settings.pluginDetails.permFilesText, true)
+    "agentxFiles" -> PermissionInfo(Icons.Outlined.Folder, L.settings.pluginDetails.permFilesTitle, L.settings.pluginDetails.permFilesText, true)
     "storage", "unlimitedStorage" -> PermissionInfo(Icons.Outlined.Storage, L.settings.pluginDetails.permStorageTitle, L.settings.pluginDetails.permStorageText, false)
     "alarms" -> PermissionInfo(Icons.Outlined.Schedule, L.settings.pluginDetails.permAlarmsTitle, L.settings.pluginDetails.permAlarmsText, false)
     "downloads" -> PermissionInfo(Icons.Outlined.Download, L.settings.pluginDetails.permDownloadsTitle, L.settings.pluginDetails.permDownloadsText, false)

@@ -310,7 +310,7 @@ class AgyConversationService {
                     val body = resp.body
                     if (resp.isSuccessful && body != null) {
                         when (body.contentType()?.subtype) {
-                            "x-antigem-steps" -> {
+                            "x-agentx-steps" -> {
                                 val source = body.source()
                                 var index = offset + source.readInt()
                                 while (true) {

@@ -23,10 +23,10 @@ internal class BrowserNavigation {
 }
 
 // AGY and OpenCode both exchange a single-use loopback URL for a browser cookie.
-private val loginUrl = Regex("""(?i)(https?://(?:127(?:\.\d{1,3}){3}|localhost):\d+/)(?:__antigem/login\?[^\s"'<>]+|auth/connect/[^\s"'<>]+)""")
+private val loginUrl = Regex("""(?i)(https?://(?:127(?:\.\d{1,3}){3}|localhost):\d+/)(?:__agentx/login\?[^\s"'<>]+|auth/connect/[^\s"'<>]+)""")
 
 internal fun containsBrowserLogin(text: String): Boolean =
-    (text.contains("/__antigem/login", ignoreCase = true) || text.contains("/auth/connect/", ignoreCase = true)) &&
+    (text.contains("/__agentx/login", ignoreCase = true) || text.contains("/auth/connect/", ignoreCase = true)) &&
         loginUrl.containsMatchIn(text)
 
 internal fun browserPublicText(text: String): String {

@@ -609,8 +609,8 @@ internal object PackBuilder {
         }
         for (k in listOf("tiers", "timings", "idlePool", "bonus", "hitBoxes", "sleep")) args.optJSONObject(k)?.let { json.put(k, it) }
 
-        val ext = json.optJSONObject("antigem") ?: JSONObject()
-        args.optJSONObject("antigem")?.let { a ->
+        val ext = json.optJSONObject("agentx") ?: JSONObject()
+        args.optJSONObject("agentx")?.let { a ->
             for (k in a.keys()) {
                 val v = a.get(k)
                 val old = ext.opt(k)
@@ -622,7 +622,7 @@ internal object PackBuilder {
         val moves = ext.optJSONObject("moves") ?: JSONObject()
         for (mv in PackStates.MOVES) if (!moves.has(mv) && mv in names) moves.put(mv, mv)
         if (moves.length() > 0) ext.put("moves", moves)
-        json.put("antigem", ext)
+        json.put("agentx", ext)
 
         // anchor and contentBox from the idle picture (unless given)
         val idleName = states.optJSONArray("idle")?.optString(0) ?: names.first()

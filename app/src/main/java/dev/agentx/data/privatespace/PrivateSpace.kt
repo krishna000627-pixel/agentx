@@ -99,7 +99,7 @@ class OpenedBackup internal constructor(internal val file: SpaceBackupFile, inte
  */
 object PrivateSpace {
     private const val TAG = "PrivateSpace"
-    private const val FORMAT = "antigem.privatespace"
+    private const val FORMAT = "agentx.privatespace"
     private const val VERSION = 1
     private const val SAVE_DELAY_MS = 250L
     private const val TRASH_KEEP_MS = 30L * 24 * 3600 * 1000
@@ -326,7 +326,7 @@ object PrivateSpace {
             pinLockedOut(p, outside = if (chip == null) p.optInt("outside") + recorded else outside)
             return@withContext PinResult.LockedOut
         }
-        val wrapKey = SpaceCrypto.hkdf(answer, salt, "antigem.privatespace.pin.v1")
+        val wrapKey = SpaceCrypto.hkdf(answer, salt, "agentx.privatespace.pin.v1")
         answer.fill(0)
         val key = try {
             SpaceCrypto.open(wrapKey, p.getJSONObject("box"), aad(h.getString("id"), "pin"))
@@ -780,7 +780,7 @@ object PrivateSpace {
         val alias = SpaceHardwareKeys.newPinKey()
         val salt = SpaceCrypto.randomBytes(16)
         val answer = SpaceHardwareKeys.pinAnswer(alias, salt, pin) ?: throw IllegalStateException("New PIN key unusable")
-        val wrapKey = SpaceCrypto.hkdf(answer, salt, "antigem.privatespace.pin.v1")
+        val wrapKey = SpaceCrypto.hkdf(answer, salt, "agentx.privatespace.pin.v1")
         answer.fill(0)
         val box = SpaceCrypto.seal(wrapKey, key, aad(h.getString("id"), "pin"))
         wrapKey.fill(0)

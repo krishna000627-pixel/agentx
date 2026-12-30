@@ -19,7 +19,7 @@ import java.util.UUID
 internal class LocalServerProcesses(private val prefs: SharedPreferences) {
     private companion object {
         const val KEY = "server_run"
-        const val MARKER = "ANTIGEM_SERVER_RUN"
+        const val MARKER = "AGENTX_SERVER_RUN"
     }
 
     val hasPreviousRun: Boolean get() = prefs.contains(KEY)

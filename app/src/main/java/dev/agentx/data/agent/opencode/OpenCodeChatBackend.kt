@@ -880,7 +880,7 @@ class OpenCodeChatBackend(
         // stopped at the page limit with pages left: older messages were not read
         var olderLeft = false
         while (true) {
-            val previewParam = if (previews) "&antigem_preview=1" else ""
+            val previewParam = if (previews) "&agentx_preview=1" else ""
             val res = client.messagePage("/session/$id/message?limit=$step&$query$previewParam")
             if (attachedId != id || attachmentVersion != attachment) return
             if (res.exceptionOrNull() is MemoryPageTooLarge) {
@@ -1360,7 +1360,7 @@ class OpenCodeChatBackend(
         val query = cursor?.let { "cursor=" + java.net.URLEncoder.encode(it, "UTF-8") } ?: "order=desc"
         while (true) {
             val page = try {
-                client.memoryMessages("/session/$id/message?limit=$limit&$query&antigem_preview=1") {}
+                client.memoryMessages("/session/$id/message?limit=$limit&$query&agentx_preview=1") {}
             } catch (e: MemoryPageTooLarge) {
                 if (limit == 1) throw e
                 limit /= 2
@@ -1387,7 +1387,7 @@ class OpenCodeChatBackend(
         while (true) {
             var pageBytes = 0L
             val page = try {
-                client.memoryMessages("/session/$id/message?limit=$limit&$query&antigem_preview=1") { pageBytes = it }
+                client.memoryMessages("/session/$id/message?limit=$limit&$query&agentx_preview=1") { pageBytes = it }
             } catch (e: MemoryPageTooLarge) {
                 if (limit == 1) throw e
                 limit /= 2

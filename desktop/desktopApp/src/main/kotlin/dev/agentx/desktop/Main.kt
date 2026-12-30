@@ -28,7 +28,7 @@ fun main(args: Array<String>) {
     val (result, appearanceResult) = runBlocking {
         val option = args.firstOrNull { it.startsWith("--language=") }
         if (option != null && !DesktopLanguage.apply(option.substringAfter('='))) {
-            System.err.println("Could not load the requested AntiGem language. Keeping the current language.")
+            System.err.println("Could not load the requested AgentX language. Keeping the current language.")
         }
         file.read() to appearanceFile.read()
     }
@@ -61,10 +61,10 @@ fun main(args: Array<String>) {
             height = initial.height.dp,
         )
 
-        // Process incoming deep links from CLI flags (--link=antigem://... or bare antigem://...) and OS URI events.
+        // Process incoming deep links from CLI flags (--link=agentx://... or bare agentx://...) and OS URI events.
         LaunchedEffect(nav) {
             val linkArg = args.firstOrNull { it.startsWith("--link=") }?.substringAfter('=')
-                ?: args.firstOrNull { it.startsWith("antigem://", ignoreCase = true) }
+                ?: args.firstOrNull { it.startsWith("agentx://", ignoreCase = true) }
             if (!linkArg.isNullOrBlank()) {
                 nav.handleDeepLink(linkArg)
             }
@@ -151,7 +151,7 @@ fun main(args: Array<String>) {
             }
         }
         Window(
-            title = L.settings.shell.antigem,
+            title = L.settings.shell.agentx,
             resizable = true,
             state = state,
             onCloseRequest = ::quit,

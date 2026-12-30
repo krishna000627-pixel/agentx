@@ -322,7 +322,7 @@ object MiniAppDevMcp {
               <meta charset="utf-8">
               <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
               <title>$title</title>
-              <link rel="stylesheet" href="/_antigem/ui.css">
+              <link rel="stylesheet" href="/_agentx/ui.css">
               <link rel="stylesheet" href="style.css">
             </head>
             <body>

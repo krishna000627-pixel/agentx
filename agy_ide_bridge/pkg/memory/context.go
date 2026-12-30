@@ -228,7 +228,7 @@ var stopWords = func() map[string]bool {
 	return m
 }()
 
-// projectName is a project folder's readable name ("antigem-3f9a1c2b" → "antigem").
+// projectName is a project folder's readable name ("agentx-3f9a1c2b" → "agentx").
 func projectName(dir, path string) string {
 	if path != "" {
 		return filepath.Base(path)

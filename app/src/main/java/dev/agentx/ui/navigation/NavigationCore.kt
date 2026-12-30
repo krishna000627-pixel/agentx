@@ -75,7 +75,7 @@ internal object RouteCodec {
 }
 
 /**
- * Pure portable representation of `antigem://` deep links (mirrors Android [dev.agentx.data.homescreen.HomeLinks]).
+ * Pure portable representation of `agentx://` deep links (mirrors Android [dev.agentx.data.homescreen.HomeLinks]).
  */
 internal sealed interface AppDeepLink {
     data class Chat(val agent: AgentKind, val id: String) : AppDeepLink
@@ -91,9 +91,9 @@ internal sealed interface AppDeepLink {
     data class AndroidOnly(val kind: String) : AppDeepLink
 }
 
-/** Pure JVM parser for `antigem://` and `conversation://` deep links (no `android.net.Uri`). */
+/** Pure JVM parser for `agentx://` and `conversation://` deep links (no `android.net.Uri`). */
 internal object DeepLinkCodec {
-    private const val SCHEME = "antigem"
+    private const val SCHEME = "agentx"
 
     fun parse(rawUri: String?): AppDeepLink? {
         val trimmed = rawUri?.trim()?.takeIf { it.isNotEmpty() } ?: return null

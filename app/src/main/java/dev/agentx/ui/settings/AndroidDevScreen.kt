@@ -100,7 +100,7 @@ fun AndroidDevScreen(
         if (!state.bootstrapInstalled) {
             dev.agentx.ui.settings.search.missingSearchItem(true)
             DevInfoCard(L.settings.androidDev.installTheTerminalFirst, cardBg, cardBorder) {
-                Hint(L.settings.androidDev.theToolsInstallIntoAntigemsTerminal)
+                Hint(L.settings.androidDev.theToolsInstallIntoAgentXsTerminal)
             }
             SettingsRowGroup(listOf(SettingsRowItem(Icons.Outlined.Terminal, MaterialTheme.colorScheme.primary,
                 SettingsSection.TERMINAL.title, onClick = onOpenTerminalSetup)))
@@ -143,7 +143,7 @@ fun AndroidDevScreen(
                 Hint(L.settings.androidDev.theSetupScriptAndroidSetupSh)
                 if (state.previousSource) Hint(L.settings.setup.sourceChanged)
                 SetupFiles(state.source, AndroidDevManager.DEFAULT_SOURCE, !busy && !state.checkingSource,
-                    L.settings.androidDev.aForkOfTheAntigemPlugins,
+                    L.settings.androidDev.aForkOfTheAgentXPlugins,
                     Modifier.searchableSetting(SettingsSection.ANDROID_DEV, L.settings.shell.repoLabel)) {
                     AndroidDevManager.setSource(it)
                     AndroidDevManager.checkForUpdate()
@@ -477,10 +477,10 @@ private fun TerminalCard(state: AndroidDevManager.State, cardBg: Color, cardBord
         mutableStateOf(requested == "settings.androidDev.setUpInTheTerminal")
     }
     val repo = runCatching { dev.agentx.ui.browser.PluginRepositories.parse(state.source) }.getOrNull()
-    val raw = "https://raw.githubusercontent.com/${repo?.slug ?: "antigem/antigem_plugins"}/${repo?.ref?.ifBlank { "main" } ?: "main"}/android-dev/skills/android-dev/scripts"
-    val s = "\$PREFIX/share/antigem-android/android-setup.sh"
-    // In the Ubuntu chroot the script runs inside it, as root (AgentX copies the files to /opt/antigem/share/antigem-android)
-    val c = "sudo env ANTIGEM_RUNTIME=chroot bash /opt/antigem/share/antigem-android/android-setup.sh"
+    val raw = "https://raw.githubusercontent.com/${repo?.slug ?: "krishna000627-pixel/agentx_plugins"}/${repo?.ref?.ifBlank { "main" } ?: "main"}/android-dev/skills/android-dev/scripts"
+    val s = "\$PREFIX/share/agentx-android/android-setup.sh"
+    // In the Ubuntu chroot the script runs inside it, as root (AgentX copies the files to /opt/agentx/share/agentx-android)
+    val c = "sudo env AGENTX_RUNTIME=chroot bash /opt/agentx/share/agentx-android/android-setup.sh"
     val steps = if (state.chroot) listOf(
         L.settings.androidDev.n1TheSetupFilesAreIn to "$c help",
         L.settings.androidDev.n2KotlinJavaComposeBaseJava to "$c kotlin",
@@ -488,7 +488,7 @@ private fun TerminalCard(state: AndroidDevManager.State, cardBg: Color, cardBord
         L.settings.androidDev.n4CheckItAndBuildA to "$c doctor && $c test compose"
     ) else listOf(
         L.settings.androidDev.n1DownloadTheSetupFiles to
-            "mkdir -p \$PREFIX/share/antigem-android && cd \$PREFIX/share/antigem-android && for f in files.json android-setup.sh adev adev-new; do curl -fsSLO $raw/\$f; done",
+            "mkdir -p \$PREFIX/share/agentx-android && cd \$PREFIX/share/agentx-android && for f in files.json android-setup.sh adev adev-new; do curl -fsSLO $raw/\$f; done",
         L.settings.androidDev.n2SeeEveryStep to "bash $s help",
         L.settings.androidDev.n3KotlinJavaComposeContainerBase to "bash $s kotlin",
         L.settings.androidDev.n4FlutterWithReleaseBuildsAnd to "bash $s flutter flutter-release node ndk",

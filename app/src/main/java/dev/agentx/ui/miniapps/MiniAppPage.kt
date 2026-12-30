@@ -122,7 +122,7 @@ class MiniAppPage(private val host: MiniAppHost, app: MiniApp, override val path
             mediaPlaybackRequiresUserGesture = false
             setSupportMultipleWindows(false)
             javaScriptCanOpenWindowsAutomatically = false
-            userAgentString = "$userAgentString AntiGemMiniApp/${MiniApps.SDK_VERSION}"
+            userAgentString = "$userAgentString AgentXMiniApp/${MiniApps.SDK_VERSION}"
         }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.SAFE_BROWSING_ENABLE)) WebSettingsCompat.setSafeBrowsingEnabled(settings, false)
         overScrollMode = View.OVER_SCROLL_NEVER
@@ -131,7 +131,7 @@ class MiniAppPage(private val host: MiniAppHost, app: MiniApp, override val path
         webViewClient = Client()
         webChromeClient = Chrome()
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
-            WebViewCompat.addWebMessageListener(this, "__antigemNative", setOf(app.origin)) { _, message, _, isMainFrame, proxy ->
+            WebViewCompat.addWebMessageListener(this, "__agentxNative", setOf(app.origin)) { _, message, _, isMainFrame, proxy ->
                 val text = message.data ?: return@addWebMessageListener
                 onMessage(text, isMainFrame) { json -> proxy.postMessage(json) }
                 if (isMainFrame && mainProxy !== proxy && text.contains("\"m\":\"hello\"")) mainProxy = proxy
@@ -290,15 +290,15 @@ class MiniAppPage(private val host: MiniAppHost, app: MiniApp, override val path
         val path = url.path ?: "/"
         return try {
             when {
-                path == "/_antigem/sdk.js" -> text("text/javascript", 200, "OK", sdkScript())
-                path == "/_antigem/worker-sdk.js" -> text("text/javascript", 200, "OK", workerSdkScript())
-                path == "/_antigem/ui.css" -> text("text/css", 200, "OK", Sdk.asset(ctx, "ui.css"))
-                path.startsWith("/_antigem/net/") -> MiniAppNet.openStream(path.removePrefix("/_antigem/net/")) ?: text("text/plain", 404, "Not Found", "Gone")  // i18n: keep (HTTP reason phrase: ASCII only)
-                path == "/_antigem/fs" -> MiniAppFs.serve(ctx, app, url.getQueryParameter("p").orEmpty(), request.requestHeaders?.entries?.firstOrNull { it.key.equals("range", true) }?.value,
+                path == "/_agentx/sdk.js" -> text("text/javascript", 200, "OK", sdkScript())
+                path == "/_agentx/worker-sdk.js" -> text("text/javascript", 200, "OK", workerSdkScript())
+                path == "/_agentx/ui.css" -> text("text/css", 200, "OK", Sdk.asset(ctx, "ui.css"))
+                path.startsWith("/_agentx/net/") -> MiniAppNet.openStream(path.removePrefix("/_agentx/net/")) ?: text("text/plain", 404, "Not Found", "Gone")  // i18n: keep (HTTP reason phrase: ASCII only)
+                path == "/_agentx/fs" -> MiniAppFs.serve(ctx, app, url.getQueryParameter("p").orEmpty(), request.requestHeaders?.entries?.firstOrNull { it.key.equals("range", true) }?.value,
                     url.getQueryParameter("thumb")?.toIntOrNull())
-                path == "/_antigem/background.html" && task != null -> text("text/html", 200, "OK", inject(backgroundHtml()))
-                path == "/_antigem/icon" -> app.iconFile?.let { WebResourceResponse(MiniAppNet.guessMime(it.name), null, 200, "OK", headers(), FileInputStream(it)) } ?: text("text/plain", 404, "Not Found", "")  // i18n: keep (HTTP reason phrase: ASCII only)
-                path.startsWith("/_antigem/") -> text("text/plain", 404, "Not Found", "")  // i18n: keep (HTTP reason phrase: ASCII only)
+                path == "/_agentx/background.html" && task != null -> text("text/html", 200, "OK", inject(backgroundHtml()))
+                path == "/_agentx/icon" -> app.iconFile?.let { WebResourceResponse(MiniAppNet.guessMime(it.name), null, 200, "OK", headers(), FileInputStream(it)) } ?: text("text/plain", 404, "Not Found", "")  // i18n: keep (HTTP reason phrase: ASCII only)
+                path.startsWith("/_agentx/") -> text("text/plain", 404, "Not Found", "")  // i18n: keep (HTTP reason phrase: ASCII only)
                 else -> serveFile(path, url.getQueryParameter("__agw"))
             }
         } catch (e: Exception) {
@@ -353,7 +353,7 @@ class MiniAppPage(private val host: MiniAppHost, app: MiniApp, override val path
     /** Puts the SDK (and a viewport, when missing) first in <head>, before any app script runs. */
     private fun inject(html: String): String {
         val viewport = if (viewportRe.containsMatchIn(html)) "" else "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover\">"
-        val tags = "$viewport<script src=\"/_antigem/sdk.js\"></script>"
+        val tags = "$viewport<script src=\"/_agentx/sdk.js\"></script>"
         val at = (headRe.find(html) ?: htmlRe.find(html) ?: doctypeRe.find(html))?.range?.last?.plus(1) ?: 0
         return html.substring(0, at) + tags + html.substring(at)
     }
@@ -363,7 +363,7 @@ class MiniAppPage(private val host: MiniAppHost, app: MiniApp, override val path
      * "use strict" directive so it stays a directive).
      */
     private fun injectWorker(js: String, module: Boolean): String {
-        val load = if (module) "import \"/_antigem/worker-sdk.js\";" else "importScripts(\"/_antigem/worker-sdk.js\");"
+        val load = if (module) "import \"/_agentx/worker-sdk.js\";" else "importScripts(\"/_agentx/worker-sdk.js\");"
         val directive = Regex("^\\s*(['\"])use strict\\1;?").find(js)
         return if (directive != null) js.substring(0, directive.range.last + 1) + load + js.substring(directive.range.last + 1) else load + js
     }

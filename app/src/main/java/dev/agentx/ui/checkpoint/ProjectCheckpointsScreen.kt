@@ -439,7 +439,7 @@ fun TrackProjectDialog(state: CheckpointProjectState, onAnswer: (String?) -> Uni
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    L.checkpoint.projectCheckpoints.beforeEachMessageAntigemSavesA,
+                    L.checkpoint.projectCheckpoints.beforeEachMessageAgentXSavesA,
                     fontSize = 14.sp, lineHeight = 20.sp
                 )
                 if (!state.isGit) {

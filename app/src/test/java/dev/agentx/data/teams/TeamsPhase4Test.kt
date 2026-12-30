@@ -27,7 +27,7 @@ class TeamsPhase4Test {
     }
 
     @Test fun teamToolsQuestionsAndAlwaysRules() {
-        assertEquals(Decision.ALLOW, Policy.decide(Access.TALK, "approval", "mcp", "antigem_team_team_info"))
+        assertEquals(Decision.ALLOW, Policy.decide(Access.TALK, "approval", "mcp", "agentx_team_team_info"))
         assertEquals(Decision.ASK, Policy.decide(Access.FULL, "question", "ask", "Which API?"))
         val key = Policy.keyOf("bash", "git push origin main")
         assertEquals("Bash(git push)", key)

@@ -21,7 +21,7 @@ object StoragePaths {
 
     /** Where backups are saved unless the user picks another folder. */
     val defaultBackupDir: String get() = "$primary/Download/AgentX/backups"
-    val legacyBackupDir: String get() = "$primary/Download/Antigem/backups"
+    val legacyBackupDir: String get() = "$primary/Download/AgentX/backups"
     val documentsBackupDir: String get() = "$primary/Documents/AgentX/backups"
 
     /** The path of a folder picked with OpenDocumentTree (null: not on the phone's storage). */
@@ -68,7 +68,7 @@ object StoragePaths {
         return runCatching { DocumentsContract.buildDocumentUri(EXTERNAL, "primary:$rel") }.getOrNull()
     }
 
-    /** [path] as the user sees it in the Files app: "Download/Antigem/backups" on main storage, else the path. */
+    /** [path] as the user sees it in the Files app: "Download/AgentX/backups" on main storage, else the path. */
     fun shortPath(path: String): String {
         val p = path.trimEnd('/')
         return when {

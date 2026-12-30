@@ -28,7 +28,7 @@ internal object LaunchEnvironment {
         "HOME", "PATH", "PREFIX", "SHELL", "PWD", "TMPDIR", "USER", "USERPROFILE", "TERM",
         "ENV", "BASH_ENV", "IFS", "OPENCODE_PASSWORD", "OPENCODE_SERVER_PASSWORD", "OPENCODE_CONFIG"
     )
-    private val keys = BoundSecrets("antigem.environment")
+    private val keys = BoundSecrets("agentx.environment")
     private lateinit var file: AtomicFile
     private val state = MutableStateFlow<List<Entry>>(emptyList())
     val entries = state.asStateFlow()
@@ -43,7 +43,7 @@ internal object LaunchEnvironment {
     }
 
     fun validName(name: String) = names.matches(name) && name !in reserved &&
-        !name.startsWith("LD_") && !name.startsWith("ANTIGEM_") && !name.startsWith("ANDROID_")
+        !name.startsWith("LD_") && !name.startsWith("AGENTX_") && !name.startsWith("ANDROID_")
 
     fun validValue(value: String) = value.isNotEmpty() && value.length <= MAX_VALUE &&
         value.none { it == '\u0000' || it == '\n' || it == '\r' }
@@ -116,7 +116,7 @@ internal object LaunchEnvironment {
     private fun serve() {
         if (serving) return
         val uid = Process.myUid()
-        val server = LocalServerSocket("antigem.launch.$uid")
+        val server = LocalServerSocket("agentx.launch.$uid")
         serving = true
         thread(name = "AgentX environment", isDaemon = true) {
             while (true) {

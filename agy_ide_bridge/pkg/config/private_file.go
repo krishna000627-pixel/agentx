@@ -11,7 +11,7 @@ func WritePrivateFile(path string, data []byte) error {
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return err
 	}
-	tmp, err := os.CreateTemp(dir, ".antigem-tmp-*")
+	tmp, err := os.CreateTemp(dir, ".agentx-tmp-*")
 	if err != nil {
 		return err
 	}

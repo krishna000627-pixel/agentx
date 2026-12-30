@@ -19,15 +19,15 @@ class MiniAppLaunchActivity : SafeActivity() {
     companion object {
         fun intent(context: Context, appId: String): Intent = Intent(context, MiniAppLaunchActivity::class.java)
             .setAction(Intent.ACTION_VIEW)
-            .setData(Uri.parse("antigem-miniapp://app/" + Uri.encode(appId)))
+            .setData(Uri.parse("agentx-miniapp://app/" + Uri.encode(appId)))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (redirectToAlphaPreview()) return
-        // antigem-miniapp://app/<id>[/<path>][?query]: a deep link (also how shortcuts open apps)
-        val link = intent.data?.takeIf { it.scheme == "antigem-miniapp" }
+        // agentx-miniapp://app/<id>[/<path>][?query]: a deep link (also how shortcuts open apps)
+        val link = intent.data?.takeIf { it.scheme == "agentx-miniapp" }
         val appId = intent.getStringExtra(MiniAppNotify.EXTRA_APP) ?: link?.pathSegments?.firstOrNull()
         val app = appId?.let { MiniApps.find(this, it) }
         if (app != null) {

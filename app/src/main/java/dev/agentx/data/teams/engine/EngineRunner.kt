@@ -354,7 +354,7 @@ class EngineRunner(private val app: Application, private val scope: CoroutineSco
         }
     )
 
-    /** OpenCode: a hidden agent per session (persona + rules); one shared `antigem_team` server denied to other chats. */
+    /** OpenCode: a hidden agent per session (persona + rules); one shared `agentx_team` server denied to other chats. */
     private suspend fun applyOpenCodeAgent(s: Setup) {
         val rules = buildJsonArray {
             if (s.access == Access.TALK) add(rule("*", "deny"))
@@ -408,13 +408,13 @@ class EngineRunner(private val app: Application, private val scope: CoroutineSco
 
     private fun rule(action: String, effect: String) = buildJsonObject { put("action", action); put("resource", "*"); put("effect", effect) }
 
-    /** Antigravity's global `antigem_team` MCP entry (only after the user allowed it). */
+    /** Antigravity's global `agentx_team` MCP entry (only after the user allowed it). */
     private fun ensureAgyTools() {
         val spec = dev.agentx.domain.model.McpServerSpec(serverName = GLOBAL_NAME, serverUrl = "$baseUrl/team", headers = deviceHeaders)
         runCatching { vm.saveMcpServer(spec) }.onFailure { Log.w(TAG, "AGY team tools: ${it.message}") }
     }
 
-    /** DeepSeek Harness' global `antigem_team` MCP entry (only after the user allowed it). */
+    /** DeepSeek Harness' global `agentx_team` MCP entry (only after the user allowed it). */
     private suspend fun ensureDshTools() {
         val settings = vm.dshBackend.settings
         val cfg = settings.load() ?: return
@@ -428,10 +428,10 @@ class EngineRunner(private val app: Application, private val scope: CoroutineSco
         private const val TAG = "TeamsEngine"
         /** Server name in a member's own MCP config (Claude, Codex): tools show as mcp__team__team_info etc. */
         const val MCP_NAME = "team"
-        /** OpenCode's shared server: tool ids antigem_team_team_info etc. */
-        const val OPENCODE_SERVER = "antigem_team"
+        /** OpenCode's shared server: tool ids agentx_team_team_info etc. */
+        const val OPENCODE_SERVER = "agentx_team"
         /** Antigravity's and DeepSeek Harness' global entry. */
-        const val GLOBAL_NAME = "antigem_team"
+        const val GLOBAL_NAME = "agentx_team"
 
         fun openCodeAgentId(sessionId: String) = "crew-" + sessionId.filter { it.isLetterOrDigit() || it == '-' || it == '_' }.take(60)
     }

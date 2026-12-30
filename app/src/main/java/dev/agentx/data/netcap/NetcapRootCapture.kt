@@ -33,11 +33,11 @@ object NetcapRootCapture {
     private const val KEY_MODE = "capture_mode"
     /** Boot time when rules were added and not yet removed cleanly (0 = none). */
     private const val KEY_RULES_BOOT = "root_rules_boot"
-    private const val CHAIN = "antigem_netcap"
+    private const val CHAIN = "agentx_netcap"
     /** Root-only state on tmpfs (gone at reboot, so no stale PID files): on, wd.pid, wd.sh, wd.log. */
-    private const val DIR = "/dev/antigem_netcap"
+    private const val DIR = "/dev/agentx_netcap"
     /** In the watchdog's command line: a PID is only killed when it is really our watchdog. */
-    private const val WD_TAG = "antigem_netcap_wd"
+    private const val WD_TAG = "agentx_netcap_wd"
     private const val MARK_ON = "root_capture_on"
     private const val MARK_OFF = "root_capture_off"
     private const val SCRIPT_FILE = "netcap-capture.sh"
@@ -330,9 +330,9 @@ object NetcapRootCapture {
             if [ §V6NAT = 1 ]; then ip6tables -w -t nat -I OUTPUT 1 -j §CH || fail "ip6tables: cannot hook the chain into OUTPUT (nat)"; fi
             # the watchdog: no watchdog, no rules
             touch §W/on
-            cat > §W/wd.sh <<'ANTIGEM_WD_EOF'
+            cat > §W/wd.sh <<'AGENTX_WD_EOF'
             $watchdog
-            ANTIGEM_WD_EOF
+            AGENTX_WD_EOF
             chmod 700 §W/wd.sh
             if command -v setsid >/dev/null 2>&1; then
               setsid sh §W/wd.sh $WD_TAG "§PID" "§START" "§V6NAT" </dev/null >§W/wd.log 2>&1 &

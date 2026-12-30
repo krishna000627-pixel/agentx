@@ -115,7 +115,7 @@ Android runs "full access", so `approval/request` is rare (dsh asks only for act
 **Built 2026-12-04 — approval modes:** the companion plugin's `tools/pre-execute` listener returns `{kind:"ask"}` for
 tools the chat's mode does not let run (Ask first: everything but reads/searches/todos/questions/plan; Auto-accept
 edits: also write/edit/apply_patch/str_replace_editor run; Full access: nothing asks), and dsh's approval service sends
-`approval/request` to the bridge. Modes and "always allow" lists live in the bridge's `antigem/approvals.json`.
+`approval/request` to the bridge. Modes and "always allow" lists live in the bridge's `agentx/approvals.json`.
 Subagents: dsh pins their approval policy to "never", so the plugin denies their gated calls with a reason that sends
 the step back to the main agent.
 

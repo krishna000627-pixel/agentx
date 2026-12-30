@@ -150,7 +150,7 @@ class DesktopImageLoaderTest {
 
     @Test
     fun loadsLocalWorkspaceFileAndHttpMediaAndRejectsHtmlMime() = runTest {
-        val tempDir = Files.createTempDirectory("antigem-img-test").toFile()
+        val tempDir = Files.createTempDirectory("agentx-img-test").toFile()
         try {
             val file = File(tempDir, "sample.png")
             val png = makePngBytes(24, 24)

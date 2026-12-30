@@ -58,7 +58,7 @@ object SshSessionFactory {
         val passphrase = keyPassphrase ?: if (privateKey != null) "" else AuthPreferences.currentSshKeyPassphrase
         if (usingKey) {
             jsch.addIdentity(
-                "antigem-key",
+                "agentx-key",
                 (key.trim() + "\n").toByteArray(Charsets.UTF_8),
                 null,
                 if (passphrase.isEmpty()) null else passphrase.toByteArray(Charsets.UTF_8)
@@ -147,7 +147,7 @@ object SshSessionFactory {
         override fun add(hostkey: HostKey?, ui: UserInfo?) {}
         override fun remove(host: String?, type: String?) {}
         override fun remove(host: String?, type: String?, key: ByteArray?) {}
-        override fun getKnownHostsRepositoryID(): String = "antigem-pinned"
+        override fun getKnownHostsRepositoryID(): String = "agentx-pinned"
         override fun getHostKey(): Array<HostKey> = emptyArray()
         /**
          * The pinned key, so JSch asks the server for that key type first (prefer_known_host_key_types): a server that

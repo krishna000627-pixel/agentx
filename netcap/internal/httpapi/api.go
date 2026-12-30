@@ -95,7 +95,7 @@ func writeJSON(w http.ResponseWriter, v any) {
 
 func (a *API) cert(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/x-x509-ca-cert")
-	w.Header().Set("Content-Disposition", `attachment; filename="antigem-netcap-ca.crt"`)
+	w.Header().Set("Content-Disposition", `attachment; filename="agentx-netcap-ca.crt"`)
 	w.Write(a.Svc.CA.CertPEM)
 }
 

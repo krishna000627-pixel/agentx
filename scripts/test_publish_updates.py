@@ -42,7 +42,7 @@ class PublishUpdatesTest(unittest.TestCase):
         for entry in (feed, feed["beta"], feed["alpha"]):
             self.assertTrue(entry["published_at"])
             v = entry["version_name"]
-            self.assertTrue(any(f"{p}{v}.apk" in entry["assets"] for p in ("AgentX-v", "AntiGem-v")))
+            self.assertTrue(any(f"{p}{v}.apk" in entry["assets"] for p in ("AgentX-v", "AgentX-v")))
             for asset in entry["assets"].values():
                 self.assertGreater(asset["size"], 0)
                 self.assertRegex(asset["sha256"], r"^[0-9a-f]{64}$")
@@ -117,7 +117,7 @@ class PublishUpdatesTest(unittest.TestCase):
             for name in updates.FILES:
                 path = root / "app-guide" / "beta" / name
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text("# AntiGem 1.1.0-beta.2 (beta, build 13)\n")
+                path.write_text("# AgentX 1.1.0-beta.2 (beta, build 13)\n")
             with patch.object(updates, "ROOT", root), patch("sys.stderr"):
                 gh.return_value = json.dumps(stale)
                 with self.assertRaises(RuntimeError):

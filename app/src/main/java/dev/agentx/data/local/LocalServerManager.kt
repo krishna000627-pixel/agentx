@@ -117,7 +117,7 @@ object LocalServerManager {
         // Both extraction and the refresh comparison must see the same shebang and fallback paths.
         if (assetName in BUNDLED_SCRIPTS && context.packageName != "dev.agentx") {
             val script = raw.bufferedReader().use { it.readText() }
-            return script.replace("/data/data/ai.antigem", "/data/data/${context.packageName}").byteInputStream()
+            return script.replace("/data/data/dev.agentx", "/data/data/${context.packageName}").replace("/data/data/ai.antigem", "/data/data/${context.packageName}").byteInputStream()
         }
         return if (assetName.endsWith(".xz")) org.tukaani.xz.XZInputStream(java.io.BufferedInputStream(raw, 64 * 1024)) else raw
     }
