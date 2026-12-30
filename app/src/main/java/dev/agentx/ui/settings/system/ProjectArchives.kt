@@ -22,11 +22,21 @@ import dev.agentx.data.local.StoragePaths
 import dev.agentx.ui.components.rememberFilePickerLauncher
 import android.net.Uri
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import dev.agentx.theme.AppColors
 import java.io.File
 import java.util.zip.ZipFile
 import org.json.JSONObject
@@ -242,120 +252,424 @@ internal fun ProjectsBackupRestoreDialog(
     }
     val targets = plan.value
     val duplicates = targets.distinctBy { it.target }.size != targets.size
+    fun shortDisplayPath(p: String): String {
+        val normHome = normalizeProjectPath(homeDir, homeDir)
+        val norm = normalizeProjectPath(p, normHome)
+        return when {
+            norm == normHome -> "~"
+            norm.startsWith("$normHome/") -> "~/" + norm.removePrefix("$normHome/")
+            else -> p
+        }
+    }
+
     fun close() { if (!preparing) onDismiss() }
-    Dialog(onDismissRequest = ::close) {
-        Surface(shape = MaterialTheme.shapes.large) {
-            LazyColumn(Modifier.fillMaxWidth().imePadding(), contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                item {
-                    Text(t.projectsBackupRestore, style = MaterialTheme.typography.titleLarge)
-                    if (!preparing) TargetGrid(selectedTab, listOf(0 to t.backupProjects, 1 to t.restoreProjects)) { selectedTab = it }
+    Dialog(
+        onDismissRequest = ::close,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 24.dp)
+                .heightIn(max = 680.dp),
+            shape = RoundedCornerShape(24.dp),
+            color = dev.agentx.ui.settings.components.settingsCardColor(),
+            tonalElevation = 0.dp
+        ) {
+            Column(Modifier.fillMaxWidth().imePadding()) {
+                // Pinned header
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 20.dp, end = 10.dp, top = 16.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        Icons.Outlined.FolderZip,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Text(
+                        t.projectsBackupRestore,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(onClick = ::close, enabled = !preparing) {
+                        Icon(Icons.Outlined.Close, contentDescription = L.common.cancel)
+                    }
                 }
-                if (selectedTab == 0) {
-                    item {
-                        TargetGrid(backupMode, listOf("git" to t.gitAwareClean, "full" to t.fullRawArchive)) { backupMode = it }
-                        Text(if (backupMode == "git") labels.gitMode else labels.fullMode)
-                        Text(t.selectProjectsSelectedcount(selectedCount, validProjects.size))
-                        SettingsField(labels.nameFilter, searchQuery, Modifier.fillMaxWidth()) { searchQuery = it }
-                        FlowRow {
-                            TextButton(onClick = {
-                                selectedProjectPaths.clear()
-                                selectedProjectPaths.addAll(validProjects.map { it.path })
-                            }) { Text(t.selectAll) }
-                            TextButton(onClick = { selectedProjectPaths.clear() }) { Text(t.deselectAll) }
-                        }
-                        if (validProjects.isEmpty()) Text(t.noOpenProjectsOrWorkspacesDetected)
-                        else if (filteredProjects.isEmpty()) Text(L.files.fileExplorer.noMatches)
-                    }
-                    items(filteredProjects, key = { it.path }) { project ->
-                        val normalized = normalizeProjectPath(project.path, homeDir)
-                        val ancestor = effectiveBackupPaths.firstOrNull { normalized.startsWith(normalizeProjectPath(it, homeDir) + "/") }
-                        val checked = project.path in selectedProjectPaths || ancestor != null
-                        Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).toggleable(checked,
-                            enabled = ancestor == null, role = Role.Checkbox) { on ->
-                            if (on) selectedProjectPaths.add(project.path) else selectedProjectPaths.remove(project.path)
-                        }, verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked, null, enabled = ancestor == null)
-                            Column(Modifier.weight(1f)) {
-                                Text(project.name)
-                                Text(project.path, style = MaterialTheme.typography.bodySmall)
-                                if (ancestor != null) Text(t.includedWithName(ancestor))
-                            }
-                        }
-                    }
-                    item {
-                        Text(labels.projectOutput)
-                        Text(StoragePaths.defaultBackupDir, fontFamily = FontFamily.Monospace)
-                        if (preparing) LinearProgressIndicator(Modifier.fillMaxWidth())
-                        Button(enabled = effectiveBackupPaths.isNotEmpty() && !preparing, onClick = {
-                            onRequestStoragePermission {
-                                preparing = true
-                                backupError = null
-                                scope.launch {
-                                    try {
-                                        val file = withContext(Dispatchers.IO) {
-                                            File.createTempFile("backup_targets_", ".txt", context.cacheDir).apply {
-                                                writeText(effectiveBackupPaths.joinToString("\n"))
-                                            }
-                                        }
-                                        onExecuteScript(ScriptExecutionInfo(t.projectsBackupPackager, "backup_projects",
-                                            listOf("", backupMode, "--paths-file", file.absolutePath), listOf(file.absolutePath)))
-                                        onDismiss()
-                                    } catch (failure: Exception) {
-                                        backupError = failure.message ?: labels.backupFailed
-                                    } finally { preparing = false }
+
+                // Segmented Backup / Restore tab pill
+                if (!preparing) {
+                    SegmentedPillToggle(
+                        selected = selectedTab,
+                        options = listOf(0 to "Backup", 1 to "Restore"),
+                        onSelect = { selectedTab = it },
+                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp)
+                    )
+                }
+
+                HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+
+                LazyColumn(
+                    modifier = Modifier.weight(1f, fill = false).fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    if (selectedTab == 0) {
+                        item {
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                SegmentedPillToggle(
+                                    selected = backupMode,
+                                    options = listOf("git" to "Git-Aware", "full" to "Full Archive"),
+                                    onSelect = { backupMode = it }
+                                )
+                                Text(
+                                    if (backupMode == "git") labels.gitMode else labels.fullMode,
+                                    fontSize = 12.sp,
+                                    lineHeight = 16.5.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                OutlinedTextField(
+                                    value = searchQuery,
+                                    onValueChange = { searchQuery = it },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    placeholder = { Text(labels.nameFilter, fontSize = 13.5.sp) },
+                                    leadingIcon = { Icon(Icons.Outlined.Search, null, Modifier.size(18.dp)) },
+                                    trailingIcon = if (searchQuery.isNotEmpty()) {
+                                        { IconButton(onClick = { searchQuery = "" }) { Icon(Icons.Outlined.Close, null, Modifier.size(16.dp)) } }
+                                    } else null,
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(14.dp)
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        t.selectProjectsSelectedcount(selectedCount, validProjects.size),
+                                        fontSize = 12.5.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        TextButton(
+                                            onClick = {
+                                                selectedProjectPaths.clear()
+                                                selectedProjectPaths.addAll(validProjects.map { it.path })
+                                            },
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                                        ) { Text(t.selectAll, fontSize = 12.sp) }
+                                        TextButton(
+                                            onClick = { selectedProjectPaths.clear() },
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                                        ) { Text("None", fontSize = 12.sp) }
+                                    }
+                                }
+                                if (validProjects.isEmpty()) {
+                                    Text(
+                                        t.noOpenProjectsOrWorkspacesDetected,
+                                        fontSize = 13.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                } else if (filteredProjects.isEmpty()) {
+                                    Text(
+                                        L.files.fileExplorer.noMatches,
+                                        fontSize = 13.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
                                 }
                             }
-                        }) {
-                            Text(if (effectiveBackupPaths.size == selectedCount) t.backupSelectedcountSelectedProjects(selectedCount)
-                                else t.backupSelectedcountSelectedProjects2(selectedCount, effectiveBackupPaths.size))
+                        }
+                        items(filteredProjects, key = { it.path }) { project ->
+                            val normalized = normalizeProjectPath(project.path, homeDir)
+                            val ancestor = effectiveBackupPaths.firstOrNull { normalized.startsWith(normalizeProjectPath(it, homeDir) + "/") }
+                            val checked = project.path in selectedProjectPaths || ancestor != null
+                            val cardShape = RoundedCornerShape(14.dp)
+                            val cardBg = if (checked && ancestor == null) {
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
+                            } else {
+                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f)
+                            }
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(cardShape)
+                                    .background(cardBg)
+                                    .border(
+                                        width = if (checked && ancestor == null) 0.75.dp else 0.5.dp,
+                                        color = if (checked && ancestor == null) {
+                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+                                        },
+                                        shape = cardShape
+                                    )
+                                    .toggleable(
+                                        value = checked,
+                                        enabled = ancestor == null,
+                                        role = Role.Checkbox
+                                    ) { on ->
+                                        if (on) selectedProjectPaths.add(project.path) else selectedProjectPaths.remove(project.path)
+                                    }
+                                    .padding(horizontal = 10.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Checkbox(checked = checked, onCheckedChange = null, enabled = ancestor == null)
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        project.name,
+                                        fontSize = 14.5.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        color = if (ancestor != null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        shortDisplayPath(project.path),
+                                        fontSize = 11.5.sp,
+                                        fontFamily = FontFamily.Monospace,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    if (ancestor != null) {
+                                        Text(
+                                            "Included with ${shortDisplayPath(ancestor)}",
+                                            fontSize = 11.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        item {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f))
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalArrangement = Arrangement.spacedBy(3.dp)
+                            ) {
+                                Text(labels.projectOutput, fontSize = 11.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(
+                                    StoragePaths.shortPath(StoragePaths.defaultBackupDir),
+                                    fontSize = 12.sp,
+                                    fontFamily = FontFamily.Monospace,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            if (preparing) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp))
+                        }
+                    } else {
+                        item {
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                OutlinedTextField(
+                                    value = restoreZipPath,
+                                    onValueChange = { restoreZipPath = it },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    enabled = !copying,
+                                    label = { Text(t.projectsArchiveFilePath) },
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(14.dp),
+                                    trailingIcon = {
+                                        IconButton(onClick = { picker.launch("*/*") }, enabled = !copying) {
+                                            Icon(Icons.Outlined.FolderOpen, t.chooseFile)
+                                        }
+                                    }
+                                )
+                                if (copying || (path.isNotEmpty() && inspected == null && error == null)) {
+                                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                                    Text(
+                                        if (copying) L.settings.chatBackups.copyingTheFile else t.inspectingArchiveContentsManifest,
+                                        fontSize = 12.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                if (inspected != null) {
+                                    Text(
+                                        if (inspected.projects.isEmpty()) labels.rawArchive else t.modeMode(inspected.mode),
+                                        fontSize = 12.5.sp,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                    SettingsSwitch(
+                                        if (inspected.projects.isEmpty()) labels.rawTarget else t.restoreToCustomParentDirectory,
+                                        useCustomRestoreDir,
+                                        { useCustomRestoreDir = it },
+                                        horizontalPadding = 0.dp
+                                    )
+                                    if (useCustomRestoreDir) {
+                                        SettingsField(
+                                            if (inspected.projects.isEmpty()) labels.rawTarget else t.customRestoreDirectory,
+                                            customRestoreDir,
+                                            Modifier.fillMaxWidth(),
+                                            error = if (invalid) labels.customInvalid else null
+                                        ) { customRestoreDir = it }
+                                    }
+                                    Text(labels.restoreReview, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                    if (targets.any { it.target.contains("restored_projects_<time>") }) {
+                                        Text(labels.projectFallback, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
+                            }
+                        }
+                        items(targets) { target ->
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f))
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Text(shortDisplayPath(target.source), fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(
+                                    "→ ${shortDisplayPath(target.target)}",
+                                    fontSize = 11.5.sp,
+                                    fontFamily = FontFamily.Monospace,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                if (target.exists) Text(labels.existing, fontSize = 11.sp, color = AppColors.warning)
+                            }
+                        }
+                        if (targets.isNotEmpty()) item {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                if (duplicates) Text(labels.duplicateTargets, fontSize = 12.sp, color = AppColors.danger)
+                                Text(t.ifTargetProjectFolderAlreadyExists, fontSize = 12.5.sp, fontWeight = FontWeight.Medium)
+                                SegmentedPillToggle(
+                                    selected = conflictStrategy,
+                                    options = listOf("bak" to "Backup .bak", "overwrite" to "Overwrite"),
+                                    onSelect = { conflictStrategy = it }
+                                )
+                                Text(
+                                    if (conflictStrategy == "bak") t.preservesExistingCodeInABackup else labels.projectWarning,
+                                    fontSize = 11.5.sp,
+                                    color = if (conflictStrategy == "bak") MaterialTheme.colorScheme.onSurfaceVariant else AppColors.danger
+                                )
+                            }
                         }
                     }
-                } else {
-                    item {
-                        OutlinedTextField(restoreZipPath, { restoreZipPath = it }, Modifier.fillMaxWidth(), enabled = !copying,
-                            label = { Text(t.projectsArchiveFilePath) }, singleLine = true,
-                            trailingIcon = { IconButton(onClick = { picker.launch("*/*") }, enabled = !copying) {
-                                Icon(Icons.Outlined.FolderOpen, t.chooseFile)
-                            } })
-                        if (copying || (path.isNotEmpty() && inspected == null && error == null)) {
-                            LinearProgressIndicator(Modifier.fillMaxWidth())
-                            Text(if (copying) L.settings.chatBackups.copyingTheFile else t.inspectingArchiveContentsManifest)
-                        }
-                        if (inspected != null) {
-                            Text(if (inspected.projects.isEmpty()) labels.rawArchive else t.modeMode(inspected.mode))
-                            SettingsSwitch(if (inspected.projects.isEmpty()) labels.rawTarget else t.restoreToCustomParentDirectory, useCustomRestoreDir, { useCustomRestoreDir = it })
-                            if (useCustomRestoreDir) SettingsField(if (inspected.projects.isEmpty()) labels.rawTarget else t.customRestoreDirectory, customRestoreDir, Modifier.fillMaxWidth(),
-                                error = if (invalid) labels.customInvalid else null) { customRestoreDir = it }
-                            Text(labels.restoreReview, style = MaterialTheme.typography.titleMedium)
-                            if (targets.any { it.target.contains("restored_projects_<time>") }) Text(labels.projectFallback)
-                        }
-                    }
-                    items(targets) { target ->
-                        Text(target.source)
-                        Text(t.targetOriginalpath(target.target), fontFamily = FontFamily.Monospace)
-                        if (target.exists) Text(labels.existing, color = MaterialTheme.colorScheme.error)
-                    }
-                    if (targets.isNotEmpty()) item {
-                        if (duplicates) Text(labels.duplicateTargets, color = MaterialTheme.colorScheme.error)
-                        Text(t.ifTargetProjectFolderAlreadyExists)
-                        TargetGrid(conflictStrategy, listOf("bak" to t.moveExistingToBakTimestampSafe,
-                            "overwrite" to t.overwriteFilesInPlace)) { conflictStrategy = it }
-                        Text(if (conflictStrategy == "bak") t.preservesExistingCodeInABackup else labels.projectWarning,
-                            color = if (conflictStrategy == "bak") MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error)
-                        Button(enabled = !invalid && !duplicates && !copying && !preparing && error == null, onClick = {
-                            val payload = temp?.takeIf { it.absolutePath == path }
-                            if (payload != null) temp = null
-                            onExecuteScript(ScriptExecutionInfo(t.projectsArchiveRestorer, "restore_projects",
-                                listOf(path, conflictStrategy, parent), listOfNotNull(payload?.absolutePath)))
-                            onDismiss()
-                        }) { Text(t.startRestore) }
+
+                    val activeErr = if (selectedTab == 0) backupError else error
+                    if (activeErr != null) {
+                        item { Text(activeErr, fontSize = 12.sp, color = AppColors.danger) }
                     }
                 }
-                item {
-                    (if (selectedTab == 0) backupError else error)?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                    TextButton(onClick = ::close, enabled = !preparing) { Text(L.common.cancel) }
+
+                // Pinned footer with Cancel + primary CTA
+                HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(onClick = ::close, enabled = !preparing) {
+                        Text(L.common.cancel)
+                    }
+                    if (selectedTab == 0) {
+                        Button(
+                            enabled = effectiveBackupPaths.isNotEmpty() && !preparing,
+                            shape = RoundedCornerShape(12.dp),
+                            onClick = {
+                                onRequestStoragePermission {
+                                    preparing = true
+                                    backupError = null
+                                    scope.launch {
+                                        try {
+                                            val file = withContext(Dispatchers.IO) {
+                                                File.createTempFile("backup_targets_", ".txt", context.cacheDir).apply {
+                                                    writeText(effectiveBackupPaths.joinToString("\n"))
+                                                }
+                                            }
+                                            onExecuteScript(ScriptExecutionInfo(t.projectsBackupPackager, "backup_projects",
+                                                listOf("", backupMode, "--paths-file", file.absolutePath), listOf(file.absolutePath)))
+                                            onDismiss()
+                                        } catch (failure: Exception) {
+                                            backupError = failure.message ?: labels.backupFailed
+                                        } finally { preparing = false }
+                                    }
+                                }
+                            }
+                        ) {
+                            Text(
+                                if (effectiveBackupPaths.size == selectedCount) "Backup $selectedCount"
+                                else "Backup ${effectiveBackupPaths.size} roots",
+                                maxLines = 1,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    } else if (targets.isNotEmpty()) {
+                        Button(
+                            enabled = !invalid && !duplicates && !copying && !preparing && error == null,
+                            shape = RoundedCornerShape(12.dp),
+                            onClick = {
+                                val payload = temp?.takeIf { it.absolutePath == path }
+                                if (payload != null) temp = null
+                                onExecuteScript(ScriptExecutionInfo(t.projectsArchiveRestorer, "restore_projects",
+                                    listOf(path, conflictStrategy, parent), listOfNotNull(payload?.absolutePath)))
+                                onDismiss()
+                            }
+                        ) {
+                            Text(t.startRestore, maxLines = 1, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun <T> SegmentedPillToggle(
+    selected: T,
+    options: List<Pair<T, String>>,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val trackShape = RoundedCornerShape(12.dp)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(trackShape)
+            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        options.forEach { (value, label) ->
+            val active = value == selected
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(9.dp))
+                    .background(if (active) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent)
+                    .clickable { onSelect(value) }
+                    .padding(horizontal = 10.dp, vertical = 9.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    label,
+                    fontSize = 13.sp,
+                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                    color = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }
