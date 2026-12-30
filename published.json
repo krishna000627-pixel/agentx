@@ -60,9 +60,13 @@
     }
   },
   "beta": {
-    "version_code": 194,
-    "version_name": "3.0.0-beta.23",
+    "version_code": 195,
+    "version_name": "3.0.0-beta.24",
     "changelog": [
+      "Added AgentX's unified .agentxbackup system (manifest.json + SHA-256 check, selective checkboxes for Chats/Logins/Settings/Memories/Pets/Projects with size previews, rotating daily auto-backup with keep count 3/5/7/10, restore preview dialog with automatic pre-restore undo rollback, 1-tap Share, and optional AES-256-GCM passphrase encryption)",
+      "Added a dedicated in-app AntiGem Migration card inside Settings → Data & Recovery → Backups to check status and run migration on demand",
+      "Fixed PluginRepositories default repo slug to match krishna000627-pixel/agentx_plugins (both agentx_plugins and agentx-pets forks are now fully rebranded with standalone AgentX READMEs)",
+      "Replaced the long CHANGELOG.md history with a compact AgentX-only release summary and removed unused .github/triage scripts",
       "Standalone AgentX cleanup: switched plugins and Pet Store to your forked repos (krishna000627-pixel/agentx_plugins and krishna000627-pixel/agentx-pets), removed X11/termux-x11 screens and code, hid Ubuntu chroot pages in Settings/Search, and updated remaining app code, Go helpers, scripts, en.json keys, schemes (agentx://, agentx-miniapp://, /_agentx/, /__agentx/login, chrome.agentx, agentx.invalid), and all docs to AgentX (keeping only migration helpers for old chats and backups)",
       "Upgraded the AgentX launcher icon with a sharp adaptive AX prism monogram (obsidian carbon glow canvas, electric cyan/blue/white blades, plus Android 13+ monochrome icon)",
       "Moved the pinned Inline Plan progress pill out of the middle of the page and docked it cleanly above the message input bar (opposite the command/timer circle)",
@@ -125,11 +129,11 @@
       "Fixed the Connect to PC switch ignoring taps. You can now tap anywhere on the row to turn it on or off",
       "REA now detects older JADX installations and checks that each component is installed before reporting success"
     ],
-    "published_at": "2026-12-30T01:18:15Z",
+    "published_at": "2026-12-30T01:38:11Z",
     "assets": {
-      "AgentX-v3.0.0-beta.23.apk": {
-        "size": 26709359,
-        "sha256": "63011e33be553ca7d6ea38b893bb9e1e1bde794a717c20f3c4c5c6bc98bcfa3c"
+      "AgentX-v3.0.0-beta.24.apk": {
+        "size": 26722635,
+        "sha256": "5d4df8d6fc6ce2617a18258568615e9bc139fd6fa7e813d7c9efa8f7e2986e2a"
       }
     }
   },
