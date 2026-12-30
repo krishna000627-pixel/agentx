@@ -60,9 +60,10 @@
     }
   },
   "beta": {
-    "version_code": 212,
-    "version_name": "3.0.0-beta.41",
+    "version_code": 213,
+    "version_name": "3.0.0-beta.42",
     "changelog": [
+      "Sealed completed CI cards to the last reply that showed them (persisted as ownerMsgId in agentx_ci_cache): any reply can show a running CI build, but once it finishes, later replies referencing that same run ID will not create duplicate CI cards",
       "Fixed the CI tracker stuck on Waiting for runner and broken Cancel/Re-run buttons by calling GitHubManager.init(context) inside GitHubActionsPushWatcher.init(context) and surfacing real gh errors instead of swallowing them",
       "Restored the frosted glass effect (chatGlass) on both the Live Plan pill and the expanded Floating Live Plan card while keeping crisp readability",
       "Styled the Live runner phases slide-up sheet with near-glass translucency, added an active-step fallback row while loading, and hid the chat input box while the sheet is open so nothing fights for UI",
@@ -176,11 +177,11 @@
       "Fixed the Connect to PC switch ignoring taps. You can now tap anywhere on the row to turn it on or off",
       "REA now detects older JADX installations and checks that each component is installed before reporting success"
     ],
-    "published_at": "2026-12-30T19:02:39Z",
+    "published_at": "2026-12-30T19:26:19Z",
     "assets": {
-      "AgentX-v3.0.0-beta.41.apk": {
-        "size": 32854017,
-        "sha256": "e42e04c82ba589cd59d1f100d9486b8418cf2ba0f6bc9d2de5a83833c435ebe7"
+      "AgentX-v3.0.0-beta.42.apk": {
+        "size": 32853069,
+        "sha256": "0bf7693ae0b646f685048f4d3528180c6d0181800305ec8af0b828a3f76d6d18"
       }
     }
   },
