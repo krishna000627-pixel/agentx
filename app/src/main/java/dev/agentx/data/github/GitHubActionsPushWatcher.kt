@@ -103,10 +103,23 @@ object GitHubActionsPushWatcher {
     private val jobs = ConcurrentHashMap<String, Job>()
     private val _sheetOpen = MutableStateFlow(false)
     val sheetOpen: StateFlow<Boolean> = _sheetOpen.asStateFlow()
+    private val _activeSheetTarget = MutableStateFlow<CiTarget?>(null)
+    val activeSheetTarget: StateFlow<CiTarget?> = _activeSheetTarget.asStateFlow()
     @Volatile private var prefs: SharedPreferences? = null
 
     fun setSheetOpen(open: Boolean) {
         _sheetOpen.value = open
+        if (!open) _activeSheetTarget.value = null
+    }
+
+    fun openSheet(target: CiTarget) {
+        _activeSheetTarget.value = target
+        _sheetOpen.value = true
+    }
+
+    fun closeSheet() {
+        _activeSheetTarget.value = null
+        _sheetOpen.value = false
     }
 
     /** Loads cached completed CI run results so old chats never re-hit GitHub after an app restart. */

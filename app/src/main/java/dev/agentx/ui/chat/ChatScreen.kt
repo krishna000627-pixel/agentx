@@ -1745,6 +1745,7 @@ fun ChatScreen(
     // row through a static composition local, so a new one rebuilt the whole screen (it was made again whenever
     // "at bottom" flipped, a row was added or the chat list refreshed, which made scrolling and streaming stutter)
     val linkFileOpener by rememberUpdatedState(fileLinkOpener)
+    var showUiSandbox by remember { mutableStateOf(false) }
     val fileLinkHandler = remember(scope) {
         FileLinkHandler(
             onOpenFile = { rawUrl ->
@@ -1827,6 +1828,10 @@ fun ChatScreen(
                             "notes" -> onNavigateToNotes?.invoke()
                             "ide" -> onNavigateToIde()
                         }
+                        if (drawerState.revealed) drawerState.close()
+                    }
+                    dev.agentx.ui.navigation.AppIntentRouter.Target.Sandbox -> {
+                        showUiSandbox = true
                         if (drawerState.revealed) drawerState.close()
                     }
                     null -> AppToastHelper.showToast("Unknown app page", ChatToastType.ERROR)
@@ -2630,7 +2635,8 @@ fun ChatScreen(
         }
     }
 
-    val ciSheetOpen by dev.agentx.data.github.GitHubActionsPushWatcher.sheetOpen.collectAsState()
+    val activeCiSheetTarget by dev.agentx.data.github.GitHubActionsPushWatcher.activeSheetTarget.collectAsState()
+    val ciSheetOpen = activeCiSheetTarget != null || showUiSandbox
     val chatFooter: @Composable ColumnScope.() -> Unit = {
         if (isReadOnlyChat) {
             Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()), content = chatAccessories)
@@ -3646,6 +3652,16 @@ fun ChatScreen(
                 shouldAutoScroll = true
                 scope.launch { listState.scrollToItem(feedItems.size + if (showWorkingRow) 1 else 0) }
             }
+            // In-window real-blur frosted glass CI phases sheet & UI Sandbox (inside LocalChatPage!)
+            dev.agentx.ui.components.RunnerPhasesGlassSheet(
+                target = activeCiSheetTarget,
+                onDismiss = { dev.agentx.data.github.GitHubActionsPushWatcher.closeSheet() }
+            )
+            dev.agentx.ui.components.UiSandboxGlassSheet(
+                visible = showUiSandbox,
+                onDismiss = { showUiSandbox = false },
+                onOpenRoute = { uri -> fileLinkHandler.onOpenAppRoute(uri) }
+            )
         }
     }
 

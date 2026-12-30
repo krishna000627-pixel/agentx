@@ -45,9 +45,12 @@
   ],
   "is_critical": false,
   "beta": {
-    "version_code": 214,
-    "version_name": "3.0.0-beta.43",
+    "version_code": 215,
+    "version_name": "3.0.0-beta.44",
     "changelog": [
+      "Upgraded the Live runner phases slide-up sheet to an in-window real-blur frosted glass sheet inside ChatScreen (matching the exact uiGlassPanel blur and specular rim of the Floating Live Plan card instead of ModalBottomSheet's unblurred dialog window)",
+      "Moved the Close / Cancel run / Re-run failed button row cleanly to the end of the scrollable steps list so it only shows at the bottom",
+      "Added an interactive local-only UI Sandbox (open anytime via agentx://sandbox) to preview mock CI states (Starting / Queued / Running / Passed / Failed with sample Failure log + Copy / Inactive / Cancelled), Live Plan states, and intent links with zero GitHub calls",
       "Matched the Live runner phases sheet glass opacity and base color directly to the Live Plan pill (AppColors.card at 0.92f) and hid the plan pill, task ball, and jump button while the sheet is open",
       "Simplified the inline CI card subtitle to clean status words (Starting / Queued / Running / Failed) instead of tap for live phases / 3s poll",
       "Added a built-in Failure log viewer with a 1-tap Copy button inside the Live runner phases sheet whenever a GitHub Actions build fails (auto-loads --log-failed error lines)",

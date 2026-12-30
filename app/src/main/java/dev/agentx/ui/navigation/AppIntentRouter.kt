@@ -15,6 +15,7 @@ internal object AppIntentRouter {
     sealed interface Target {
         data class Settings(val launch: SettingsLaunch) : Target
         data class Tab(val name: String) : Target
+        data object Sandbox : Target
     }
 
     private val aliases = mapOf(
@@ -123,6 +124,11 @@ internal object AppIntentRouter {
 
         val parts = body.split('/').map { it.trim() }.filter { it.isNotEmpty() }
         val head = normalize(parts[0])
+
+        // Local UI Sandbox tester: agentx://sandbox / agentx://demo
+        if (head == "sandbox" || head == "demo" || head == "uisandbox" || head == "testui") {
+            return Target.Sandbox
+        }
 
         // Top-level tabs: agentx://tab/terminal or agentx://terminal
         if (head == "tab" && parts.size >= 2) {
