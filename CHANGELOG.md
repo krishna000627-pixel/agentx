@@ -2,7 +2,7 @@
 
 Concise summary of the current AgentX release per channel. Full history stays on [GitHub Releases](https://github.com/krishna000627-pixel/agentx/releases).
 
-## 3.0.0-beta.26 (beta)
+## 3.0.0-beta.26 (beta) · 2026-12-30
 
 1. Redesigned Projects Backup & Restore dialog with clean AgentX Eta UI: full-width rounded card dialog, 1-line segmented pill toggles (Backup/Restore, Git-Aware/Full Archive, Backup .bak/Overwrite), compact ~/ paths instead of raw package paths, grouped selectable project cards with proper spacing, pinned header/footer, and clean search bar
 2. Added Antigravity + Agent-style live plan shower: unified LivePlanOverlay reads Antigravity update_steps/update_focus, Claude TodoWrite/ExitPlanMode, and inline plan blocks across all agents and backed-up chats

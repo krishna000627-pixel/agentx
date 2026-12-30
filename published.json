@@ -60,9 +60,10 @@
     }
   },
   "beta": {
-    "version_code": 196,
-    "version_name": "3.0.0-beta.25",
+    "version_code": 197,
+    "version_name": "3.0.0-beta.26",
     "changelog": [
+      "Redesigned Projects Backup & Restore dialog with clean AgentX Eta UI: full-width rounded card dialog, 1-line segmented pill toggles (Backup/Restore, Git-Aware/Full Archive, Backup .bak/Overwrite), compact ~/ paths instead of raw package paths, grouped selectable project cards with proper spacing, pinned header/footer, and clean search bar",
       "Added Antigravity + Agent-style live plan shower: unified LivePlanOverlay reads Antigravity update_steps/update_focus, Claude TodoWrite/ExitPlanMode, and inline plan blocks across all agents and backed-up chats",
       "Upgraded the docked plan pill above the input bar with a live progress ring, step count, active step/focus label, and tap-to-open floating glass card (with Jump to card and Approve & Build buttons)",
       "Added AgentX's unified .agentxbackup system (manifest.json + SHA-256 check, selective checkboxes for Chats/Logins/Settings/Memories/Pets/Projects with size previews, rotating daily auto-backup with keep count 3/5/7/10, restore preview dialog with automatic pre-restore undo rollback, 1-tap Share, and optional AES-256-GCM passphrase encryption)",
@@ -131,11 +132,11 @@
       "Fixed the Connect to PC switch ignoring taps. You can now tap anywhere on the row to turn it on or off",
       "REA now detects older JADX installations and checks that each component is installed before reporting success"
     ],
-    "published_at": "2026-12-30T02:07:42Z",
+    "published_at": "2026-12-30T02:57:23Z",
     "assets": {
-      "AgentX-v3.0.0-beta.25.apk": {
-        "size": 26723231,
-        "sha256": "59bcfbd0af4a2faa0d01469e2ba284b86b991d3367fc07bfe5e4c7dee36b7f47"
+      "AgentX-v3.0.0-beta.26.apk": {
+        "size": 26723283,
+        "sha256": "80c92ff6712b513073ea96f2a00374bfc59d2fd16f54c6155c091f451bba08c8"
       }
     }
   },
