@@ -2,6 +2,13 @@
 
 Concise summary of the current AgentX release per channel. Full history stays on [GitHub Releases](https://github.com/krishna000627-pixel/agentx/releases).
 
+## 3.0.0-beta.34 (beta)
+
+1. Hardened read-only Plan Mode at the protobuf layer (`write_to_file.force_disable = true`, `code.force_disable = true`, `apply_edits = false`, `executor_config.research_only = true`)
+2. Fixed the Live Plan pill bumping into a centered scroll-to-bottom button by nudging `↓` to the right edge while the pill is showing
+3. Added a yellow **Paused** state when a reply ends normally mid-plan, keeping the red `×` **Stopped** state for errors or failed steps
+4. Added a simple one-line plan reminder on every outgoing message (update the active plan, or create one if needed)
+
 ## 3.0.0-beta.33 (beta) · 2026-12-30
 
 1. Fixed a startup NullPointerException in AgyChatBackend when pendingApprovals collected synchronously on Main.immediate before _planMode was initialized

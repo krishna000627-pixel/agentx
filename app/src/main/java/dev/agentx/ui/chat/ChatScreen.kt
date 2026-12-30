@@ -3566,16 +3566,18 @@ fun ChatScreen(
                 }
             }
 
+            val showPlanPillOuter = activePlan != null && windowVisible && !drawerState.revealed &&
+                (!activePlan.allDone || activePlan.awaitingApproval || planCardExpanded)
+            val planErrored = !conversationError.isNullOrBlank()
             ChatJumpButton(listState, inputExpanded, onBottomAreaTopChanged,
                 promptNavigation = { placement ->
                     PromptNavigator(listState, feedItems, arrowsModifier = placement)
                 },
                 hideJump = planCardExpanded,
+                nudgeRightWhenCenter = showPlanPillOuter,
                 commands = { config ->
                     val plan = activePlan
-                    val showPlanPill = plan != null && windowVisible && !drawerState.revealed &&
-                        (!plan.allDone || plan.awaitingApproval || planCardExpanded)
-                    if (showPlanPill && plan != null) {
+                    if (showPlanPillOuter && plan != null) {
                         val planSide = if (config.position != dev.agentx.data.preferences.JumpButtonPosition.RIGHT) {
                             dev.agentx.data.preferences.JumpButtonPosition.LEFT
                         } else {
@@ -3595,6 +3597,7 @@ fun ChatScreen(
                                 visible = planCardExpanded,
                                 plan = plan,
                                 isAgentRunning = isRunningOrStreaming,
+                                isErrored = planErrored,
                                 onCollapse = { planCardExpanded = false },
                                 onApprovePlan = {
                                     viewModel.agyBackend.setPlanMode(false)
@@ -3605,6 +3608,7 @@ fun ChatScreen(
                                 plan = plan,
                                 expanded = planCardExpanded,
                                 isAgentRunning = isRunningOrStreaming,
+                                isErrored = planErrored,
                                 onClick = { planCardExpanded = !planCardExpanded }
                             )
                         }

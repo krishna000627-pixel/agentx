@@ -17,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -249,7 +250,7 @@ private fun parseStepArray(arr: JSONArray): List<LivePlanStep>? {
     return out.takeIf { it.isNotEmpty() }
 }
 
-/** Crisp red circle with a black cross shown when a plan is unfinished and the agent stopped. */
+/** Crisp red circle with a black cross shown when a plan is unfinished and hit an error or was stopped. */
 @Composable
 private fun StoppedCrossBadge(size: Dp = 14.dp, modifier: Modifier = Modifier) {
     Box(
@@ -267,6 +268,24 @@ private fun StoppedCrossBadge(size: Dp = 14.dp, modifier: Modifier = Modifier) {
     }
 }
 
+/** Calm yellow/amber circle with a black pause icon shown when a reply ended normally mid-plan. */
+@Composable
+private fun PausedBadge(size: Dp = 14.dp, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(size)
+            .background(AppColors.warning, CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            Icons.Rounded.Pause,
+            contentDescription = "Paused",
+            modifier = Modifier.size(size * 0.68f),
+            tint = Color.Black
+        )
+    }
+}
+
 /** Compact pill docked low above the input bar opposite the scroll-to-bottom button. */
 @Composable
 internal fun LivePlanPill(
@@ -274,13 +293,17 @@ internal fun LivePlanPill(
     expanded: Boolean,
     onClick: () -> Unit,
     isAgentRunning: Boolean = true,
+    isErrored: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    val isStopped = !isAgentRunning && !plan.allDone && !plan.awaitingApproval
+    val isIdleUnfinished = !isAgentRunning && !plan.allDone && !plan.awaitingApproval
+    val isStopped = isIdleUnfinished && (isErrored || plan.failedCount > 0)
+    val isPaused = isIdleUnfinished && !isStopped
     val pillLabel = when {
         plan.awaitingApproval && plan.totalCount == 0 -> "Plan ready"
         plan.allDone -> "${plan.doneCount}/${plan.totalCount} done"
         isStopped && plan.totalCount > 0 -> "${plan.doneCount}/${plan.totalCount} · Stopped"
+        isPaused && plan.totalCount > 0 -> "${plan.doneCount}/${plan.totalCount} · Paused"
         plan.activeStepTitle != null -> "${plan.doneCount}/${plan.totalCount} · ${plan.activeStepTitle}"
         !plan.focus.isNullOrBlank() && plan.totalCount > 0 -> "${plan.doneCount}/${plan.totalCount} · ${plan.focus}"
         plan.totalCount > 0 -> "${plan.doneCount}/${plan.totalCount} plan"
@@ -297,8 +320,11 @@ internal fun LivePlanPill(
             .border(
                 BorderStroke(
                     1.dp,
-                    if (isStopped) AppColors.danger.copy(alpha = 0.55f)
-                    else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                    when {
+                        isStopped -> AppColors.danger.copy(alpha = 0.55f)
+                        isPaused -> AppColors.warning.copy(alpha = 0.6f)
+                        else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                    }
                 ),
                 pillShape
             )
@@ -323,6 +349,7 @@ internal fun LivePlanPill(
                     tint = AppColors.danger
                 )
                 isStopped -> StoppedCrossBadge(size = 14.dp)
+                isPaused -> PausedBadge(size = 14.dp)
                 plan.activeCount > 0 -> CircularProgressIndicator(
                     progress = { plan.progress },
                     modifier = Modifier.size(13.dp),
@@ -363,10 +390,13 @@ internal fun FloatingLivePlanCard(
     plan: LivePlanState,
     onCollapse: () -> Unit,
     isAgentRunning: Boolean = true,
+    isErrored: Boolean = false,
     onApprovePlan: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    val isStopped = !isAgentRunning && !plan.allDone && !plan.awaitingApproval
+    val isIdleUnfinished = !isAgentRunning && !plan.allDone && !plan.awaitingApproval
+    val isStopped = isIdleUnfinished && (isErrored || plan.failedCount > 0)
+    val isPaused = isIdleUnfinished && !isStopped
     AnimatedVisibility(
         visible = visible,
         enter = fadeIn() + expandVertically(expandFrom = Alignment.Bottom),
@@ -387,8 +417,11 @@ internal fun FloatingLivePlanCard(
                 .border(
                     BorderStroke(
                         1.dp,
-                        if (isStopped) AppColors.danger.copy(alpha = 0.5f)
-                        else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                        when {
+                            isStopped -> AppColors.danger.copy(alpha = 0.5f)
+                            isPaused -> AppColors.warning.copy(alpha = 0.55f)
+                            else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                        }
                     ),
                     shape
                 )
@@ -403,6 +436,7 @@ internal fun FloatingLivePlanCard(
             ) {
                 when {
                     isStopped -> StoppedCrossBadge(size = 18.dp)
+                    isPaused -> PausedBadge(size = 18.dp)
                     else -> Icon(
                         imageVector = when {
                             plan.allDone -> Icons.Outlined.CheckCircle
@@ -429,6 +463,7 @@ internal fun FloatingLivePlanCard(
                     Text(
                         when {
                             isStopped && plan.totalCount > 0 -> "${plan.sourceLabel} · ${plan.doneCount}/${plan.totalCount} done · Stopped"
+                            isPaused && plan.totalCount > 0 -> "${plan.sourceLabel} · ${plan.doneCount}/${plan.totalCount} done · Paused"
                             plan.totalCount > 0 -> "${plan.sourceLabel} · ${plan.doneCount}/${plan.totalCount} done"
                             else -> plan.sourceLabel
                         },
@@ -436,6 +471,7 @@ internal fun FloatingLivePlanCard(
                         color = when {
                             plan.allDone -> AppColors.success
                             isStopped -> AppColors.danger
+                            isPaused -> AppColors.warning
                             else -> MaterialTheme.colorScheme.onSurfaceVariant
                         }
                     )
@@ -451,6 +487,7 @@ internal fun FloatingLivePlanCard(
                     color = when {
                         plan.allDone -> AppColors.success
                         isStopped -> AppColors.danger
+                        isPaused -> AppColors.warning
                         else -> MaterialTheme.colorScheme.primary
                     },
                     trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
@@ -500,10 +537,10 @@ internal fun FloatingLivePlanCard(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         when (step.status) {
-                            LivePlanStepStatus.IN_PROGRESS -> if (isStopped) {
-                                StoppedCrossBadge(size = 14.dp, modifier = Modifier.padding(top = 2.dp))
-                            } else {
-                                CircularProgressIndicator(
+                            LivePlanStepStatus.IN_PROGRESS -> when {
+                                isStopped -> StoppedCrossBadge(size = 14.dp, modifier = Modifier.padding(top = 2.dp))
+                                isPaused -> PausedBadge(size = 14.dp, modifier = Modifier.padding(top = 2.dp))
+                                else -> CircularProgressIndicator(
                                     modifier = Modifier.padding(top = 3.dp).size(13.dp),
                                     strokeWidth = 2.dp,
                                     color = MaterialTheme.colorScheme.primary

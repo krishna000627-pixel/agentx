@@ -45,9 +45,13 @@
   ],
   "is_critical": false,
   "beta": {
-    "version_code": 204,
-    "version_name": "3.0.0-beta.33",
+    "version_code": 205,
+    "version_name": "3.0.0-beta.34",
     "changelog": [
+      "Hardened read-only Plan Mode at the protobuf layer: sends write_to_file.force_disable = true, code.force_disable = true (apply_edits = false), and executor_config.research_only = true whenever Plan Mode is enabled",
+      "Fixed Live Plan pill overlapping the centered scroll-to-bottom button by nudging the centered jump button cleanly to the right edge while the plan pill is visible",
+      "Added a calm yellow Paused state (amber circle with pause icon) on the Live Plan pill, card header, progress bar, and active step when a reply finishes normally mid-plan, reserving the red cross Stopped state for errors or failures",
+      "Included a simple one-line plan reminder on every outgoing message (update the active plan if one is unfinished, or create one if the task needs multiple steps)",
       "Fixed a startup NullPointerException in AgyChatBackend when pendingApprovals collected synchronously on Main.immediate before _planMode was initialized",
       "Added an auto-detected, compact, expandable GitHub Actions CI status row directly under finished git push tool cards (matches Thought/Edit accordion style, polls live from Queued to Building to Passed/Failed with job durations, Open run link, and refresh button — no header badge or model tag needed)",
       "Added flexible in-app intent links (agentx://...) so AI replies can use any friendly label to jump straight to AgentX Settings pages, agent subpages, or tabs (e.g. [open pets](agentx://settings/pets) or [fun](agentx://settings/themes)) with fuzzy page matching and strict in-app allowlisting",

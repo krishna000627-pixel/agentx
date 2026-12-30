@@ -42,9 +42,13 @@ internal fun BoxScope.ChatJumpButton(
     promptNavigation: @Composable (Modifier) -> Unit,
     commands: @Composable (JumpButtonConfig) -> Unit = {},
     hideJump: Boolean = false,
+    nudgeRightWhenCenter: Boolean = false,
     onJump: () -> Unit
 ) {
     val config by JumpButtonSetting.config.collectAsState()
+    val jumpConfig = if (nudgeRightWhenCenter && config.position == JumpButtonPosition.CENTER) {
+        config.copy(position = JumpButtonPosition.RIGHT)
+    } else config
     val visible = listState.canScrollForward && !expanded && !hideJump
     val transition = updateTransition(visible, label = "Jump to latest")
     val opacity = transition.animateFloat(
@@ -70,7 +74,7 @@ internal fun BoxScope.ChatJumpButton(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            if (shown) Box(Modifier.jumpPlacement(config)) {
+            if (shown) Box(Modifier.jumpPlacement(jumpConfig)) {
                 val talkBack = LocalTalkBackOn.current
                 var dimmed by remember { mutableStateOf(false) }
                 val scrolling = listState.isScrollInProgress

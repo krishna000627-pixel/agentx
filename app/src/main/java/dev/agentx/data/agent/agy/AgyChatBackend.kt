@@ -3653,8 +3653,10 @@ class AgyChatBackend(
                 }
             }
         }
-        if (latestTitle == null || total == 0 || done >= total) return null
-        return "There is still an active unfinished plan in this chat: \"$latestTitle\" ($done/$total done). If it is no longer relevant, remove/close it by marking remaining steps done or replacing it with a new plan; otherwise update its progress as you respond."
+        if (latestTitle == null || total == 0 || done >= total) {
+            return "If this task needs multiple steps, create a ```plan block and update it as you go."
+        }
+        return "Active plan: \"$latestTitle\" ($done/$total done). Update its progress as you work, or mark remaining steps done if finished."
     }
 
     fun rejectTerminalTool(toolCall: dev.agentx.domain.model.ToolCall, messageId: String, reason: String? = null) {

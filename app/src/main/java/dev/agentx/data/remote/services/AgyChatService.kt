@@ -41,6 +41,7 @@ import exa.language_server_pb.CascadePlannerConfig
 import exa.language_server_pb.CascadeReadUrlContentInteraction
 import exa.language_server_pb.CascadeToolConfig
 import exa.language_server_pb.CascadeUserInteraction
+import exa.language_server_pb.CodeToolConfig
 import exa.language_server_pb.ConversationHistoryConfig
 import exa.language_server_pb.ConversationalPlannerMode
 import exa.language_server_pb.CortexTrajectorySource
@@ -60,6 +61,7 @@ import exa.language_server_pb.RunCommandToolConfig
 import exa.language_server_pb.SendUserCascadeMessageRequest
 import exa.language_server_pb.StartCascadeRequest
 import exa.language_server_pb.TextOrScopeItem
+import exa.language_server_pb.WriteToFileToolConfig
 import okio.ByteString
 import okio.ByteString.Companion.decodeBase64
 
@@ -207,6 +209,8 @@ class AgyChatService {
                         else ConversationalPlannerMode.CONVERSATIONAL_PLANNER_MODE_DEFAULT
                     ),
                     tool_config = CascadeToolConfig(
+                        code = if (planMode) CodeToolConfig(force_disable = true, apply_edits = false) else null,
+                        write_to_file = if (planMode) WriteToFileToolConfig(force_disable = true) else null,
                         run_command = RunCommandToolConfig(
                             auto_command_config = AutoCommandConfig(
                                 auto_execution_policy = autoPolicyVal
@@ -219,7 +223,7 @@ class AgyChatService {
                     use_ai_credits = false,
                     supports_latex_rendering = true
                 ),
-                executor_config = CascadeExecutorConfig(use_core_direct = true),
+                executor_config = CascadeExecutorConfig(use_core_direct = true, research_only = planMode),
                 conversation_history_config = ConversationHistoryConfig()
             ),
             custom_agent_spec = CustomAgentSpec(
