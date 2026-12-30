@@ -30,7 +30,7 @@ import java.util.concurrent.ConcurrentHashMap
  */
 object GitHubActionsPushWatcher {
 
-    enum class Phase { IDLE, CHECKING, QUEUED, IN_PROGRESS, PASSED, FAILED, CANCELLED, NO_RUN, UNAVAILABLE }
+    enum class Phase { IDLE, CHECKING, QUEUED, IN_PROGRESS, PASSED, FAILED, CANCELLED, NO_RUN, INACTIVE_WORKFLOW, UNAVAILABLE }
 
     data class StepInfo(
         val name: String,
@@ -80,7 +80,7 @@ object GitHubActionsPushWatcher {
             get() = phase == Phase.CHECKING || phase == Phase.QUEUED || phase == Phase.IN_PROGRESS
         val isTerminal: Boolean
             get() = phase == Phase.PASSED || phase == Phase.FAILED || phase == Phase.CANCELLED ||
-                phase == Phase.NO_RUN || phase == Phase.UNAVAILABLE
+                phase == Phase.NO_RUN || phase == Phase.INACTIVE_WORKFLOW || phase == Phase.UNAVAILABLE
         val allSteps: List<StepInfo>
             get() = jobs.flatMap { it.steps }
         val completedStepCount: Int
@@ -542,7 +542,7 @@ object GitHubActionsPushWatcher {
                     }
                 }
             }
-            delay(12_000L)
+            delay(3_000L)
         }
     }
 
@@ -561,23 +561,41 @@ object GitHubActionsPushWatcher {
             if (run == null) {
                 missingTries++
                 if (missingTries >= maxMissingTries) {
+                    val activeCheck = hasActiveWorkflow(repo)
                     flow.value = flow.value.copy(
-                        phase = Phase.NO_RUN,
+                        phase = if (activeCheck == false) Phase.INACTIVE_WORKFLOW else Phase.NO_RUN,
                         repo = repo,
                         branch = targetBranch,
-                        message = "No GitHub Actions run found"
+                        message = if (activeCheck == false) "Not active workflow" else "No GitHub Actions run found"
                     )
                     return
                 }
-                delay(6_000L)
+                delay(3_000L)
                 continue
             }
             if (run.runId != null) {
                 pollByRunId(key, flow, repo, run.runId)
                 return
             }
-            delay(12_000L)
+            delay(3_000L)
         }
+    }
+
+    /** Returns true if the repo has at least one active GitHub Actions workflow, false if none are active, null on error. */
+    private suspend fun hasActiveWorkflow(repo: String): Boolean? {
+        val res = runCatching {
+            GitHubManager.runGh("gh workflow list --repo '$repo' --all --json state", timeoutSeconds = 12)
+        }.getOrNull() ?: return null
+        if (res.exitCode != 0) return null
+        val raw = res.output.trim()
+        if (!raw.startsWith("[")) return null
+        val arr = runCatching { JSONArray(raw) }.getOrNull() ?: return null
+        if (arr.length() == 0) return false
+        for (i in 0 until arr.length()) {
+            val obj = arr.optJSONObject(i) ?: continue
+            if (obj.optString("state").equals("active", ignoreCase = true)) return true
+        }
+        return false
     }
 
     private fun parseRepo(text: String): String? =

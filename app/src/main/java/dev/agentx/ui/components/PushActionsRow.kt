@@ -84,6 +84,7 @@ internal fun PushActionsRow(
     val accent = when (state.phase) {
         Phase.PASSED -> QuotaGreen
         Phase.FAILED -> AppColors.danger
+        Phase.INACTIVE_WORKFLOW -> AppColors.warning
         Phase.CANCELLED -> colors.onSurfaceVariant
         Phase.QUEUED, Phase.CHECKING -> colors.primary
         Phase.IN_PROGRESS -> AppColors.warning
@@ -99,16 +100,20 @@ internal fun PushActionsRow(
         state.phase == Phase.IN_PROGRESS -> state.activeStepName?.takeIf { it.isNotBlank() } ?: "Running workflow"
         state.phase == Phase.PASSED -> state.workflowName.ifBlank { "Build passed" }
         state.phase == Phase.FAILED -> state.failedStepName?.takeIf { it.isNotBlank() } ?: "Workflow failed"
+        state.phase == Phase.INACTIVE_WORKFLOW -> "Not active workflow"
         state.phase == Phase.CANCELLED -> "Run cancelled"
         else -> "CI"
     }
 
     val subtitleText = buildString {
         if (state.runId != null) append("Run #${state.runId}")
-        else if (!state.repo.isNullOrBlank()) append(state.repo.substringAfterLast('/'))
+        else state.repo?.takeIf { it.isNotBlank() }?.let { append(it.substringAfterLast('/')) }
         if (isRunning) {
             if (isNotEmpty()) append(" · ")
-            append("tap for live phases · 12s poll")
+            append("tap for live phases · 3s poll")
+        } else if (state.phase == Phase.INACTIVE_WORKFLOW) {
+            if (isNotEmpty()) append(" · ")
+            append("Workflow is disabled or missing")
         } else {
             state.branch?.takeIf { it.isNotBlank() }?.let {
                 if (isNotEmpty()) append(" · ")
