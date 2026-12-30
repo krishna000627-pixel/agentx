@@ -144,6 +144,33 @@ class AgyChatBackend(
 
     private val planBlockedSteps = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
+    // an opened card whose step came without its detail reads that one step (asked through the chat's ViewModel)
+    override fun requestToolDetail(toolCall: dev.agentx.domain.model.ToolCall) = loadFullStep(toolCall)
+
+    private val _enabledModelIds = MutableStateFlow<Set<String>?>(null)
+    val enabledModelIds: StateFlow<Set<String>?> = _enabledModelIds.asStateFlow()
+
+    private val _enabledModels = MutableStateFlow<List<AiModel>>(AiModel.DEFAULT_MODELS)
+    val enabledModels: StateFlow<List<AiModel>> = _enabledModels.asStateFlow()
+
+    private val _isRefreshingModels = MutableStateFlow(false)
+    val isRefreshingModels: StateFlow<Boolean> = _isRefreshingModels.asStateFlow()
+
+    private val _selectedModelId = MutableStateFlow("")
+    val selectedModelId: StateFlow<String> = _selectedModelId.asStateFlow()
+
+    // Native Antigravity Plan mode (mirrors OpenCode's Build / Plan switcher)
+    private val modePrefs by lazy {
+        application.getSharedPreferences("agentx_agy_mode", android.content.Context.MODE_PRIVATE)
+    }
+    private val _planMode = MutableStateFlow(modePrefs.getBoolean("plan_mode", false))
+    val planMode: StateFlow<Boolean> = _planMode.asStateFlow()
+
+    fun setPlanMode(enabled: Boolean) {
+        _planMode.value = enabled
+        modePrefs.edit().putBoolean("plan_mode", enabled).apply()
+    }
+
     init {
         // the usage pill under a reply names its model, as the "Switched to …" divider does
         trajectoryEngine.modelDisplayName = { id ->
@@ -170,33 +197,6 @@ class AgyChatBackend(
                 }
             }
         }
-    }
-
-    // an opened card whose step came without its detail reads that one step (asked through the chat's ViewModel)
-    override fun requestToolDetail(toolCall: dev.agentx.domain.model.ToolCall) = loadFullStep(toolCall)
-
-    private val _enabledModelIds = MutableStateFlow<Set<String>?>(null)
-    val enabledModelIds: StateFlow<Set<String>?> = _enabledModelIds.asStateFlow()
-
-    private val _enabledModels = MutableStateFlow<List<AiModel>>(AiModel.DEFAULT_MODELS)
-    val enabledModels: StateFlow<List<AiModel>> = _enabledModels.asStateFlow()
-
-    private val _isRefreshingModels = MutableStateFlow(false)
-    val isRefreshingModels: StateFlow<Boolean> = _isRefreshingModels.asStateFlow()
-
-    private val _selectedModelId = MutableStateFlow("")
-    val selectedModelId: StateFlow<String> = _selectedModelId.asStateFlow()
-
-    // Native Antigravity Plan mode (mirrors OpenCode's Build / Plan switcher)
-    private val modePrefs by lazy {
-        application.getSharedPreferences("agentx_agy_mode", android.content.Context.MODE_PRIVATE)
-    }
-    private val _planMode = MutableStateFlow(modePrefs.getBoolean("plan_mode", false))
-    val planMode: StateFlow<Boolean> = _planMode.asStateFlow()
-
-    fun setPlanMode(enabled: Boolean) {
-        _planMode.value = enabled
-        modePrefs.edit().putBoolean("plan_mode", enabled).apply()
     }
 
     /** The model the user last picked (the saved default); new chats start on it. */
