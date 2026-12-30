@@ -1,29 +1,28 @@
 package dev.agentx.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.Cancel
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontFamily
@@ -34,15 +33,19 @@ import androidx.compose.ui.unit.sp
 import dev.agentx.data.github.GitHubActionsPushWatcher
 import dev.agentx.data.github.GitHubActionsPushWatcher.CiTarget
 import dev.agentx.data.github.GitHubActionsPushWatcher.Phase
+import dev.agentx.data.github.GitHubActionsPushWatcher.StepInfo
 import dev.agentx.data.remote.HostFileUri
 import dev.agentx.theme.AppColors
 import dev.agentx.theme.QuotaGreen
 import kotlinx.coroutines.delay
 
 /**
- * Clean, rounded, expandable GitHub Actions status card placed right above AssistantMessageFooter
- * at the end of a reply — always visible even when tool groups are collapsed.
+ * Glassy end-of-reply GitHub Actions card inspired by live runner phase trackers:
+ * - No inline "Open run" or "Refresh" clutter
+ * - Sleek frosted glass card with live mm:ss timer, current phase, dismiss ×, and bottom progress bar
+ * - Tap anywhere on the card to open the glassy "Live runner phases" bottom sheet with all steps & Cancel/Re-run
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PushActionsRow(
     target: CiTarget,
@@ -59,10 +62,10 @@ internal fun PushActionsRow(
     }
 
     val state by remember(target.key) { GitHubActionsPushWatcher.stateFlow(target.key) }.collectAsState()
-    // For stale old replies without a cached result, stay quiet (don't spam GitHub API on scroll)
-    if (state.phase == Phase.IDLE || state.phase == Phase.NO_RUN || state.phase == Phase.UNAVAILABLE) return
+    var dismissed by rememberSaveable(target.key) { mutableStateOf(false) }
+    var showSheet by rememberSaveable(target.key) { mutableStateOf(false) }
+    if (dismissed || state.phase == Phase.IDLE || state.phase == Phase.NO_RUN || state.phase == Phase.UNAVAILABLE) return
 
-    var expanded by rememberSaveable(target.key) { mutableStateOf(false) }
     var nowMs by remember(target.key) { mutableLongStateOf(System.currentTimeMillis()) }
     val isRunning = state.isActive
     LaunchedEffect(isRunning, state.createdAtMs) {
@@ -76,177 +79,298 @@ internal fun PushActionsRow(
 
     val uriHandler = LocalUriHandler.current
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(12.dp)
+    val cardShape = RoundedCornerShape(18.dp)
 
     val accent = when (state.phase) {
         Phase.PASSED -> QuotaGreen
         Phase.FAILED -> AppColors.danger
         Phase.CANCELLED -> colors.onSurfaceVariant
+        Phase.QUEUED, Phase.CHECKING -> colors.primary
+        Phase.IN_PROGRESS -> AppColors.warning
         else -> colors.primary
     }
 
-    val statusWord = when {
-        state.rerunning -> "CI · Re-running"
-        state.phase == Phase.CHECKING -> "CI · Checking"
-        state.phase == Phase.QUEUED -> "CI · Queued"
-        state.phase == Phase.IN_PROGRESS -> "CI · Building"
-        state.phase == Phase.PASSED -> "CI · Passed"
-        state.phase == Phase.FAILED -> "CI · Failed"
-        state.phase == Phase.CANCELLED -> "CI · Cancelled"
+    val timerText = formatMmSs(state.createdAtMs, state.updatedAtMs, isRunning, nowMs)
+    val phaseTitle = when {
+        state.cancelling -> "Cancelling run…"
+        state.rerunning -> "Re-running failed…"
+        state.phase == Phase.CHECKING -> "Waiting for runner"
+        state.phase == Phase.QUEUED -> "Queued"
+        state.phase == Phase.IN_PROGRESS -> state.activeStepName?.takeIf { it.isNotBlank() } ?: "Running workflow"
+        state.phase == Phase.PASSED -> state.workflowName.ifBlank { "Build passed" }
+        state.phase == Phase.FAILED -> state.failedStepName?.takeIf { it.isNotBlank() } ?: "Workflow failed"
+        state.phase == Phase.CANCELLED -> "Run cancelled"
         else -> "CI"
     }
 
-    val detailLabel = buildString {
-        append(statusWord)
-        val tag = when {
-            state.phase == Phase.IN_PROGRESS && !state.activeStepName.isNullOrBlank() -> state.activeStepName
-            state.phase == Phase.FAILED && !state.failedStepName.isNullOrBlank() -> state.failedStepName
-            else -> state.workflowName.ifBlank { state.displayTitle }.ifBlank { state.branch.orEmpty() }
+    val subtitleText = buildString {
+        if (state.runId != null) append("Run #${state.runId}")
+        else if (!state.repo.isNullOrBlank()) append(state.repo.substringAfterLast('/'))
+        if (isRunning) {
+            if (isNotEmpty()) append(" · ")
+            append("tap for live phases · 12s poll")
+        } else {
+            state.branch?.takeIf { it.isNotBlank() }?.let {
+                if (isNotEmpty()) append(" · ")
+                append(it)
+            }
+            if (state.headSha.isNotBlank()) {
+                if (isNotEmpty()) append(" · ")
+                append(state.headSha.take(7))
+            }
+            if (state.allSteps.isNotEmpty()) {
+                append(" · tap for phases")
+            }
         }
-        if (!tag.isNullOrBlank()) append(" · ").append(tag)
-        val elapsed = formatRunDuration(state.createdAtMs, state.updatedAtMs, isRunning, nowMs)
-        if (elapsed != null) append(" · ").append(elapsed)
     }
 
+    // Inline glassy card
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 4.dp)
-            .clip(shape)
-            .background(colors.surfaceContainerLow, shape)
-            .border(BorderStroke(1.dp, accent.copy(alpha = if (state.phase == Phase.FAILED) 0.45f else 0.22f)), shape)
+            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .clip(cardShape)
+            .chatGlass(cardShape, ChatSurface.FLOATING)
+            .border(
+                BorderStroke(
+                    1.dp,
+                    accent.copy(alpha = if (state.phase == Phase.FAILED) 0.45f else 0.24f)
+                ),
+                cardShape
+            )
+            .clickable { showSheet = true }
     ) {
         Row(
-            Modifier.fillMaxWidth()
-                .heightIn(min = 34.dp)
-                .clickable { expanded = !expanded }
-                .padding(horizontal = 10.dp, vertical = 6.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(Modifier.width(18.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(30.dp), contentAlignment = Alignment.Center) {
                 when (state.phase) {
-                    Phase.CHECKING, Phase.IN_PROGRESS -> CircularProgressIndicator(
-                        modifier = Modifier.size(13.dp),
-                        strokeWidth = 1.8.dp,
-                        color = accent
+                    Phase.CHECKING, Phase.QUEUED, Phase.IN_PROGRESS -> CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        strokeWidth = 2.4.dp,
+                        color = accent,
+                        trackColor = colors.onSurface.copy(alpha = 0.14f)
                     )
-                    Phase.QUEUED -> Icon(Icons.Rounded.Schedule, null, Modifier.size(14.dp), tint = accent)
-                    Phase.PASSED -> Icon(Icons.Rounded.CheckCircle, null, Modifier.size(14.5.dp), tint = accent)
-                    Phase.FAILED -> Icon(Icons.Rounded.Close, null, Modifier.size(14.5.dp), tint = accent)
-                    else -> Icon(Icons.Rounded.Schedule, null, Modifier.size(14.dp), tint = colors.onSurfaceVariant)
+                    Phase.PASSED -> Icon(Icons.Rounded.CheckCircle, null, Modifier.size(24.dp), tint = QuotaGreen)
+                    Phase.FAILED -> Box(
+                        Modifier.size(24.dp).background(AppColors.danger, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Rounded.Close, null, Modifier.size(16.dp), tint = Color.Black)
+                    }
+                    else -> Icon(Icons.Rounded.Schedule, null, Modifier.size(22.dp), tint = colors.onSurfaceVariant)
                 }
             }
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = detailLabel,
-                modifier = Modifier.weight(1f).workShimmer(isRunning || state.rerunning),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium,
-                color = if (state.phase == Phase.FAILED) accent else colors.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            WorkChevron(expanded)
-        }
-
-        AnimatedVisibility(visible = expanded, enter = WorkEnter, exit = WorkExit) {
-            Column(
-                Modifier.fillMaxWidth().padding(start = 12.dp, end = 10.dp, bottom = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                if (!state.repo.isNullOrBlank()) {
-                    val sub = buildString {
-                        append(state.repo)
-                        state.branch?.let { append(" · ").append(it) }
-                        if (state.headSha.isNotBlank()) append(" · ").append(state.headSha.take(7))
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (timerText != null) {
+                        Text(
+                            text = timerText,
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            fontFamily = FontFamily.Monospace,
+                            color = accent,
+                            maxLines = 1
+                        )
                     }
                     Text(
-                        text = sub,
+                        text = phaseTitle,
+                        fontSize = 13.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (state.phase == Phase.FAILED) AppColors.danger else colors.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false).workShimmer(isRunning || state.rerunning)
+                    )
+                }
+                if (subtitleText.isNotEmpty()) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = subtitleText,
                         fontSize = 11.sp,
-                        fontFamily = FontFamily.Monospace,
                         color = colors.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
+            }
+            IconButton(
+                onClick = { dismissed = true },
+                modifier = Modifier.size(32.dp)
+            ) {
+                Icon(
+                    Icons.Rounded.Close,
+                    contentDescription = "Hide CI card",
+                    modifier = Modifier.size(16.dp),
+                    tint = colors.onSurfaceVariant
+                )
+            }
+        }
 
-                for (job in state.jobs) {
-                    val jRunning = job.status.equals("in_progress", ignoreCase = true) ||
-                        job.status.equals("queued", ignoreCase = true)
-                    val jOk = job.conclusion.equals("success", ignoreCase = true)
-                    val jFail = job.status.equals("completed", ignoreCase = true) &&
-                        !jOk && !job.conclusion.equals("skipped", ignoreCase = true) &&
-                        !job.conclusion.equals("neutral", ignoreCase = true)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(14.dp), contentAlignment = Alignment.Center) {
-                            when {
-                                jRunning -> CircularProgressIndicator(
-                                    Modifier.size(10.dp), strokeWidth = 1.4.dp, color = colors.primary
-                                )
-                                jOk -> Icon(Icons.Rounded.CheckCircle, null, Modifier.size(12.dp), tint = QuotaGreen)
-                                jFail -> Icon(Icons.Rounded.Close, null, Modifier.size(12.dp), tint = AppColors.danger)
-                                else -> Icon(Icons.Rounded.Schedule, null, Modifier.size(12.dp), tint = colors.onSurfaceVariant)
-                            }
-                        }
-                        Spacer(Modifier.width(6.dp))
-                        val jobText = buildString {
-                            append(job.name)
-                            if (jRunning && !job.activeStep.isNullOrBlank()) append(" · ").append(job.activeStep)
-                            else if (jFail && !job.failedStep.isNullOrBlank()) append(" · ").append(job.failedStep)
-                        }
-                        Text(
-                            text = jobText,
-                            fontSize = 11.sp,
-                            color = if (jFail) AppColors.danger else colors.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-                        job.durationSec?.let { secs ->
-                            Spacer(Modifier.width(6.dp))
-                            Text(text = formatSecs(secs), fontSize = 10.sp, color = colors.onSurfaceVariant)
-                        }
-                    }
-                }
+        // Sleek bottom progress bar inside the card
+        val barTrack = colors.onSurface.copy(alpha = 0.10f)
+        when {
+            isRunning && state.allSteps.isEmpty() -> LinearProgressIndicator(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(bottom = 10.dp)
+                    .height(3.dp).clip(RoundedCornerShape(999.dp)),
+                color = accent,
+                trackColor = barTrack
+            )
+            state.allSteps.isNotEmpty() -> LinearProgressIndicator(
+                progress = { if (state.phase == Phase.PASSED) 1f else state.stepProgress },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(bottom = 10.dp)
+                    .height(3.dp).clip(RoundedCornerShape(999.dp)),
+                color = accent,
+                trackColor = barTrack
+            )
+            else -> Spacer(Modifier.height(2.dp))
+        }
+    }
 
-                state.message?.let { msg ->
-                    Text(text = msg, fontSize = 10.5.sp, color = AppColors.danger)
-                }
-
+    if (showSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showSheet = false },
+            containerColor = colors.surfaceContainerHigh,
+            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 18.dp)
+                    .padding(bottom = 20.dp)
+            ) {
+                // Header
                 Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.padding(top = 2.dp)
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = "Live runner phases",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.onSurface
+                        )
+                        val sheetSub = buildString {
+                            if (state.runId != null) append("Run #${state.runId}")
+                            if (timerText != null) {
+                                if (isNotEmpty()) append(" · ")
+                                append(timerText)
+                            }
+                            if (isNotEmpty()) append(" · ")
+                            append(
+                                when {
+                                    state.phase == Phase.IN_PROGRESS && !state.activeStepName.isNullOrBlank() -> state.activeStepName
+                                    state.phase == Phase.QUEUED || state.phase == Phase.CHECKING -> "Queued"
+                                    state.phase == Phase.PASSED -> "Passed"
+                                    state.phase == Phase.FAILED -> "Failed"
+                                    state.phase == Phase.CANCELLED -> "Cancelled"
+                                    else -> ""
+                                }
+                            )
+                        }
+                        if (sheetSub.isNotEmpty()) {
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = sheetSub,
+                                fontSize = 12.sp,
+                                fontFamily = FontFamily.Monospace,
+                                color = accent,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
                     if (state.url.startsWith("https://")) {
-                        Row(
-                            Modifier.clip(RoundedCornerShape(6.dp))
-                                .clickable { runCatching { uriHandler.openUri(state.url) } }
-                                .padding(horizontal = 4.dp, vertical = 2.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, Modifier.size(12.dp), tint = colors.primary)
-                            Spacer(Modifier.width(4.dp))
-                            Text("Open run", fontSize = 11.sp, fontWeight = FontWeight.Medium, color = colors.primary)
+                        IconButton(onClick = { runCatching { uriHandler.openUri(state.url) } }) {
+                            Icon(
+                                Icons.AutoMirrored.Outlined.OpenInNew,
+                                contentDescription = "Open run on GitHub",
+                                tint = accent,
+                                modifier = Modifier.size(20.dp)
+                            )
                         }
                     }
-                    if (state.phase == Phase.FAILED && state.runId != null && !state.rerunning) {
-                        Row(
-                            Modifier.clip(RoundedCornerShape(6.dp))
-                                .clickable { GitHubActionsPushWatcher.rerunFailedTarget(target, workspacePath) }
-                                .padding(horizontal = 4.dp, vertical = 2.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Rounded.Replay, null, Modifier.size(12.dp), tint = AppColors.warning)
-                            Spacer(Modifier.width(4.dp))
-                            Text("Re-run failed", fontSize = 11.sp, fontWeight = FontWeight.Medium, color = AppColors.warning)
-                        }
-                    }
-                    IconButton(
-                        onClick = { GitHubActionsPushWatcher.refreshTarget(target, workspacePath) },
-                        modifier = Modifier.size(24.dp)
+                }
+
+                Spacer(Modifier.height(10.dp))
+                HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.35f))
+                Spacer(Modifier.height(12.dp))
+
+                val steps = state.allSteps
+                if (steps.isEmpty()) {
+                    Text(
+                        text = if (isRunning) "Runner is starting up… steps appear in a few seconds."
+                        else state.message ?: "No step details recorded for this run.",
+                        fontSize = 13.sp,
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.padding(vertical = 8.dp)
+                    )
+                } else {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 380.dp)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Rounded.Refresh, "Refresh CI status", Modifier.size(13.dp), tint = colors.onSurfaceVariant)
+                        steps.forEach { step ->
+                            RunnerPhaseRow(step = step)
+                        }
+                    }
+                }
+
+                state.message?.takeIf { steps.isNotEmpty() }?.let { msg ->
+                    Spacer(Modifier.height(8.dp))
+                    Text(msg, fontSize = 11.5.sp, color = AppColors.danger)
+                }
+
+                Spacer(Modifier.height(16.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(onClick = { showSheet = false }) {
+                        Text("Close", color = colors.onSurface)
+                    }
+                    if (state.isActive && state.runId != null) {
+                        Spacer(Modifier.width(8.dp))
+                        Button(
+                            onClick = { GitHubActionsPushWatcher.cancelRunTarget(target) },
+                            enabled = !state.cancelling,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = AppColors.danger.copy(alpha = 0.2f),
+                                contentColor = AppColors.danger
+                            ),
+                            shape = RoundedCornerShape(999.dp)
+                        ) {
+                            Icon(Icons.Outlined.Cancel, null, Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (state.cancelling) "Cancelling…" else "Cancel run", fontWeight = FontWeight.SemiBold)
+                        }
+                    } else if (state.phase == Phase.FAILED && state.runId != null) {
+                        Spacer(Modifier.width(8.dp))
+                        Button(
+                            onClick = { GitHubActionsPushWatcher.rerunFailedTarget(target, workspacePath) },
+                            enabled = !state.rerunning,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = AppColors.warning.copy(alpha = 0.22f),
+                                contentColor = AppColors.warning
+                            ),
+                            shape = RoundedCornerShape(999.dp)
+                        ) {
+                            Icon(Icons.Rounded.Replay, null, Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (state.rerunning) "Re-running…" else "Re-run failed", fontWeight = FontWeight.SemiBold)
+                        }
                     }
                 }
             }
@@ -254,16 +378,89 @@ internal fun PushActionsRow(
     }
 }
 
-private fun formatRunDuration(createdAtMs: Long, updatedAtMs: Long, isRunning: Boolean, nowMs: Long): String? {
+@Composable
+private fun RunnerPhaseRow(step: StepInfo) {
+    val colors = MaterialTheme.colorScheme
+    val statusLow = step.status.lowercase()
+    val concLow = step.conclusion.lowercase()
+    val isActive = statusLow == "in_progress"
+    val isDoneOk = statusLow == "completed" && (concLow == "success" || concLow == "skipped" || concLow == "neutral")
+    val isFailed = statusLow == "completed" && !isDoneOk
+
+    val borderCol = when {
+        isActive -> AppColors.warning.copy(alpha = 0.7f)
+        isFailed -> AppColors.danger.copy(alpha = 0.65f)
+        else -> colors.outlineVariant.copy(alpha = 0.28f)
+    }
+    val bgCol = when {
+        isActive -> AppColors.warning.copy(alpha = 0.12f)
+        isFailed -> AppColors.danger.copy(alpha = 0.12f)
+        else -> colors.surfaceContainerLow.copy(alpha = 0.55f)
+    }
+    val statusLabel = when {
+        isActive -> "active"
+        isFailed -> concLow.ifBlank { "failed" }
+        isDoneOk -> concLow.ifBlank { "success" }
+        else -> "pending"
+    }
+    val statusColor = when {
+        isActive -> AppColors.warning
+        isFailed -> AppColors.danger
+        isDoneOk -> QuotaGreen
+        else -> colors.onSurfaceVariant
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(bgCol, RoundedCornerShape(12.dp))
+            .border(BorderStroke(1.dp, borderCol), RoundedCornerShape(12.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
+            when {
+                isActive -> CircularProgressIndicator(
+                    modifier = Modifier.size(15.dp),
+                    strokeWidth = 2.dp,
+                    color = AppColors.warning
+                )
+                isDoneOk -> Icon(Icons.Rounded.CheckCircle, null, Modifier.size(16.dp), tint = colors.primary.copy(alpha = 0.9f))
+                isFailed -> Icon(Icons.Rounded.Close, null, Modifier.size(16.dp), tint = AppColors.danger)
+                else -> Icon(Icons.Rounded.Schedule, null, Modifier.size(15.dp), tint = colors.onSurfaceVariant.copy(alpha = 0.75f))
+            }
+        }
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text = step.name,
+            fontSize = 13.sp,
+            fontWeight = if (isActive || isFailed) FontWeight.SemiBold else FontWeight.Normal,
+            color = when {
+                isActive -> AppColors.warning
+                isFailed -> AppColors.danger
+                isDoneOk -> colors.onSurface
+                else -> colors.onSurfaceVariant
+            },
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = statusLabel,
+            fontSize = 11.sp,
+            fontFamily = FontFamily.Monospace,
+            color = statusColor
+        )
+    }
+}
+
+private fun formatMmSs(createdAtMs: Long, updatedAtMs: Long, isRunning: Boolean, nowMs: Long): String? {
     if (createdAtMs <= 0L) return null
     val end = if (isRunning || updatedAtMs < createdAtMs) nowMs else updatedAtMs
     val secs = ((end - createdAtMs) / 1000L).coerceAtLeast(0L)
-    if (secs < 2L) return null
-    return formatSecs(secs)
-}
-
-private fun formatSecs(secs: Long): String = when {
-    secs < 60L -> "${secs}s"
-    secs < 3600L -> "${secs / 60L}m ${secs % 60L}s"
-    else -> "${secs / 3600L}h ${(secs % 3600L) / 60L}m"
+    val mins = secs / 60L
+    val rem = secs % 60L
+    return "%02d:%02d".format(mins, rem)
 }

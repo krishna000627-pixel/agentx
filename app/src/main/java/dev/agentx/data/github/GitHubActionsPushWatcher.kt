@@ -32,13 +32,20 @@ object GitHubActionsPushWatcher {
 
     enum class Phase { IDLE, CHECKING, QUEUED, IN_PROGRESS, PASSED, FAILED, CANCELLED, NO_RUN, UNAVAILABLE }
 
+    data class StepInfo(
+        val name: String,
+        val status: String,
+        val conclusion: String
+    )
+
     data class JobInfo(
         val name: String,
         val status: String,
         val conclusion: String,
         val durationSec: Long?,
         val activeStep: String? = null,
-        val failedStep: String? = null
+        val failedStep: String? = null,
+        val steps: List<StepInfo> = emptyList()
     )
 
     data class CiTarget(
@@ -66,6 +73,7 @@ object GitHubActionsPushWatcher {
         val activeStepName: String? = null,
         val failedStepName: String? = null,
         val rerunning: Boolean = false,
+        val cancelling: Boolean = false,
         val message: String? = null
     ) {
         val isActive: Boolean
@@ -73,6 +81,12 @@ object GitHubActionsPushWatcher {
         val isTerminal: Boolean
             get() = phase == Phase.PASSED || phase == Phase.FAILED || phase == Phase.CANCELLED ||
                 phase == Phase.NO_RUN || phase == Phase.UNAVAILABLE
+        val allSteps: List<StepInfo>
+            get() = jobs.flatMap { it.steps }
+        val completedStepCount: Int
+            get() = allSteps.count { it.status.equals("completed", ignoreCase = true) }
+        val stepProgress: Float
+            get() = if (allSteps.isEmpty()) 0f else (completedStepCount.toFloat() / allSteps.size.toFloat()).coerceIn(0f, 1f)
     }
 
     private const val PREFS_NAME = "agentx_ci_cache"
@@ -117,6 +131,15 @@ object GitHubActionsPushWatcher {
     private fun encodeState(s: PushCiState): String {
         val jobsArr = JSONArray()
         for (j in s.jobs) {
+            val stepsArr = JSONArray()
+            for (st in j.steps) {
+                stepsArr.put(
+                    JSONObject()
+                        .put("name", st.name)
+                        .put("status", st.status)
+                        .put("conclusion", st.conclusion)
+                )
+            }
             jobsArr.put(
                 JSONObject()
                     .put("name", j.name)
@@ -125,6 +148,7 @@ object GitHubActionsPushWatcher {
                     .put("durationSec", j.durationSec ?: -1L)
                     .put("activeStep", j.activeStep ?: "")
                     .put("failedStep", j.failedStep ?: "")
+                    .put("steps", stepsArr)
             )
         }
         return JSONObject()
@@ -151,6 +175,23 @@ object GitHubActionsPushWatcher {
         if (ja != null) {
             for (i in 0 until ja.length()) {
                 val jo = ja.optJSONObject(i) ?: continue
+                val stepList = mutableListOf<StepInfo>()
+                val sa = jo.optJSONArray("steps")
+                if (sa != null) {
+                    for (si in 0 until sa.length()) {
+                        val so = sa.optJSONObject(si) ?: continue
+                        val sName = so.optString("name").trim()
+                        if (sName.isNotEmpty()) {
+                            stepList.add(
+                                StepInfo(
+                                    name = sName,
+                                    status = so.optString("status"),
+                                    conclusion = so.optString("conclusion")
+                                )
+                            )
+                        }
+                    }
+                }
                 jobsList.add(
                     JobInfo(
                         name = jo.optString("name"),
@@ -158,7 +199,8 @@ object GitHubActionsPushWatcher {
                         conclusion = jo.optString("conclusion"),
                         durationSec = jo.optLong("durationSec", -1L).takeIf { it >= 0L },
                         activeStep = jo.optString("activeStep").ifBlank { null },
-                        failedStep = jo.optString("failedStep").ifBlank { null }
+                        failedStep = jo.optString("failedStep").ifBlank { null },
+                        steps = stepList
                     )
                 )
             }
@@ -369,6 +411,29 @@ object GitHubActionsPushWatcher {
         startWatchTarget(target, workspacePath, force = true)
     }
 
+    fun cancelRunTarget(target: CiTarget) {
+        val flow = states.getOrPut(target.key) { MutableStateFlow(PushCiState()) }
+        val cur = flow.value
+        val repo = cur.repo ?: target.repo ?: return
+        val runId = cur.runId ?: target.runId ?: return
+        if (!safeRepoRe.matches(repo) || cur.cancelling) return
+        jobs.remove(target.key)?.cancel()
+        val job = scope.launch {
+            flow.value = cur.copy(cancelling = true, message = null)
+            val res = runCatching {
+                GitHubManager.runGh("gh run cancel $runId --repo '$repo'", timeoutSeconds = 20)
+            }.getOrNull()
+            if (res == null || res.exitCode != 0) {
+                flow.value = cur.copy(cancelling = false, message = "Could not cancel run")
+                return@launch
+            }
+            val cancelled = cur.copy(phase = Phase.CANCELLED, cancelling = false, message = null)
+            flow.value = cancelled
+            saveIfTerminal(target.key, cancelled)
+        }
+        jobs[target.key] = job
+    }
+
     fun rerunFailedTarget(target: CiTarget, workspacePath: String?) {
         val flow = states.getOrPut(target.key) { MutableStateFlow(PushCiState()) }
         val cur = flow.value
@@ -563,6 +628,7 @@ object GitHubActionsPushWatcher {
             val dur = if (start > 0L && end >= start) (end - start) / 1000L else null
             var activeStep: String? = null
             var failedStep: String? = null
+            val stepList = mutableListOf<StepInfo>()
             val stepsArr = j.optJSONArray("steps")
             if (stepsArr != null) {
                 for (s in 0 until stepsArr.length()) {
@@ -571,6 +637,7 @@ object GitHubActionsPushWatcher {
                     if (stName.isEmpty()) continue
                     val stStatus = st.optString("status").lowercase()
                     val stConc = st.optString("conclusion").lowercase()
+                    stepList.add(StepInfo(name = stName, status = stStatus, conclusion = stConc))
                     if (activeStep == null && stStatus == "in_progress") activeStep = stName
                     if (failedStep == null && stStatus == "completed" &&
                         stConc.isNotEmpty() && stConc != "success" && stConc != "skipped" && stConc != "neutral"
@@ -584,7 +651,8 @@ object GitHubActionsPushWatcher {
                     conclusion = j.optString("conclusion"),
                     durationSec = dur,
                     activeStep = activeStep,
-                    failedStep = failedStep
+                    failedStep = failedStep,
+                    steps = stepList
                 )
             )
         }

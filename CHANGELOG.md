@@ -2,7 +2,13 @@
 
 Concise summary of the current AgentX release per channel. Full history stays on [GitHub Releases](https://github.com/krishna000627-pixel/agentx/releases).
 
-## 3.0.0-beta.38 (beta)
+## 3.0.0-beta.39 (beta)
+
+1. Redesigned the end-of-reply GitHub Actions CI card with frosted glassy UI: live `mm:ss` timer, current phase, dismiss `×`, and bottom progress bar (removed inline Open run / Refresh buttons)
+2. Added a glassy **Live runner phases** bottom sheet showing all runner steps (`success`, amber `active`, `failed`, `pending`) with **Close**, **Cancel run**, **Re-run failed**, and a subtle header link icon
+3. Cached step lists inside `agentx_ci_cache` so completed runs open their phase list instantly with zero network calls
+
+## 3.0.0-beta.38 (beta) · 2026-12-30
 
 1. Fixed the CI tracker re-checking already completed GitHub Actions runs: caches final results permanently on disk (`agentx_ci_cache`, capped at 120 runs), stops immediately on completed `gh run watch` snapshots with zero extra API calls, and skips auto-polling stale replies (>1h old)
 
