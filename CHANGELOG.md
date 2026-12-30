@@ -2,6 +2,11 @@
 
 Concise summary of the current AgentX release per channel. Full history stays on [GitHub Releases](https://github.com/krishna000627-pixel/agentx/releases).
 
+## 3.0.0-beta.40 (beta)
+
+1. Slimmed down the glassy end-of-reply GitHub Actions CI card and removed the inline cross/dismiss icon
+2. Includes 3s live CI polling and **Not active workflow** detection
+
 ## 3.0.0-beta.39 (beta) · 2026-12-30
 
 1. Redesigned the end-of-reply GitHub Actions CI card with frosted glassy UI: live mm:ss timer, current phase, dismiss button, and sleek bottom progress bar — with no inline Open run or Refresh clutter

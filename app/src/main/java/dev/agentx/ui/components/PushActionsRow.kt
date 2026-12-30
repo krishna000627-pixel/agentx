@@ -62,9 +62,8 @@ internal fun PushActionsRow(
     }
 
     val state by remember(target.key) { GitHubActionsPushWatcher.stateFlow(target.key) }.collectAsState()
-    var dismissed by rememberSaveable(target.key) { mutableStateOf(false) }
     var showSheet by rememberSaveable(target.key) { mutableStateOf(false) }
-    if (dismissed || state.phase == Phase.IDLE || state.phase == Phase.NO_RUN || state.phase == Phase.UNAVAILABLE) return
+    if (state.phase == Phase.IDLE || state.phase == Phase.NO_RUN || state.phase == Phase.UNAVAILABLE) return
 
     var nowMs by remember(target.key) { mutableLongStateOf(System.currentTimeMillis()) }
     val isRunning = state.isActive
@@ -79,7 +78,7 @@ internal fun PushActionsRow(
 
     val uriHandler = LocalUriHandler.current
     val colors = MaterialTheme.colorScheme
-    val cardShape = RoundedCornerShape(18.dp)
+    val cardShape = RoundedCornerShape(14.dp)
 
     val accent = when (state.phase) {
         Phase.PASSED -> QuotaGreen
@@ -129,11 +128,11 @@ internal fun PushActionsRow(
         }
     }
 
-    // Inline glassy card
+    // Slim inline glassy card
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .padding(horizontal = 16.dp, vertical = 4.dp)
             .clip(cardShape)
             .chatGlass(cardShape, ChatSurface.FLOATING)
             .border(
@@ -148,37 +147,37 @@ internal fun PushActionsRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 10.dp),
+                .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(Modifier.size(30.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) {
                 when (state.phase) {
                     Phase.CHECKING, Phase.QUEUED, Phase.IN_PROGRESS -> CircularProgressIndicator(
-                        modifier = Modifier.size(24.dp),
-                        strokeWidth = 2.4.dp,
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
                         color = accent,
                         trackColor = colors.onSurface.copy(alpha = 0.14f)
                     )
-                    Phase.PASSED -> Icon(Icons.Rounded.CheckCircle, null, Modifier.size(24.dp), tint = QuotaGreen)
+                    Phase.PASSED -> Icon(Icons.Rounded.CheckCircle, null, Modifier.size(19.dp), tint = QuotaGreen)
                     Phase.FAILED -> Box(
-                        Modifier.size(24.dp).background(AppColors.danger, CircleShape),
+                        Modifier.size(19.dp).background(AppColors.danger, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.Close, null, Modifier.size(16.dp), tint = Color.Black)
+                        Icon(Icons.Rounded.Close, null, Modifier.size(13.dp), tint = Color.Black)
                     }
-                    else -> Icon(Icons.Rounded.Schedule, null, Modifier.size(22.dp), tint = colors.onSurfaceVariant)
+                    else -> Icon(Icons.Rounded.Schedule, null, Modifier.size(18.dp), tint = colors.onSurfaceVariant)
                 }
             }
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     if (timerText != null) {
                         Text(
                             text = timerText,
-                            fontSize = 12.5.sp,
+                            fontSize = 11.5.sp,
                             fontWeight = FontWeight.SemiBold,
                             fontFamily = FontFamily.Monospace,
                             color = accent,
@@ -187,7 +186,7 @@ internal fun PushActionsRow(
                     }
                     Text(
                         text = phaseTitle,
-                        fontSize = 13.5.sp,
+                        fontSize = 12.5.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = if (state.phase == Phase.FAILED) AppColors.danger else colors.onSurface,
                         maxLines = 1,
@@ -196,26 +195,15 @@ internal fun PushActionsRow(
                     )
                 }
                 if (subtitleText.isNotEmpty()) {
-                    Spacer(Modifier.height(2.dp))
                     Text(
                         text = subtitleText,
-                        fontSize = 11.sp,
+                        fontSize = 10.5.sp,
+                        lineHeight = 13.sp,
                         color = colors.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-            }
-            IconButton(
-                onClick = { dismissed = true },
-                modifier = Modifier.size(32.dp)
-            ) {
-                Icon(
-                    Icons.Rounded.Close,
-                    contentDescription = "Hide CI card",
-                    modifier = Modifier.size(16.dp),
-                    tint = colors.onSurfaceVariant
-                )
             }
         }
 
@@ -223,19 +211,19 @@ internal fun PushActionsRow(
         val barTrack = colors.onSurface.copy(alpha = 0.10f)
         when {
             isRunning && state.allSteps.isEmpty() -> LinearProgressIndicator(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(bottom = 10.dp)
-                    .height(3.dp).clip(RoundedCornerShape(999.dp)),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 7.dp)
+                    .height(2.5.dp).clip(RoundedCornerShape(999.dp)),
                 color = accent,
                 trackColor = barTrack
             )
             state.allSteps.isNotEmpty() -> LinearProgressIndicator(
                 progress = { if (state.phase == Phase.PASSED) 1f else state.stepProgress },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(bottom = 10.dp)
-                    .height(3.dp).clip(RoundedCornerShape(999.dp)),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 7.dp)
+                    .height(2.5.dp).clip(RoundedCornerShape(999.dp)),
                 color = accent,
                 trackColor = barTrack
             )
-            else -> Spacer(Modifier.height(2.dp))
+            else -> Spacer(Modifier.height(1.dp))
         }
     }
 
