@@ -60,18 +60,19 @@
     }
   },
   "beta": {
-    "version_code": 226,
-    "version_name": "3.0.0-beta.55",
+    "version_code": 227,
+    "version_name": "3.0.0-beta.56",
     "changelog": [
-      "Always send explicit custom_agent_spec and permission_config on local startCascade calls (including Default/Write mode) so new and restarted cascades explicitly start with clear deny rules and the user's auto-execution policy",
-      "Fixed 'Send now' on queued messages to also force CASCADE_COMMANDS_AUTO_EXECUTION_OFF while Plan Mode is ON",
-      "Persisted Plan -> Write re-sync tracking across restarts, kept the one-shot 'WRITE MODE RE-ENABLED' hidden AI note until a prompt actually succeeds, and added a one-time toast warning if the server restarts in Write Mode after Plan Mode was used in that chat"
+      "Added Combined status dock (ON by default) in Settings → Chat & navigation → Floating chat controls to merge the Live Plan pill, CI timer, and running command/timer counter into one slim frosted pill opposite the solo jump button (turn OFF for the 4 separate pills)",
+      "Added Auto-collapse idle pills (ON by default) so paused, stopped, or finished plan labels shrink to a compact badge until active again or tapped — works both inside the combined dock and standalone",
+      "Renamed JumpButtonPage.kt to FloatingChatControlsPage.kt and updated the live preview to reflect Combined status dock, Auto-collapse idle pills, and all 3 layout presets",
+      "Fixed REA setup and proot-distro failing with '/data/data/ai.antigem/... permission denied' by exporting TERMUX_APP__PACKAGE_NAME, TERMUX__PREFIX, and TERMUX__HOME in LocalEnvironmentManager, LocalTerminalManager, and ReaManager"
     ],
-    "published_at": "2026-12-31T18:02:55Z",
+    "published_at": "2026-12-31T18:27:46Z",
     "assets": {
-      "AgentX-v3.0.0-beta.55.apk": {
-        "size": 32879761,
-        "sha256": "13841d84acb4ea2b081a5563cbe822e3315fa14a2511c53debc62e4253fad645"
+      "AgentX-v3.0.0-beta.56.apk": {
+        "size": 32899889,
+        "sha256": "0f20a2bef7b6e17c85c530b48dd35cdc874c4f564e95fdad2fb15a6ce93ccd6b"
       }
     }
   },

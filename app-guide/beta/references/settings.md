@@ -1,4 +1,4 @@
-# AgentX 3.0.0-beta.55 (beta, build 226) · Settings
+# AgentX 3.0.0-beta.56 (beta, build 227) · Settings
 English labels follow Settings search. Some controls depend on the device, provider, enabled agents or connection.
 Choose a language or pet before opening its editor.
 
@@ -742,9 +742,11 @@ Floating glass bar with pinned icons, drag to switch, keyboard and vibration
 - Web Browser
 
 ## Settings → Chat & navigation → Floating chat controls
-Arrange the jump button, live plan pill, and task timer ball
+Arrange the jump button, live plan pill, CI timer, and task counter
 - Done
 - Try fade
+- Auto-collapse idle pills — Shrink paused or finished plan labels to a compact badge until active again or tapped (search terms: collapse compact shrink idle paused plan badge)
+- Combined status dock — Merge the live plan, CI timer, and task counter into one slim pill opposite the jump button (search terms: dock merge combine pills plan timer ci task)
 - Background opacity
 - Height above input
 - Fade after
