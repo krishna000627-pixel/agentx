@@ -209,9 +209,10 @@ class AgyHubClient {
         hubUrl: String = AuthPreferences.currentHubUrl,
         cloudProjectId: String? = null,
         planMode: Boolean = false,
-        sandboxLocked: Boolean = false
+        sandboxLocked: Boolean = false,
+        autoExecutionPolicy: String = "CASCADE_COMMANDS_AUTO_EXECUTION_EAGER"
     ): Result<String> =
-        chatService.startCascade(cascadeId, modelEnum, workspaceUri, hubUrl, cloudProjectId, planMode, sandboxLocked)
+        chatService.startCascade(cascadeId, modelEnum, workspaceUri, hubUrl, cloudProjectId, planMode, sandboxLocked, autoExecutionPolicy)
 
     suspend fun sendUserPrompt(
         cascadeId: String,

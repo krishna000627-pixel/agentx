@@ -217,6 +217,14 @@ class AgyChatService {
         )
     }
 
+    private fun parseAutoExecutionPolicy(policy: String): CascadeCommandsAutoExecution = when (policy) {
+        "CASCADE_COMMANDS_AUTO_EXECUTION_EAGER" -> CascadeCommandsAutoExecution.CASCADE_COMMANDS_AUTO_EXECUTION_EAGER
+        "CASCADE_COMMANDS_AUTO_EXECUTION_AUTO" -> CascadeCommandsAutoExecution.CASCADE_COMMANDS_AUTO_EXECUTION_AUTO
+        "CASCADE_COMMANDS_AUTO_EXECUTION_OFF" -> CascadeCommandsAutoExecution.CASCADE_COMMANDS_AUTO_EXECUTION_OFF
+        "CASCADE_COMMANDS_AUTO_EXECUTION_PROCEED_IN_SANDBOX" -> CascadeCommandsAutoExecution.CASCADE_COMMANDS_AUTO_EXECUTION_PROCEED_IN_SANDBOX
+        else -> CascadeCommandsAutoExecution.CASCADE_COMMANDS_AUTO_EXECUTION_EAGER
+    }
+
     /**
      * Starts a new conversation session on the daemon via typed AgyLanguageService.
      */
@@ -228,7 +236,8 @@ class AgyChatService {
         /** Start it as an Antigravity cloud chat (Remote Agents) in this cloud project; null = on the hub's machine. */
         cloudProjectId: String? = null,
         planMode: Boolean = false,
-        sandboxLocked: Boolean = false
+        sandboxLocked: Boolean = false,
+        autoExecutionPolicy: String = "CASCADE_COMMANDS_AUTO_EXECUTION_EAGER"
     ): Result<String> = withContext(Dispatchers.IO) {
         providerError(cloudProjectId != null)?.let { return@withContext Result.failure(it) }
         val cid = cascadeId
@@ -237,11 +246,19 @@ class AgyChatService {
         val normalizedUri = if (workspaceUri.isNotBlank() && cloudProjectId == null) {
             dev.agentx.data.remote.HostFileUri.of(workspaceUri)
         } else ""
-        val lockSpec = if (planMode || sandboxLocked) {
+        val autoPolicyVal = if (planMode || sandboxLocked) {
+            CascadeCommandsAutoExecution.CASCADE_COMMANDS_AUTO_EXECUTION_OFF
+        } else {
+            parseAutoExecutionPolicy(autoExecutionPolicy)
+        }
+        // Always send explicit custom_agent_spec + permission_config for local cascades so a new
+        // or restarted cascade in Default (Write) mode explicitly clears any stale deny rules
+        // instead of inheriting cached Plan Mode state. Keep cloud chats unchanged unless locked.
+        val lockSpec = if (cloudProjectId == null || planMode || sandboxLocked) {
             val cfg = buildCascadeConfig(
                 modelProto = modelProto,
                 cloud = cloudProjectId != null,
-                autoPolicyVal = CascadeCommandsAutoExecution.CASCADE_COMMANDS_AUTO_EXECUTION_OFF,
+                autoPolicyVal = autoPolicyVal,
                 planMode = planMode,
                 sandboxLocked = sandboxLocked
             )
@@ -300,13 +317,7 @@ class AgyChatService {
         val modelProto = toModelProto(resolvedModelStr)
         val promptText = if (text.isNotBlank()) text else if (media.isNotEmpty()) (media.firstOrNull()?.description ?: "Voice note") else ""
 
-        val autoPolicyVal = when (autoExecutionPolicy) {
-            "CASCADE_COMMANDS_AUTO_EXECUTION_EAGER" -> CascadeCommandsAutoExecution.CASCADE_COMMANDS_AUTO_EXECUTION_EAGER
-            "CASCADE_COMMANDS_AUTO_EXECUTION_AUTO" -> CascadeCommandsAutoExecution.CASCADE_COMMANDS_AUTO_EXECUTION_AUTO
-            "CASCADE_COMMANDS_AUTO_EXECUTION_OFF" -> CascadeCommandsAutoExecution.CASCADE_COMMANDS_AUTO_EXECUTION_OFF
-            "CASCADE_COMMANDS_AUTO_EXECUTION_PROCEED_IN_SANDBOX" -> CascadeCommandsAutoExecution.CASCADE_COMMANDS_AUTO_EXECUTION_PROCEED_IN_SANDBOX
-            else -> CascadeCommandsAutoExecution.CASCADE_COMMANDS_AUTO_EXECUTION_EAGER
-        }
+        val autoPolicyVal = parseAutoExecutionPolicy(autoExecutionPolicy)
 
         val mediaItems = media.map { m ->
             val isImageOrAudio = m.mimeType.startsWith("image/") || m.mimeType.startsWith("audio/")

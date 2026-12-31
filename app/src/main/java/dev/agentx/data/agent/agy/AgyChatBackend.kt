@@ -165,8 +165,22 @@ class AgyChatBackend(
     }
     private val _planMode = MutableStateFlow(modePrefs.getBoolean("plan_mode", false))
     val planMode: StateFlow<Boolean> = _planMode.asStateFlow()
-    /** One-shot flag set when switching Plan Mode -> Default/Write so the next outgoing message informs the AI. */
-    private val pendingWriteReenabledNotice = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    /** One-shot chat IDs awaiting the hidden "WRITE MODE RE-ENABLED" note after Plan -> Write or hub restart. */
+    private val pendingWriteReenabledNotice: MutableSet<String> by lazy {
+        java.util.concurrent.ConcurrentHashMap.newKeySet<String>().apply {
+            addAll(modePrefs.getStringSet("pending_write_reenabled_chats", emptySet()).orEmpty())
+        }
+    }
+    /** Chats that have run at least one Plan Mode turn since the last hub restart notice. */
+    private val planModeUsedChats: MutableSet<String> by lazy {
+        java.util.concurrent.ConcurrentHashMap.newKeySet<String>().apply {
+            addAll(modePrefs.getStringSet("plan_mode_used_chats", emptySet()).orEmpty())
+        }
+    }
+
+    private fun persistModeChatSet(key: String, set: Set<String>) {
+        modePrefs.edit().putStringSet(key, HashSet(set)).apply()
+    }
 
     fun setPlanMode(enabled: Boolean) {
         val prev = _planMode.value
@@ -176,13 +190,17 @@ class AgyChatBackend(
         val activeId = _currentConversation.value?.id
         if (prev != enabled) {
             if (enabled) {
-                if (!activeId.isNullOrBlank()) pendingWriteReenabledNotice.remove(activeId)
+                if (!activeId.isNullOrBlank() && pendingWriteReenabledNotice.remove(activeId)) {
+                    persistModeChatSet("pending_write_reenabled_chats", pendingWriteReenabledNotice)
+                }
                 dev.agentx.ui.components.AppToastHelper.showToast(
                     "Plan Mode ON · Read-only",
                     dev.agentx.ui.components.ChatToastType.INFO
                 )
             } else {
-                if (!activeId.isNullOrBlank()) pendingWriteReenabledNotice.add(activeId)
+                if (!activeId.isNullOrBlank() && pendingWriteReenabledNotice.add(activeId)) {
+                    persistModeChatSet("pending_write_reenabled_chats", pendingWriteReenabledNotice)
+                }
                 dev.agentx.ui.components.AppToastHelper.showToast(
                     "Write Mode ON · Edits & commands re-enabled",
                     dev.agentx.ui.components.ChatToastType.SUCCESS
@@ -1019,7 +1037,20 @@ class AgyChatBackend(
                                         persistentStreamJob?.cancel()
                                         persistentStreamJob = null
                                     }
-                                    if (hubRestarted) refreshOpenRead(curId, "hub restarted")
+                                    if (hubRestarted) {
+                                        refreshOpenRead(curId, "hub restarted")
+                                        val isSandboxActive = dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(curConv.id, curConv.title)
+                                        if (!_planMode.value && !isSandboxActive && planModeUsedChats.remove(curId)) {
+                                            persistModeChatSet("plan_mode_used_chats", planModeUsedChats)
+                                            if (pendingWriteReenabledNotice.add(curId)) {
+                                                persistModeChatSet("pending_write_reenabled_chats", pendingWriteReenabledNotice)
+                                            }
+                                            dev.agentx.ui.components.AppToastHelper.showToast(
+                                                "Server restarted · send a message to re-sync Write Mode",
+                                                dev.agentx.ui.components.ChatToastType.INFO
+                                            )
+                                        }
+                                    }
                                     startPersistentStream(curId, openingSavedChat = true)
                                 }
                                 hubRestarted = false
@@ -2777,7 +2808,7 @@ class AgyChatBackend(
                 leadingItems = entry.commandItems,
                 modelEnum = modelEnum,
                 thinkingBudget = thinkingBudget,
-                autoExecutionPolicy = if (isSandboxQueued) "CASCADE_COMMANDS_AUTO_EXECUTION_OFF" else policy,
+                autoExecutionPolicy = if (isSandboxQueued || _planMode.value) "CASCADE_COMMANDS_AUTO_EXECUTION_OFF" else policy,
                 deliveryStrategy = exa.language_server_pb.MessageDeliveryStrategy.MESSAGE_DELIVERY_STRATEGY_NEXT_INVOCATION,
                 clientMessageId = clientMessageId,
                 rawMedia = entry.media,
@@ -3112,6 +3143,7 @@ class AgyChatBackend(
         val basePromptBody = leading?.second ?: userPrompt
         val userTurns = currentHistory.count { it.role == MessageRole.USER }
         val isSandboxTurn = dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(conv.id, conv.title)
+        val includeWriteReenabledNote = !isSandboxTurn && !_planMode.value && conv.id in pendingWriteReenabledNotice
         val hiddenNotes = if (basePromptBody.isNotBlank()) buildList {
             if (isSandboxTurn) {
                 add(
@@ -3122,12 +3154,14 @@ class AgyChatBackend(
                         "```plan checklists on demand. Never emit ```agentx-title blocks or try to rename this chat."
                 )
             } else if (_planMode.value) {
-                pendingWriteReenabledNotice.remove(conv.id)
+                if (pendingWriteReenabledNotice.remove(conv.id)) {
+                    persistModeChatSet("pending_write_reenabled_chats", pendingWriteReenabledNotice)
+                }
                 add(
                     "Plan Mode is ON (STRICT READ-ONLY): Do NOT call write_file, edit_file, create_file, delete_file, run_command, or any mutating tool. " +
                         "You may read/inspect files only to plan. Answer or draft the plan clearly and wait until the user turns Plan Mode off before making any changes."
                 )
-            } else if (pendingWriteReenabledNotice.remove(conv.id)) {
+            } else if (includeWriteReenabledNote) {
                 add(
                     "Plan Mode is now OFF (WRITE MODE RE-ENABLED): Write, edit, create, delete, and command tools are turned back on. " +
                         "You may now make edits and run commands again as requested."
@@ -3164,6 +3198,8 @@ class AgyChatBackend(
         withContext(Dispatchers.IO) writePrompt@ {
             try {
                 if (!currentTarget(target)) throw CancellationException("AGY send target changed")
+                val savedAutoExecPolicy = authPrefs.commandAutoExecutionPolicy.firstOrNull() ?: "CASCADE_COMMANDS_AUTO_EXECUTION_EAGER"
+                val currentAutoExecPolicy = if (_planMode.value || isSandboxTurn) "CASCADE_COMMANDS_AUTO_EXECUTION_OFF" else savedAutoExecPolicy
                 // If brand new conversation not yet on daemon, call startCascade FIRST and await it!
                 if (!isKnownOnDaemon) {
                     val startRes = agyHubClient.startCascade(
@@ -3173,7 +3209,8 @@ class AgyChatBackend(
                         hubUrl = hubUrl,
                         cloudProjectId = conv.cloudProjectId,
                         planMode = _planMode.value,
-                        sandboxLocked = isSandboxTurn
+                        sandboxLocked = isSandboxTurn,
+                        autoExecutionPolicy = currentAutoExecPolicy
                     )
                     // already on the hub (e.g. a voice call started it): nothing to start, carry on and send
                     if (startRes.isFailure && !isAlreadyOnHub(startRes.exceptionOrNull()?.message)) {
@@ -3231,9 +3268,6 @@ class AgyChatBackend(
                     hasStartedRunning = false
                     hasSeenTurnActivity = false
                 }
-
-                val savedAutoExecPolicy = authPrefs.commandAutoExecutionPolicy.firstOrNull() ?: "CASCADE_COMMANDS_AUTO_EXECUTION_EAGER"
-                val currentAutoExecPolicy = if (_planMode.value || isSandboxTurn) "CASCADE_COMMANDS_AUTO_EXECUTION_OFF" else savedAutoExecPolicy
 
                 // project checkpoint (when on): the files right before Antigravity gets the message (local projects
                 // only: a cloud chat's files are not on the bridge's machine). A queued one never holds anything up.
@@ -3299,7 +3333,8 @@ class AgyChatBackend(
                             hubUrl = hubUrl,
                             cloudProjectId = conv.cloudProjectId,
                             planMode = _planMode.value,
-                            sandboxLocked = isSandboxTurn
+                            sandboxLocked = isSandboxTurn,
+                            autoExecutionPolicy = currentAutoExecPolicy
                         )
                         if (restartRes.isSuccess && write?.stopRequested != true && currentTarget(target)) {
                             knownDaemonCascadeIds.add(conv.id)
@@ -3327,6 +3362,12 @@ class AgyChatBackend(
                 if (!queued && sendRes.isFailure) store.onTurnEnded(kind, conv.id, true, false)
                 if (sendRes.isFailure && _compacting.value?.conversationId == conv.id) _compacting.value = null
                 if (sendRes.isSuccess) {
+                    if (!isSandboxTurn && _planMode.value && planModeUsedChats.add(conv.id)) {
+                        persistModeChatSet("plan_mode_used_chats", planModeUsedChats)
+                    }
+                    if (includeWriteReenabledNote && pendingWriteReenabledNotice.remove(conv.id)) {
+                        persistModeChatSet("pending_write_reenabled_chats", pendingWriteReenabledNotice)
+                    }
                     if (stopAfterStart && write != null) {
                         val stillOurs = withContext(Dispatchers.Main) { writes[conv.id] === write && currentTarget(target) }
                         if (stillOurs) agyHubClient.cancelCascadeInvocation(conv.id, hubUrl)
