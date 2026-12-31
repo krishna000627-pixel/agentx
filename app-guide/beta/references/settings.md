@@ -1,4 +1,4 @@
-# AgentX 3.0.0-beta.45 (beta, build 216) · Settings
+# AgentX 3.0.0-beta.46 (beta, build 217) · Settings
 English labels follow Settings search. Some controls depend on the device, provider, enabled agents or connection.
 Choose a language or pet before opening its editor.
 
@@ -689,7 +689,8 @@ System, light, dark and Monet colors
 Test mock CI runs, plans, diffs, and glass UI safely offline
 - AI mock preview blocks — Let the AI emit custom mock CI runs and diffs inside chat (search terms: mock ci diff plan preview ai sandbox)
 - Show at top of Today — Pin the UI Sandbox shortcut at the top of the drawer (search terms: sandbox today drawer test demo)
-- Open UI Sandbox — Preview CI states, failure logs, Live Plan, Changes sheet, and links (search terms: open test preview ci failure log)
+- Offline preview sheet — Quickly flip through mock CI states, failure logs, Live Plan, and links without AI (search terms: offline sheet mock ci plan preview)
+- Open UI Sandbox — Open the dedicated AI-powered UI Sandbox chat to trigger mock CI, diffs, and plans (search terms: open chat sandbox ai test preview ci failure log)
 
 ## Settings → Battery & background
 Battery optimization, screen and CPU wake locks, Wi-Fi and child processes
