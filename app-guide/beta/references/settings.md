@@ -1,4 +1,4 @@
-# AgentX 3.0.0-beta.44 (beta, build 215) · Settings
+# AgentX 3.0.0-beta.45 (beta, build 216) · Settings
 English labels follow Settings search. Some controls depend on the device, provider, enabled agents or connection.
 Choose a language or pet before opening its editor.
 
@@ -587,6 +587,11 @@ Blur strength and menu animations
 - Edge refraction — Refraction bends the sun’s rings at the edge of the glass. (search terms: glass bend lens distortion)
 - Reset glass adjustments (search terms: blur liquid glass defaults)
 - Color saturation — Saturation changes the intensity of the sunset colors. (search terms: glass color intensity)
+- CI Tracker glass (search terms: ci github actions glass runner phases)
+- Changes diff glass (search terms: diff changes glass sheet)
+- Edited & created badge glass (search terms: edited created file badge glass)
+- Live Plan glass (search terms: plan glass pill card)
+- Chat title chip glass (search terms: chat title chip glass)
 - Surface tint — Tint adds more of your theme’s surface color behind the text. (search terms: glass surface opacity)
 
 ## Settings → Appearance → Pets
@@ -679,6 +684,12 @@ System, light, dark and Monet colors
 - Pure black in dark mode (search terms: monet amoled oled)
 - Monet colors — Build a palette from your system colors or a saved accent. (search terms: dynamic colors material you)
 - Palette style (search terms: monet tonal spot monochrome cmf)
+
+## Settings → Appearance → UI Sandbox
+Test mock CI runs, plans, diffs, and glass UI safely offline
+- AI mock preview blocks — Let the AI emit custom mock CI runs and diffs inside chat (search terms: mock ci diff plan preview ai sandbox)
+- Show at top of Today — Pin the UI Sandbox shortcut at the top of the drawer (search terms: sandbox today drawer test demo)
+- Open UI Sandbox — Preview CI states, failure logs, Live Plan, Changes sheet, and links (search terms: open test preview ci failure log)
 
 ## Settings → Battery & background
 Battery optimization, screen and CPU wake locks, Wi-Fi and child processes

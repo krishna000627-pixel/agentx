@@ -60,9 +60,15 @@
     }
   },
   "beta": {
-    "version_code": 215,
-    "version_name": "3.0.0-beta.44",
+    "version_code": 216,
+    "version_name": "3.0.0-beta.45",
     "changelog": [
+      "Added Glass surfaces toggles in Settings → Appearance → Glass & motion (independent real-blur glass switches for Live Plan, CI Tracker, Changes diff, Chat title chips, and Edited/Created badges)",
+      "Added frosted glass look to Chat title change chips and Edited/Created file tool rows",
+      "Added a real-blur Changes diff pill and in-window frosted-glass slide-up sheet at the end of replies that edited/created files (expandable colored +/− diffs, new badge, Open file link, and scroll-end Close)",
+      "Kept actively running CI builds visible in a slim floating frosted-glass chip even when sending a new message or while the AI starts replying (clears once finished and stays sealed to its reply)",
+      "Enhanced the chat composer box with a cleaner, grounded frosted container for crisp readability over dark and starry wallpapers",
+      "Added a dedicated UI Sandbox page under Settings → Appearance → UI Sandbox (toggle pinned shortcut at top of Today in the drawer, toggle AI mock preview blocks for ```agentx-mock-ci and ```agentx-mock-diff, and Open UI Sandbox button)",
       "Upgraded the Live runner phases slide-up sheet to an in-window real-blur frosted glass sheet inside ChatScreen (matching the exact uiGlassPanel blur and specular rim of the Floating Live Plan card instead of ModalBottomSheet's unblurred dialog window)",
       "Moved the Close / Cancel run / Re-run failed button row cleanly to the end of the scrollable steps list so it only shows at the bottom",
       "Added an interactive local-only UI Sandbox (open anytime via agentx://sandbox) to preview mock CI states (Starting / Queued / Running / Passed / Failed with sample Failure log + Copy / Inactive / Cancelled), Live Plan states, and intent links with zero GitHub calls",
@@ -183,11 +189,11 @@
       "Fixed the Connect to PC switch ignoring taps. You can now tap anywhere on the row to turn it on or off",
       "REA now detects older JADX installations and checks that each component is installed before reporting success"
     ],
-    "published_at": "2026-12-30T20:23:52Z",
+    "published_at": "2026-12-31T08:11:04Z",
     "assets": {
-      "AgentX-v3.0.0-beta.44.apk": {
-        "size": 32856769,
-        "sha256": "5328c81be46c146c979d8ef08fe0e861f48b46936a495f83a55ced34ab12cf0b"
+      "AgentX-v3.0.0-beta.45.apk": {
+        "size": 32889037,
+        "sha256": "737929107aa6e06280a0564dec2f94404327c04893a8b5f4bee8f9a81efec386"
       }
     }
   },
