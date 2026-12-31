@@ -68,6 +68,23 @@ def main(argv):
     with open(os.path.join(ROOT, "version.json"), encoding="utf-8") as f:
         add_releases(json.load(f))
 
+    # Deduplicate oldest -> newest per channel so cumulative changelogs only list each version's own new items.
+    for channel, versions in history.items():
+        seen_earlier = set()
+        for code in sorted(versions):
+            name, stamp, changes = versions[code]
+            seen_here = set()
+            fresh = []
+            for text in changes:
+                key = text.strip().lower()
+                if not key or key in seen_here:
+                    continue
+                seen_here.add(key)
+                if key not in seen_earlier:
+                    seen_earlier.add(key)
+                    fresh.append(text)
+            versions[code] = (name, stamp, fresh if fresh else changes)
+
     entries = {}
     for channel, versions in history.items():
         for code, version in versions.items():
@@ -91,7 +108,7 @@ def main(argv):
             continue
         title = "## " + name + (f" ({channel})" if channel != "stable" else "") + (" · " + date if date else "")
         lines += [title, ""]
-        lines += ["%d. %s" % (i, text) for i, text in enumerate(changes[:4], 1)] or ["No changes listed."]
+        lines += ["%d. %s" % (i, text) for i, text in enumerate(changes, 1)] or ["No changes listed."]
         lines.append("")
     text = "\n".join(lines)
     old = open(out_path, encoding="utf-8").read() if os.path.exists(out_path) else None

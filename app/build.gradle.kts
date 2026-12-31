@@ -658,7 +658,26 @@ abstract class GenerateChangelogTask : DefaultTask() {
         }
         addReleases(current, null)
 
-        val body = byCode.values.sortedByDescending { it.code }.joinToString(",\n") { e ->
+        val currentBlock = if (channel == "stable") current else (current[channel] as? Map<*, *>) ?: current
+        val currentCode = (currentBlock["version_code"] as? Number)?.toInt() ?: stableCode
+        // Walk oldest -> newest so cumulative beta changelogs only show the NEW lines added in each version,
+        // and seed seenEarlier with legacy AntiGem entries (code < 180) so carried-over old lines stay hidden.
+        val seenEarlier = HashSet<String>()
+        val cleaned = ArrayList<Entry>()
+        for (e in byCode.values.sortedBy { it.code }) {
+            val fresh = ArrayList<String>()
+            val seenHere = HashSet<String>()
+            for (line in e.changes) {
+                val key = line.trim().lowercase()
+                if (key.isEmpty() || !seenHere.add(key)) continue
+                if (seenEarlier.add(key)) fresh.add(line)
+            }
+            if (e.name.contains("antigem", ignoreCase = true) || e.code < 180) continue
+            if (fresh.isEmpty() && e.code != currentCode) continue
+            cleaned.add(e.copy(changes = if (fresh.isNotEmpty()) fresh else e.changes.distinct()))
+        }
+
+        val body = cleaned.sortedByDescending { it.code }.joinToString(",\n") { e ->
             "        ChangelogEntry(${e.code}, ${kotlinString(e.name)}, ${e.date?.let(::kotlinString) ?: "null"}, listOf(" +
                 e.changes.joinToString(", ") { kotlinString(it) } + "))"
         }

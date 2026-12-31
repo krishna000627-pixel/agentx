@@ -96,6 +96,19 @@ def merge(feed, channel, entry):
         if (current["version_code"] == entry["version_code"]
                 and current["version_name"] != entry["version_name"]):
             raise ValueError(f"{channel} cannot reuse an existing version code")
+        if current["version_code"] < entry["version_code"] and isinstance(entry.get("changelog"), list):
+            prev = {str(item).strip().lower() for item in current.get("changelog", []) if str(item).strip()}
+            seen = set()
+            deduped = []
+            for item in entry["changelog"]:
+                text = str(item).strip()
+                key = text.lower()
+                if not key or key in seen:
+                    continue
+                seen.add(key)
+                deduped.append(text)
+            fresh = [text for text in deduped if text.lower() not in prev]
+            entry = {**entry, "changelog": fresh if fresh else deduped}
     if channel == "stable":
         result = {**entry, **{k: feed[k] for k in ("beta", "alpha") if k in feed}}
     else:

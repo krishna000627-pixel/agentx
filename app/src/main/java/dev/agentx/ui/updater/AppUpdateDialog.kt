@@ -246,8 +246,25 @@ fun AppUpdateDialog(
                         }
                         .padding(10.dp)
                 ) {
-                    // One numbered row per published changelog entry
-                    val changelogItems = updateInfo.changelog.ifEmpty { listOf(L.updater.appUpdate.performanceOptimizations, L.updater.appUpdate.stabilityAndUiImprovements) }
+                    // One numbered row per NEW published changelog entry (hide lines already in installed history)
+                    val changelogItems = remember(updateInfo.versionCode, updateInfo.changelog) {
+                        val seen = dev.agentx.data.changelog.Changelog.versions
+                            .asSequence()
+                            .filter { it.versionCode < updateInfo.versionCode }
+                            .flatMap { it.lines.asSequence() }
+                            .map { it.trim().lowercase() }
+                            .toHashSet()
+                        val deduped = updateInfo.changelog
+                            .map { it.trim() }
+                            .filter { it.isNotEmpty() }
+                            .distinctBy { it.lowercase() }
+                        val fresh = deduped.filterNot { it.lowercase() in seen }
+                        when {
+                            fresh.isNotEmpty() -> fresh
+                            deduped.isNotEmpty() -> deduped
+                            else -> listOf(L.updater.appUpdate.performanceOptimizations, L.updater.appUpdate.stabilityAndUiImprovements)
+                        }
+                    }
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
