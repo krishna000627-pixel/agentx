@@ -112,10 +112,10 @@ private fun shortenPath(path: String, maxLen: Int = 48): String {
     return if (head.length + endParent.length + 1 >= parent.length) path else "$head…/$endParent/$tail"
 }
 
-private enum class DiffLineKind { HUNK, ADD, REMOVE, CONTEXT }
+private enum class ChangesDiffLineKind { HUNK, ADD, REMOVE, CONTEXT }
 
 private data class ParsedDiffLine(
-    val kind: DiffLineKind,
+    val kind: ChangesDiffLineKind,
     val lineNumber: String,
     val sign: String,
     val text: String
@@ -133,25 +133,25 @@ private fun parseUnifiedDiff(diffText: String): List<ParsedDiffLine> {
             sawHunk = true
             oldLine = hunk.groupValues[1].toIntOrNull() ?: 1
             newLine = hunk.groupValues[2].toIntOrNull() ?: 1
-            out.add(ParsedDiffLine(DiffLineKind.HUNK, "", "", raw))
+            out.add(ParsedDiffLine(ChangesDiffLineKind.HUNK, "", "", raw))
             continue
         }
         when {
             raw.startsWith("+") -> {
                 val num = if (sawHunk) newLine.toString() else ""
                 newLine++
-                out.add(ParsedDiffLine(DiffLineKind.ADD, num, "+", raw.drop(1)))
+                out.add(ParsedDiffLine(ChangesDiffLineKind.ADD, num, "+", raw.drop(1)))
             }
             raw.startsWith("-") -> {
                 val num = if (sawHunk) oldLine.toString() else ""
                 oldLine++
-                out.add(ParsedDiffLine(DiffLineKind.REMOVE, num, "-", raw.drop(1)))
+                out.add(ParsedDiffLine(ChangesDiffLineKind.REMOVE, num, "-", raw.drop(1)))
             }
             else -> {
                 val num = if (sawHunk) newLine.toString() else ""
                 oldLine++
                 newLine++
-                out.add(ParsedDiffLine(DiffLineKind.CONTEXT, num, "", raw.removePrefix(" ")))
+                out.add(ParsedDiffLine(ChangesDiffLineKind.CONTEXT, num, "", raw.removePrefix(" ")))
             }
         }
     }
@@ -489,7 +489,7 @@ internal fun BoxScope.ReplyChangesGlassSheet(
                                     Column(Modifier.widthIn(min = 320.dp)) {
                                         parsedLines.forEach { line ->
                                             when (line.kind) {
-                                                DiffLineKind.HUNK -> {
+                                                ChangesDiffLineKind.HUNK -> {
                                                     Text(
                                                         line.text,
                                                         fontSize = 10.5.sp,
@@ -504,18 +504,18 @@ internal fun BoxScope.ReplyChangesGlassSheet(
                                                 }
                                                 else -> {
                                                     val rowBg = when (line.kind) {
-                                                        DiffLineKind.ADD -> QuotaGreen.copy(alpha = 0.16f)
-                                                        DiffLineKind.REMOVE -> AppColors.danger.copy(alpha = 0.16f)
+                                                        ChangesDiffLineKind.ADD -> QuotaGreen.copy(alpha = 0.16f)
+                                                        ChangesDiffLineKind.REMOVE -> AppColors.danger.copy(alpha = 0.16f)
                                                         else -> Color.Transparent
                                                     }
                                                     val signColor = when (line.kind) {
-                                                        DiffLineKind.ADD -> QuotaGreen
-                                                        DiffLineKind.REMOVE -> AppColors.danger
+                                                        ChangesDiffLineKind.ADD -> QuotaGreen
+                                                        ChangesDiffLineKind.REMOVE -> AppColors.danger
                                                         else -> colors.onSurfaceVariant.copy(alpha = 0.55f)
                                                     }
                                                     val textColor = when (line.kind) {
-                                                        DiffLineKind.ADD -> colors.onSurface
-                                                        DiffLineKind.REMOVE -> colors.onSurface.copy(alpha = 0.92f)
+                                                        ChangesDiffLineKind.ADD -> colors.onSurface
+                                                        ChangesDiffLineKind.REMOVE -> colors.onSurface.copy(alpha = 0.92f)
                                                         else -> colors.onSurface.copy(alpha = 0.80f)
                                                     }
                                                     Row(
