@@ -165,11 +165,30 @@ class AgyChatBackend(
     }
     private val _planMode = MutableStateFlow(modePrefs.getBoolean("plan_mode", false))
     val planMode: StateFlow<Boolean> = _planMode.asStateFlow()
+    /** One-shot flag set when switching Plan Mode -> Default/Write so the next outgoing message informs the AI. */
+    private val pendingWriteReenabledNotice = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
     fun setPlanMode(enabled: Boolean) {
+        val prev = _planMode.value
         _planMode.value = enabled
         planBlockedSteps.clear()
         modePrefs.edit().putBoolean("plan_mode", enabled).apply()
+        val activeId = _currentConversation.value?.id
+        if (prev != enabled) {
+            if (enabled) {
+                if (!activeId.isNullOrBlank()) pendingWriteReenabledNotice.remove(activeId)
+                dev.agentx.ui.components.AppToastHelper.showToast(
+                    "Plan Mode ON · Read-only",
+                    dev.agentx.ui.components.ChatToastType.INFO
+                )
+            } else {
+                if (!activeId.isNullOrBlank()) pendingWriteReenabledNotice.add(activeId)
+                dev.agentx.ui.components.AppToastHelper.showToast(
+                    "Write Mode ON · Edits & commands re-enabled",
+                    dev.agentx.ui.components.ChatToastType.SUCCESS
+                )
+            }
+        }
     }
 
     init {
@@ -3103,9 +3122,15 @@ class AgyChatBackend(
                         "```plan checklists on demand. Never emit ```agentx-title blocks or try to rename this chat."
                 )
             } else if (_planMode.value) {
+                pendingWriteReenabledNotice.remove(conv.id)
                 add(
                     "Plan Mode is ON (STRICT READ-ONLY): Do NOT call write_file, edit_file, create_file, delete_file, run_command, or any mutating tool. " +
                         "You may read/inspect files only to plan. Answer or draft the plan clearly and wait until the user turns Plan Mode off before making any changes."
+                )
+            } else if (pendingWriteReenabledNotice.remove(conv.id)) {
+                add(
+                    "Plan Mode is now OFF (WRITE MODE RE-ENABLED): Write, edit, create, delete, and command tools are turned back on. " +
+                        "You may now make edits and run commands again as requested."
                 )
             }
             activePlanReminderNote(currentHistory)?.let { add(it) }

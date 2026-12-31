@@ -45,14 +45,11 @@
   ],
   "is_critical": false,
   "beta": {
-    "version_code": 223,
-    "version_name": "3.0.0-beta.52",
+    "version_code": 224,
+    "version_name": "3.0.0-beta.53",
     "changelog": [
-      "Fixed Android 15 Vulkan RenderThread crash (WebViewFunctor::drawVk SIGTRAP) when benzene rings/SMILES molecules appear by rendering SMILES WebViews on a software layer with a 2px height-change guard",
-      "Fixed black/missing glass blur near mini-apps and molecules by skipping native slot blocking for software-layered SMILES and keeping real blurred backdrop drawing enabled in ChatBackdrop",
-      "Fixed Plan Mode ↔ Default/Write switches requiring a model change first by explicitly sending empty permission_config grants and re-enabled tool configs when leaving Plan Mode, plus clearing stale blocked steps immediately on toggle",
-      "Hidden the Mode (Plan/Default) and Permissions switchers inside UI Playground chats, showing 'UI Playground' as the status label",
-      "Added strict per-message hidden read-only notes while Plan Mode is ON and tightened the UI Playground zero-tools note so the AI doesn't attempt forbidden tool calls"
+      "Added on-screen toast notices when toggling Plan Mode ON ('Plan Mode ON · Read-only') and back to Write Mode ('Write Mode ON · Edits & commands re-enabled')",
+      "Added a one-shot hidden AI note when switching from Plan Mode back to Write Mode so the AI knows write, edit, create, delete, and command tools are turned back on"
     ]
   },
   "alpha": {
