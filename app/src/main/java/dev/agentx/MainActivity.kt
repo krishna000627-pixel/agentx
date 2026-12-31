@@ -131,6 +131,8 @@ class MainActivity : ComponentActivity() {
         // new user (the first-launch setup shows) or not: read before the first frame
         dev.agentx.ui.onboarding.FirstSetup.init(this)
         dev.agentx.data.context.GlobalContext.init(this)
+        dev.agentx.data.preferences.GlassSurfacesSetting.init(this)
+        dev.agentx.data.preferences.UiSandboxSetting.init(this)
         dev.agentx.data.memory.AgentMemory.init(this)
         dev.agentx.data.egm.EgmManager.init(this)
         dev.agentx.data.remote.inspector.NetworkInspectorManager.isEnabled =

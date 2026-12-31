@@ -85,15 +85,17 @@ internal fun Modifier.composerPanel(voice: Boolean, cancelling: Boolean): Modifi
     )
     if (page == null) {
         val fill = if (!dark && colors.surfaceContainer == colors.surface) Color(0xFFF5F6F8)
-            else colors.surfaceContainer
+            else colors.surfaceContainerHigh
         return clip(shape).background(fill).border(width, rim, shape)
     }
+    // Grounded, normal-chat-box frosted glass (clear contrast over dark/starry wallpapers)
+    val baseFill = if (dark) colors.surfaceContainer.copy(alpha = 0.88f) else colors.surfaceContainerLow.copy(alpha = 0.92f)
     return appGlassPanel(
         backdrop = page, shape = shape, style = GlassDefaults.style(dark),
         material = GlassMaterials.puredThinGlass(dark),
         stroke = GlassEdgeStrokes.forTheme(dark, GlassEdgeStrokes.SmallLight, GlassEdgeStrokes.SmallDark),
         shadow = null
-    ).then(if (rim.alpha > 0f) Modifier.border(width, rim, shape) else Modifier)
+    ).background(baseFill, shape).border(width, rim, shape).then(if (rim.alpha > 0f) Modifier.border(width, rim, shape) else Modifier)
 }
 
 private data class PickerReturn(val showIme: Boolean, val range: TextRange, val draft: String?)

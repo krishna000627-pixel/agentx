@@ -105,6 +105,8 @@ object GitHubActionsPushWatcher {
     val sheetOpen: StateFlow<Boolean> = _sheetOpen.asStateFlow()
     private val _activeSheetTarget = MutableStateFlow<CiTarget?>(null)
     val activeSheetTarget: StateFlow<CiTarget?> = _activeSheetTarget.asStateFlow()
+    private val _activeRunningTarget = MutableStateFlow<CiTarget?>(null)
+    val activeRunningTarget: StateFlow<CiTarget?> = _activeRunningTarget.asStateFlow()
     @Volatile private var prefs: SharedPreferences? = null
 
     fun setSheetOpen(open: Boolean) {
@@ -117,9 +119,26 @@ object GitHubActionsPushWatcher {
         _sheetOpen.value = true
     }
 
+    /** Opens the real-blur in-window phases sheet for an AI-generated mock CI run (never cached to disk). */
+    fun openMockSheet(key: String, mockState: PushCiState) {
+        val flow = states.getOrPut(key) { MutableStateFlow(mockState) }
+        flow.value = mockState
+        val target = CiTarget(key = key, runId = mockState.runId, repo = mockState.repo)
+        _activeSheetTarget.value = target
+        _sheetOpen.value = true
+    }
+
     fun closeSheet() {
         _activeSheetTarget.value = null
         _sheetOpen.value = false
+    }
+
+    private fun updateRunningTracker(target: CiTarget, state: PushCiState) {
+        if (state.isActive) {
+            _activeRunningTarget.value = target
+        } else if (_activeRunningTarget.value?.key == target.key) {
+            _activeRunningTarget.value = null
+        }
     }
 
     /** Loads cached completed CI run results so old chats never re-hit GitHub after an app restart. */
@@ -440,6 +459,7 @@ object GitHubActionsPushWatcher {
                         ownerMsgId = owner
                     )
                     flow.value = merged
+                    updateRunningTracker(target, merged)
                     saveIfTerminal(target.key, merged)
                 }
             }
@@ -522,6 +542,7 @@ object GitHubActionsPushWatcher {
             }
             val cancelled = cur.copy(phase = Phase.CANCELLED, cancelling = false, message = null)
             flow.value = cancelled
+            updateRunningTracker(target, cancelled)
             saveIfTerminal(target.key, cancelled)
         }
         jobs[target.key] = job
@@ -636,6 +657,7 @@ object GitHubActionsPushWatcher {
                         ownerMsgId = if (isDone) flow.value.ownerMsgId ?: lastOwnerMsgId[key] else null
                     )
                     flow.value = next
+                    updateRunningTracker(CiTarget(key = key, runId = runId, repo = repo), next)
                     if (isDone) {
                         saveIfTerminal(key, next)
                         return

@@ -311,11 +311,16 @@ internal fun LivePlanPill(
     }
     val pillShape = RoundedCornerShape(999.dp)
 
+    val surfaces by dev.agentx.data.preferences.GlassSurfacesSetting.config.collectAsState()
     Box(
         modifier = modifier
             .widthIn(max = 195.dp)
             .shadow(2.dp, pillShape)
-            .chatGlass(pillShape, ChatSurface.FLOATING, opacity = 0.92f)
+            .then(
+                if (surfaces.plan) Modifier.chatGlass(pillShape, ChatSurface.FLOATING, opacity = 0.92f)
+                else Modifier.clip(pillShape).background(MaterialTheme.colorScheme.surfaceContainerHigh, pillShape)
+                    .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)), pillShape)
+            )
             .then(
                 if (isStopped || isPaused) Modifier.border(
                     BorderStroke(
@@ -405,12 +410,17 @@ internal fun FloatingLivePlanCard(
         val density = LocalDensity.current
         val imeOpen = WindowInsets.ime.getBottom(density) > 0
         val maxListHeight = if (imeOpen) 116.dp else 260.dp
+        val surfaces by dev.agentx.data.preferences.GlassSurfacesSetting.config.collectAsState()
         Column(
             modifier = Modifier
                 .widthIn(min = 240.dp, max = 336.dp)
                 .padding(bottom = 8.dp)
                 .shadow(10.dp, shape)
-                .chatGlass(shape, ChatSurface.FLOATING, opacity = 0.94f)
+                .then(
+                    if (surfaces.plan) Modifier.chatGlass(shape, ChatSurface.FLOATING, opacity = 0.94f)
+                    else Modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHigh, shape)
+                        .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)), shape)
+                )
                 .then(
                     if (isStopped || isPaused) Modifier.border(
                         BorderStroke(

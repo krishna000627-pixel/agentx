@@ -132,6 +132,10 @@ internal fun ChatSettingsContent(
                 APPEARANCE -> AppearancePage(nav::open)
                 CHAT_WALLPAPER -> ChatWallpaperPage()
                 GLASS_MOTION -> GlassMotionPage()
+                UI_SANDBOX -> UiSandboxSettingsPage(onOpenSandbox = {
+                    dev.agentx.data.preferences.UiSandboxSetting.requestOpen()
+                    nav.done()
+                })
                 CUSTOM_FONTS -> CustomFontsPage(vm.authPreferences, chatFontScale, nav.caller(visit.id) in setOf(TERMINAL, TERMINAL_TEXT))
                 TEXT_SIZE -> TextSizePage(
                     vm.chatFontScale.collectAsState(initial = chatFontScale).value, vm::setChatFontScale, nav.caller(visit.id) == CHAT_NAVIGATION
@@ -303,7 +307,7 @@ private fun SettingsDestination(
             BOTTOM_NAVIGATION, PILL_HANDLE, PILL_PAGES, PILL_OVERVIEW, PILL_POSITION,
             LANGUAGE_STORE, LANGUAGE_CREATE,
             HOME_WIDGETS, HOME_LOOK, HOME_CHATS, HOME_MENU, HOME_SCRIPTS, HOME_TERMINAL, HOME_SECURITY,
-            MESSAGE_QUEUE, STEM_RENDERING, STEM_BUNDLE, STEM_INSTRUCTIONS, CHAT_NAVIGATION, THEMES, TEXT_SIZE, GLASS_MOTION, CHAT_WALLPAPER, CUSTOM_FONTS, APPEARANCE, FLOATING_PILLS, TERMUX_SUPPORT, TERMUX_API, TERMINAL,
+            MESSAGE_QUEUE, STEM_RENDERING, STEM_BUNDLE, STEM_INSTRUCTIONS, CHAT_NAVIGATION, THEMES, TEXT_SIZE, GLASS_MOTION, UI_SANDBOX, CHAT_WALLPAPER, CUSTOM_FONTS, APPEARANCE, FLOATING_PILLS, TERMUX_SUPPORT, TERMUX_API, TERMINAL,
             TERMINAL_TEXT, TERMINAL_STARTUP, TERMINAL_SESSIONS, TERMINAL_KEYBOARD, TERMINAL_KEYS,
             TERMINAL_CONNECTION, TERMINAL_GESTURES, TERMINAL_LINUX,
             LANGUAGE, LANGUAGE_TEXTS, PETS, MY_PETS, PET_ADD, PET_BEHAVIOR, PET_OUTSIDE, PET_POWER, PET_EDIT, PET_STORE, REA, REA_GROUPS, ANDROID_DEV, ANDROID_AUTOMATION, NETWORK_INTERCEPTOR, ADB_CONNECT, SERVERS, OPENCODE_PAGE,

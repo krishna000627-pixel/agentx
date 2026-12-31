@@ -226,13 +226,19 @@ fun AgentToolCallCard(
     val panel = messageInk()
     val work = LocalWorkContext.current
     val active = isRunning && LocalWorkStep.current?.active != false
+    val surfaces by dev.agentx.data.preferences.GlassSurfacesSetting.config.collectAsState()
+    val useEditGlass = isEditFile && surfaces.editBadges
     Column(
         modifier = modifier.fillMaxWidth().blockMargin(2.dp).workConnector(isExpanded)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().heightIn(min = 30.dp)
                 .a11yMinTouchTarget(LocalTalkBackOn.current)
-                .clip(RoundedCornerShape(8.dp))
+                .then(
+                    if (useEditGlass) Modifier.chatGlass(RoundedCornerShape(10.dp), ChatSurface.FLOATING, opacity = 0.88f)
+                        .padding(horizontal = 6.dp)
+                    else Modifier.clip(RoundedCornerShape(8.dp))
+                )
                 .semantics { stateDescription = if (isExpanded) L.components.a11y.expanded else L.components.a11y.collapsed }
                 .clickable(onClickLabel = if (isExpanded) L.common.collapse else L.common.expand) {
                     if (!isExpanded) work?.onExpand?.invoke()

@@ -203,6 +203,10 @@ fun MarkdownBlockView(
                     Unit // Plan cards are shown strictly in the docked floating live plan panel below.
                 lang.equals("agentx-title", ignoreCase = true) ->
                     ChatTitleChipView(raw = block.code, modifier = modifier)
+                lang.equals("agentx-mock-ci", ignoreCase = true) ->
+                    MockCiBlockView(rawJson = block.code, modifier = modifier)
+                lang.equals("agentx-mock-diff", ignoreCase = true) ->
+                    MockDiffBlockView(rawJson = block.code, modifier = modifier)
                 else ->
                     CodeBlock(code = block.code, language = block.language, modifier = modifier)
             }

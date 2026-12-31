@@ -101,6 +101,7 @@ internal fun PushActionsCardView(
         }
     }
 
+    val surfaces by dev.agentx.data.preferences.GlassSurfacesSetting.config.collectAsState()
     val colors = MaterialTheme.colorScheme
     val cardShape = RoundedCornerShape(14.dp)
 
@@ -170,7 +171,10 @@ internal fun PushActionsCardView(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
             .clip(cardShape)
-            .chatGlass(cardShape, ChatSurface.FLOATING)
+            .then(
+                if (surfaces.ci) Modifier.chatGlass(cardShape, ChatSurface.FLOATING)
+                else Modifier.background(colors.surfaceContainerHigh, cardShape)
+            )
             .border(
                 BorderStroke(1.dp, accent.copy(alpha = if (state.phase == Phase.FAILED) 0.45f else 0.24f)),
                 cardShape
@@ -358,13 +362,17 @@ internal fun RunnerPhasesSheetFrame(
     }
     val timerText = formatMmSs(state.createdAtMs, state.updatedAtMs, isRunning, nowMs)
 
+    val surfaces by dev.agentx.data.preferences.GlassSurfacesSetting.config.collectAsState()
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .widthIn(max = 640.dp)
             .shadow(14.dp, sheetShape)
             // Real backdrop blur + specular rim matching LivePlanPill & FloatingLivePlanCard!
-            .chatGlass(sheetShape, ChatSurface.FLOATING, opacity = 0.94f)
+            .then(
+                if (surfaces.ci) Modifier.chatGlass(sheetShape, ChatSurface.FLOATING, opacity = 0.94f)
+                else Modifier.clip(sheetShape).background(colors.surfaceContainerHigh, sheetShape)
+            )
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,

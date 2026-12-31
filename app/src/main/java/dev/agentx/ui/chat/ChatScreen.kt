@@ -16,6 +16,10 @@ import dev.agentx.ui.components.ChatToastType
 import dev.agentx.ui.components.AppToastHelper
 import dev.agentx.ui.components.RunnerPhasesGlassSheet
 import dev.agentx.ui.components.UiSandboxGlassSheet
+import dev.agentx.ui.components.ReplyChangesGlassSheet
+import dev.agentx.ui.components.ReplyChangesPill
+import dev.agentx.ui.components.ReplyChangesSheetController
+import dev.agentx.ui.components.extractReplyChanges
 import dev.agentx.ui.components.rememberFilePickerLauncher
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -2637,8 +2641,16 @@ fun ChatScreen(
         }
     }
 
+    val sandboxOpenRequested by dev.agentx.data.preferences.UiSandboxSetting.openRequested.collectAsState()
+    LaunchedEffect(sandboxOpenRequested) {
+        if (sandboxOpenRequested && dev.agentx.data.preferences.UiSandboxSetting.consumeOpenRequest()) {
+            showUiSandbox = true
+        }
+    }
     val activeCiSheetTarget by dev.agentx.data.github.GitHubActionsPushWatcher.activeSheetTarget.collectAsState()
-    val ciSheetOpen = activeCiSheetTarget != null || showUiSandbox
+    val activeRunningCi by dev.agentx.data.github.GitHubActionsPushWatcher.activeRunningTarget.collectAsState()
+    val activeChangesSummary by ReplyChangesSheetController.active.collectAsState()
+    val ciSheetOpen = activeCiSheetTarget != null || showUiSandbox || activeChangesSummary != null
     val chatFooter: @Composable ColumnScope.() -> Unit = {
         if (isReadOnlyChat) {
             Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()), content = chatAccessories)
@@ -3519,6 +3531,12 @@ fun ChatScreen(
                                     modifier = entrance.padding(horizontal = 20.dp)
                                 )
                                 is ChatFeedItem.AssistantFooter -> {
+                                    val changesSummary = remember(feedItem.message.id, feedItem.message.toolCalls) {
+                                        extractReplyChanges(feedItem.message)
+                                    }
+                                    if (changesSummary != null) {
+                                        ReplyChangesPill(summary = changesSummary)
+                                    }
                                     val ciTarget = remember(feedItem.message.id, feedItem.message.content, feedItem.message.toolCalls) {
                                         dev.agentx.data.github.GitHubActionsPushWatcher.extractFromReply(feedItem.message)
                                     }
@@ -3654,10 +3672,32 @@ fun ChatScreen(
                 shouldAutoScroll = true
                 scope.launch { listState.scrollToItem(feedItems.size + if (showWorkingRow) 1 else 0) }
             }
-            // In-window real-blur frosted glass CI phases sheet & UI Sandbox (inside LocalChatPage!)
+            // Keep a slim floating CI card visible whenever a build is actively running, even while a new message streams!
+            val pinnedRunning = activeRunningCi
+            if (pinnedRunning != null && !ciSheetOpen && windowVisible && !drawerState.revealed && !inputExpanded) {
+                val runningState by remember(pinnedRunning.key) {
+                    dev.agentx.data.github.GitHubActionsPushWatcher.stateFlow(pinnedRunning.key)
+                }.collectAsState()
+                if (runningState.isActive) {
+                    dev.agentx.ui.components.PushActionsCardView(
+                        state = runningState,
+                        key = "pinned_${pinnedRunning.key}",
+                        onClick = { dev.agentx.data.github.GitHubActionsPushWatcher.openSheet(pinnedRunning) },
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = if (showPlanPillOuter) 52.dp else 10.dp)
+                    )
+                }
+            }
+            // In-window real-blur frosted glass CI phases sheet, Changes diff sheet & UI Sandbox (inside LocalChatPage!)
             RunnerPhasesGlassSheet(
                 target = activeCiSheetTarget,
                 onDismiss = { dev.agentx.data.github.GitHubActionsPushWatcher.closeSheet() }
+            )
+            ReplyChangesGlassSheet(
+                summary = activeChangesSummary,
+                onDismiss = { ReplyChangesSheetController.close() },
+                onOpenFile = { path -> fileLinkHandler.onOpenFile(path) }
             )
             UiSandboxGlassSheet(
                 visible = showUiSandbox,

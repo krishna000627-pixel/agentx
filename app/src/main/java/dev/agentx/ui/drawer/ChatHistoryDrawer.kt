@@ -88,6 +88,7 @@ import dev.agentx.domain.model.Conversation
 import androidx.compose.foundation.border
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Science
 import dev.agentx.theme.ClaudeTerracotta
 import androidx.compose.material.icons.outlined.Share
 import dev.agentx.ui.components.ConversationExportHelper
@@ -640,7 +641,41 @@ internal fun ChatHistoryDrawer(
                             }
                         }
                     }
-                    is HistoryRow.Date -> HistorySection(row.section.label(), row === rows.getOrNull(1))
+                    is HistoryRow.Date -> {
+                        HistorySection(row.section.label(), row === rows.getOrNull(1))
+                        val sandboxCfg by dev.agentx.data.preferences.UiSandboxSetting.config.collectAsState()
+                        if (row.section == DateSection.TODAY && sandboxCfg.showInDrawer && !archived) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 4.dp, vertical = 2.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable {
+                                        dev.agentx.data.preferences.UiSandboxSetting.requestOpen()
+                                        pane.close()
+                                    }
+                                    .padding(horizontal = 10.dp, vertical = 9.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Icon(
+                                    Icons.Outlined.Science,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    "UI Sandbox",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
                     HistoryRow.Teams -> HistorySection(L.common.teams, row === rows.getOrNull(1))
                     HistoryRow.SideChats -> HistorySection(L.teams.drawer.sideChats, row === rows.getOrNull(1))
                     is HistoryRow.Workspace -> HistorySection(

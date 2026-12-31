@@ -109,6 +109,47 @@ internal fun GlassMotionPage() {
                 }
             }
         }
+        part("glass_surfaces", "switch", "settings.glass.surfacesPlan", "settings.glass.surfacesCi",
+            "settings.glass.surfacesDiff", "settings.glass.surfacesTitles", "settings.glass.surfacesEdits") {
+            val surfaces by dev.agentx.data.preferences.GlassSurfacesSetting.config.collectAsState()
+            SettingsCardRow {
+                SettingsGroupLabel(L.settings.glass.surfacesTitle)
+                SearchableSetting(SettingsSection.GLASS_MOTION, L.settings.glass.surfacesPlan,
+                    keywords = "plan glass pill card") {
+                    SettingsSwitch(L.settings.glass.surfacesPlan, surfaces.plan, {
+                        dev.agentx.data.preferences.GlassSurfacesSetting.update(surfaces.copy(plan = it))
+                    })
+                }
+                SettingsRule()
+                SearchableSetting(SettingsSection.GLASS_MOTION, L.settings.glass.surfacesCi,
+                    keywords = "ci github actions glass runner phases") {
+                    SettingsSwitch(L.settings.glass.surfacesCi, surfaces.ci, {
+                        dev.agentx.data.preferences.GlassSurfacesSetting.update(surfaces.copy(ci = it))
+                    })
+                }
+                SettingsRule()
+                SearchableSetting(SettingsSection.GLASS_MOTION, L.settings.glass.surfacesDiff,
+                    keywords = "diff changes glass sheet") {
+                    SettingsSwitch(L.settings.glass.surfacesDiff, surfaces.diff, {
+                        dev.agentx.data.preferences.GlassSurfacesSetting.update(surfaces.copy(diff = it))
+                    })
+                }
+                SettingsRule()
+                SearchableSetting(SettingsSection.GLASS_MOTION, L.settings.glass.surfacesTitles,
+                    keywords = "chat title chip glass") {
+                    SettingsSwitch(L.settings.glass.surfacesTitles, surfaces.titleChips, {
+                        dev.agentx.data.preferences.GlassSurfacesSetting.update(surfaces.copy(titleChips = it))
+                    })
+                }
+                SettingsRule()
+                SearchableSetting(SettingsSection.GLASS_MOTION, L.settings.glass.surfacesEdits,
+                    keywords = "edited created file badge glass") {
+                    SettingsSwitch(L.settings.glass.surfacesEdits, surfaces.editBadges, {
+                        dev.agentx.data.preferences.GlassSurfacesSetting.update(surfaces.copy(editBadges = it))
+                    })
+                }
+            }
+        }
         part("motion", "switch", "settings.alpha.menuExpansion", "settings.alpha.tryMenu") {
             SettingsCardRow {
                 SearchableSetting(SettingsSection.GLASS_MOTION, L.settings.alpha.menuExpansion, hint = L.settings.alpha.motionHint,
