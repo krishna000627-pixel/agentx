@@ -116,27 +116,32 @@ class AgyChatService {
             planMode -> listOf("command(*)", "write_file(*)")
             else -> emptyList()
         }
-        val permissionCfg = if (denyList.isNotEmpty()) {
-            val grants = exa.language_server_pb.PermissionGrantsConfig(
-                allow = emptyList(),
-                deny = denyList,
-                ask = emptyList()
-            )
-            exa.language_server_pb.PermissionConfig(
-                permissions_v2 = true,
-                effective_permission_preset = exa.language_server_pb.AgentPermissionPreset.AGENT_PERMISSION_PRESET_REQUEST_REVIEW,
-                effective_grants = grants,
-                default_grants = grants
-            )
-        } else null
+        // Always send explicit permission_config (even empty grants in Default mode) so toggling
+        // Plan -> Default overrides the previous Plan Mode deny rules immediately on the daemon
+        // without needing to switch models first.
+        val grants = exa.language_server_pb.PermissionGrantsConfig(
+            allow = emptyList(),
+            deny = denyList,
+            ask = emptyList()
+        )
+        val permissionCfg = exa.language_server_pb.PermissionConfig(
+            permissions_v2 = true,
+            effective_permission_preset = if (denyList.isNotEmpty()) {
+                exa.language_server_pb.AgentPermissionPreset.AGENT_PERMISSION_PRESET_REQUEST_REVIEW
+            } else {
+                exa.language_server_pb.AgentPermissionPreset.AGENT_PERMISSION_PRESET_DEFAULT
+            },
+            effective_grants = grants,
+            default_grants = grants
+        )
 
         return CascadeToolConfig(
-            code = if (lockWrites) CodeToolConfig(force_disable = true, apply_edits = false) else null,
-            write_to_file = if (lockWrites) WriteToFileToolConfig(force_disable = true) else null,
-            notebook_edit = if (lockWrites) exa.language_server_pb.NotebookEditToolConfig(enabled = false) else null,
-            generate_image = if (lockWrites) exa.language_server_pb.GenerateImageToolConfig(force_disable = true) else null,
-            schedule = if (lockWrites) exa.language_server_pb.ScheduleToolConfig(enabled = false, enable_daemon = false) else null,
-            command_status = if (lockWrites) exa.language_server_pb.CommandStatusToolConfig(force_disable = true) else null,
+            code = CodeToolConfig(force_disable = lockWrites, apply_edits = !lockWrites),
+            write_to_file = WriteToFileToolConfig(force_disable = lockWrites),
+            notebook_edit = exa.language_server_pb.NotebookEditToolConfig(enabled = !lockWrites),
+            generate_image = exa.language_server_pb.GenerateImageToolConfig(force_disable = lockWrites),
+            schedule = exa.language_server_pb.ScheduleToolConfig(enabled = !lockWrites, enable_daemon = false),
+            command_status = exa.language_server_pb.CommandStatusToolConfig(force_disable = lockWrites),
             run_command = RunCommandToolConfig(
                 force_disable = lockWrites,
                 read_only_sandbox = lockWrites,
@@ -147,18 +152,19 @@ class AgyChatService {
                     } else autoPolicyVal
                 )
             ),
-            // Full isolation in UI Playground (no read, search, web, MCP, or subagent tools)
-            view_file = if (sandboxLocked) exa.language_server_pb.ViewFileToolConfig(force_disable = true) else null,
-            view_code_item = if (sandboxLocked) exa.language_server_pb.ViewCodeItemToolConfig(force_disable = true) else null,
-            grep = if (sandboxLocked) exa.language_server_pb.GrepToolConfig(force_disable = true, disable_fallback_to_local_execution = true) else null,
-            find = if (sandboxLocked) exa.language_server_pb.FindToolConfig(force_disable = true, disable_fallback_to_local_execution = true) else null,
-            list_dir = if (sandboxLocked) exa.language_server_pb.ListDirToolConfig(force_disable = true) else null,
-            code_search = if (sandboxLocked) exa.language_server_pb.CodeSearchToolConfig(force_disable = true) else null,
-            internal_search = if (sandboxLocked) exa.language_server_pb.InternalSearchToolConfig(force_disable = true) else null,
-            mcp = if (sandboxLocked) exa.language_server_pb.McpToolConfig(force_disable = true) else null,
-            search_web = if (sandboxLocked) exa.language_server_pb.SearchWebToolConfig(force_disable = true) else null,
-            read_url_content = if (sandboxLocked) exa.language_server_pb.ReadUrlContentToolConfig(force_disable = true) else null,
-            invoke_subagent = if (sandboxLocked) exa.language_server_pb.InvokeSubagentToolConfig(enabled = false) else null,
+            // Full isolation in UI Playground (no read, search, web, MCP, or subagent tools);
+            // explicitly re-enabled in Plan / Default modes so switching back takes effect immediately.
+            view_file = exa.language_server_pb.ViewFileToolConfig(force_disable = sandboxLocked),
+            view_code_item = exa.language_server_pb.ViewCodeItemToolConfig(force_disable = sandboxLocked),
+            grep = exa.language_server_pb.GrepToolConfig(force_disable = sandboxLocked, disable_fallback_to_local_execution = sandboxLocked),
+            find = exa.language_server_pb.FindToolConfig(force_disable = sandboxLocked, disable_fallback_to_local_execution = sandboxLocked),
+            list_dir = exa.language_server_pb.ListDirToolConfig(force_disable = sandboxLocked),
+            code_search = exa.language_server_pb.CodeSearchToolConfig(force_disable = sandboxLocked),
+            internal_search = exa.language_server_pb.InternalSearchToolConfig(force_disable = sandboxLocked),
+            mcp = exa.language_server_pb.McpToolConfig(force_disable = sandboxLocked),
+            search_web = exa.language_server_pb.SearchWebToolConfig(force_disable = sandboxLocked),
+            read_url_content = exa.language_server_pb.ReadUrlContentToolConfig(force_disable = sandboxLocked),
+            invoke_subagent = exa.language_server_pb.InvokeSubagentToolConfig(enabled = !sandboxLocked),
             disable_simple_research_tools = sandboxLocked,
             force_disable_tool_calling = sandboxLocked,
             auto_interaction_behavior = if (sandboxLocked) {

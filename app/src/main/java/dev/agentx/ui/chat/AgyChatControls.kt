@@ -201,33 +201,39 @@ fun AgyControlsStrip(
     // Browser chip: agy's own web page for local chats (a cloud chat runs in Google's cloud)
     val browserChip = !isCloud
 
+    val currentConv by viewModel.agyBackend.currentConversation.collectAsState()
+    val inSandbox = dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(currentConv?.id, currentConv?.title)
     val modeLabel = if (planMode) "Plan" else "Default"
     AgentControlMenu(
         AgentKind.AGY,
         indicator = when {
+            inSandbox -> null
             planMode -> AgyAccent
             else -> preset?.takeUnless { it == AgyPreset.DEFAULT }?.let { presetColor(it) }
         },
-        status = listOfNotNull(modeLabel, preset?.let { presetLabel(it) }).joinToString(", ")
+        status = if (inSandbox) dev.agentx.data.preferences.UiSandboxSetting.SANDBOX_TITLE
+        else listOfNotNull(modeLabel, preset?.let { presetLabel(it) }).joinToString(", ")
     ) {
-        Choice(
-            L.dsh.chatUi.mode,
-            if (planMode) Icons.Outlined.Checklist else Icons.Outlined.Build,
-            modeLabel,
-            AgyAccent,
-            options = listOf(false, true),
-            selected = planMode,
-            label = { if (it) "Plan" else "Default" },
-            select = { viewModel.agyBackend.setPlanMode(it) }
-        )
-        preset?.let { p ->
+        if (!inSandbox) {
             Choice(
-                L.common.permissions, presetIcon(p), presetLabel(p), presetColor(p),
-                options = AgyPreset.entries, selected = p, label = ::presetLabel
-            ) { option ->
-                val values = presetValues(option)
-                if (values == null) onOpenPermissionSettings()
-                else viewModel.updateGlobalSecurityPreset(values.first, values.second)
+                L.dsh.chatUi.mode,
+                if (planMode) Icons.Outlined.Checklist else Icons.Outlined.Build,
+                modeLabel,
+                AgyAccent,
+                options = listOf(false, true),
+                selected = planMode,
+                label = { if (it) "Plan" else "Default" },
+                select = { viewModel.agyBackend.setPlanMode(it) }
+            )
+            preset?.let { p ->
+                Choice(
+                    L.common.permissions, presetIcon(p), presetLabel(p), presetColor(p),
+                    options = AgyPreset.entries, selected = p, label = ::presetLabel
+                ) { option ->
+                    val values = presetValues(option)
+                    if (values == null) onOpenPermissionSettings()
+                    else viewModel.updateGlobalSecurityPreset(values.first, values.second)
+                }
             }
         }
         if (model != null && levels.size > 1) {

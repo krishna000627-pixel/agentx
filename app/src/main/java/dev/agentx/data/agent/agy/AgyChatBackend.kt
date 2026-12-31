@@ -168,6 +168,7 @@ class AgyChatBackend(
 
     fun setPlanMode(enabled: Boolean) {
         _planMode.value = enabled
+        planBlockedSteps.clear()
         modePrefs.edit().putBoolean("plan_mode", enabled).apply()
     }
 
@@ -3095,11 +3096,16 @@ class AgyChatBackend(
         val hiddenNotes = if (basePromptBody.isNotBlank()) buildList {
             if (isSandboxTurn) {
                 add(
-                    "This is the isolated UI Playground chat. All read, write, command, and MCP tools are strictly disabled by core (auto-deletes after 3 days). " +
-                        "Help the user test and preview AgentX UI interactively using custom ```agentx-mock-ci JSON " +
+                    "UI Playground (STRICT ZERO TOOLS): All read, write, command, search, web, and MCP tools are strictly disabled by core (auto-deletes after 3 days). " +
+                        "Never attempt to call any tool. Help the user test and preview AgentX UI interactively using custom ```agentx-mock-ci JSON " +
                         "({\"runId\":42000,\"repo\":\"demo/app\",\"branch\":\"main\",\"status\":\"failed\",\"workflow\":\"Demo CI\",\"failureLog\":\"error line\",\"steps\":[{\"name\":\"Build\",\"status\":\"completed\",\"conclusion\":\"failure\"}]}), " +
                         "```agentx-mock-diff JSON ({\"files\":[{\"path\":\"/demo/Main.kt\",\"created\":false,\"added\":12,\"removed\":3,\"diff\":\"@@ -10,3 +10,4 @@\\n-old\\n+new\"}]}), " +
                         "```plan checklists on demand. Never emit ```agentx-title blocks or try to rename this chat."
+                )
+            } else if (_planMode.value) {
+                add(
+                    "Plan Mode is ON (STRICT READ-ONLY): Do NOT call write_file, edit_file, create_file, delete_file, run_command, or any mutating tool. " +
+                        "You may read/inspect files only to plan. Answer or draft the plan clearly and wait until the user turns Plan Mode off before making any changes."
                 )
             }
             activePlanReminderNote(currentHistory)?.let { add(it) }

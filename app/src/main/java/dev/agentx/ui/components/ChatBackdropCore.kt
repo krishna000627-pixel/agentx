@@ -85,14 +85,8 @@ internal class ChatBackdrop(
             drawRect(surface)
             return
         }
-        if (nativeSlots.isNotEmpty()) {
-            val area = coordinates.boundsInWindow()
-            if (nativeSlots.values.any { it.overlaps(area) }) {
-                // Keep a soft translucent tint over mini-app/WebView regions instead of an opaque solid black slab.
-                drawRect(surface.copy(alpha = 0.62f))
-                return
-            }
-        }
+        // Always draw the real blurred page/wallpaper layer rather than replacing the entire bar
+        // with a flat dark/black slab whenever a mini-app WebView happens to sit near it.
         with(source) { drawBackdrop(density, coordinates, layerBlock, downscaleFactor) }
     }
 }

@@ -105,7 +105,8 @@ fun StemBlockView(kind: StemKind, code: String, modifier: Modifier = Modifier, c
             StemHtml.page(kind, code, isDark, fullscreen = false, useOnline = useOnline, fgColor = fgHex, mutedColor = mutedHex)
         }
         // Flat, borderless, transparent molecule right inside the chat bubble (like \ce{...} formulas).
-        // Tapping opens fullscreen with Diagram/Code tabs, zoom, and copy.
+        // Uses software layer so Android 15 Vulkan WebViewFunctor::drawVk never crashes inside layerBackdrop
+        // and glass blur continues smoothly behind bars near molecules. Tap opens fullscreen.
         StemWebView(
             html = html,
             modifier = modifier.fillMaxWidth().blockMargin(4.dp),
@@ -113,6 +114,7 @@ fun StemBlockView(kind: StemKind, code: String, modifier: Modifier = Modifier, c
             interactive = false,
             allowCdn = useOnline,
             initialHeightDp = 96,
+            useSoftwareLayer = true,
             onTap = { isFullscreen = true }
         )
     } else {
@@ -243,6 +245,7 @@ private fun StemWebView(
     keep: Boolean = true,
     allowCdn: Boolean = false,
     initialHeightDp: Int = 200,
+    useSoftwareLayer: Boolean = false,
     onSvg: ((String) -> Unit)? = null,
     onError: ((String) -> Unit)? = null,
     onTap: (() -> Unit)? = null
@@ -261,9 +264,13 @@ private fun StemWebView(
     KeptWebView(
         part = "stem",
         keep = kept,
+        trackNativeSlot = !useSoftwareLayer,
         factory = { ctx ->
             StemPageView(ctx).apply {
                 setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                if (useSoftwareLayer) {
+                    setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null)
+                }
                 isVerticalScrollBarEnabled = fill
                 isHorizontalScrollBarEnabled = fill
                 settings.javaScriptEnabled = true
@@ -495,7 +502,8 @@ $head
 $body
 <pre id="err"></pre>
 <script>
-function __h(){try{AG.height(Math.ceil(document.body.getBoundingClientRect().height))}catch(e){}}
+var __lastH=-1;
+function __h(){try{var h=Math.ceil(document.body.getBoundingClientRect().height);if(h>0&&Math.abs(h-__lastH)>=2){__lastH=h;AG.height(h);}}catch(e){}}
 function __fail(m){var e=document.getElementById('err');e.style.display='block';e.textContent=String(m&&m.message?m.message:m);__h();}
 window.addEventListener('error',function(ev){__fail(ev.message||'Script error')});
 window.addEventListener('load',__h);
@@ -739,7 +747,14 @@ private fun StemFullscreenDialog(kind: StemKind, code: String, html: String?, al
                 HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
                 if (selectedTab == 0) {
                     if (html != null) {
-                        StemWebView(html = html, reloadKey = restartKey, interactive = kind.interactive, fill = true, allowCdn = allowCdn)
+                        StemWebView(
+                            html = html,
+                            reloadKey = restartKey,
+                            interactive = kind.interactive,
+                            fill = true,
+                            allowCdn = allowCdn,
+                            useSoftwareLayer = kind == StemKind.SMILES
+                        )
                     } else {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Text(L.components.stemBlocks.thePictureIsStillCompiling, color = MaterialTheme.colorScheme.onSurfaceVariant)
