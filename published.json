@@ -60,19 +60,20 @@
     }
   },
   "beta": {
-    "version_code": 227,
-    "version_name": "3.0.0-beta.56",
+    "version_code": 228,
+    "version_name": "3.0.0-beta.57",
     "changelog": [
-      "Added Combined status dock (ON by default) in Settings → Chat & navigation → Floating chat controls to merge the Live Plan pill, CI timer, and running command/timer counter into one slim frosted pill opposite the solo jump button (turn OFF for the 4 separate pills)",
-      "Added Auto-collapse idle pills (ON by default) so paused, stopped, or finished plan labels shrink to a compact badge until active again or tapped — works both inside the combined dock and standalone",
-      "Renamed JumpButtonPage.kt to FloatingChatControlsPage.kt and updated the live preview to reflect Combined status dock, Auto-collapse idle pills, and all 3 layout presets",
-      "Fixed REA setup and proot-distro failing with '/data/data/ai.antigem/... permission denied' by exporting TERMUX_APP__PACKAGE_NAME, TERMUX__PREFIX, and TERMUX__HOME in LocalEnvironmentManager, LocalTerminalManager, and ReaManager"
+      "Added shared Bucket List for Plan Mode across Antigravity and OpenCode: plans save into a compact 'Bucket List' box that opens a native interactive checklist sheet with grouped Select all/Clear toggles and 'Start building (N)' to switch back to Write/Build mode and build only checked items",
+      "Made /plan automatically turn Plan Mode ON (read-only lock in Antigravity, built-in plan agent in OpenCode), added a /bucket shortcut to reopen the sheet, and added AI 'Switch to Plan Mode?' suggestion cards",
+      "Added a safe Bucket List Preview inside UI Playground's offline preview sheet and ```agentx-mock-bucket AI mock support (controlled by the existing aiMockBlocks toggle)",
+      "Added /btw read-only side-question bottom sheet for Antigravity and a 'Send all' button on queued Antigravity messages when multiple messages are waiting (SendAllQueuedMessages)",
+      "Added Antigravity service-layer support for GetTrajectoryFileDiffs, MCP OAuth (CompleteMcpOAuth / DisconnectMcpOAuth), live SubscribeToMcpServerStates, pinned/starred/tags annotations, forkConversationAtStep, rewindToStep, activeHookLabel, Remote Control (GetRemoteControlInfo + CLI), and v1.6.7 hidden conversation cleanup"
     ],
-    "published_at": "2026-12-31T18:27:46Z",
+    "published_at": "2026-12-31T19:17:21Z",
     "assets": {
-      "AgentX-v3.0.0-beta.56.apk": {
-        "size": 32899889,
-        "sha256": "0f20a2bef7b6e17c85c530b48dd35cdc874c4f564e95fdad2fb15a6ce93ccd6b"
+      "AgentX-v3.0.0-beta.57.apk": {
+        "size": 32910673,
+        "sha256": "f15c585c8cc0d9687d323a991085698c48c3ad42ee6c85f9be0e90a6051b332a"
       }
     }
   },
