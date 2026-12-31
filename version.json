@@ -45,9 +45,12 @@
   ],
   "is_critical": false,
   "beta": {
-    "version_code": 217,
-    "version_name": "3.0.0-beta.46",
+    "version_code": 218,
+    "version_name": "3.0.0-beta.47",
     "changelog": [
+      "Replaced the duplicate full-width floating CI card with a tiny 1-line frosted-glass PushActionsMiniPill tucked cleanly right beside LivePlanPill in the same horizontal row (no extra vertical height or overlapping text)",
+      "Added VisibleInlineCiTracker so the floating CI pill is automatically hidden whenever that run's inline CI card is visible on screen — zero duplicate cards ever",
+      "Automatically hid the floating CI pill while the keyboard is open or the Plan card is expanded, and kept RunningCommandButton stacked cleanly above the pill row in LEFT_DOCK mode",
       "Fixed the 'lstat ... No such file or directory' Open file error and inflated file/+/− counts in the Changes pill/sheet by using ToolCall.filePath (strict absolute paths only) and exact edit tool matching with unified diff parsing",
       "Redesigned the Changes slide-up sheet to match Review Changes: top summary bar (N files changed +X −Y), file cards with MODIFIED/NEW badges and middle-truncated paths, and a line-numbered unified diff viewer with green/red row highlights and @@ hunk strips inside real-blur frosted glass",
       "Moved the Edited & created badge glass toggle in AgentToolCallCard from the collapsed work summary row onto the expanded output/diff container box so collapsed rows stay flat and clean",

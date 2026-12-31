@@ -50,6 +50,23 @@ import dev.agentx.data.remote.HostFileUri
 import dev.agentx.theme.AppColors
 import dev.agentx.theme.QuotaGreen
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/** Tracks which inline PushActionsRow cards are currently on screen so the floating mini pill never duplicates them. */
+internal object VisibleInlineCiTracker {
+    private val _keys = MutableStateFlow<Set<String>>(emptySet())
+    val keys: StateFlow<Set<String>> = _keys.asStateFlow()
+
+    fun add(key: String) {
+        _keys.value = _keys.value + key
+    }
+
+    fun remove(key: String) {
+        _keys.value = _keys.value - key
+    }
+}
 
 /**
  * Slim frosted-glass end-of-reply GitHub Actions CI card.
@@ -74,12 +91,93 @@ internal fun PushActionsRow(
     val state by remember(target.key) { GitHubActionsPushWatcher.stateFlow(target.key) }.collectAsState()
     if (!GitHubActionsPushWatcher.shouldDisplayForMessage(state, target.messageId)) return
 
+    DisposableEffect(target.key) {
+        VisibleInlineCiTracker.add(target.key)
+        onDispose { VisibleInlineCiTracker.remove(target.key) }
+    }
+
     PushActionsCardView(
         state = state,
         key = target.key,
         onClick = { GitHubActionsPushWatcher.openSheet(target) },
         modifier = modifier
     )
+}
+
+/** Compact single-line floating pill shown beside LivePlanPill only when an active CI card is scrolled off-screen. */
+@Composable
+internal fun PushActionsMiniPill(
+    state: PushCiState,
+    key: String,
+    compact: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var nowMs by remember(key) { mutableLongStateOf(System.currentTimeMillis()) }
+    val isRunning = state.isActive
+    LaunchedEffect(isRunning, state.createdAtMs) {
+        if (isRunning && state.createdAtMs > 0L) {
+            while (true) {
+                nowMs = System.currentTimeMillis()
+                delay(1_000L)
+            }
+        }
+    }
+
+    val surfaces by dev.agentx.data.preferences.GlassSurfacesSetting.config.collectAsState()
+    val colors = MaterialTheme.colorScheme
+    val pillShape = RoundedCornerShape(999.dp)
+    val accent = when (state.phase) {
+        Phase.PASSED -> QuotaGreen
+        Phase.FAILED -> AppColors.danger
+        Phase.IN_PROGRESS -> AppColors.warning
+        else -> colors.primary
+    }
+    val timerText = formatMmSs(state.createdAtMs, state.updatedAtMs, isRunning, nowMs)
+    val word = when (state.phase) {
+        Phase.CHECKING -> "Starting"
+        Phase.QUEUED -> "Queued"
+        Phase.IN_PROGRESS -> "Running"
+        else -> "CI"
+    }
+    val label = when {
+        timerText != null && compact -> timerText
+        timerText != null -> "$timerText · $word"
+        else -> word
+    }
+
+    val bgMod = if (surfaces.ci) {
+        Modifier.chatGlass(pillShape, ChatSurface.FLOATING, opacity = 0.92f)
+    } else {
+        Modifier.clip(pillShape).background(colors.surfaceContainerHigh, pillShape)
+    }
+
+    Row(
+        modifier = modifier
+            .shadow(2.dp, pillShape)
+            .then(bgMod)
+            .border(BorderStroke(1.dp, accent.copy(alpha = 0.38f)), pillShape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        CircularProgressIndicator(
+            modifier = Modifier.size(12.dp),
+            strokeWidth = 1.8.dp,
+            color = accent,
+            trackColor = colors.onSurface.copy(alpha = 0.14f)
+        )
+        Text(
+            text = label,
+            fontSize = 11.5.sp,
+            fontWeight = FontWeight.SemiBold,
+            fontFamily = if (timerText != null) FontFamily.Monospace else FontFamily.Default,
+            color = colors.onSurface,
+            maxLines = 1,
+            softWrap = false
+        )
+    }
 }
 
 /** Shared slim glassy card view used by both real CI runs and the UI Sandbox simulator. */

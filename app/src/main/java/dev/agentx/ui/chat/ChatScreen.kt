@@ -3624,8 +3624,25 @@ fun ChatScreen(
                 jumpCfg.preset != dev.agentx.data.preferences.FloatingControlsPreset.LEFT_DOCK
             ) 56 else 0
             val stoppedChatIds by viewModel.stoppedChatIds.collectAsState()
+            val visibleInlineCiKeys by dev.agentx.ui.components.VisibleInlineCiTracker.keys.collectAsState()
+            val imeVisible = WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+            val pinnedRunning = activeRunningCi
+            val pinnedRunningState = if (pinnedRunning != null) {
+                remember(pinnedRunning.key) {
+                    dev.agentx.data.github.GitHubActionsPushWatcher.stateFlow(pinnedRunning.key)
+                }.collectAsState().value
+            } else null
             val showPlanPillOuter = activePlan != null && windowVisible && !drawerState.revealed && !ciSheetOpen &&
                 (!activePlan.allDone || activePlan.awaitingApproval || planCardExpanded)
+            val showMiniCiPill = pinnedRunning != null &&
+                pinnedRunningState?.isActive == true &&
+                pinnedRunning.key !in visibleInlineCiKeys &&
+                !imeVisible &&
+                !planCardExpanded &&
+                !ciSheetOpen &&
+                windowVisible &&
+                !drawerState.revealed &&
+                !inputExpanded
             val planErrored = !conversationError.isNullOrBlank() ||
                 (currentConv?.id?.let { it in stoppedChatIds } == true)
             if (!ciSheetOpen) ChatJumpButton(listState, inputExpanded, onBottomAreaTopChanged,
@@ -3636,46 +3653,69 @@ fun ChatScreen(
                 extraBottomDp = jumpExtraBottom,
                 commands = { config ->
                     val plan = activePlan
-                    if (showPlanPillOuter && plan != null) {
+                    val showPlan = showPlanPillOuter && plan != null
+                    if (showPlan || showMiniCiPill) {
                         val planSide = when (config.preset) {
                             dev.agentx.data.preferences.FloatingControlsPreset.RIGHT_FOCUS ->
                                 dev.agentx.data.preferences.JumpButtonPosition.RIGHT
                             else -> dev.agentx.data.preferences.JumpButtonPosition.LEFT
                         }
+                        val isLeft = planSide == dev.agentx.data.preferences.JumpButtonPosition.LEFT
                         Column(
                             modifier = Modifier
                                 .widthIn(max = 820.dp)
                                 .jumpPlacement(config.copy(position = planSide, sideOffsetDp = 12)),
-                            horizontalAlignment = if (planSide == dev.agentx.data.preferences.JumpButtonPosition.LEFT) {
-                                Alignment.Start
-                            } else {
-                                Alignment.End
-                            }
+                            horizontalAlignment = if (isLeft) Alignment.Start else Alignment.End
                         ) {
-                            dev.agentx.ui.components.FloatingLivePlanCard(
-                                visible = planCardExpanded,
-                                plan = plan,
-                                isAgentRunning = isRunningOrStreaming,
-                                isErrored = planErrored,
-                                onCollapse = { planCardExpanded = false },
-                                onApprovePlan = {
-                                    viewModel.agyBackend.setPlanMode(false)
-                                    viewModel.sendMessage("Looks good — go ahead and implement the plan.")
+                            if (showPlan && plan != null) {
+                                dev.agentx.ui.components.FloatingLivePlanCard(
+                                    visible = planCardExpanded,
+                                    plan = plan,
+                                    isAgentRunning = isRunningOrStreaming,
+                                    isErrored = planErrored,
+                                    onCollapse = { planCardExpanded = false },
+                                    onApprovePlan = {
+                                        viewModel.agyBackend.setPlanMode(false)
+                                        viewModel.sendMessage("Looks good — go ahead and implement the plan.")
+                                    }
+                                )
+                            }
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                if (!isLeft && showMiniCiPill && pinnedRunning != null && pinnedRunningState != null) {
+                                    dev.agentx.ui.components.PushActionsMiniPill(
+                                        state = pinnedRunningState,
+                                        key = "mini_${pinnedRunning.key}",
+                                        compact = showPlan,
+                                        onClick = { dev.agentx.data.github.GitHubActionsPushWatcher.openSheet(pinnedRunning) }
+                                    )
                                 }
-                            )
-                            dev.agentx.ui.components.LivePlanPill(
-                                plan = plan,
-                                expanded = planCardExpanded,
-                                isAgentRunning = isRunningOrStreaming,
-                                isErrored = planErrored,
-                                onClick = { planCardExpanded = !planCardExpanded }
-                            )
+                                if (showPlan && plan != null) {
+                                    dev.agentx.ui.components.LivePlanPill(
+                                        plan = plan,
+                                        expanded = planCardExpanded,
+                                        isAgentRunning = isRunningOrStreaming,
+                                        isErrored = planErrored,
+                                        onClick = { planCardExpanded = !planCardExpanded }
+                                    )
+                                }
+                                if (isLeft && showMiniCiPill && pinnedRunning != null && pinnedRunningState != null) {
+                                    dev.agentx.ui.components.PushActionsMiniPill(
+                                        state = pinnedRunningState,
+                                        key = "mini_${pinnedRunning.key}",
+                                        compact = showPlan,
+                                        onClick = { dev.agentx.data.github.GitHubActionsPushWatcher.openSheet(pinnedRunning) }
+                                    )
+                                }
+                            }
                         }
                     }
                     if (windowVisible && !isReadOnlyChat && !drawerState.revealed) {
                         RunningCommandButton(
                             viewModel, convKey, config,
-                            planPillVisible = showPlanPillOuter,
+                            planPillVisible = showPlanPillOuter || showMiniCiPill,
                             onOpenTerminal = onNavigateToTerminal
                         )
                     }
@@ -3684,23 +3724,6 @@ fun ChatScreen(
                 PromptJumpHold.release(listState)
                 shouldAutoScroll = true
                 scope.launch { listState.scrollToItem(feedItems.size + if (showWorkingRow) 1 else 0) }
-            }
-            // Keep a slim floating CI card visible whenever a build is actively running, even while a new message streams!
-            val pinnedRunning = activeRunningCi
-            if (pinnedRunning != null && !ciSheetOpen && windowVisible && !drawerState.revealed && !inputExpanded) {
-                val runningState by remember(pinnedRunning.key) {
-                    dev.agentx.data.github.GitHubActionsPushWatcher.stateFlow(pinnedRunning.key)
-                }.collectAsState()
-                if (runningState.isActive) {
-                    dev.agentx.ui.components.PushActionsCardView(
-                        state = runningState,
-                        key = "pinned_${pinnedRunning.key}",
-                        onClick = { dev.agentx.data.github.GitHubActionsPushWatcher.openSheet(pinnedRunning) },
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(bottom = if (showPlanPillOuter) 52.dp else 10.dp)
-                    )
-                }
             }
             // In-window real-blur frosted glass CI phases sheet, Changes diff sheet & UI Sandbox (inside LocalChatPage!)
             RunnerPhasesGlassSheet(
