@@ -428,5 +428,67 @@ class AgyConversationService {
         modelEnum: String = "",
         hubUrl: String = AuthPreferences.currentHubUrl
     ): Result<Int> = revertUserMessage(cascadeId, modelEnum, null, hubUrl)
+
+    /** Pins or unpins a conversation on the Antigravity hub (preserving existing annotations). */
+    suspend fun setConversationPinned(
+        cascadeId: String,
+        pinned: Boolean,
+        hubUrl: String = AuthPreferences.currentHubUrl
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        val known = lastAnnotations[cascadeId]
+        val req = UpdateConversationAnnotationsRequest(
+            cascade_ids = listOf(cascadeId),
+            annotations = (known ?: ConversationAnnotations()).copy(pinned = pinned),
+            merge_annotations = known == null
+        )
+        AgyLanguageService.UpdateConversationAnnotations().executeSafely(req).map { }
+    }
+
+    /** Stars or unstars a conversation on the Antigravity hub (preserving existing annotations). */
+    suspend fun setConversationStarred(
+        cascadeId: String,
+        starred: Boolean,
+        hubUrl: String = AuthPreferences.currentHubUrl
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        val known = lastAnnotations[cascadeId]
+        val req = UpdateConversationAnnotationsRequest(
+            cascade_ids = listOf(cascadeId),
+            annotations = (known ?: ConversationAnnotations()).copy(starred = starred),
+            merge_annotations = known == null
+        )
+        AgyLanguageService.UpdateConversationAnnotations().executeSafely(req).map { }
+    }
+
+    /** Updates tags for a conversation on the Antigravity hub. */
+    suspend fun setConversationTags(
+        cascadeId: String,
+        tags: List<String>,
+        hubUrl: String = AuthPreferences.currentHubUrl
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        val cleaned = tags.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        val known = lastAnnotations[cascadeId]
+        val req = UpdateConversationAnnotationsRequest(
+            cascade_ids = listOf(cascadeId),
+            annotations = (known ?: ConversationAnnotations()).copy(tags = cleaned),
+            merge_annotations = known == null
+        )
+        AgyLanguageService.UpdateConversationAnnotations().executeSafely(req).map { }
+    }
+
+    /** Known annotations (pinned, starred, tags, side_question_cascade_ids) for a conversation. */
+    fun cachedAnnotations(cascadeId: String): ConversationAnnotations? = lastAnnotations[cascadeId]
+
+    /** Fetches full changed-file diffs directly from Antigravity via GetTrajectoryFileDiffs RPC. */
+    suspend fun getTrajectoryFileDiffs(
+        cascadeId: String,
+        fileUris: List<String> = emptyList()
+    ): Result<exa.language_server_pb.GetTrajectoryFileDiffsResponse> = withContext(Dispatchers.IO) {
+        AgyLanguageService.GetTrajectoryFileDiffs().executeSafely(
+            exa.language_server_pb.GetTrajectoryFileDiffsRequest(
+                conversation_id = cascadeId,
+                file_uris = fileUris
+            )
+        )
+    }
 }
 

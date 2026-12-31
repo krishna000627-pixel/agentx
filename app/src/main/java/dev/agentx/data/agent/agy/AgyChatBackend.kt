@@ -165,6 +165,13 @@ class AgyChatBackend(
     }
     private val _planMode = MutableStateFlow(modePrefs.getBoolean("plan_mode", false))
     val planMode: StateFlow<Boolean> = _planMode.asStateFlow()
+    private val _activeHookLabel = MutableStateFlow<String?>(null)
+    /** Non-null while an Antigravity hook (pre/post tool, stop, invocation) is actively running. */
+    val activeHookLabel: StateFlow<String?> = _activeHookLabel.asStateFlow()
+    private val _sideQuestion = MutableStateFlow<dev.agentx.ui.components.SideQuestionState?>(null)
+    /** Active `/btw` read-only side-question sheet state (isolated from the main chat). */
+    val sideQuestion: StateFlow<dev.agentx.ui.components.SideQuestionState?> = _sideQuestion.asStateFlow()
+    private var sideQuestionJob: Job? = null
     /** One-shot chat IDs awaiting the hidden "WRITE MODE RE-ENABLED" note after Plan -> Write or hub restart. */
     private val pendingWriteReenabledNotice: MutableSet<String> by lazy {
         java.util.concurrent.ConcurrentHashMap.newKeySet<String>().apply {
@@ -2133,6 +2140,11 @@ class AgyChatBackend(
                     }
                 }
             }
+            val hook = update.active_hook
+            _activeHookLabel.value = hook?.let {
+                val label = it.hook_name.ifBlank { it.hook_type.name.removePrefix("HOOK_TYPE_").lowercase().replace('_', ' ') }
+                "Hook: $label"
+            }
             trajectoryEngine.ingestAgentStateUpdate(update, initialPage = historyChunk)
             if (historyChunk) dev.agentx.ui.chat.ChatPerf.mark("history applied", "", conversationId)
             dev.agentx.ui.chat.ChatPerf.emit { trajectoryEngine.toChatMessages(conversationId) } to messagesVersion.incrementAndGet()
@@ -2353,13 +2365,16 @@ class AgyChatBackend(
         }
     }
 
-    override fun forkConversation(id: String) {
+    override fun forkConversation(id: String) = forkConversationAtStep(id, null)
+
+    /** Forks an Antigravity conversation from a specific step index (or the end when null). */
+    fun forkConversationAtStep(id: String, forkAtStepIndex: Int?) {
         backendScope.launch {
             _isLoadingConversation.value = true
             _conversationError.value = null
             try {
                 val hubUrl = AuthPreferences.currentHubUrl
-                val res = agyHubClient.forkConversation(sourceCascadeId = id, forkAtStepIndex = null, hubUrl = hubUrl)
+                val res = agyHubClient.forkConversation(sourceCascadeId = id, forkAtStepIndex = forkAtStepIndex, hubUrl = hubUrl)
                 if (res.isSuccess) {
                     val newCascadeId = res.getOrThrow()
                     if (newCascadeId.isNotBlank()) {
@@ -2373,6 +2388,110 @@ class AgyChatBackend(
                 _conversationError.value = L.agent.agyChatBackend.forkErrorMessage(e.message)
             } finally {
                 _isLoadingConversation.value = false
+            }
+        }
+    }
+
+    /** Rewinds the open Antigravity conversation back to [targetStepIndex] (keeping chat history up to before that step). */
+    fun rewindToStep(targetStepIndex: Int) {
+        val conv = _currentConversation.value?.takeIf { it.agent == kind } ?: return
+        backendScope.launch(Dispatchers.IO) {
+            val hubUrl = AuthPreferences.currentHubUrl
+            val modelEnum = dev.agentx.data.remote.AgyHubClient.resolveModelEnum(modelOfChat(conv.id))
+            val res = dev.agentx.data.remote.services.AgyConversationService.instance
+                .revertUserMessage(conv.id, modelEnum, targetStepIndex, hubUrl)
+            if (res.isSuccess) {
+                withContext(Dispatchers.Main) {
+                    dev.agentx.ui.components.AppToastHelper.showToast("Rewound conversation", dev.agentx.ui.components.ChatToastType.INFO)
+                }
+            } else {
+                withContext(Dispatchers.Main) {
+                    _conversationError.value = res.exceptionOrNull()?.message ?: "Could not rewind conversation"
+                }
+            }
+        }
+    }
+
+    /** Launches an isolated read-only `/btw` side question without interrupting the active chat run. */
+    fun askSideQuestion(question: String) {
+        val conv = _currentConversation.value?.takeIf { it.agent == kind } ?: return
+        sideQuestionJob?.cancel()
+        val sideId = UUID.randomUUID().toString()
+        _sideQuestion.value = dev.agentx.ui.components.SideQuestionState(
+            question = question,
+            isLoading = true,
+            sideCascadeId = sideId
+        )
+        sideQuestionJob = backendScope.launch(Dispatchers.IO) {
+            try {
+                val modelEnum = dev.agentx.data.remote.AgyHubClient.resolveModelEnum(modelOfChat(conv.id))
+                val workspace = if (!conv.isCloud) conv.workspaceUri else ""
+                val startRes = dev.agentx.data.remote.services.AgyChatService.instance.startCascade(
+                    cascadeId = sideId,
+                    modelEnum = modelEnum,
+                    workspaceUri = workspace,
+                    cloudProjectId = conv.cloudProjectId,
+                    planMode = true,
+                    sandboxLocked = false,
+                    autoExecutionPolicy = "CASCADE_COMMANDS_AUTO_EXECUTION_OFF"
+                )
+                if (startRes.isFailure) {
+                    _sideQuestion.value = _sideQuestion.value?.copy(
+                        isLoading = false,
+                        error = startRes.exceptionOrNull()?.message ?: "Could not start side question"
+                    )
+                    return@launch
+                }
+                val sendRes = dev.agentx.data.remote.services.AgyChatService.instance.sendUserPrompt(
+                    cascadeId = sideId,
+                    text = "Quick read-only side question (/btw). Answer concisely without changing files:\n$question",
+                    modelEnum = modelEnum,
+                    autoExecutionPolicy = "CASCADE_COMMANDS_AUTO_EXECUTION_OFF",
+                    deliveryStrategy = exa.language_server_pb.MessageDeliveryStrategy.MESSAGE_DELIVERY_STRATEGY_NEXT_INVOCATION,
+                    cloud = conv.isCloud,
+                    planMode = true
+                )
+                if (sendRes.isFailure) {
+                    _sideQuestion.value = _sideQuestion.value?.copy(
+                        isLoading = false,
+                        error = sendRes.exceptionOrNull()?.message ?: "Could not send side question"
+                    )
+                    return@launch
+                }
+                val sideEngine = dev.agentx.domain.chat.TrajectoryEngine()
+                sideEngine.reset(sideId, force = true)
+                dev.agentx.data.remote.services.AgyChatService.instance.streamAgentStateUpdates(sideId).collect { frame ->
+                    val update = frame.update ?: return@collect
+                    sideEngine.ingestAgentStateUpdate(update, initialPage = false)
+                    val latestReply = sideEngine.toChatMessages(sideId)
+                        .lastOrNull { it.role == MessageRole.ASSISTANT }?.content.orEmpty()
+                    val done = update.fully_idle && !sideEngine.isRunning && latestReply.isNotBlank()
+                    _sideQuestion.value = _sideQuestion.value?.copy(
+                        answer = latestReply,
+                        isLoading = !done
+                    )
+                    if (done) throw kotlinx.coroutines.CancellationException("Side question complete")
+                }
+            } catch (_: kotlinx.coroutines.CancellationException) {
+                // Normal completion or user dismissed
+            } catch (e: Exception) {
+                _sideQuestion.value = _sideQuestion.value?.copy(
+                    isLoading = false,
+                    error = e.message ?: "Side question failed"
+                )
+            }
+        }
+    }
+
+    fun dismissSideQuestion() {
+        val id = _sideQuestion.value?.sideCascadeId
+        sideQuestionJob?.cancel()
+        sideQuestionJob = null
+        _sideQuestion.value = null
+        if (!id.isNullOrBlank()) {
+            backendScope.launch(Dispatchers.IO) {
+                dev.agentx.data.remote.services.AgyChatService.instance.cancelCascadeInvocation(id)
+                dev.agentx.data.remote.services.AgyConversationService.instance.deleteCascadeTrajectory(id)
             }
         }
     }
@@ -2477,6 +2596,11 @@ class AgyChatBackend(
     }
 
 
+    fun startBuildingFromBucket(prompt: String) {
+        if (_planMode.value) setPlanMode(false)
+        sendMessage(prompt)
+    }
+
     override fun sendMessage(content: String, delivery: QueueDelivery?) {
         val composerId = store.sendingClientId
         fun reject() {
@@ -2512,6 +2636,38 @@ class AgyChatBackend(
         val currentAtts = delivery?.message?.attachments ?: _attachments.value
         val finalPrompt = content.trim().ifBlank {
             if (currentAtts.any { it.isAudio }) "Voice note" else if (currentAtts.any { it.isImage }) "Image" else "Attachment"
+        }
+        val isSandboxEarly = dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(conv.id, conv.title)
+        if (!isSandboxEarly && Regex("^/bucket\\s*$", RegexOption.IGNORE_CASE).matches(finalPrompt)) {
+            if (delivery == null) _attachments.value = emptyList()
+            composerId?.let { store.onSendCancelled(it) }
+            delivery?.accepted()
+            val key = dev.agentx.data.agent.PlanBucketStore.chatKey(kind, conv.id)
+            if (dev.agentx.data.agent.PlanBucketStore.bucketFor(key) != null) {
+                dev.agentx.data.agent.PlanBucketStore.requestOpen(key)
+            } else {
+                dev.agentx.ui.components.AppToastHelper.showToast("No Bucket List in this chat yet", dev.agentx.ui.components.ChatToastType.INFO)
+            }
+            return
+        }
+        val btwMatch = Regex("^/btw(?:\\s+(.*))?$", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)).find(finalPrompt)
+        if (!isSandboxEarly && btwMatch != null) {
+            val question = btwMatch.groupValues.getOrNull(1).orEmpty().trim()
+            if (delivery == null) _attachments.value = emptyList()
+            composerId?.let { store.onSendCancelled(it) }
+            delivery?.accepted()
+            if (question.isBlank()) {
+                dev.agentx.ui.components.AppToastHelper.showToast("Usage: /btw <your quick question>", dev.agentx.ui.components.ChatToastType.INFO)
+            } else {
+                askSideQuestion(question)
+            }
+            return
+        }
+        if (!isSandboxEarly && !_planMode.value &&
+            (Regex("^/plan(?:\\s|$)", RegexOption.IGNORE_CASE).containsMatchIn(finalPrompt) ||
+                dev.agentx.data.remote.SlashCommandsCache.PLAN in dev.agentx.data.remote.SlashCommandsCache.leadingCommandNames(finalPrompt))
+        ) {
+            setPlanMode(true)
         }
         if (delivery == null) _attachments.value = emptyList()
         // an edited message's attachments, maybe still being copied (see revertAndEditLastUserMessage)
@@ -2787,6 +2943,35 @@ class AgyChatBackend(
         append(names.joinToString(", "))
         append(". If the task needs them, say so and ask the user to attach them again (up to 20 MB a file).")
     })
+
+    /** Sends all queued Antigravity messages now via SendAllQueuedMessages RPC. */
+    fun sendAllQueuedNow() {
+        val conv = _currentConversation.value?.takeIf { it.agent == kind } ?: return
+        hiddenQueuedIds.addAll(trajectoryEngine.queuedMessages().map { it.id })
+        refreshQueuedMessages(conv.id)
+        backendScope.launch(Dispatchers.IO) {
+            val (modelEnum, _, policy) = promptSettings()
+            val isSandboxQueued = dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(conv.id, conv.title)
+            val res = dev.agentx.data.remote.services.AgyChatService.instance.sendAllQueuedMessages(
+                cascadeId = conv.id,
+                modelEnum = modelEnum,
+                autoExecutionPolicy = if (isSandboxQueued || _planMode.value) "CASCADE_COMMANDS_AUTO_EXECUTION_OFF" else policy,
+                cloud = conv.isCloud,
+                planMode = _planMode.value,
+                sandboxLocked = isSandboxQueued
+            )
+            if (res.isFailure) {
+                hiddenQueuedIds.clear()
+                refreshQueuedMessages(conv.id)
+                withContext(Dispatchers.Main) {
+                    dev.agentx.ui.components.AppToastHelper.showToast(
+                        res.exceptionOrNull()?.message ?: "Could not send queued messages",
+                        dev.agentx.ui.components.ChatToastType.ERROR
+                    )
+                }
+            }
+        }
+    }
 
     /**
      * "Send now" on a queued message: it is sent again to run right away (interrupting the current work), then
@@ -3151,6 +3336,7 @@ class AgyChatBackend(
                         "Never attempt to call any tool. Help the user test and preview AgentX UI interactively using custom ```agentx-mock-ci JSON " +
                         "({\"runId\":42000,\"repo\":\"demo/app\",\"branch\":\"main\",\"status\":\"failed\",\"workflow\":\"Demo CI\",\"failureLog\":\"error line\",\"steps\":[{\"name\":\"Build\",\"status\":\"completed\",\"conclusion\":\"failure\"}]}), " +
                         "```agentx-mock-diff JSON ({\"files\":[{\"path\":\"/demo/Main.kt\",\"created\":false,\"added\":12,\"removed\":3,\"diff\":\"@@ -10,3 +10,4 @@\\n-old\\n+new\"}]}), " +
+                        "```agentx-mock-bucket JSON ({\"title\":\"Bucket List\",\"groups\":[{\"name\":\"Core\",\"items\":[{\"id\":\"a\",\"title\":\"Feature\",\"note\":\"Summary\",\"selected\":true}]}]}), " +
                         "```plan checklists on demand. Never emit ```agentx-title blocks or try to rename this chat."
                 )
             } else if (_planMode.value) {
@@ -3161,6 +3347,7 @@ class AgyChatBackend(
                     "Plan Mode is ON (STRICT READ-ONLY): Do NOT call write_file, edit_file, create_file, delete_file, run_command, or any mutating tool. " +
                         "You may read/inspect files only to plan. Answer or draft the plan clearly and wait until the user turns Plan Mode off before making any changes."
                 )
+                add(dev.agentx.data.agent.PlanBucketStore.PLAN_BUCKET_NOTE)
             } else if (includeWriteReenabledNote) {
                 add(
                     "Plan Mode is now OFF (WRITE MODE RE-ENABLED): Write, edit, create, delete, and command tools are turned back on. " +

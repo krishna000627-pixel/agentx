@@ -31,6 +31,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,6 +66,7 @@ fun QueuedMessagesCard(
     messages: List<QueuedMessage>,
     onSendNow: (String) -> Unit,
     onDelete: (String) -> Unit,
+    onSendAll: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val talkBackOn = rememberTalkBackOn()
@@ -105,8 +107,22 @@ fun QueuedMessagesCard(
                         fontSize = 12.sp,
                         color = AppColors.textSecondary,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
                     )
+                    if (messages.size > 1 && onSendAll != null) {
+                        TextButton(
+                            onClick = onSendAll,
+                            modifier = Modifier.heightIn(min = 28.dp)
+                        ) {
+                            Text(
+                                text = "Send all",
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = AppColors.warning
+                            )
+                        }
+                    }
                 }
                 LazyColumn(Modifier.fillMaxWidth().heightIn(max = 148.dp)) {
                     items(messages, key = { it.id }) { msg ->

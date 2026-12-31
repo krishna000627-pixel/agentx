@@ -430,6 +430,39 @@ class AgyChatService {
         ).map { }
     }
 
+    /** Delivers all queued messages for [cascadeId] immediately via SendAllQueuedMessages RPC. */
+    suspend fun sendAllQueuedMessages(
+        cascadeId: String,
+        modelEnum: String = "",
+        autoExecutionPolicy: String = "CASCADE_COMMANDS_AUTO_EXECUTION_EAGER",
+        cloud: Boolean = false,
+        planMode: Boolean = false,
+        sandboxLocked: Boolean = false
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        providerError(cloud)?.let { return@withContext Result.failure(it) }
+        val modelProto = toModelProto(resolveModelEnum(modelEnum))
+        val autoPolicyVal = if (planMode || sandboxLocked) {
+            CascadeCommandsAutoExecution.CASCADE_COMMANDS_AUTO_EXECUTION_OFF
+        } else {
+            parseAutoExecutionPolicy(autoExecutionPolicy)
+        }
+        val cfg = buildCascadeConfig(modelProto, cloud, autoPolicyVal, planMode, sandboxLocked)
+        AgyLanguageService.SendAllQueuedMessages().executeSafely(
+            exa.language_server_pb.SendAllQueuedMessagesRequest(
+                cascade_id = cascadeId,
+                cascade_config = cfg
+            )
+        ).map { }
+    }
+
+    /** Fetches Antigravity Remote Control status & companion URL via GetRemoteControlInfo RPC. */
+    suspend fun getRemoteControlInfo(): Result<exa.language_server_pb.GetRemoteControlInfoResponse> =
+        withContext(Dispatchers.IO) {
+            AgyLanguageService.GetRemoteControlInfo().executeSafely(
+                exa.language_server_pb.GetRemoteControlInfoRequest()
+            )
+        }
+
     /** The hub lists tasks for every chat. Keep other chats out of the selected chat's state. */
     suspend fun listBackgroundTasks(id: String): Result<List<exa.language_server_pb.TaskSnapshot>> =
         withContext(Dispatchers.IO) {

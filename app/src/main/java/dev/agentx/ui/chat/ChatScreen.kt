@@ -2801,6 +2801,7 @@ fun ChatScreen(
             queuedMessages = queuedMessages,
             onSendQueuedNow = { viewModel.sendQueuedNow(it) },
             onDeleteQueued = { viewModel.deleteQueued(it) },
+            onSendAllQueued = if (isAgyChat) { { viewModel.sendAllQueuedNow() } } else null,
             onStartVoiceCall = if (isAgyChat || isCodexChat) onStartVoiceCall else null,
             voiceCallActive = voiceCall.active,
             expanded = inputExpanded,
@@ -3817,12 +3818,50 @@ fun ChatScreen(
         }
     }
 
+    val agyPlanModeActive by viewModel.agyBackend.planMode.collectAsState()
+    val agySideQuestion by viewModel.agyBackend.sideQuestion.collectAsState()
+    val openCodeAgentActive by viewModel.openCodeBackend.agent.collectAsState()
+    val activePlanAgent = currentConv?.agent ?: newChatAgent
+    val activePlanModeOn = when (activePlanAgent) {
+        dev.agentx.domain.model.AgentKind.OPENCODE -> openCodeAgentActive == "plan"
+        dev.agentx.domain.model.AgentKind.AGY -> agyPlanModeActive
+        else -> false
+    }
+    val planBucketHost = remember(activePlanAgent, currentConv?.id, activePlanModeOn) {
+        dev.agentx.ui.components.PlanBucketHost(
+            agent = activePlanAgent,
+            chatId = currentConv?.id,
+            planModeActive = activePlanModeOn,
+            onEnterPlanMode = {
+                when (activePlanAgent) {
+                    dev.agentx.domain.model.AgentKind.OPENCODE -> viewModel.openCodeBackend.selectAgent("plan")
+                    dev.agentx.domain.model.AgentKind.AGY -> viewModel.agyBackend.setPlanMode(true)
+                    else -> {}
+                }
+            },
+            onStartBuilding = { prompt ->
+                when (activePlanAgent) {
+                    dev.agentx.domain.model.AgentKind.OPENCODE -> viewModel.openCodeBackend.startBuildingFromBucket(prompt)
+                    dev.agentx.domain.model.AgentKind.AGY -> viewModel.agyBackend.startBuildingFromBucket(prompt)
+                    else -> viewModel.sendMessage(prompt)
+                }
+            }
+        )
+    }
+
     CompositionLocalProvider(
         LocalFileLinkHandler provides fileLinkHandler,
         dev.agentx.ui.components.LocalChatWorkspace provides currentConv?.workspaceUri?.takeIf { it.isNotBlank() }?.let { dev.agentx.data.remote.HostFileUri.toPath(it) },
         androidx.compose.ui.platform.LocalUriHandler provides safeUriHandler,
-        dev.agentx.ui.components.LocalSnackbarHostState provides snackbarHostState
+        dev.agentx.ui.components.LocalSnackbarHostState provides snackbarHostState,
+        dev.agentx.ui.components.LocalPlanBucketHost provides planBucketHost
     ) {
+        agySideQuestion?.let { sideState ->
+            dev.agentx.ui.components.SideQuestionSheet(
+                state = sideState,
+                onDismiss = { viewModel.agyBackend.dismissSideQuestion() }
+            )
+        }
         EtaSurface(LocalChatScheme.current) {
             val settingsSlide = LocalDrawerSlide.current.takeIf { navigation.pane == dev.agentx.AppViewMode.CHAT }
             // Keep the same glass backing until Settings actually covers the drawer.

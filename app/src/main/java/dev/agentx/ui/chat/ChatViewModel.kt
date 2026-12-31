@@ -1538,6 +1538,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     /** Messages sent while the agent was working, waiting to be delivered (queued-messages card). */
     val queuedMessages = byAgent(agyBackend.queuedMessages, claudeBackend.queuedMessages, noQueued, codexBackend.queuedMessages, noQueued, dshBackend.queuedMessages)
     fun sendQueuedNow(id: String) { if (isDshActive) dshBackend.sendQueuedNow(id) else if (isCodexActive) codexBackend.sendQueuedNow(id) else if (isClaudeActive) claudeBackend.sendQueuedNow(id) else if (!isOpenCodeActive && !isLocalActive) agyBackend.sendQueuedNow(id) }
+    fun sendAllQueuedNow() { if (!isDshActive && !isCodexActive && !isClaudeActive && !isOpenCodeActive && !isLocalActive) agyBackend.sendAllQueuedNow() }
     fun deleteQueued(id: String) { if (isDshActive) dshBackend.deleteQueued(id) else if (isCodexActive) codexBackend.deleteQueued(id) else if (!isClaudeActive && !isOpenCodeActive && !isLocalActive) agyBackend.deleteQueued(id) }
     fun applyQuotaSummary(summary: dev.agentx.domain.model.QuotaSummaryResponse) = agyBackend.applyQuotaSummary(summary)
     fun refreshQuotas(force: Boolean = true, showToastFeedback: Boolean = false) {

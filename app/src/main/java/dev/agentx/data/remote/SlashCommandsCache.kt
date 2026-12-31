@@ -32,6 +32,10 @@ object SlashCommandsCache {
     const val APP_CONTEXT = "context"
     /** Antigravity's own `/compact`: summarizes the chat now (alone), or first and then answers the text after it. */
     const val COMPACT = "compact"
+    /** `/plan`: auto-enables AgentX's read-only Plan Mode so tool locks match the command. */
+    const val PLAN = "plan"
+    /** `/bucket`: opens the current chat's interactive Bucket List sheet. */
+    const val BUCKET = "bucket"
 
     // the hub's commands by lowercase name, as the hub described them (a sent command carries its info back)
     @Volatile

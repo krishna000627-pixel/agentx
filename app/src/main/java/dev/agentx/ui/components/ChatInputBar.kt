@@ -211,6 +211,7 @@ fun ChatInputBar(
     queuedMessages: List<dev.agentx.domain.model.QueuedMessage> = emptyList(),
     onSendQueuedNow: (String) -> Unit = {},
     onDeleteQueued: (String) -> Unit = {},
+    onSendAllQueued: (() -> Unit)? = null,
     /** Antigravity chats: start a live voice call with the agent (null = no call button). */
     onStartVoiceCall: (() -> Unit)? = null,
     /** A voice call is running (the call button lights up and opens it). */
@@ -748,7 +749,7 @@ fun ChatInputBar(
                     ) {
                         if (messageQueue != null && appQueue != null) AppQueueCard(messageQueue, appQueue, queueEnabled)
                     }
-                    QueuedMessagesCard(queuedMessages, onSendQueuedNow, onDeleteQueued)
+                    QueuedMessagesCard(queuedMessages, onSendQueuedNow, onDeleteQueued, onSendAll = onSendAllQueued)
                 }
             }
             val gap = when {

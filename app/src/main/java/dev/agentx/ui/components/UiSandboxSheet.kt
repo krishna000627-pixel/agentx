@@ -192,7 +192,17 @@ internal fun BoxScope.UiSandboxGlassSheet(
 
                 HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.25f))
 
-                // 3) Intent Links Tester
+                // 3) Bucket List Preview (tap opens the real native AgentX interactive sheet offline)
+                Text("Bucket List Preview", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
+                BucketListBox(
+                    rawJson = """{"title":"Bucket List","groups":[{"name":"Core","items":[{"id":"auto_plan","title":"Auto Plan Mode on /plan","note":"Turns read-only lock ON whenever /plan is sent","selected":true},{"id":"diffs","title":"Review Changes diffs","note":"Use GetTrajectoryFileDiffs for reliable diffs","selected":true}]},{"name":"Tools","items":[{"id":"btw","title":"/btw side-question popup","note":"Quick read-only question mid-run","selected":true},{"id":"oauth","title":"MCP OAuth sign-in","note":"Complete or disconnect OAuth MCPs in Settings","selected":false}]}]}""",
+                    isMock = true,
+                    ignoreMockToggle = true
+                )
+
+                HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.25f))
+
+                // 4) Intent Links Tester
                 Text("In-App Intent Links", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
                 Row(
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),

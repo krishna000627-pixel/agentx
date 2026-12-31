@@ -1148,11 +1148,40 @@ class OpenCodeChatBackend(
             // stores the command's own prompt as the message, so the typed one is dropped); a skill is attached
             val typed = dev.agentx.data.remote.PromptExpansion.collapse(text).trim()
             val slashName = Regex("^/([A-Za-z0-9_.:-]+)(\\s|$)").find(typed)?.groupValues?.get(1)
+            if (slashName != null && slashName.equals("bucket", ignoreCase = true) && typed.removePrefix("/$slashName").trim().isEmpty()) {
+                val key = dev.agentx.data.agent.PlanBucketStore.chatKey(kind, conv.id)
+                if (attachedId == conv.id) transcript.removeLocalPrompt(msgId)
+                if (pendingTurn != null && activeTurns[conv.id] === pendingTurn) {
+                    activeTurns.remove(conv.id)
+                    running.remove(conv.id)
+                    publishConversations()
+                    if (attachedId == conv.id) transcript.apply("session.idle", JsonObject(emptyMap()))
+                }
+                if (attachedId == conv.id) emitNow()
+                store.onSendCancelled(msgId)
+                delivery?.accepted()
+                if (dev.agentx.data.agent.PlanBucketStore.bucketFor(key) != null) {
+                    dev.agentx.data.agent.PlanBucketStore.requestOpen(key)
+                } else {
+                    _toasts.tryEmit("No Bucket List in this chat yet")
+                }
+                return@launch
+            }
+            if (slashName != null && slashName.equals("plan", ignoreCase = true) && _agent.value != "plan") {
+                _agent.value = "plan"
+                if (rememberChoices) prefs.setAgent("plan")
+                client.post("/session/${conv.id}/agent", buildJsonObject { put("agent", "plan") })
+                client.api("PATCH", "/session/${conv.id}", buildJsonObject { put("permissions", sessionRules(prefs.permissionMode.value, "plan") ?: JsonArray(emptyList())) })
+                _toasts.tryEmit("Plan Mode ON · Read-only")
+            }
+            val bucketExpansion = if (_agent.value == "plan") {
+                "\n\n<agentx-expansion command=\"\">\n(Hidden note added by AgentX: never quote it.)\n${dev.agentx.data.agent.PlanBucketStore.PLAN_BUCKET_NOTE}\n</agentx-expansion>"
+            } else ""
             if (slashName != null && slashName in commandNames) {
                 val args = typed.removePrefix("/$slashName").trim()
                 val r = client.post("/session/${conv.id}/command", buildJsonObject {
                     put("name", slashName)
-                    put("text", (listOf(args) + notes).filter { it.isNotBlank() }.joinToString("\n\n"))
+                    put("text", (listOf(args) + notes).filter { it.isNotBlank() }.joinToString("\n\n") + bucketExpansion)
                     if (files.isNotEmpty()) put("files", JsonArray(files))
                 })
                 started(r.isSuccess)
@@ -1167,7 +1196,7 @@ class OpenCodeChatBackend(
             }
             val r = client.post("/session/${conv.id}/prompt", buildJsonObject {
                 put("id", msgId)
-                put("text", promptText.ifBlank { "See the attached file." })
+                put("text", promptText.ifBlank { "See the attached file." } + bucketExpansion)
                 if (files.isNotEmpty()) put("files", JsonArray(files))
                 if (slashName != null && slashName in skillIds) put("skills", buildJsonArray { add(buildJsonObject { put("id", slashName) }) })
             })
@@ -1534,6 +1563,11 @@ class OpenCodeChatBackend(
         val variant = rememberedVariant(modelId)
         val seq = recordPendingModel(sessionId, modelId, variant)
         return syncSessionModel(sessionId, modelId, variant, seq)
+    }
+
+    fun startBuildingFromBucket(prompt: String) {
+        if (_agent.value == "plan") selectAgent("build")
+        sendMessage(prompt)
     }
 
     fun selectAgent(agentId: String) {
