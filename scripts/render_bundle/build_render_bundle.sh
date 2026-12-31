@@ -108,7 +108,11 @@ EOF
 find "$STAGE" -exec touch -h -t 202601010000 {} +
 rm -f "$OUT/$ZIP_NAME"
 ( cd "$STAGE" && find . -type f | LC_ALL=C sort | sed 's|^\./||' | zip -X -q -9 "$OUT/$ZIP_NAME" -@ )
-SHA="$(shasum -a 256 "$OUT/$ZIP_NAME" | awk '{print $1}')"
+if command -v shasum >/dev/null 2>&1; then
+  SHA="$(shasum -a 256 "$OUT/$ZIP_NAME" | awk '{print $1}')"
+else
+  SHA="$(sha256sum "$OUT/$ZIP_NAME" | awk '{print $1}')"
+fi
 echo "$SHA  $ZIP_NAME" > "$OUT/$ZIP_NAME.sha256"
 SIZE="$(wc -c < "$OUT/$ZIP_NAME" | tr -d ' ')"
 

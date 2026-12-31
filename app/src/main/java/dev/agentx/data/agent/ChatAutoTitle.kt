@@ -71,7 +71,8 @@ object ChatAutoTitle {
 
     /** Returns a short hidden prompt reminder when a title is generic or due for its 6-turn check. */
     fun titleReminderIfDue(chatId: String, currentTitle: String?, userTurnCount: Int): String? {
-        if (!_enabled.value || chatId.isBlank() || manualLockedIds.contains(chatId)) return null
+        if (!_enabled.value || chatId.isBlank() || manualLockedIds.contains(chatId) ||
+            dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(chatId, currentTitle)) return null
         val cur = currentTitle.orEmpty().trim()
         val generic = isGenericOrLegacyTitle(cur)
         if (!generic) {
@@ -124,7 +125,8 @@ object ChatAutoTitle {
         sourceKey: String,
         fromPlanFallback: Boolean = false
     ) {
-        if (!_enabled.value || chatId.isBlank() || manualLockedIds.contains(chatId)) return
+        if (!_enabled.value || chatId.isBlank() || manualLockedIds.contains(chatId) ||
+            dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(chatId, currentTitle)) return
         val candidate = extractCleanTitle(rawCandidate) ?: return
         val signature = "$sourceKey:$candidate"
         if (appliedByChat[chatId] == signature) return
@@ -169,6 +171,8 @@ object ChatAutoTitle {
         } else null
         try {
             for (conv in convs) {
+                if (manualLockedIds.contains(conv.id) ||
+                    dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(conv.id, conv.title)) continue
                 if (!force && !autoSyncedIds.add(conv.id)) continue
                 val cur = conv.title.trim()
                 if (!isGenericOrLegacyTitle(cur)) continue
@@ -231,7 +235,12 @@ object ChatAutoTitle {
     /** Returns generic Agy chats eligible for a one-line AI rename request. */
     fun genericAgyChatIds(viewModel: ChatViewModel, limit: Int = 15): List<String> =
         viewModel.allConversations.value
-            .filter { it.agent == AgentKind.AGY && isGenericOrLegacyTitle(it.title) }
+            .filter {
+                it.agent == AgentKind.AGY &&
+                    !manualLockedIds.contains(it.id) &&
+                    !dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(it.id, it.title) &&
+                    isGenericOrLegacyTitle(it.title)
+            }
             .take(limit)
             .map { it.id }
 

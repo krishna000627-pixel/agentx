@@ -1112,7 +1112,10 @@ class AgyChatBackend(
                 val activeId = _currentConversation.value?.id ?: return@collect
                 val activeInList = convList.find { it.id == activeId } ?: return@collect
                 val curr = _currentConversation.value ?: return@collect
-                val newTitle = if (activeInList.title.isNotBlank() &&
+                val newTitle = if (dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(activeInList.id, activeInList.title) ||
+                    dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(curr.id, curr.title)) {
+                    dev.agentx.data.preferences.UiSandboxSetting.SANDBOX_TITLE
+                } else if (activeInList.title.isNotBlank() &&
                     activeInList.title != "Conversation" &&
                     activeInList.title != "New Chat") {
                     activeInList.title
@@ -1279,11 +1282,14 @@ class AgyChatBackend(
                                 if (old == null && c.title == "Conversation" && c.stepCount == 0 && !c.isRunning &&
                                     !c.notFullyIdle && raw?.waiting_steps.isNullOrEmpty() && raw?.summary.isNullOrBlank() &&
                                     raw?.annotations?.title.isNullOrBlank()) continue
-                                val fresh = if (old == null) c else c.copy(
+                                val rawFresh = if (old == null) c else c.copy(
                                     title = c.title.takeUnless { it == "Conversation" } ?: old.title,
                                     stepCount = c.stepCount.takeIf { it > 0 } ?: old.stepCount,
                                     cloudProjectId = c.cloudProjectId?.takeIf { it.isNotBlank() } ?: old.cloudProjectId ?: ""
                                 )
+                                val fresh = if (dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(rawFresh.id, rawFresh.title)) {
+                                    rawFresh.copy(title = dev.agentx.data.preferences.UiSandboxSetting.SANDBOX_TITLE)
+                                } else rawFresh
                                 map[c.id] = steadyCloudTime(fresh)
                                 raw?.let { AttentionHub.onAgySummary(c.id, it) }
                                 knownDaemonCascadeIds.add(c.id)
@@ -1295,7 +1301,11 @@ class AgyChatBackend(
                         val curr = _currentConversation.value
                         val fresh = activeId?.let { byId[it] }
                         if (curr != null && fresh != null && fresh.isCloud && curr.id == fresh.id) {
-                            val title = fresh.title.takeIf { it.isNotBlank() && it != "Conversation" && it != "New Chat" } ?: curr.title
+                            val title = if (dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(curr.id, curr.title)) {
+                                dev.agentx.data.preferences.UiSandboxSetting.SANDBOX_TITLE
+                            } else {
+                                fresh.title.takeIf { it.isNotBlank() && it != "Conversation" && it != "New Chat" } ?: curr.title
+                            }
                             if (title != curr.title || curr.isRunning != fresh.isRunning || curr.notFullyIdle != fresh.notFullyIdle ||
                                 curr.hasActivity != fresh.hasActivity || curr.stepCount != fresh.stepCount) {
                                 _currentConversation.value = curr.copy(
@@ -1368,7 +1378,10 @@ class AgyChatBackend(
                                 if (!conv.isCloud || AgyCloud.enabled.value) {
                                     update.summaries[conv.id]?.let { AttentionHub.onAgySummary(conv.id, it) }
                                 }
-                                currentMap[conv.id] = steadyCloudTime(conv)
+                                val lockedConv = if (dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(conv.id, conv.title)) {
+                                    conv.copy(title = dev.agentx.data.preferences.UiSandboxSetting.SANDBOX_TITLE)
+                                } else conv
+                                currentMap[conv.id] = steadyCloudTime(lockedConv)
                                 knownDaemonCascadeIds.add(conv.id)
                             }
 
@@ -1381,7 +1394,10 @@ class AgyChatBackend(
                             val activeInMap = currentMap[activeId]
                             val curr = _currentConversation.value
                             if (activeInMap != null && curr != null && curr.id == activeId) {
-                                val newTitle = if (activeInMap.title.isNotBlank() &&
+                                val newTitle = if (dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(activeInMap.id, activeInMap.title) ||
+                                    dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(curr.id, curr.title)) {
+                                    dev.agentx.data.preferences.UiSandboxSetting.SANDBOX_TITLE
+                                } else if (activeInMap.title.isNotBlank() &&
                                     activeInMap.title != "Conversation" &&
                                     activeInMap.title != "New Chat") {
                                     activeInMap.title
@@ -2247,7 +2263,10 @@ class AgyChatBackend(
 
     /** Renames a chat: the daemon stores the title in its annotations and the summaries stream pushes it back. */
     fun renameConversation(id: String, title: String) {
-        val clean = title.trim().ifBlank { return }
+        val rawClean = title.trim().ifBlank { return }
+        val clean = if (dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(id, null)) {
+            dev.agentx.data.preferences.UiSandboxSetting.SANDBOX_TITLE
+        } else rawClean
         val oldTitle = _conversations.value.find { it.id == id }?.title
         _conversations.value = _conversations.value.map { if (it.id == id) it.copy(title = clean) else it }
         _currentConversation.value?.let { if (it.id == id) _currentConversation.value = it.copy(title = clean) }
@@ -3080,7 +3099,7 @@ class AgyChatBackend(
                         "Help the user test and preview AgentX UI interactively using custom ```agentx-mock-ci JSON " +
                         "({\"runId\":42000,\"repo\":\"demo/app\",\"branch\":\"main\",\"status\":\"failed\",\"workflow\":\"Demo CI\",\"failureLog\":\"error line\",\"steps\":[{\"name\":\"Build\",\"status\":\"completed\",\"conclusion\":\"failure\"}]}), " +
                         "```agentx-mock-diff JSON ({\"files\":[{\"path\":\"/demo/Main.kt\",\"created\":false,\"added\":12,\"removed\":3,\"diff\":\"@@ -10,3 +10,4 @@\\n-old\\n+new\"}]}), " +
-                        "```plan checklists, or ```agentx-title blocks on demand."
+                        "```plan checklists on demand. Never emit ```agentx-title blocks or try to rename this chat."
                 )
             }
             activePlanReminderNote(currentHistory)?.let { add(it) }
@@ -3144,6 +3163,13 @@ class AgyChatBackend(
                         return@writePrompt
                     }
                     knownDaemonCascadeIds.add(conv.id)
+                    if (isSandboxTurn) {
+                        agyHubClient.updateConversationTitle(
+                            conv.id,
+                            dev.agentx.data.preferences.UiSandboxSetting.SANDBOX_TITLE,
+                            hubUrl
+                        )
+                    }
                     if (workspaceUri.isNotBlank()) {
                         val projName = dev.agentx.data.remote.HostFileUri.name(workspaceUri)
                         agyHubClient.updateProjectSettings(

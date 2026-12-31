@@ -81,12 +81,18 @@ internal fun StemRenderingScreen(section: SettingsSection, open: (SettingsSectio
                                     RenderComponent.TIKZ -> Modifier.searchableSetting(SettingsSection.STEM_RENDERING, L.render.bundle.tikzCircuitsFigures)
                                     RenderComponent.MERMAID -> Modifier.searchableSetting(SettingsSection.STEM_RENDERING, L.render.bundle.offlineMermaid)
                                 }
+                                val canToggle = !bundled || c.supportsOnlineCdn || installed
+                                val switchHint = when {
+                                    !bundled || installed -> null
+                                    c.supportsOnlineCdn -> "${c.library} ${c.version} · loads from the internet until Offline bundle is installed"
+                                    else -> L.settings.stemRendering.libraryVersionNeedsTheBundle(c.library, c.version)
+                                }
                                 Box(target) {
                                     SettingsSwitch(c.title, c in active, {
                                         format = c
                                         RenderBundle.setEnabled(c, it)
-                                    }, enabled = !bundled || installed,
-                                        hint = if (bundled && !installed) L.settings.stemRendering.libraryVersionNeedsTheBundle(c.library, c.version) else null)
+                                    }, enabled = canToggle,
+                                        hint = switchHint)
                                 }
                             }
                         }
@@ -273,7 +279,7 @@ private fun StemGuideDialog(initial: RenderComponent, active: Set<RenderComponen
                                 }
                             }
                             SelectionContainer { Text(format.syntax(), Modifier.padding(16.dp), fontFamily = FontFamily.Monospace) }
-                            if (format !in active) Text(if (format.fromBundle && !RenderBundle.installed.value)
+                            if (format !in active) Text(if (format.fromBundle && !format.supportsOnlineCdn && !RenderBundle.installed.value)
                                 L.settings.alpha.needsBundle else L.settings.stemRendering.allOffAtFirstSwitchedOff,
                                 Modifier.padding(16.dp), style = MaterialTheme.typography.bodySmall)
                         }

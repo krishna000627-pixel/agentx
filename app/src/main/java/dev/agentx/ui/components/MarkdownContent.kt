@@ -804,7 +804,8 @@ fun MermaidDiagramView(
     // the bundled copy when installed and switched on (Settings → STEM & diagrams), else the CDN
     remember { dev.agentx.data.render.RenderBundle.init(context) }
     val renderActive by dev.agentx.data.render.RenderBundle.active.collectAsState()
-    val mermaidSrc = if (dev.agentx.data.render.RenderComponent.MERMAID in renderActive)
+    val renderInstalled by dev.agentx.data.render.RenderBundle.installed.collectAsState()
+    val mermaidSrc = if (renderInstalled && dev.agentx.data.render.RenderComponent.MERMAID in renderActive)
         "${dev.agentx.data.render.RenderBundle.BASE_URL}mermaid/mermaid.min.js"
     else dev.agentx.data.render.RenderBundle.MERMAID_CDN
     val htmlContent = remember(safeCode, mermaidTheme, mermaidSrc) {

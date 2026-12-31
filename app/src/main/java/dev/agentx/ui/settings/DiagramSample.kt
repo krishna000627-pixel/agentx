@@ -31,7 +31,7 @@ import kotlin.math.sin
 /** Short examples in the syntax accepted by assets/render/GUIDE.md. No WebView or network in Settings. */
 internal fun RenderComponent.syntax() = when (this) {
     RenderComponent.CHEM -> "\\ce{2H2 + O2 -> 2H2O}"
-    RenderComponent.SMILES -> "C1CCCCC1"
+    RenderComponent.SMILES -> "c1ccccc1"
     RenderComponent.FUNCTION_PLOT -> """{"data":[{"fn":"x^2"}]}"""
     RenderComponent.JSXGRAPH -> "board.create('circle', [[0,0], 3]);"
     RenderComponent.MATTER -> "Matter.Composite.add(world,\n  Matter.Bodies.circle(width / 2, 40, 12));"
@@ -45,7 +45,7 @@ internal fun DiagramSample(format: RenderComponent, enabled: Boolean) {
     val labels = L.settings.stemRendering
     val result = if (!enabled) L.common.off + ". " + format.syntax() else when (format) {
         RenderComponent.CHEM -> labels.water
-        RenderComponent.SMILES -> labels.cyclohexane
+        RenderComponent.SMILES -> "Benzene ring"
         RenderComponent.FUNCTION_PLOT -> labels.parabola
         RenderComponent.JSXGRAPH -> labels.circle
         RenderComponent.MATTER -> labels.ball
@@ -97,6 +97,8 @@ internal fun DiagramSample(format: RenderComponent, enabled: Boolean) {
                         RenderComponent.SMILES -> {
                             fun point(i: Int) = p(cos(i * PI / 3).toFloat(), sin(i * PI / 3).toFloat())
                             repeat(6) { drawLine(colors.onSurface, point(it), point(it + 1), pen) }
+                            // inner aromatic ring for benzene (c1ccccc1)
+                            drawCircle(colors.onSurface, .62f * u, center, style = Stroke(pen * 0.9f))
                         }
                         RenderComponent.FUNCTION_PLOT -> {
                             val curve = Path().apply {

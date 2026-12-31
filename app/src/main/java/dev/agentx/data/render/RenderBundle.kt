@@ -40,13 +40,20 @@ object RenderBundle {
     private const val ZIP_NAME = "agentx-render-bundle-v1.zip"
     const val BUNDLE_URL = "https://github.com/krishna000627-pixel/agentx/releases/download/$BUNDLE_TAG/$ZIP_NAME"
     /** SHA-256 of [ZIP_NAME] as built by scripts/render_bundle/build_render_bundle.sh: anything else is refused. */
-    private const val BUNDLE_SHA256 = "c5e97bbeba24d2970c8c4a7ad502ac8c4292b9ef3db5eac64287913ce954f34a"
+    private const val BUNDLE_SHA256 = "c43ff51a7747e2c53be1314b940e05c2e8b4023c3020e95641e436f64d18c6f7"
     /** Its size in bytes (progress when the server sends no length, and shown before downloading). */
     const val BUNDLE_SIZE = 9_736_582L
     /** What the TikZ bundle adds to TikZJax's own packages. */
     const val TIKZ_EXTRAS = "circuitikz 1.0, pgfplots 1.18.1, chemfig 1.4, tikz-cd 1.0, amsmath, amssymb"
     /** Mermaid from the internet when the bundled copy isn't used: pinned to the bundle's version, so agents are told one exact version. */
     const val MERMAID_CDN = "https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.min.js"
+    /** Pinned jsDelivr CDN fallbacks (same exact versions as render-v1) so blocks render online before downloading the bundle. */
+    const val SMILES_CDN = "https://cdn.jsdelivr.net/npm/smiles-drawer@2.4.1/dist/smiles-drawer.min.js"
+    const val FUNCTION_PLOT_CDN = "https://cdn.jsdelivr.net/npm/function-plot@1.26.0/dist/function-plot.js"
+    const val JSXGRAPH_JS_CDN = "https://cdn.jsdelivr.net/npm/jsxgraph@1.14.3/distrib/jsxgraphcore.js"
+    const val JSXGRAPH_CSS_CDN = "https://cdn.jsdelivr.net/npm/jsxgraph@1.14.3/distrib/jsxgraph.css"
+    const val MATTER_CDN = "https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js"
+    val CDN_HOSTS = setOf("cdn.jsdelivr.net")
 
     // ------------------------------------------------------------------ serving
 
@@ -102,8 +109,10 @@ object RenderBundle {
 
     fun isActive(c: RenderComponent): Boolean = c in _active.value
 
+    fun canEnable(c: RenderComponent): Boolean = !c.fromBundle || c.supportsOnlineCdn || _installed.value
+
     fun setEnabled(c: RenderComponent, on: Boolean) {
-        if (on && c.fromBundle && !_installed.value) return // needs the bundle first
+        if (on && !canEnable(c)) return // TikZ needs the offline bundle first
         _enabled.value = if (on) _enabled.value + c else _enabled.value - c
         sp?.edit()?.putBoolean("on_${c.id}", on)?.apply()
         recompute()
@@ -115,7 +124,7 @@ object RenderBundle {
     }
 
     private fun recompute() {
-        _active.value = _enabled.value.filter { !it.fromBundle || _installed.value }.toSet()
+        _active.value = _enabled.value.filter { canEnable(it) }.toSet()
     }
 
     private fun root(): File = File(filesDir ?: File("/data/data/${dev.agentx.BuildConfig.APPLICATION_ID}/files"), "render-bundle")
@@ -265,13 +274,22 @@ object RenderBundle {
 
     /**
      * Serves https://appassets.androidplatform.net/render/<path> from the bundle. Anything else: null (normal network)
-     * when [allowNetwork], else refused, so blocks from the chat run fully offline and can't call out.
+     * when [allowNetwork] (and, if [allowedHosts] is given, only for those hosts), else refused.
      */
-    fun intercept(request: WebResourceRequest, allowNetwork: Boolean): WebResourceResponse? {
+    fun intercept(
+        request: WebResourceRequest,
+        allowNetwork: Boolean,
+        allowedHosts: Set<String>? = null
+    ): WebResourceResponse? {
         val url = request.url
         val scheme = url.scheme?.lowercase()
         if (scheme != "http" && scheme != "https") return null // data:, blob:
-        if (url.host != HOST) return if (allowNetwork) null else empty(403, "Offline")
+        val host = url.host?.lowercase()
+        if (host != HOST) {
+            if (!allowNetwork) return empty(403, "Offline")
+            if (allowedHosts != null && host !in allowedHosts) return empty(403, "Blocked")
+            return null
+        }
         val path = url.path ?: return empty(404, "Not Found")
         if (!path.startsWith("/render/")) return empty(404, "Not Found")
         if (path == "/render/favicon.ico") return empty(404, "Not Found")
@@ -287,12 +305,16 @@ object RenderBundle {
     }
 
     /**
-     * A WebViewClient that serves the bundle; [allowNetwork] false blocks everything else. [navigate] false keeps the
-     * page where it is: no link, redirect or intent: URL leaves it (off by default without network).
+     * A WebViewClient that serves the bundle; [allowNetwork] false blocks everything else. [allowedHosts] restricts
+     * online requests to pinned hosts (e.g. [CDN_HOSTS]). [navigate] false keeps the page where it is.
      */
-    fun webViewClient(allowNetwork: Boolean, navigate: Boolean = allowNetwork): WebViewClient = object : WebViewClient() {
+    fun webViewClient(
+        allowNetwork: Boolean,
+        navigate: Boolean = allowNetwork,
+        allowedHosts: Set<String>? = null
+    ): WebViewClient = object : WebViewClient() {
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
-            intercept(request, allowNetwork)
+            intercept(request, allowNetwork, allowedHosts)
 
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = !navigate
 
@@ -312,17 +334,19 @@ object RenderBundle {
     fun promptSection(canReadFiles: Boolean): String? {
         if (!_tellAgents.value) return null
         val on = _active.value
+        val hasBundle = _installed.value
+        val modeNote = if (hasBundle) "" else " (loaded from the internet)"
         // nothing switched on: nothing to tell (every part starts off)
         if (on.isEmpty()) return null
         val lines = mutableListOf<String>()
         if (RenderComponent.CHEM in on) lines += "- Chemistry: `\\ce{...}` (mhchem syntax) inside `\$...\$` or `\$\$...\$\$`, e.g. `\$\\ce{N2 + 3H2 <=>[Fe][450 °C] 2NH3}\$`, `\$\\ce{SO4^2-}\$`, `\$\\ce{CuSO4*5H2O}\$`; units: `\\pu{25 kJ/mol}`"
-        if (RenderComponent.SMILES in on) lines += "- ```smiles: one molecule per line: a SMILES string, then an optional caption (SmilesDrawer ${RenderComponent.SMILES.version})"
-        if (RenderComponent.FUNCTION_PLOT in on) lines += "- ```functionplot: function-plot ${RenderComponent.FUNCTION_PLOT.version} options as JSON without `target`, e.g. `{\"data\":[{\"fn\":\"x^3-3x\"},{\"fn\":\"3x^2-3\",\"color\":\"red\"}]}`"
-        if (RenderComponent.JSXGRAPH in on) lines += "- ```jsxgraph: JavaScript for JSXGraph ${RenderComponent.JSXGRAPH.version}; `board` is ready (boundingbox [-6,6,6,-6], axes) unless you call `JXG.JSXGraph.initBoard('box', {...})` yourself; first line `// height: 300` sets the height"
-        if (RenderComponent.MATTER in on) lines += "- ```matter: JavaScript for Matter.js ${RenderComponent.MATTER.version}; `Matter`, `engine`, `world`, `render`, `runner`, `width`, `height` are ready and it starts itself (don't call Render.run / Runner.run); touch-drag works"
+        if (RenderComponent.SMILES in on) lines += "- ```smiles: one molecule per line: a SMILES string, then an optional caption (SmilesDrawer ${RenderComponent.SMILES.version})$modeNote"
+        if (RenderComponent.FUNCTION_PLOT in on) lines += "- ```functionplot: function-plot ${RenderComponent.FUNCTION_PLOT.version} options as JSON without `target`, e.g. `{\"data\":[{\"fn\":\"x^3-3x\"},{\"fn\":\"3x^2-3\",\"color\":\"red\"}]}`$modeNote"
+        if (RenderComponent.JSXGRAPH in on) lines += "- ```jsxgraph: JavaScript for JSXGraph ${RenderComponent.JSXGRAPH.version}; `board` is ready (boundingbox [-6,6,6,-6], axes) unless you call `JXG.JSXGraph.initBoard('box', {...})` yourself; first line `// height: 300` sets the height$modeNote"
+        if (RenderComponent.MATTER in on) lines += "- ```matter: JavaScript for Matter.js ${RenderComponent.MATTER.version}; `Matter`, `engine`, `world`, `render`, `runner`, `width`, `height` are ready and it starts itself (don't call Render.run / Runner.run); touch-drag works$modeNote"
         if (RenderComponent.TIKZ in on) lines += "- ```tikz: a `tikzpicture` / `circuitikz` picture, compiled by TeX (TikZJax ${RenderComponent.TIKZ.version}); `\\usepackage` / `\\usetikzlibrary` lines allowed; packages: $TIKZ_EXTRAS"
         // Mermaid always renders (bundled copy, or the same version from the internet)
-        lines += "- ```mermaid: Mermaid ${RenderComponent.MERMAID.version}" + if (RenderComponent.MERMAID in on) " (offline)" else " (loaded from the internet)"
+        lines += "- ```mermaid: Mermaid ${RenderComponent.MERMAID.version}" + if (hasBundle && RenderComponent.MERMAID in on) " (offline)" else " (loaded from the internet)"
         return buildString {
             append("## Extra blocks this chat renders (AgentX $BUNDLE_TAG)\n")
             append(lines.joinToString("\n"))

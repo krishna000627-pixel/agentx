@@ -639,42 +639,54 @@ internal fun ChatHistoryDrawer(
                             if (false && teamsEnabled && teamsFilter) {
                                 TeamsDrawerQuickActions(onNewGroupChat, onNewMemberChat, onOpenTeamsHub)
                             }
+                            val sandboxCfg by dev.agentx.data.preferences.UiSandboxSetting.config.collectAsState()
+                            val sandboxChatId by dev.agentx.data.preferences.UiSandboxSetting.sandboxChatId.collectAsState()
+                            if (sandboxCfg.showInDrawer && !searching) {
+                                val sandboxSelected = !currentConversationId.isNullOrBlank() &&
+                                    (currentConversationId == sandboxChatId ||
+                                        dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(currentConversationId))
+                                val sandboxBg by animateColorAsState(
+                                    targetValue = if (sandboxSelected) selectedSessionColor() else Color.Transparent,
+                                    animationSpec = tween(160),
+                                    label = "sandboxRowBg"
+                                )
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 6.dp, bottom = 2.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(sandboxBg)
+                                        .clickable {
+                                            closeSearch()
+                                            dev.agentx.data.preferences.UiSandboxSetting.requestOpen()
+                                            pane.close()
+                                        }
+                                        .semantics { selected = sandboxSelected }
+                                        .padding(horizontal = 10.dp, vertical = 9.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.Science,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp),
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                    Text(
+                                        dev.agentx.data.preferences.UiSandboxSetting.SANDBOX_TITLE,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = if (sandboxSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
                         }
                     }
                     is HistoryRow.Date -> {
                         HistorySection(row.section.label(), row === rows.getOrNull(1))
-                        val sandboxCfg by dev.agentx.data.preferences.UiSandboxSetting.config.collectAsState()
-                        if (row.section == DateSection.TODAY && sandboxCfg.showInDrawer && !archived) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 4.dp, vertical = 2.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .clickable {
-                                        dev.agentx.data.preferences.UiSandboxSetting.requestOpen()
-                                        pane.close()
-                                    }
-                                    .padding(horizontal = 10.dp, vertical = 9.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                Icon(
-                                    Icons.Outlined.Science,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                                Text(
-                                    dev.agentx.data.preferences.UiSandboxSetting.SANDBOX_TITLE,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                        }
                     }
                     HistoryRow.Teams -> HistorySection(L.common.teams, row === rows.getOrNull(1))
                     HistoryRow.SideChats -> HistorySection(L.teams.drawer.sideChats, row === rows.getOrNull(1))

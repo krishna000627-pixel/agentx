@@ -434,6 +434,9 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             if (!dev.agentx.data.preferences.UiSandboxSetting.isExpired(cur.createdAt)) {
                 dev.agentx.data.preferences.UiSandboxSetting.recordSandboxChat(cur.id, cur.createdAt)
                 dev.agentx.data.agent.ChatAutoTitle.lockManualTitle(cur.id)
+                if (cur.title != dev.agentx.data.preferences.UiSandboxSetting.SANDBOX_TITLE) {
+                    renameConversation(cur.id, dev.agentx.data.preferences.UiSandboxSetting.SANDBOX_TITLE)
+                }
                 return
             }
         }
@@ -1455,19 +1458,22 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     suspend fun loadLocalMessages(conversationId: String): List<ChatMessage> = localBackend.loadMessages(conversationId)
 
     fun renameConversation(id: String, title: String) {
+        val safeTitle = if (dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(id, null)) {
+            dev.agentx.data.preferences.UiSandboxSetting.SANDBOX_TITLE
+        } else title
         viewModelScope.launch {
             authPreferences.editBottomNavigation { nav ->
                 val chat = nav.chats[dev.agentx.data.preferences.NavigationChat.keyFor(id)]
-                if (chat == null) nav else nav.withChat(chat.copy(title = title))
+                if (chat == null) nav else nav.withChat(chat.copy(title = safeTitle))
             }
         }
         when (agentOf(id)) {
-            AgentKind.CLAUDE -> claudeBackend.renameConversation(id, title)
-            AgentKind.OPENCODE -> openCodeBackend.renameConversation(id, title)
-            AgentKind.CODEX -> codexBackend.renameConversation(id, title)
-            AgentKind.LOCAL -> localBackend.renameConversation(id, title)
-            AgentKind.DSH -> dshBackend.renameConversation(id, title)
-            AgentKind.AGY -> agyBackend.renameConversation(id, title)
+            AgentKind.CLAUDE -> claudeBackend.renameConversation(id, safeTitle)
+            AgentKind.OPENCODE -> openCodeBackend.renameConversation(id, safeTitle)
+            AgentKind.CODEX -> codexBackend.renameConversation(id, safeTitle)
+            AgentKind.LOCAL -> localBackend.renameConversation(id, safeTitle)
+            AgentKind.DSH -> dshBackend.renameConversation(id, safeTitle)
+            AgentKind.AGY -> agyBackend.renameConversation(id, safeTitle)
         }
     }
 
@@ -1658,9 +1664,16 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
      * show here when the user chose so (Settings → Jarvis: none, their own Jarvis text chats, or all Jarvis chats).
      */
     val conversations: StateFlow<List<Conversation>> = combine(
-        // Teams' own chats (a member's seat in a group, side chats, tasks) are not listed; DMs the user opened are
-        combine(allConversations, dev.agentx.data.agent.HiddenChats.hiddenFromList) { all, hidden ->
-            all.withoutHiddenChats(hidden)
+        // Teams' own chats (a member's seat in a group, side chats, tasks) and the isolated UI Playground chat
+        // are not listed in the regular chat list; UI Playground has its own pinned row in the drawer.
+        combine(
+            allConversations,
+            dev.agentx.data.agent.HiddenChats.hiddenFromList,
+            dev.agentx.data.preferences.UiSandboxSetting.sandboxChatId
+        ) { all, hidden, _ ->
+            all.withoutHiddenChats(hidden).filterNot {
+                dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(it.id, it.title)
+            }
         },
         dev.agentx.data.jarvis.JarvisPreferences.chatIds, dev.agentx.data.jarvis.JarvisPreferences.enabled.state,
         dev.agentx.data.jarvis.JarvisPreferences.jarvisInAll.state, dev.agentx.data.jarvis.JarvisManagers.managers

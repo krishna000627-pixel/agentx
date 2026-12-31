@@ -86,6 +86,8 @@ fun StemBlockView(kind: StemKind, code: String, modifier: Modifier = Modifier, c
             Toast.makeText(context, L.components.stemBlocks.codeCopied, Toast.LENGTH_SHORT).show()
         }
     }
+    val installed by RenderBundle.installed.collectAsState()
+    val useOnline = !installed && kind.component.supportsOnlineCdn
     // TikZ: the compiled SVG once known (fullscreen shows it without compiling again)
     var tikzSvg by remember(code) { mutableStateOf<String?>(null) }
 
@@ -122,8 +124,10 @@ fun StemBlockView(kind: StemKind, code: String, modifier: Modifier = Modifier, c
                 if (kind == StemKind.TIKZ) {
                     TikzBody(code = code, isDark = isDark, onSvg = { tikzSvg = it })
                 } else {
-                    val html = remember(kind, code, isDark) { StemHtml.page(kind, code, isDark, fullscreen = false) }
-                    StemWebView(html = html, reloadKey = restartKey, interactive = kind.interactive)
+                    val html = remember(kind, code, isDark, useOnline) {
+                        StemHtml.page(kind, code, isDark, fullscreen = false, useOnline = useOnline)
+                    }
+                    StemWebView(html = html, reloadKey = restartKey, interactive = kind.interactive, allowCdn = useOnline)
                 }
             } else {
                 CodeBlock(code = code, language = kind.lang)
@@ -132,11 +136,11 @@ fun StemBlockView(kind: StemKind, code: String, modifier: Modifier = Modifier, c
     }
 
     if (isFullscreen) {
-        val html = remember(kind, code, isDark, tikzSvg) {
+        val html = remember(kind, code, isDark, tikzSvg, useOnline) {
             if (kind == StemKind.TIKZ) tikzSvg?.let { StemHtml.tikzSvgPage(it, isDark) }
-            else StemHtml.page(kind, code, isDark, fullscreen = true)
+            else StemHtml.page(kind, code, isDark, fullscreen = true, useOnline = useOnline)
         }
-        StemFullscreenDialog(kind = kind, code = code, html = html, onCopy = copy, onDismiss = { isFullscreen = false })
+        StemFullscreenDialog(kind = kind, code = code, html = html, allowCdn = useOnline, onCopy = copy, onDismiss = { isFullscreen = false })
     }
 }
 
@@ -191,12 +195,14 @@ private class StemBridge {
 /** A block's web view with its bridge, so a view kept by [ChatWebViewCache] can be bound to the block again. */
 private class StemPageView(context: Context) : WebView(context) {
     val bridge = StemBridge()
+    var allowCdn: Boolean? = null
 }
 
 /**
  * A WebView for one block page, loaded on https://appassets.androidplatform.net/render/ so the bundle's files load
- * offline; everything else is blocked. Its height follows the page unless [fill]. In a chat it is kept alive while
- * the chat is open ([KeptWebView]) unless [keep] is false (fullscreen pages are never kept).
+ * offline; when [allowCdn] is true (bundle not installed), only [RenderBundle.CDN_HOSTS] may be fetched over HTTPS.
+ * Its height follows the page unless [fill]. In a chat it is kept alive while the chat is open ([KeptWebView])
+ * unless [keep] is false (fullscreen pages are never kept).
  */
 @SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
 @Composable
@@ -207,6 +213,7 @@ private fun StemWebView(
     interactive: Boolean = false,
     fill: Boolean = false,
     keep: Boolean = true,
+    allowCdn: Boolean = false,
     onSvg: ((String) -> Unit)? = null,
     onError: ((String) -> Unit)? = null
 ) {
@@ -238,7 +245,11 @@ private fun StemWebView(
                     settings.builtInZoomControls = true
                     settings.displayZoomControls = false
                 }
-                webViewClient = RenderBundle.webViewClient(allowNetwork = false)
+                webViewClient = RenderBundle.webViewClient(
+                    allowNetwork = allowCdn,
+                    navigate = false,
+                    allowedHosts = if (allowCdn) RenderBundle.CDN_HOSTS else null
+                )
                 // WebRTC does not go through the request interceptor or CSP: gone in every frame before any code runs
                 if (androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT)) {
                     androidx.webkit.WebViewCompat.addDocumentStartJavaScript(this, NO_WEBRTC, setOf("*"))
@@ -254,12 +265,21 @@ private fun StemWebView(
             }
         },
         update = { wv ->
-            (wv as? StemPageView)?.bridge?.let {
+            val spv = wv as? StemPageView
+            spv?.bridge?.let {
                 it.onHeight = onHeight
                 it.onSvg = onSvg
                 it.onError = onError
             }
-            val key = "$reloadKey:${html.hashCode()}:${html.length}"
+            if (spv != null && spv.allowCdn != allowCdn) {
+                spv.allowCdn = allowCdn
+                spv.webViewClient = RenderBundle.webViewClient(
+                    allowNetwork = allowCdn,
+                    navigate = false,
+                    allowedHosts = if (allowCdn) RenderBundle.CDN_HOSTS else null
+                )
+            }
+            val key = "$reloadKey:${if (allowCdn) 1 else 0}:${html.hashCode()}:${html.length}"
             ChatWebViewCache.dlog("Stem update slot=${slot} load=${wv.tag != key} ${ChatWebViewCache.wvInfo(wv)}")
             if (wv.tag != key) {
                 wv.tag = key
@@ -425,12 +445,13 @@ internal object StemHtml {
     private fun attr(s: String): String = s.replace("&", "&amp;").replace("\"", "&quot;").replace("'", "&#39;")
         .replace("<", "&lt;").replace(">", "&gt;")
 
-    private fun shell(isDark: Boolean, head: String, body: String, script: String): String {
+    private fun shell(isDark: Boolean, head: String, body: String, script: String, allowCdn: Boolean = false): String {
         val fg = if (isDark) "#ECECF1" else "#1A1A1A"
-        // connect-src: a block's code (run with new Function) can't fetch or open a WebSocket to anywhere but the
-        // render bundle itself; the bundle's interceptor already keeps every other load offline
+        val connectSrc = if (allowCdn) "'self' https://cdn.jsdelivr.net" else "'self'"
+        // connect-src: a block's code (run with new Function) can't fetch or open a WebSocket to anywhere outside
+        // the render bundle (or pinned jsDelivr CDN when the offline bundle isn't installed).
         return """<!DOCTYPE html><html><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="connect-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="connect-src $connectSrc">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{localStorage.clear();sessionStorage.clear()}catch(e){}${NO_WEBRTC}</script>
 <style>
@@ -455,11 +476,16 @@ $script
 </body></html>"""
     }
 
-    fun page(kind: StemKind, code: String, isDark: Boolean, fullscreen: Boolean): String {
+    fun page(kind: StemKind, code: String, isDark: Boolean, fullscreen: Boolean, useOnline: Boolean = false): String {
+        val smilesSrc = if (useOnline) RenderBundle.SMILES_CDN else "smiles/smiles-drawer.min.js"
+        val functionPlotSrc = if (useOnline) RenderBundle.FUNCTION_PLOT_CDN else "functionplot/function-plot.js"
+        val jsxCssSrc = if (useOnline) RenderBundle.JSXGRAPH_CSS_CDN else "jsxgraph/jsxgraph.css"
+        val jsxJsSrc = if (useOnline) RenderBundle.JSXGRAPH_JS_CDN else "jsxgraph/jsxgraphcore.js"
+        val matterSrc = if (useOnline) RenderBundle.MATTER_CDN else "matter/matter.min.js"
         val html = when (kind) {
             StemKind.SMILES -> shell(
                 isDark,
-                """<script src="smiles/smiles-drawer.min.js"></script>
+                """<script src="$smilesSrc"></script>
 <style>#wrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:8px}figure{margin:0;text-align:center}figcaption{font-size:12.5px;opacity:.8;margin-top:2px}.bad{color:#e5534b;font:12px monospace;padding:6px}</style>""",
                 """<div id="wrap"></div>""",
                 """<script>
@@ -483,14 +509,15 @@ $script
  });
  __h();
 })();
-</script>"""
+</script>""",
+                allowCdn = useOnline
             )
             StemKind.FUNCTION_PLOT -> {
                 val ink = if (isDark) "#c9c9d1" else "#333"
                 val grid = if (isDark) "rgba(255,255,255,.12)" else "rgba(0,0,0,.08)"
                 shell(
                     isDark,
-                    """<script src="functionplot/function-plot.js"></script>
+                    """<script src="$functionPlotSrc"></script>
 <style>#plot{padding:6px 4px}
 .function-plot text{fill:$ink!important}
 .function-plot .domain,.function-plot .tick line{stroke:$ink!important}
@@ -510,12 +537,13 @@ $script
  try{functionPlot(o)}catch(e){__fail(e)}
  __h();
 })();
-</script>"""
+</script>""",
+                    allowCdn = useOnline
                 )
             }
             StemKind.JSXGRAPH -> shell(
                 isDark,
-                """<link rel="stylesheet" href="jsxgraph/jsxgraph.css"><script src="jsxgraph/jsxgraphcore.js"></script>
+                """<link rel="stylesheet" href="$jsxCssSrc"><script src="$jsxJsSrc"></script>
 <style>#box{margin:6px auto;border:none}</style>""",
                 """<div id="box" class="jxgbox paper"></div>""",
                 """<script>
@@ -531,11 +559,12 @@ $script
  try{(new Function('JXG','board','{\n'+CODE+'\n}'))(JXG,board)}catch(e){__fail(e)}
  __h();
 })();
-</script>"""
+</script>""",
+                allowCdn = useOnline
             )
             StemKind.MATTER -> shell(
                 isDark,
-                """<script src="matter/matter.min.js"></script><style>#stage{display:flex;justify-content:center;padding:6px}canvas{border-radius:10px;touch-action:none}</style>""",
+                """<script src="$matterSrc"></script><style>#stage{display:flex;justify-content:center;padding:6px}canvas{border-radius:10px;touch-action:none}</style>""",
                 """<div id="stage"></div>""",
                 """<script>
 (function(){
@@ -557,7 +586,8 @@ $script
  Matter.Render.run(render);Matter.Runner.run(runner,engine);
  __h();
 })();
-</script>"""
+</script>""",
+                allowCdn = useOnline
             )
             StemKind.TIKZ -> tikzCompilePage(TikzSource.prepare(code), isDark)
         }
@@ -610,7 +640,7 @@ new MutationObserver(function(){if(document.querySelector('#out img')){try{AG.er
 // ---------------------------------------------------------------------------------------------- fullscreen
 
 @Composable
-private fun StemFullscreenDialog(kind: StemKind, code: String, html: String?, onCopy: () -> Unit, onDismiss: () -> Unit) {
+private fun StemFullscreenDialog(kind: StemKind, code: String, html: String?, allowCdn: Boolean, onCopy: () -> Unit, onDismiss: () -> Unit) {
     var selectedTab by remember { mutableIntStateOf(0) }
     var restartKey by remember { mutableIntStateOf(0) }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
@@ -631,7 +661,7 @@ private fun StemFullscreenDialog(kind: StemKind, code: String, html: String?, on
                 HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
                 if (selectedTab == 0) {
                     if (html != null) {
-                        StemWebView(html = html, reloadKey = restartKey, interactive = kind.interactive, fill = true)
+                        StemWebView(html = html, reloadKey = restartKey, interactive = kind.interactive, fill = true, allowCdn = allowCdn)
                     } else {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Text(L.components.stemBlocks.thePictureIsStillCompiling, color = MaterialTheme.colorScheme.onSurfaceVariant)
