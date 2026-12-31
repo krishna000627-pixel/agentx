@@ -252,7 +252,7 @@ fun AppUpdateDialog(
                             .asSequence()
                             .filter { it.versionCode < updateInfo.versionCode }
                             .flatMap { it.lines.asSequence() }
-                            .map { it.trim().lowercase() }
+                            .map { it.text.trim().lowercase() }
                             .toHashSet()
                         val deduped = updateInfo.changelog
                             .map { it.trim() }

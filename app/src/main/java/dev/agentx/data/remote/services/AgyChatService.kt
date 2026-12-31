@@ -207,12 +207,6 @@ class AgyChatService {
                 ),
                 model = modelProto ?: Model.MODEL_UNSPECIFIED,
                 cascade_config = cascadeConfig
-            ),
-            command_execution_policy = if (lockWrites) "CASCADE_COMMANDS_AUTO_EXECUTION_OFF" else "",
-            cascade_config = cascadeConfig,
-            agent_config = exa.language_server_pb.AgentConfig(
-                model = modelProto ?: Model.MODEL_UNSPECIFIED,
-                cascade_config = cascadeConfig
             )
         )
     }
