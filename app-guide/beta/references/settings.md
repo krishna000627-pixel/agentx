@@ -1,4 +1,4 @@
-# AgentX 3.0.0-beta.47 (beta, build 218) · Settings
+# AgentX 3.0.0-beta.48 (beta, build 219) · Settings
 English labels follow Settings search. Some controls depend on the device, provider, enabled agents or connection.
 Choose a language or pet before opening its editor.
 
@@ -589,7 +589,7 @@ Blur strength and menu animations
 - Color saturation — Saturation changes the intensity of the sunset colors. (search terms: glass color intensity)
 - CI Tracker glass (search terms: ci github actions glass runner phases)
 - Changes diff glass (search terms: diff changes glass sheet)
-- Edited & created badge glass (search terms: edited created file badge glass)
+- Tool output box glass (search terms: tool output command read edit created box glass)
 - Live Plan glass (search terms: plan glass pill card)
 - Chat title chip glass (search terms: chat title chip glass)
 - Surface tint — Tint adds more of your theme’s surface color behind the text. (search terms: glass surface opacity)
@@ -685,12 +685,12 @@ System, light, dark and Monet colors
 - Monet colors — Build a palette from your system colors or a saved accent. (search terms: dynamic colors material you)
 - Palette style (search terms: monet tonal spot monochrome cmf)
 
-## Settings → Appearance → UI Sandbox
-Test mock CI runs, plans, diffs, and glass UI safely offline
+## Settings → Appearance → UI Playground
+Isolated preview chat with zero read/write permissions (auto-deletes in 3 days)
 - AI mock preview blocks — Let the AI emit custom mock CI runs and diffs inside chat (search terms: mock ci diff plan preview ai sandbox)
-- Show at top of Today — Pin the UI Sandbox shortcut at the top of the drawer (search terms: sandbox today drawer test demo)
+- Show at top of Today — Pin the UI Playground shortcut at the top of the drawer (search terms: sandbox today drawer test demo)
 - Offline preview sheet — Quickly flip through mock CI states, failure logs, Live Plan, and links without AI (search terms: offline sheet mock ci plan preview)
-- Open UI Sandbox — Open the dedicated AI-powered UI Sandbox chat to trigger mock CI, diffs, and plans (search terms: open chat sandbox ai test preview ci failure log)
+- Open UI Playground — Open the single isolated UI Playground chat (core tool-locked, 3-day auto-delete) (search terms: open chat sandbox ai test preview ci failure log)
 
 ## Settings → Battery & background
 Battery optimization, screen and CPU wake locks, Wi-Fi and child processes

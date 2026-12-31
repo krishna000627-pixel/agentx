@@ -60,9 +60,13 @@
     }
   },
   "beta": {
-    "version_code": 218,
-    "version_name": "3.0.0-beta.47",
+    "version_code": 219,
+    "version_name": "3.0.0-beta.48",
     "changelog": [
+      "Fixed Review Changes diff sheet to count every +/− across the full file, fold unchanged lines to 3 lines of context around each edit, auto-generate real @@ -old,n +new,m @@ hunk headers for Antigravity whole-file diffs, render NEW file contents in green, and use the exact AppColors.editor* diff palette",
+      "Applied real-blur frosted glass to all expanded tool output boxes (Read, Ran command, Edited, Created, Search, Grep, MCP, etc.) while leaving Thought untouched, and renamed the toggle in Settings → Appearance → Glass & motion to 'Tool output box glass'",
+      "Renamed UI Sandbox to 'UI Playground', persisted its single chat ID so opening it always reopens the same chat (never creates duplicates), and added automatic deletion after 3 days",
+      "Locked UI Playground at the Antigravity core proto level (force_disable_tool_calling = true, disable_simple_research_tools = true, code & write_to_file force-disabled, auto_execution_policy OFF, READ_ONLY + research_only) plus backup approval auto-reject so nothing can bypass zero read/write/command permissions",
       "Replaced the duplicate full-width floating CI card with a tiny 1-line frosted-glass PushActionsMiniPill tucked cleanly right beside LivePlanPill in the same horizontal row (no extra vertical height or overlapping text)",
       "Added VisibleInlineCiTracker so the floating CI pill is automatically hidden whenever that run's inline CI card is visible on screen — zero duplicate cards ever",
       "Automatically hid the floating CI pill while the keyboard is open or the Plan card is expanded, and kept RunningCommandButton stacked cleanly above the pill row in LEFT_DOCK mode",
@@ -197,11 +201,11 @@
       "Fixed the Connect to PC switch ignoring taps. You can now tap anywhere on the row to turn it on or off",
       "REA now detects older JADX installations and checks that each component is installed before reporting success"
     ],
-    "published_at": "2026-12-31T09:35:04Z",
+    "published_at": "2026-12-31T09:49:46Z",
     "assets": {
-      "AgentX-v3.0.0-beta.47.apk": {
-        "size": 32893469,
-        "sha256": "3ca1198ad1f2c43b464c663400b21c468ecd8d05a0aa7ab37172cdd1116b4ed1"
+      "AgentX-v3.0.0-beta.48.apk": {
+        "size": 32903281,
+        "sha256": "ea7acf221b91cdc0bb59881bdcc45aa54ebd9e02244d4b268c5ff8959d819025"
       }
     }
   },
