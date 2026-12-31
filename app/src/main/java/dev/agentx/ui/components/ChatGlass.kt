@@ -83,15 +83,21 @@ internal enum class ChatSurface { SELECTOR, COMPOSER, FLOATING, MENU }
  * clear of the draft and icons. No activity capture, frame clock or blur of the editing layer.
  */
 @Composable
-internal fun Modifier.chatGlass(shape: Shape, kind: ChatSurface = ChatSurface.SELECTOR, opacity: Float = 1f): Modifier {
+internal fun Modifier.chatGlass(
+    shape: Shape,
+    kind: ChatSurface = ChatSurface.SELECTOR,
+    opacity: Float = 1f,
+    allowLiveBackdrop: Boolean = true
+): Modifier {
     val base = AppColors.card
     val ink = MaterialTheme.colorScheme.onSurface
-    val page = LocalChatPage.current
+    val page = if (allowLiveBackdrop) LocalChatPage.current else null
     if (page != null && shape is CornerBasedShape && ModernUi.effectsAvailable(LocalView.current)) {
         return uiGlassPanel(page, shape, opacity)
     }
-    if (LocalChatOverlays.current != null || !ModernUi.effects || !ModernUi.effectsAvailable(LocalView.current)) {
-        return clip(shape).background(base.copy(alpha = opacity)).border(1.dp, ink.copy(alpha = .13f), shape)
+    if (!allowLiveBackdrop || LocalChatOverlays.current != null || !ModernUi.effects || !ModernUi.effectsAvailable(LocalView.current)) {
+        val fillAlpha = if (!allowLiveBackdrop) opacity.coerceAtMost(0.76f) else opacity
+        return clip(shape).background(base.copy(alpha = fillAlpha)).border(1.dp, ink.copy(alpha = .13f), shape)
     }
 
     val dark = isAppInDarkTheme()

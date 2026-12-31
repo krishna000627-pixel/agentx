@@ -32,6 +32,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -70,6 +71,14 @@ fun StemBlockView(kind: StemKind, code: String, modifier: Modifier = Modifier, c
         return
     }
     val isDark = isAppInDarkTheme()
+    val onSurfaceColor = MaterialTheme.colorScheme.onSurface
+    val onSurfaceVariantColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val fgHex = remember(onSurfaceColor) {
+        "#%06X".format(0xFFFFFF and onSurfaceColor.toArgb())
+    }
+    val mutedHex = remember(onSurfaceVariantColor) {
+        "#%06X".format(0xFFFFFF and onSurfaceVariantColor.toArgb())
+    }
     var selectedTab by remember { mutableIntStateOf(0) }
     var isCopied by remember { mutableStateOf(false) }
     var isFullscreen by remember { mutableStateOf(false) }
@@ -91,54 +100,71 @@ fun StemBlockView(kind: StemKind, code: String, modifier: Modifier = Modifier, c
     // TikZ: the compiled SVG once known (fullscreen shows it without compiling again)
     var tikzSvg by remember(code) { mutableStateOf<String?>(null) }
 
-    val panel = messageInk()
-    Surface(
-        modifier = modifier.fillMaxWidth().blockMargin(6.dp),
-        shape = RoundedCornerShape(12.dp),
-        color = if (panel != null) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
-        border = if (panel != null) BorderStroke(.5.dp, panel.border) else BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f))
-    ) {
-        Column(Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 34.dp)
-                    .background(panel?.codeHeader ?: MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
-                    .padding(start = 14.dp, end = 4.dp, top = 3.dp, bottom = 3.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(Icons.Outlined.Science, null, tint = ClaudeTerracotta, modifier = Modifier.size(15.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(kind.label, fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = panel?.secondary ?: ClaudeTerracotta)
-                Spacer(Modifier.weight(1f))
-                StemTabs(selectedTab) { selectedTab = it }
-                Spacer(Modifier.width(4.dp))
-                if (kind == StemKind.MATTER && selectedTab == 0) {
-                    StemIconButton(Icons.Outlined.RestartAlt, L.common.restart) { restartKey++ }
-                }
-                StemIconButton(if (isCopied) Icons.Default.Check else Icons.Outlined.ContentCopy, L.common.copy, if (isCopied) QuotaGreen else null) { copy() }
-                StemIconButton(Icons.Outlined.OpenInFull, L.components.codeBlock.fullscreen) { isFullscreen = true }
-            }
-            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
-            if (selectedTab == 0) {
-                if (kind == StemKind.TIKZ) {
-                    TikzBody(code = code, isDark = isDark, onSvg = { tikzSvg = it })
-                } else {
-                    val html = remember(kind, code, isDark, useOnline) {
-                        StemHtml.page(kind, code, isDark, fullscreen = false, useOnline = useOnline)
+    if (kind == StemKind.SMILES) {
+        val html = remember(code, isDark, useOnline, fgHex, mutedHex) {
+            StemHtml.page(kind, code, isDark, fullscreen = false, useOnline = useOnline, fgColor = fgHex, mutedColor = mutedHex)
+        }
+        // Flat, borderless, transparent molecule right inside the chat bubble (like \ce{...} formulas).
+        // Tapping opens fullscreen with Diagram/Code tabs, zoom, and copy.
+        StemWebView(
+            html = html,
+            modifier = modifier.fillMaxWidth().blockMargin(4.dp),
+            reloadKey = restartKey,
+            interactive = false,
+            allowCdn = useOnline,
+            initialHeightDp = 96,
+            onTap = { isFullscreen = true }
+        )
+    } else {
+        val panel = messageInk()
+        Surface(
+            modifier = modifier.fillMaxWidth().blockMargin(6.dp),
+            shape = RoundedCornerShape(12.dp),
+            color = if (panel != null) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+            border = if (panel != null) BorderStroke(.5.dp, panel.border) else BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f))
+        ) {
+            Column(Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 34.dp)
+                        .background(panel?.codeHeader ?: MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
+                        .padding(start = 14.dp, end = 4.dp, top = 3.dp, bottom = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Outlined.Science, null, tint = ClaudeTerracotta, modifier = Modifier.size(15.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(kind.label, fontSize = 11.5.sp, fontWeight = FontWeight.Medium, color = panel?.secondary ?: ClaudeTerracotta)
+                    Spacer(Modifier.weight(1f))
+                    StemTabs(selectedTab) { selectedTab = it }
+                    Spacer(Modifier.width(4.dp))
+                    if (kind == StemKind.MATTER && selectedTab == 0) {
+                        StemIconButton(Icons.Outlined.RestartAlt, L.common.restart) { restartKey++ }
                     }
-                    StemWebView(html = html, reloadKey = restartKey, interactive = kind.interactive, allowCdn = useOnline)
+                    StemIconButton(if (isCopied) Icons.Default.Check else Icons.Outlined.ContentCopy, L.common.copy, if (isCopied) QuotaGreen else null) { copy() }
+                    StemIconButton(Icons.Outlined.OpenInFull, L.components.codeBlock.fullscreen) { isFullscreen = true }
                 }
-            } else {
-                CodeBlock(code = code, language = kind.lang)
+                HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+                if (selectedTab == 0) {
+                    if (kind == StemKind.TIKZ) {
+                        TikzBody(code = code, isDark = isDark, onSvg = { tikzSvg = it })
+                    } else {
+                        val html = remember(kind, code, isDark, useOnline) {
+                            StemHtml.page(kind, code, isDark, fullscreen = false, useOnline = useOnline)
+                        }
+                        StemWebView(html = html, reloadKey = restartKey, interactive = kind.interactive, allowCdn = useOnline)
+                    }
+                } else {
+                    CodeBlock(code = code, language = kind.lang)
+                }
             }
         }
     }
 
     if (isFullscreen) {
-        val html = remember(kind, code, isDark, tikzSvg, useOnline) {
+        val html = remember(kind, code, isDark, tikzSvg, useOnline, fgHex, mutedHex) {
             if (kind == StemKind.TIKZ) tikzSvg?.let { StemHtml.tikzSvgPage(it, isDark) }
-            else StemHtml.page(kind, code, isDark, fullscreen = true, useOnline = useOnline)
+            else StemHtml.page(kind, code, isDark, fullscreen = true, useOnline = useOnline, fgColor = fgHex, mutedColor = mutedHex)
         }
         StemFullscreenDialog(kind = kind, code = code, html = html, allowCdn = useOnline, onCopy = copy, onDismiss = { isFullscreen = false })
     }
@@ -186,10 +212,12 @@ private class StemBridge {
     var onHeight: ((Int) -> Unit)? = null
     var onSvg: ((String) -> Unit)? = null
     var onError: ((String) -> Unit)? = null
+    var onTap: (() -> Unit)? = null
 
     @JavascriptInterface fun height(px: Int) { main.post { onHeight?.invoke(px) } }
     @JavascriptInterface fun svg(markup: String) { main.post { onSvg?.invoke(markup) } }
     @JavascriptInterface fun error(log: String) { main.post { onError?.invoke(log) } }
+    @JavascriptInterface fun tap() { main.post { onTap?.invoke() } }
 }
 
 /** A block's web view with its bridge, so a view kept by [ChatWebViewCache] can be bound to the block again. */
@@ -214,14 +242,16 @@ private fun StemWebView(
     fill: Boolean = false,
     keep: Boolean = true,
     allowCdn: Boolean = false,
+    initialHeightDp: Int = 200,
     onSvg: ((String) -> Unit)? = null,
-    onError: ((String) -> Unit)? = null
+    onError: ((String) -> Unit)? = null,
+    onTap: (() -> Unit)? = null
 ) {
     val kept = keep && !fill
     val cache = LocalChatWebViewCache.current
     val slot = if (kept) keptWebViewSlot("stem") else null
-    // a kept page comes back at its last height instead of 200dp
-    var heightDp by remember(slot) { mutableIntStateOf(slot?.let { cache?.height(it) } ?: 200) }
+    // a kept page comes back at its last height instead of the default
+    var heightDp by remember(slot) { mutableIntStateOf(slot?.let { cache?.height(it) } ?: initialHeightDp) }
     ChatWebViewCache.dlog("StemWebView compose slot=${slot} heightDp=${heightDp} kept=${kept}")
     val onHeight: (Int) -> Unit = { px ->
         ChatWebViewCache.dlog("AG.height slot=${slot} px=${px} (was ${heightDp})")
@@ -270,6 +300,7 @@ private fun StemWebView(
                 it.onHeight = onHeight
                 it.onSvg = onSvg
                 it.onError = onError
+                it.onTap = onTap
             }
             if (spv != null && spv.allowCdn != allowCdn) {
                 spv.allowCdn = allowCdn
@@ -476,24 +507,68 @@ $script
 </body></html>"""
     }
 
-    fun page(kind: StemKind, code: String, isDark: Boolean, fullscreen: Boolean, useOnline: Boolean = false): String {
+    fun page(
+        kind: StemKind,
+        code: String,
+        isDark: Boolean,
+        fullscreen: Boolean,
+        useOnline: Boolean = false,
+        fgColor: String? = null,
+        mutedColor: String? = null
+    ): String {
         val smilesSrc = if (useOnline) RenderBundle.SMILES_CDN else "smiles/smiles-drawer.min.js"
         val functionPlotSrc = if (useOnline) RenderBundle.FUNCTION_PLOT_CDN else "functionplot/function-plot.js"
         val jsxCssSrc = if (useOnline) RenderBundle.JSXGRAPH_CSS_CDN else "jsxgraph/jsxgraph.css"
         val jsxJsSrc = if (useOnline) RenderBundle.JSXGRAPH_JS_CDN else "jsxgraph/jsxgraphcore.js"
         val matterSrc = if (useOnline) RenderBundle.MATTER_CDN else "matter/matter.min.js"
+        val fg = fgColor ?: if (isDark) "#ECECF1" else "#1A1A1A"
+        val muted = mutedColor ?: if (isDark) "#A1A1AA" else "#52525B"
         val html = when (kind) {
             StemKind.SMILES -> shell(
                 isDark,
                 """<script src="$smilesSrc"></script>
-<style>#wrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:8px}figure{margin:0;text-align:center}figcaption{font-size:12.5px;opacity:.8;margin-top:2px}.bad{color:#e5534b;font:12px monospace;padding:6px}</style>""",
+<style>
+html,body{background:transparent!important}
+#wrap{display:flex;flex-wrap:wrap;gap:12px 16px;justify-content:flex-start;align-items:center;padding:2px 0;background:transparent}
+figure{margin:0;text-align:center;background:transparent}
+svg{display:block;background:transparent!important;overflow:visible}
+figcaption{font-size:11.5px;color:$muted;margin-top:2px;line-height:1.2}
+.bad{color:#e5534b;font:12px monospace;padding:4px 0}
+</style>""",
                 """<div id="wrap"></div>""",
                 """<script>
 (function(){
  var lines=CODE.split('\n').map(function(s){return s.trim()}).filter(function(s){return s&&s.indexOf('//')!==0});
- var W=Math.min(window.innerWidth-20,lines.length>1&&!FULL?260:420),H=Math.round(W*0.72);
- var drawer=new SmilesDrawer.SvgDrawer({width:W,height:H});
+ var FG=${js(fg)},MUTED=${js(muted)};
+ var maxW=Math.max(120,window.innerWidth-8);
+ var W=FULL?Math.min(maxW,520):Math.min(maxW,lines.length>1?170:260);
+ var H=FULL?Math.round(W*0.75):Math.round(W*0.85);
  var wrap=document.getElementById('wrap');
+ if(FULL){wrap.style.justifyContent='center';wrap.style.padding='16px';wrap.style.minHeight=(window.innerHeight-32)+'px';}
+ else{wrap.addEventListener('click',function(){try{AG.tap()}catch(e){}});}
+ var theme={
+  C:FG,FOREGROUND:FG,H:MUTED,BACKGROUND:'transparent',
+  O:'#e74c3c',N:'#3498db',F:'#27ae60',CL:'#16a085',BR:'#d35400',I:'#8e44ad',P:'#d35400',S:DARK?'#f1c40f':'#c28e00',B:'#e67e22',SI:'#e67e22'
+ };
+ var drawer=new SmilesDrawer.SvgDrawer({width:W,height:H,compactDrawing:true,themes:{dark:theme,light:theme}});
+ function fitSvg(svg){
+  try{
+   var bg=svg.querySelector('rect');
+   if(bg){var fill=(bg.getAttribute('fill')||'').toLowerCase();if(fill==='transparent'||fill==='#141414'||fill==='#ffffff'||fill==='#fff'||fill==='none')bg.remove();}
+   var bb=svg.getBBox();
+   if(bb&&bb.width>0&&bb.height>0){
+    var pad=6;
+    var vx=bb.x-pad,vy=bb.y-pad,vw=bb.width+pad*2,vh=bb.height+pad*2;
+    svg.setAttribute('viewBox',vx+' '+vy+' '+vw+' '+vh);
+    var targetW=FULL?Math.min(maxW,Math.max(vw*1.6,280)):Math.min(vw,W);
+    var targetH=Math.round(targetW*(vh/vw));
+    var capH=FULL?Math.max(240,window.innerHeight-96):(lines.length>1?130:170);
+    if(targetH>capH){targetH=capH;targetW=Math.round(targetH*(vw/vh));}
+    svg.setAttribute('width',Math.max(48,Math.round(targetW)));
+    svg.setAttribute('height',Math.max(36,Math.round(targetH)));
+   }
+  }catch(e){}
+ }
  lines.forEach(function(line){
   var sp=line.search(/\s/),smi=sp<0?line:line.slice(0,sp),cap=sp<0?'':line.slice(sp).trim();
   var fig=document.createElement('figure');
@@ -503,7 +578,10 @@ $script
   if(cap){var c=document.createElement('figcaption');c.textContent=cap;fig.appendChild(c);}
   wrap.appendChild(fig);
   try{
-   SmilesDrawer.parse(smi,function(tree){try{drawer.draw(tree,svg,DARK?'dark':'light');}catch(e){bad(e)}__h();},bad);
+   SmilesDrawer.parse(smi,function(tree){
+    try{drawer.draw(tree,svg,DARK?'dark':'light');fitSvg(svg);}catch(e){bad(e)}
+    requestAnimationFrame(__h);
+   },bad);
   }catch(e){bad(e)}
   function bad(err){svg.remove();var p=document.createElement('div');p.className='bad';p.textContent='Invalid SMILES "'+smi+'": '+(err&&err.message?err.message:err);fig.insertBefore(p,fig.firstChild);__h();}
  });

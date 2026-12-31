@@ -3140,7 +3140,9 @@ class AgyChatBackend(
                         modelEnum = modelEnum,
                         workspaceUri = workspaceUri,
                         hubUrl = hubUrl,
-                        cloudProjectId = conv.cloudProjectId
+                        cloudProjectId = conv.cloudProjectId,
+                        planMode = _planMode.value,
+                        sandboxLocked = isSandboxTurn
                     )
                     // already on the hub (e.g. a voice call started it): nothing to start, carry on and send
                     if (startRes.isFailure && !isAlreadyOnHub(startRes.exceptionOrNull()?.message)) {
@@ -3264,7 +3266,9 @@ class AgyChatBackend(
                             modelEnum = modelEnum,
                             workspaceUri = workspaceUri,
                             hubUrl = hubUrl,
-                            cloudProjectId = conv.cloudProjectId
+                            cloudProjectId = conv.cloudProjectId,
+                            planMode = _planMode.value,
+                            sandboxLocked = isSandboxTurn
                         )
                         if (restartRes.isSuccess && write?.stopRequested != true && currentTarget(target)) {
                             knownDaemonCascadeIds.add(conv.id)
@@ -3661,6 +3665,7 @@ class AgyChatBackend(
     }
 
     private fun isWriteOrMutatingTool(toolCall: dev.agentx.domain.model.ToolCall): Boolean {
+        if (toolCall.toolType == dev.agentx.domain.model.ToolType.EDIT_FILE) return true
         val name = toolCall.name.lowercase()
         val writeNames = listOf(
             "write_file", "edit_file", "create_file", "delete_file", "append_file",

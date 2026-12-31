@@ -270,7 +270,7 @@ internal fun PushActionsCardView(
             .padding(horizontal = 16.dp, vertical = 4.dp)
             .clip(cardShape)
             .then(
-                if (surfaces.ci) Modifier.chatGlass(cardShape, ChatSurface.FLOATING)
+                if (surfaces.ci) Modifier.chatGlass(cardShape, ChatSurface.FLOATING, opacity = 0.78f, allowLiveBackdrop = false)
                 else Modifier.background(colors.surfaceContainerHigh, cardShape)
             )
             .border(

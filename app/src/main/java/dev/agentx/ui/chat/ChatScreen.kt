@@ -3736,7 +3736,8 @@ fun ChatScreen(
             ReplyChangesGlassSheet(
                 summary = activeChangesSummary,
                 onDismiss = { ReplyChangesSheetController.close() },
-                onOpenFile = { path -> fileLinkHandler.onOpenFile(path) }
+                onOpenFile = { path -> fileLinkHandler.onOpenFile(path) },
+                allMessages = rowMessages
             )
             UiSandboxGlassSheet(
                 visible = showUiSandbox,

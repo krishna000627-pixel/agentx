@@ -34,7 +34,7 @@ internal fun ChatTitleChipView(raw: String, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(999.dp)
     val colors = MaterialTheme.colorScheme
     val surfaceMod = if (surfaces.titleChips) {
-        Modifier.chatGlass(shape, ChatSurface.FLOATING, opacity = 0.90f)
+        Modifier.chatGlass(shape, ChatSurface.FLOATING, opacity = 0.76f, allowLiveBackdrop = false)
             .border(BorderStroke(0.75.dp, colors.primary.copy(alpha = 0.30f)), shape)
     } else {
         Modifier.clip(shape)

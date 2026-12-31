@@ -561,7 +561,7 @@ fun AgentToolCallCard(
                     .padding(start = 26.dp, top = 4.dp, bottom = 6.dp)
                     .then(
                         if (useExpandedToolGlass) {
-                            Modifier.chatGlass(RoundedCornerShape(14.dp), ChatSurface.FLOATING, opacity = 0.90f)
+                            Modifier.chatGlass(RoundedCornerShape(14.dp), ChatSurface.FLOATING, opacity = 0.78f, allowLiveBackdrop = false)
                         } else {
                             Modifier.messagePanel(
                                 MaterialTheme.colorScheme.surfaceContainer,

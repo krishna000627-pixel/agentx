@@ -45,9 +45,13 @@
   ],
   "is_critical": false,
   "beta": {
-    "version_code": 220,
-    "version_name": "3.0.0-beta.49",
+    "version_code": 221,
+    "version_name": "3.0.0-beta.50",
     "changelog": [
+      "Updated smiles molecules to render flat, borderless, transparent, snug auto-fit height (via SVG getBBox() cropping) matched to the active chat theme colors — tap any molecule for fullscreen, zoom, Code tab, and copy",
+      "Fixed Review Changes showing 'No inline diff recorded for this edit' by automatically requesting pending ToolDetailRequests diffs on open, refreshing live from rowMessages with a loading indicator, and skipping fully-loaded empty edit entries",
+      "Fixed black glass slabs near mini-app/WebView blocks by replacing opaque drawRect(surface) overlap fallback with a soft translucent tint and preventing inline LazyColumn glass cards (AgentToolCallCard, ReplyChangesPill, PushActionsRow, ChatTitleChip) from self-sampling LocalChatPage",
+      "Locked down UI Playground and Plan Mode tool configs (force_disable on run_command, view_file, grep, find, list_dir, mcp, search_web, read_url_content, generate_image, notebook_edit, invoke_subagent, schedule, command_status), explicit permission_config deny grants, AUTO_INTERACTION_BEHAVIOR_DENY_ALL in UI Playground, and propagated the lock config into startCascade, CustomAgentSpec, BuiltinAgentConfig, and AgentConfig",
       "Fixed UI Playground showing as a duplicate regular chat row in Today by hiding it from the normal chat list and highlighting the pinned UI Playground row at the top of the drawer when active",
       "Locked the UI Playground chat title to 'UI Playground' across daemon summary sync, cloud sync, renames, cascade creation, and ChatAutoTitle, and removed the agentx-title hint from its hidden note",
       "Added verified pinned jsDelivr CDN fallback (strictly host-scoped to cdn.jsdelivr.net with zero network when the offline bundle is installed) for SmilesDrawer, function-plot, JSXGraph, and Matter.js, and unlocked their Settings toggles online",

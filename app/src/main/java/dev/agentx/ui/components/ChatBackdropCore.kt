@@ -88,7 +88,8 @@ internal class ChatBackdrop(
         if (nativeSlots.isNotEmpty()) {
             val area = coordinates.boundsInWindow()
             if (nativeSlots.values.any { it.overlaps(area) }) {
-                drawRect(surface)
+                // Keep a soft translucent tint over mini-app/WebView regions instead of an opaque solid black slab.
+                drawRect(surface.copy(alpha = 0.62f))
                 return
             }
         }

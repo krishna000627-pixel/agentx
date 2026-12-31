@@ -105,6 +105,118 @@ class AgyChatService {
         }
     }
 
+    private fun buildToolConfig(
+        autoPolicyVal: CascadeCommandsAutoExecution,
+        planMode: Boolean,
+        sandboxLocked: Boolean
+    ): CascadeToolConfig {
+        val lockWrites = planMode || sandboxLocked
+        val denyList = when {
+            sandboxLocked -> listOf("command(*)", "read_file(*)", "write_file(*)", "mcp(*)")
+            planMode -> listOf("command(*)", "write_file(*)")
+            else -> emptyList()
+        }
+        val permissionCfg = if (denyList.isNotEmpty()) {
+            val grants = exa.language_server_pb.PermissionGrantsConfig(
+                allow = emptyList(),
+                deny = denyList,
+                ask = emptyList()
+            )
+            exa.language_server_pb.PermissionConfig(
+                permissions_v2 = true,
+                effective_permission_preset = exa.language_server_pb.AgentPermissionPreset.AGENT_PERMISSION_PRESET_REQUEST_REVIEW,
+                effective_grants = grants,
+                default_grants = grants
+            )
+        } else null
+
+        return CascadeToolConfig(
+            code = if (lockWrites) CodeToolConfig(force_disable = true, apply_edits = false) else null,
+            write_to_file = if (lockWrites) WriteToFileToolConfig(force_disable = true) else null,
+            notebook_edit = if (lockWrites) exa.language_server_pb.NotebookEditToolConfig(enabled = false) else null,
+            generate_image = if (lockWrites) exa.language_server_pb.GenerateImageToolConfig(force_disable = true) else null,
+            schedule = if (lockWrites) exa.language_server_pb.ScheduleToolConfig(enabled = false, enable_daemon = false) else null,
+            command_status = if (lockWrites) exa.language_server_pb.CommandStatusToolConfig(force_disable = true) else null,
+            run_command = RunCommandToolConfig(
+                force_disable = lockWrites,
+                read_only_sandbox = lockWrites,
+                disable_sandbox_bypass = lockWrites,
+                auto_command_config = AutoCommandConfig(
+                    auto_execution_policy = if (lockWrites) {
+                        CascadeCommandsAutoExecution.CASCADE_COMMANDS_AUTO_EXECUTION_OFF
+                    } else autoPolicyVal
+                )
+            ),
+            // Full isolation in UI Playground (no read, search, web, MCP, or subagent tools)
+            view_file = if (sandboxLocked) exa.language_server_pb.ViewFileToolConfig(force_disable = true) else null,
+            view_code_item = if (sandboxLocked) exa.language_server_pb.ViewCodeItemToolConfig(force_disable = true) else null,
+            grep = if (sandboxLocked) exa.language_server_pb.GrepToolConfig(force_disable = true, disable_fallback_to_local_execution = true) else null,
+            find = if (sandboxLocked) exa.language_server_pb.FindToolConfig(force_disable = true, disable_fallback_to_local_execution = true) else null,
+            list_dir = if (sandboxLocked) exa.language_server_pb.ListDirToolConfig(force_disable = true) else null,
+            code_search = if (sandboxLocked) exa.language_server_pb.CodeSearchToolConfig(force_disable = true) else null,
+            internal_search = if (sandboxLocked) exa.language_server_pb.InternalSearchToolConfig(force_disable = true) else null,
+            mcp = if (sandboxLocked) exa.language_server_pb.McpToolConfig(force_disable = true) else null,
+            search_web = if (sandboxLocked) exa.language_server_pb.SearchWebToolConfig(force_disable = true) else null,
+            read_url_content = if (sandboxLocked) exa.language_server_pb.ReadUrlContentToolConfig(force_disable = true) else null,
+            invoke_subagent = if (sandboxLocked) exa.language_server_pb.InvokeSubagentToolConfig(enabled = false) else null,
+            disable_simple_research_tools = sandboxLocked,
+            force_disable_tool_calling = sandboxLocked,
+            auto_interaction_behavior = if (sandboxLocked) {
+                exa.language_server_pb.AutoInteractionBehavior.AUTO_INTERACTION_BEHAVIOR_DENY_ALL
+            } else exa.language_server_pb.AutoInteractionBehavior.AUTO_INTERACTION_BEHAVIOR_UNSPECIFIED,
+            permission_config = permissionCfg,
+            notify_user = NotifyUserConfig()
+        )
+    }
+
+    private fun buildCascadeConfig(
+        modelProto: Model?,
+        cloud: Boolean,
+        autoPolicyVal: CascadeCommandsAutoExecution,
+        planMode: Boolean,
+        sandboxLocked: Boolean
+    ): CascadeConfig = CascadeConfig(
+        planner_config = CascadePlannerConfig(
+            conversational = CascadeConversationalPlannerConfig(
+                planner_mode = if (planMode || sandboxLocked) ConversationalPlannerMode.CONVERSATIONAL_PLANNER_MODE_READ_ONLY
+                else ConversationalPlannerMode.CONVERSATIONAL_PLANNER_MODE_DEFAULT
+            ),
+            tool_config = buildToolConfig(autoPolicyVal, planMode, sandboxLocked),
+            requested_model = if (modelProto != null) ModelOrAlias(model = modelProto) else null,
+            plan_model = if (cloud && modelProto != null) modelProto else Model.MODEL_UNSPECIFIED,
+            use_ai_credits = false,
+            supports_latex_rendering = true
+        ),
+        executor_config = CascadeExecutorConfig(use_core_direct = true, research_only = planMode || sandboxLocked),
+        conversation_history_config = ConversationHistoryConfig()
+    )
+
+    private fun buildCustomAgentSpec(
+        modelProto: Model?,
+        cascadeConfig: CascadeConfig,
+        planMode: Boolean,
+        sandboxLocked: Boolean
+    ): CustomAgentSpec {
+        val lockWrites = planMode || sandboxLocked
+        return CustomAgentSpec(
+            builtin_agent = BuiltinAgentConfig(
+                default_agent = DefaultAgentConfig(
+                    is_google = false,
+                    is_interactive = true,
+                    plan_execute = planMode && !sandboxLocked
+                ),
+                model = modelProto ?: Model.MODEL_UNSPECIFIED,
+                cascade_config = cascadeConfig
+            ),
+            command_execution_policy = if (lockWrites) "CASCADE_COMMANDS_AUTO_EXECUTION_OFF" else "",
+            cascade_config = cascadeConfig,
+            agent_config = exa.language_server_pb.AgentConfig(
+                model = modelProto ?: Model.MODEL_UNSPECIFIED,
+                cascade_config = cascadeConfig
+            )
+        )
+    }
+
     /**
      * Starts a new conversation session on the daemon via typed AgyLanguageService.
      */
@@ -114,7 +226,9 @@ class AgyChatService {
         workspaceUri: String = "",
         hubUrl: String = AuthPreferences.currentHubUrl,
         /** Start it as an Antigravity cloud chat (Remote Agents) in this cloud project; null = on the hub's machine. */
-        cloudProjectId: String? = null
+        cloudProjectId: String? = null,
+        planMode: Boolean = false,
+        sandboxLocked: Boolean = false
     ): Result<String> = withContext(Dispatchers.IO) {
         providerError(cloudProjectId != null)?.let { return@withContext Result.failure(it) }
         val cid = cascadeId
@@ -123,6 +237,16 @@ class AgyChatService {
         val normalizedUri = if (workspaceUri.isNotBlank() && cloudProjectId == null) {
             dev.agentx.data.remote.HostFileUri.of(workspaceUri)
         } else ""
+        val lockSpec = if (planMode || sandboxLocked) {
+            val cfg = buildCascadeConfig(
+                modelProto = modelProto,
+                cloud = cloudProjectId != null,
+                autoPolicyVal = CascadeCommandsAutoExecution.CASCADE_COMMANDS_AUTO_EXECUTION_OFF,
+                planMode = planMode,
+                sandboxLocked = sandboxLocked
+            )
+            buildCustomAgentSpec(modelProto, cfg, planMode, sandboxLocked)
+        } else null
 
         val req = StartCascadeRequest(
             cascade_id = cid,
@@ -130,6 +254,7 @@ class AgyChatService {
             requested_model = modelProto ?: Model.MODEL_UNSPECIFIED,
             workspace_uris = if (normalizedUri.isNotBlank()) listOf(normalizedUri) else emptyList(),
             override_workspace_uris = if (normalizedUri.isNotBlank()) listOf(normalizedUri) else emptyList(),
+            custom_agent_spec = lockSpec,
             // a cloud chat: the hub runs it in a Google VM with the project's repos (as the Antigravity app does)
             backend = if (cloudProjectId != null) exa.language_server_pb.BackendType.BACKEND_TYPE_REMOTE_AICODE else exa.language_server_pb.BackendType.BACKEND_TYPE_UNSPECIFIED,
             project_env_config = cloudProjectId?.let {
@@ -199,48 +324,15 @@ class AgyChatService {
             )
         }
 
+        val cascadeCfg = buildCascadeConfig(modelProto, cloud, autoPolicyVal, planMode, sandboxLocked)
+        val agentSpec = buildCustomAgentSpec(modelProto, cascadeCfg, planMode, sandboxLocked)
         val req = SendUserCascadeMessageRequest(
             cascade_id = cascadeId,
             // a bare command goes alone: any text after it is a message the agent answers once the command ran
             items = leadingItems + (if (promptText.isNotEmpty() || leadingItems.isEmpty()) listOf(TextOrScopeItem(text = promptText)) else emptyList()),
             media = mediaItems + rawMedia,
-            cascade_config = CascadeConfig(
-                planner_config = CascadePlannerConfig(
-                    conversational = CascadeConversationalPlannerConfig(
-                        planner_mode = if (planMode || sandboxLocked) ConversationalPlannerMode.CONVERSATIONAL_PLANNER_MODE_READ_ONLY
-                        else ConversationalPlannerMode.CONVERSATIONAL_PLANNER_MODE_DEFAULT
-                    ),
-                    tool_config = CascadeToolConfig(
-                        code = if (planMode || sandboxLocked) CodeToolConfig(force_disable = true, apply_edits = false) else null,
-                        write_to_file = if (planMode || sandboxLocked) WriteToFileToolConfig(force_disable = true) else null,
-                        disable_simple_research_tools = sandboxLocked,
-                        force_disable_tool_calling = sandboxLocked,
-                        run_command = RunCommandToolConfig(
-                            auto_command_config = AutoCommandConfig(
-                                auto_execution_policy = if (sandboxLocked) {
-                                    CascadeCommandsAutoExecution.CASCADE_COMMANDS_AUTO_EXECUTION_OFF
-                                } else autoPolicyVal
-                            )
-                        ),
-                        notify_user = NotifyUserConfig()
-                    ),
-                    requested_model = if (modelProto != null) ModelOrAlias(model = modelProto) else null,
-                    plan_model = if (cloud && modelProto != null) modelProto else Model.MODEL_UNSPECIFIED,
-                    use_ai_credits = false,
-                    supports_latex_rendering = true
-                ),
-                executor_config = CascadeExecutorConfig(use_core_direct = true, research_only = planMode || sandboxLocked),
-                conversation_history_config = ConversationHistoryConfig()
-            ),
-            custom_agent_spec = CustomAgentSpec(
-                builtin_agent = BuiltinAgentConfig(
-                    default_agent = DefaultAgentConfig(
-                        is_google = false,
-                        is_interactive = true,
-                        plan_execute = planMode
-                    )
-                )
-            ),
+            cascade_config = cascadeCfg,
+            custom_agent_spec = agentSpec,
             delivery_strategy = deliveryStrategy,
             tags = if (clientMessageId.isNullOrBlank()) emptyList() else listOf(clientMsgTag(clientMessageId)),
             client_message_id = clientMessageId.orEmpty()

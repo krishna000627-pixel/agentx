@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.agentx.data.preferences.GlassSurfacesSetting
 import dev.agentx.domain.model.ChatMessage
+import dev.agentx.domain.model.ToolCall
+import dev.agentx.domain.model.ToolDetailRequests
 import dev.agentx.domain.model.ToolType
 import dev.agentx.theme.AppColors
 import dev.agentx.theme.QuotaGreen
@@ -48,15 +50,18 @@ internal data class ChangedFileItem(
     val created: Boolean,
     val added: Int,
     val removed: Int,
-    val diffText: String
+    val diffText: String,
+    val pendingToolCalls: List<ToolCall> = emptyList()
 ) {
     val fileName: String get() = path.trimEnd('/').substringAfterLast('/').ifBlank { path }
     val isAbsolutePath: Boolean get() = path.startsWith("/")
+    val hasPendingDetail: Boolean get() = pendingToolCalls.isNotEmpty()
 }
 
 internal data class ReplyChangesSummary(
     val key: String,
-    val files: List<ChangedFileItem>
+    val files: List<ChangedFileItem>,
+    val messageId: String? = null
 ) {
     val totalAdded: Int get() = files.sumOf { it.added }
     val totalRemoved: Int get() = files.sumOf { it.removed }
@@ -296,6 +301,12 @@ internal fun extractReplyChanges(message: ChatMessage): ReplyChangesSummary? {
         val removed = if (hunkAdded > 0 || hunkRemoved > 0) hunkRemoved else (countMatch?.groupValues?.get(2)?.toIntOrNull() ?: 0)
 
         val prev = byPath[path]
+        val pendingCalls = (prev?.pendingToolCalls.orEmpty() + if (tc.detailPending) listOf(tc) else emptyList())
+        // Skip edits that have already loaded completely yet carry no diff lines and no +/- counts,
+        // so the sheet never shows empty "No inline diff recorded for this edit." entries.
+        if (!tc.detailPending && compactedDiff.isBlank() && added == 0 && removed == 0) {
+            if (prev == null) continue
+        }
         val combinedDiff = when {
             prev == null -> compactedDiff
             compactedDiff.isBlank() -> prev.diffText
@@ -308,11 +319,12 @@ internal fun extractReplyChanges(message: ChatMessage): ReplyChangesSummary? {
             created = isCreated || prev?.created == true,
             added = (prev?.added ?: 0) + added,
             removed = (prev?.removed ?: 0) + removed,
-            diffText = combinedDiff
+            diffText = combinedDiff,
+            pendingToolCalls = pendingCalls
         )
     }
     if (byPath.isEmpty()) return null
-    return ReplyChangesSummary(key = "changes_${message.id}", files = byPath.values.toList())
+    return ReplyChangesSummary(key = "changes_${message.id}", files = byPath.values.toList(), messageId = message.id)
 }
 
 /** Slim pill at the end of a reply showing edited/created file count & +/− totals. */
@@ -327,7 +339,7 @@ internal fun ReplyChangesPill(
     val label = "${summary.files.size} ${if (summary.files.size == 1) "file" else "files"}"
 
     val bgMod = if (surfaces.diff) {
-        Modifier.chatGlass(shape, ChatSurface.FLOATING, opacity = 0.92f)
+        Modifier.chatGlass(shape, ChatSurface.FLOATING, opacity = 0.78f, allowLiveBackdrop = false)
     } else {
         Modifier.clip(shape).background(colors.surfaceContainerHigh, shape)
             .border(BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.35f)), shape)
@@ -363,12 +375,28 @@ internal fun ReplyChangesPill(
 internal fun BoxScope.ReplyChangesGlassSheet(
     summary: ReplyChangesSummary?,
     onDismiss: () -> Unit,
-    onOpenFile: (String) -> Unit
+    onOpenFile: (String) -> Unit,
+    allMessages: List<ChatMessage> = emptyList()
 ) {
-    val visible = summary != null
-    val kept = remember { mutableStateOf(summary) }
-    if (summary != null) kept.value = summary
+    // Re-extract live when tool details finish loading from the backend while the sheet is open.
+    val liveSummary = remember(summary, allMessages) {
+        val msgId = summary?.messageId
+        if (msgId == null) summary
+        else allMessages.firstOrNull { it.id == msgId }?.let(::extractReplyChanges) ?: summary
+    }
+    val visible = liveSummary != null
+    val kept = remember { mutableStateOf(liveSummary) }
+    if (liveSummary != null) kept.value = liveSummary
     val active = kept.value
+
+    // Automatically request full step details (diffs) for any pending edit tool calls when opened.
+    LaunchedEffect(liveSummary?.key, liveSummary?.files?.flatMap { it.pendingToolCalls }?.map { it.id }) {
+        liveSummary?.files?.forEach { file ->
+            file.pendingToolCalls.forEach { tc ->
+                ToolDetailRequests.request(tc)
+            }
+        }
+    }
 
     if (visible) BackHandler(onBack = onDismiss)
 
@@ -657,9 +685,19 @@ internal fun BoxScope.ReplyChangesGlassSheet(
                                         }
                                     }
                                 }
-                            } else {
+                            } else if (file.hasPendingDetail) {
+                                HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.25f))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    CircularProgressIndicator(Modifier.size(13.dp), strokeWidth = 1.8.dp, color = colors.primary)
+                                    Text("Loading diff…", fontSize = 11.5.sp, color = colors.onSurfaceVariant)
+                                }
+                            } else if (file.added > 0 || file.removed > 0) {
                                 Text(
-                                    "No inline diff recorded for this edit.",
+                                    "Diff lines unavailable — tap Open file to inspect.",
                                     fontSize = 11.sp,
                                     color = colors.onSurfaceVariant,
                                     modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp)
