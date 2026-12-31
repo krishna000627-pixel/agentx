@@ -60,9 +60,12 @@
     }
   },
   "beta": {
-    "version_code": 217,
-    "version_name": "3.0.0-beta.46",
+    "version_code": 218,
+    "version_name": "3.0.0-beta.47",
     "changelog": [
+      "Replaced the duplicate full-width floating CI card with a tiny 1-line frosted-glass PushActionsMiniPill tucked cleanly right beside LivePlanPill in the same horizontal row (no extra vertical height or overlapping text)",
+      "Added VisibleInlineCiTracker so the floating CI pill is automatically hidden whenever that run's inline CI card is visible on screen — zero duplicate cards ever",
+      "Automatically hid the floating CI pill while the keyboard is open or the Plan card is expanded, and kept RunningCommandButton stacked cleanly above the pill row in LEFT_DOCK mode",
       "Fixed the 'lstat ... No such file or directory' Open file error and inflated file/+/− counts in the Changes pill/sheet by using ToolCall.filePath (strict absolute paths only) and exact edit tool matching with unified diff parsing",
       "Redesigned the Changes slide-up sheet to match Review Changes: top summary bar (N files changed +X −Y), file cards with MODIFIED/NEW badges and middle-truncated paths, and a line-numbered unified diff viewer with green/red row highlights and @@ hunk strips inside real-blur frosted glass",
       "Moved the Edited & created badge glass toggle in AgentToolCallCard from the collapsed work summary row onto the expanded output/diff container box so collapsed rows stay flat and clean",
@@ -194,11 +197,11 @@
       "Fixed the Connect to PC switch ignoring taps. You can now tap anywhere on the row to turn it on or off",
       "REA now detects older JADX installations and checks that each component is installed before reporting success"
     ],
-    "published_at": "2026-12-31T09:12:01Z",
+    "published_at": "2026-12-31T09:35:04Z",
     "assets": {
-      "AgentX-v3.0.0-beta.46.apk": {
-        "size": 32887165,
-        "sha256": "a0cd23f9d2ca2da2c074a058bd414c2f4a57d393865929526d434f228adc5012"
+      "AgentX-v3.0.0-beta.47.apk": {
+        "size": 32893469,
+        "sha256": "3ca1198ad1f2c43b464c663400b21c468ecd8d05a0aa7ab37172cdd1116b4ed1"
       }
     }
   },
