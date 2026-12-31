@@ -2644,6 +2644,9 @@ fun ChatScreen(
         }
     }
 
+    LaunchedEffect(conversations.size) {
+        viewModel.pruneExpiredSandboxChat()
+    }
     val sandboxOpenRequested by dev.agentx.data.preferences.UiSandboxSetting.openRequested.collectAsState()
     LaunchedEffect(sandboxOpenRequested) {
         if (sandboxOpenRequested && dev.agentx.data.preferences.UiSandboxSetting.consumeOpenRequest()) {

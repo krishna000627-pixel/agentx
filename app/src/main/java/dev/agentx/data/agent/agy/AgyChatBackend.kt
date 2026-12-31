@@ -176,17 +176,26 @@ class AgyChatBackend(
         trajectoryEngine.modelDisplayName = { id ->
             _availableModels.value.firstOrNull { it.id == id || it.key == id }?.displayName?.takeIf { it.isNotBlank() } ?: id
         }
-        // Auto-reject waiting write/mutating tool calls immediately while Plan Mode is enabled.
+        // Auto-reject waiting tool calls immediately in UI Playground (all tools) or Plan Mode (mutating tools).
         backendScope.launch {
             pendingApprovals.collect { approvals ->
-                if (!_planMode.value) {
+                val curConv = _currentConversation.value
+                val inSandbox = dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(curConv?.id, curConv?.title)
+                if (!_planMode.value && !inSandbox) {
                     planBlockedSteps.clear()
                     return@collect
                 }
                 for (pending in approvals) {
                     val step = pending.toolCall.stepIndex ?: continue
                     val key = "${pending.messageId}:$step"
-                    if (isWriteOrMutatingTool(pending.toolCall) && planBlockedSteps.add(key)) {
+                    if (inSandbox && planBlockedSteps.add(key)) {
+                        _conversationError.value = "Blocked in UI Playground: read, write, and command tools are disabled by core."
+                        rejectTerminalTool(
+                            pending.toolCall,
+                            pending.messageId,
+                            reason = "Blocked: UI Playground has zero read/write/command permissions at the core level."
+                        )
+                    } else if (_planMode.value && isWriteOrMutatingTool(pending.toolCall) && planBlockedSteps.add(key)) {
                         _conversationError.value = "Blocked in Plan Mode: read-only mode prevents writes and mutating commands."
                         rejectTerminalTool(
                             pending.toolCall,
@@ -2441,7 +2450,7 @@ class AgyChatBackend(
 
         var updatedConv = conv
         val isFirstUserMsg = conv.id !in knownDaemonCascadeIds && _messages.value.none { it.role == MessageRole.USER }
-        val isSandboxChat = updatedConv.title.equals("UI Sandbox", ignoreCase = true)
+        val isSandboxChat = dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(updatedConv.id, updatedConv.title)
         val isGenericTitle = updatedConv.title == "New Chat" || updatedConv.title == "Antigravity Chat" || updatedConv.title.isBlank()
         if (!isSandboxChat && (isGenericTitle || isFirstUserMsg)) {
             val firstLine = dev.agentx.data.remote.PromptExpansion.collapse(finalPrompt).trim().lines().firstOrNull { it.isNotBlank() } ?: L.agent.agyChatBackend.chat
@@ -2722,18 +2731,20 @@ class AgyChatBackend(
         refreshQueuedMessages(conv.id)
         backendScope.launch(Dispatchers.IO) {
             val (modelEnum, thinkingBudget, policy) = promptSettings()
+            val isSandboxQueued = dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(conv.id, conv.title)
             val res = agyHubClient.sendUserPrompt(
                 cascadeId = conv.id,
                 text = if (entry.commandItems.isEmpty()) entry.text else entry.plainText,
                 leadingItems = entry.commandItems,
                 modelEnum = modelEnum,
                 thinkingBudget = thinkingBudget,
-                autoExecutionPolicy = policy,
+                autoExecutionPolicy = if (isSandboxQueued) "CASCADE_COMMANDS_AUTO_EXECUTION_OFF" else policy,
                 deliveryStrategy = exa.language_server_pb.MessageDeliveryStrategy.MESSAGE_DELIVERY_STRATEGY_NEXT_INVOCATION,
                 clientMessageId = clientMessageId,
                 rawMedia = entry.media,
                 cloud = conv.isCloud,
-                planMode = _planMode.value
+                planMode = _planMode.value,
+                sandboxLocked = isSandboxQueued
             )
             if (res.isSuccess) {
                 expectPromptEcho(conv.id, dev.agentx.data.remote.services.AgyChatService.clientMsgTag(clientMessageId))
@@ -3061,12 +3072,12 @@ class AgyChatBackend(
         }
         val basePromptBody = leading?.second ?: userPrompt
         val userTurns = currentHistory.count { it.role == MessageRole.USER }
+        val isSandboxTurn = dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(conv.id, conv.title)
         val hiddenNotes = if (basePromptBody.isNotBlank()) buildList {
-            if (conv.title.equals("UI Sandbox", ignoreCase = true)) {
+            if (isSandboxTurn) {
                 add(
-                    "This is the dedicated UI Sandbox chat. Help the user test and preview AgentX UI interactively: " +
-                        "avoid editing real files or triggering real GitHub/CI actions unless explicitly asked. " +
-                        "When asked to test/simulate states, emit custom ```agentx-mock-ci JSON " +
+                    "This is the isolated UI Playground chat. All read, write, command, and MCP tools are strictly disabled by core (auto-deletes after 3 days). " +
+                        "Help the user test and preview AgentX UI interactively using custom ```agentx-mock-ci JSON " +
                         "({\"runId\":42000,\"repo\":\"demo/app\",\"branch\":\"main\",\"status\":\"failed\",\"workflow\":\"Demo CI\",\"failureLog\":\"error line\",\"steps\":[{\"name\":\"Build\",\"status\":\"completed\",\"conclusion\":\"failure\"}]}), " +
                         "```agentx-mock-diff JSON ({\"files\":[{\"path\":\"/demo/Main.kt\",\"created\":false,\"added\":12,\"removed\":3,\"diff\":\"@@ -10,3 +10,4 @@\\n-old\\n+new\"}]}), " +
                         "```plan checklists, or ```agentx-title blocks on demand."
@@ -3163,7 +3174,7 @@ class AgyChatBackend(
                 }
 
                 val savedAutoExecPolicy = authPrefs.commandAutoExecutionPolicy.firstOrNull() ?: "CASCADE_COMMANDS_AUTO_EXECUTION_EAGER"
-                val currentAutoExecPolicy = if (_planMode.value) "CASCADE_COMMANDS_AUTO_EXECUTION_OFF" else savedAutoExecPolicy
+                val currentAutoExecPolicy = if (_planMode.value || isSandboxTurn) "CASCADE_COMMANDS_AUTO_EXECUTION_OFF" else savedAutoExecPolicy
 
                 // project checkpoint (when on): the files right before Antigravity gets the message (local projects
                 // only: a cloud chat's files are not on the bridge's machine). A queued one never holds anything up.
@@ -3204,7 +3215,8 @@ class AgyChatBackend(
                     deliveryStrategy = deliveryStrategy,
                     clientMessageId = clientMessageId,
                     cloud = conv.isCloud,
-                    planMode = _planMode.value
+                    planMode = _planMode.value,
+                    sandboxLocked = isSandboxTurn
                 )
 
                 // A transport can lose the write response after the reader has
@@ -3242,7 +3254,8 @@ class AgyChatBackend(
                                 deliveryStrategy = deliveryStrategy,
                                 clientMessageId = clientMessageId,
                                 cloud = conv.isCloud,
-                                planMode = _planMode.value
+                                planMode = _planMode.value,
+                                sandboxLocked = isSandboxTurn
                             )
                         }
                     }
@@ -3571,6 +3584,12 @@ class AgyChatBackend(
         messageId: String,
         scope: String? = null
     ) {
+        val activeConv = _currentConversation.value
+        if (dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(activeConv?.id, activeConv?.title)) {
+            _conversationError.value = "Blocked in UI Playground: read, write, and command tools are disabled by core."
+            rejectTerminalTool(toolCall, messageId, reason = "Blocked: UI Playground has zero read/write/command permissions.")
+            return
+        }
         if (_planMode.value && isWriteOrMutatingTool(toolCall)) {
             _conversationError.value = "Blocked in Plan Mode: write and edit permissions are forbidden while Plan Mode is on. Turn off Plan Mode or tap Approve & Build."
             rejectTerminalTool(toolCall, messageId)

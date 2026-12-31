@@ -227,7 +227,7 @@ fun AgentToolCallCard(
     val work = LocalWorkContext.current
     val active = isRunning && LocalWorkStep.current?.active != false
     val surfaces by dev.agentx.data.preferences.GlassSurfacesSetting.config.collectAsState()
-    val useExpandedEditGlass = isEditFile && surfaces.editBadges
+    val useExpandedToolGlass = surfaces.editBadges
     Column(
         modifier = modifier.fillMaxWidth().blockMargin(2.dp).workConnector(isExpanded)
     ) {
@@ -560,7 +560,7 @@ fun AgentToolCallCard(
                 modifier = Modifier.fillMaxWidth()
                     .padding(start = 26.dp, top = 4.dp, bottom = 6.dp)
                     .then(
-                        if (useExpandedEditGlass) {
+                        if (useExpandedToolGlass) {
                             Modifier.chatGlass(RoundedCornerShape(14.dp), ChatSurface.FLOATING, opacity = 0.90f)
                         } else {
                             Modifier.messagePanel(

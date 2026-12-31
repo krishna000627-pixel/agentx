@@ -118,7 +118,7 @@ internal fun UiSandboxSettingsPage(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
-                        "Try asking the AI inside UI Sandbox chat (or any chat):",
+                        "Try asking inside UI Playground (core read/write/command locked, auto-deletes after 3 days):",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )

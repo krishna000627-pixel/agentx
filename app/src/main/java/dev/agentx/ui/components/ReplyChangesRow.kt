@@ -62,7 +62,7 @@ internal data class ReplyChangesSummary(
     val totalRemoved: Int get() = files.sumOf { it.removed }
 }
 
-/** Shared state so ChatScreen renders the real-blur Changes sheet inside LocalChatPage. */
+/** Shared state so ChatScreen renders the real-blur Review Changes sheet inside LocalChatPage. */
 internal object ReplyChangesSheetController {
     private val _active = MutableStateFlow<ReplyChangesSummary?>(null)
     val active: StateFlow<ReplyChangesSummary?> = _active.asStateFlow()
@@ -92,16 +92,10 @@ private val exactEditToolNames = setOf(
     "patch_file"
 )
 
-private fun normalizeFilePath(raw: String?): String? {
-    val cleaned = raw?.trim()
-        ?.removePrefix("file://")
-        ?.trim('"', '\'')
-        ?.takeIf { it.isNotBlank() }
-        ?: return null
-    return cleaned
-}
+private fun normalizeFilePath(raw: String?): String? =
+    raw?.trim()?.removePrefix("file://")?.trim('"', '\'')?.takeIf { it.isNotBlank() }
 
-private fun shortenPath(path: String, maxLen: Int = 48): String {
+private fun shortenPath(path: String, maxLen: Int = 46): String {
     if (path.length <= maxLen) return path
     val tail = path.substringAfterLast('/')
     val parent = path.substringBeforeLast('/', "")
@@ -121,12 +115,133 @@ private data class ParsedDiffLine(
     val text: String
 )
 
-private fun parseUnifiedDiff(diffText: String): List<ParsedDiffLine> {
+private data class RawDiffRow(
+    val kind: ChangesDiffLineKind,
+    val oldNum: Int?,
+    val newNum: Int?,
+    val text: String
+)
+
+/**
+ * Compacts any diff (either unified `@@` hunks OR Antigravity whole-file diffs with no headers)
+ * into clean `@@ -old,n +new,m @@` hunks with [context] unchanged lines around every edit,
+ * counting every single `+`/`-` across the whole file before slicing.
+ */
+private fun compactToUnifiedHunks(
+    rawText: String,
+    isCreatedFile: Boolean,
+    context: Int = 3
+): Triple<Int, Int, String> {
+    val lines = rawText.replace("\r\n", "\n").lines()
+    val hasExplicitDiffMarkers = lines.any { l ->
+        hunkHeaderRe.containsMatchIn(l) ||
+            (l.startsWith("+") && !l.startsWith("+++")) ||
+            (l.startsWith("-") && !l.startsWith("---"))
+    }
+
+    if (!hasExplicitDiffMarkers) {
+        val meaningful = lines.filterNot {
+            it.isBlank() && lines.size <= 3 ||
+                it.startsWith("Created file", true) ||
+                it.startsWith("Successfully ", true) ||
+                it.startsWith("Wrote ", true)
+        }
+        if (isCreatedFile && meaningful.isNotEmpty()) {
+            val shown = meaningful.take(80)
+            val sb = StringBuilder()
+            sb.append("@@ -0,0 +1,").append(meaningful.size).append(" @@\n")
+            shown.forEachIndexed { idx, line ->
+                if (idx > 0) sb.append('\n')
+                sb.append('+').append(line)
+            }
+            return Triple(meaningful.size, 0, sb.toString())
+        }
+        return Triple(0, 0, "")
+    }
+
+    val rows = ArrayList<RawDiffRow>(lines.size)
+    var oldLine = 1
+    var newLine = 1
+    var added = 0
+    var removed = 0
+    for (line in lines) {
+        if (line.startsWith("+++") || line.startsWith("---") ||
+            line.startsWith("diff --git") || line.startsWith("index ") ||
+            line.startsWith("\\ No newline")
+        ) continue
+        val hunk = hunkHeaderRe.find(line)
+        if (hunk != null) {
+            oldLine = hunk.groupValues[1].toIntOrNull() ?: 1
+            newLine = hunk.groupValues[2].toIntOrNull() ?: 1
+            rows.add(RawDiffRow(ChangesDiffLineKind.HUNK, null, null, line))
+            continue
+        }
+        when {
+            line.startsWith("+") -> {
+                added++
+                rows.add(RawDiffRow(ChangesDiffLineKind.ADD, null, newLine++, line.drop(1)))
+            }
+            line.startsWith("-") -> {
+                removed++
+                rows.add(RawDiffRow(ChangesDiffLineKind.REMOVE, oldLine++, null, line.drop(1)))
+            }
+            else -> {
+                rows.add(RawDiffRow(ChangesDiffLineKind.CONTEXT, oldLine++, newLine++, line.removePrefix(" ")))
+            }
+        }
+    }
+
+    val changeIndices = rows.indices.filter {
+        rows[it].kind == ChangesDiffLineKind.ADD || rows[it].kind == ChangesDiffLineKind.REMOVE
+    }
+    if (changeIndices.isEmpty()) return Triple(added, removed, "")
+
+    val keep = BooleanArray(rows.size)
+    for (idx in changeIndices) {
+        val lo = maxOf(0, idx - context)
+        val hi = minOf(rows.lastIndex, idx + context)
+        for (k in lo..hi) {
+            if (rows[k].kind != ChangesDiffLineKind.HUNK) keep[k] = true
+        }
+    }
+
+    val sb = StringBuilder()
+    var i = 0
+    var hunkCount = 0
+    while (i < rows.size) {
+        if (!keep[i]) { i++; continue }
+        var j = i
+        while (j < rows.size && keep[j]) j++
+        val slice = rows.subList(i, j)
+        val oldStart = slice.firstOrNull { it.oldNum != null }?.oldNum ?: 1
+        val newStart = slice.firstOrNull { it.newNum != null }?.newNum ?: 1
+        val oldLen = slice.count { it.kind != ChangesDiffLineKind.ADD }
+        val newLen = slice.count { it.kind != ChangesDiffLineKind.REMOVE }
+        if (hunkCount > 0) sb.append('\n')
+        // Reuse an explicit hunk header if one immediately preceded this slice
+        val prevHunk = if (i > 0 && rows[i - 1].kind == ChangesDiffLineKind.HUNK) rows[i - 1].text else null
+        sb.append(prevHunk ?: "@@ -$oldStart,$oldLen +$newStart,$newLen @@")
+        for (r in slice) {
+            sb.append('\n')
+            when (r.kind) {
+                ChangesDiffLineKind.ADD -> sb.append('+').append(r.text)
+                ChangesDiffLineKind.REMOVE -> sb.append('-').append(r.text)
+                else -> sb.append(' ').append(r.text)
+            }
+        }
+        hunkCount++
+        i = j
+        if (sb.length > 16_000) break
+    }
+    return Triple(added, removed, sb.toString())
+}
+
+private fun parseCompactedDiff(diffText: String): List<ParsedDiffLine> {
     val out = ArrayList<ParsedDiffLine>()
     var oldLine = 1
     var newLine = 1
     var sawHunk = false
-    for (raw in diffText.lines().take(120)) {
+    for (raw in diffText.lines().take(220)) {
         if (raw.startsWith("+++") || raw.startsWith("---") || raw.startsWith("diff --git") || raw.startsWith("index ")) continue
         val hunk = hunkHeaderRe.find(raw)
         if (hunk != null) {
@@ -174,38 +289,23 @@ internal fun extractReplyChanges(message: ChatMessage): ReplyChangesSummary? {
             ?: normalizeFilePath(tc.command.trim().lineSequence().firstOrNull { it.startsWith("/") })
             ?: continue
 
-        val out = tc.output.trim()
-        val looksLikeDiff = out.contains("@@") ||
-            out.lines().any { l ->
-                (l.startsWith("+") && !l.startsWith("+++")) ||
-                    (l.startsWith("-") && !l.startsWith("---"))
-            }
+        val isCreated = tc.createdFile || lowName.contains("create") || tc.output.contains("Created file", true)
+        val (hunkAdded, hunkRemoved, compactedDiff) = compactToUnifiedHunks(tc.output, isCreated)
+        val countMatch = diffCountLineRe.find(tc.output)
+        val added = if (hunkAdded > 0 || hunkRemoved > 0) hunkAdded else (countMatch?.groupValues?.get(1)?.toIntOrNull() ?: 0)
+        val removed = if (hunkAdded > 0 || hunkRemoved > 0) hunkRemoved else (countMatch?.groupValues?.get(2)?.toIntOrNull() ?: 0)
 
-        var added = 0
-        var removed = 0
-        val countMatch = diffCountLineRe.find(out)
-        if (countMatch != null) {
-            added = countMatch.groupValues[1].toIntOrNull() ?: 0
-            removed = countMatch.groupValues[2].toIntOrNull() ?: 0
-        } else if (looksLikeDiff) {
-            for (line in out.lines()) {
-                if (line.startsWith("+") && !line.startsWith("+++")) added++
-                else if (line.startsWith("-") && !line.startsWith("---")) removed++
-            }
-        }
-
-        val diffSnippet = if (looksLikeDiff) out.take(4000) else ""
         val prev = byPath[path]
         val combinedDiff = when {
-            prev == null -> diffSnippet
-            diffSnippet.isBlank() -> prev.diffText
-            prev.diffText.isBlank() -> diffSnippet
-            prev.diffText.contains(diffSnippet) -> prev.diffText
-            else -> (prev.diffText + "\n" + diffSnippet).take(5000)
+            prev == null -> compactedDiff
+            compactedDiff.isBlank() -> prev.diffText
+            prev.diffText.isBlank() -> compactedDiff
+            prev.diffText.contains(compactedDiff) -> prev.diffText
+            else -> (prev.diffText + "\n" + compactedDiff).take(20_000)
         }
         byPath[path] = ChangedFileItem(
             path = path,
-            created = tc.createdFile || prev?.created == true || lowName.contains("create") || out.contains("Created file", true),
+            created = isCreated || prev?.created == true,
             added = (prev?.added ?: 0) + added,
             removed = (prev?.removed ?: 0) + removed,
             diffText = combinedDiff
@@ -250,15 +350,15 @@ internal fun ReplyChangesPill(
             color = colors.onSurface
         )
         if (summary.totalAdded > 0) {
-            Text("+${summary.totalAdded}", fontSize = 11.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold, color = QuotaGreen)
+            Text("+${summary.totalAdded}", fontSize = 11.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold, color = AppColors.editorAddedText)
         }
         if (summary.totalRemoved > 0) {
-            Text("−${summary.totalRemoved}", fontSize = 11.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold, color = AppColors.danger)
+            Text("−${summary.totalRemoved}", fontSize = 11.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold, color = AppColors.editorRemovedText)
         }
     }
 }
 
-/** In-window real-blur frosted glass Review Changes diff sheet (inside ChatScreen's LocalChatPage!). */
+/** In-window real-blur frosted glass Review Changes diff sheet (matches AgentX Review Changes UI). */
 @Composable
 internal fun BoxScope.ReplyChangesGlassSheet(
     summary: ReplyChangesSummary?,
@@ -336,7 +436,7 @@ internal fun BoxScope.ReplyChangesGlassSheet(
             )
             Spacer(Modifier.height(10.dp))
 
-            // Top summary bar matching Review Changes design
+            // Top summary bar matching Review Changes screenshot
             val summaryShape = RoundedCornerShape(12.dp)
             Row(
                 modifier = Modifier
@@ -361,7 +461,7 @@ internal fun BoxScope.ReplyChangesGlassSheet(
                             fontSize = 12.5.sp,
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.SemiBold,
-                            color = QuotaGreen
+                            color = AppColors.editorAddedText
                         )
                     }
                     if (current.totalRemoved > 0) {
@@ -370,7 +470,7 @@ internal fun BoxScope.ReplyChangesGlassSheet(
                             fontSize = 12.5.sp,
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.SemiBold,
-                            color = AppColors.danger
+                            color = AppColors.editorRemovedText
                         )
                     }
                     if (current.totalAdded == 0 && current.totalRemoved == 0) {
@@ -454,7 +554,7 @@ internal fun BoxScope.ReplyChangesGlassSheet(
                                         fontSize = 11.5.sp,
                                         fontFamily = FontFamily.Monospace,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = QuotaGreen
+                                        color = AppColors.editorAddedText
                                     )
                                 }
                                 if (file.removed > 0) {
@@ -463,7 +563,7 @@ internal fun BoxScope.ReplyChangesGlassSheet(
                                         fontSize = 11.5.sp,
                                         fontFamily = FontFamily.Monospace,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = AppColors.danger
+                                        color = AppColors.editorRemovedText
                                     )
                                 }
                                 Icon(
@@ -477,16 +577,16 @@ internal fun BoxScope.ReplyChangesGlassSheet(
 
                         if (open) {
                             val parsedLines = remember(file.diffText) {
-                                if (file.diffText.isNotBlank()) parseUnifiedDiff(file.diffText) else emptyList()
+                                if (file.diffText.isNotBlank()) parseCompactedDiff(file.diffText) else emptyList()
                             }
                             if (parsedLines.isNotEmpty()) {
                                 HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.25f))
                                 Box(
                                     Modifier.fillMaxWidth()
-                                        .background(Color.Black.copy(alpha = 0.28f))
+                                        .background(Color.Black.copy(alpha = 0.30f))
                                         .horizontalScroll(rememberScrollState())
                                 ) {
-                                    Column(Modifier.widthIn(min = 320.dp)) {
+                                    Column(Modifier.widthIn(min = 340.dp)) {
                                         parsedLines.forEach { line ->
                                             when (line.kind) {
                                                 ChangesDiffLineKind.HUNK -> {
@@ -495,28 +595,28 @@ internal fun BoxScope.ReplyChangesGlassSheet(
                                                         fontSize = 10.5.sp,
                                                         lineHeight = 16.sp,
                                                         fontFamily = FontFamily.Monospace,
-                                                        color = colors.primary.copy(alpha = 0.85f),
+                                                        color = AppColors.editorInfoText,
                                                         modifier = Modifier
                                                             .fillMaxWidth()
-                                                            .background(colors.primary.copy(alpha = 0.11f))
+                                                            .background(AppColors.editorInfoBg.copy(alpha = 0.65f))
                                                             .padding(horizontal = 10.dp, vertical = 4.dp)
                                                     )
                                                 }
                                                 else -> {
                                                     val rowBg = when (line.kind) {
-                                                        ChangesDiffLineKind.ADD -> QuotaGreen.copy(alpha = 0.16f)
-                                                        ChangesDiffLineKind.REMOVE -> AppColors.danger.copy(alpha = 0.16f)
+                                                        ChangesDiffLineKind.ADD -> AppColors.editorAddedBg
+                                                        ChangesDiffLineKind.REMOVE -> AppColors.editorRemovedBg
                                                         else -> Color.Transparent
                                                     }
                                                     val signColor = when (line.kind) {
-                                                        ChangesDiffLineKind.ADD -> QuotaGreen
-                                                        ChangesDiffLineKind.REMOVE -> AppColors.danger
+                                                        ChangesDiffLineKind.ADD -> AppColors.editorAddedText
+                                                        ChangesDiffLineKind.REMOVE -> AppColors.editorRemovedText
                                                         else -> colors.onSurfaceVariant.copy(alpha = 0.55f)
                                                     }
                                                     val textColor = when (line.kind) {
-                                                        ChangesDiffLineKind.ADD -> colors.onSurface
-                                                        ChangesDiffLineKind.REMOVE -> colors.onSurface.copy(alpha = 0.92f)
-                                                        else -> colors.onSurface.copy(alpha = 0.80f)
+                                                        ChangesDiffLineKind.ADD -> AppColors.editorAddedText
+                                                        ChangesDiffLineKind.REMOVE -> AppColors.editorRemovedText
+                                                        else -> colors.onSurface.copy(alpha = 0.85f)
                                                     }
                                                     Row(
                                                         modifier = Modifier
@@ -530,9 +630,9 @@ internal fun BoxScope.ReplyChangesGlassSheet(
                                                             fontSize = 10.5.sp,
                                                             lineHeight = 15.5.sp,
                                                             fontFamily = FontFamily.Monospace,
-                                                            color = colors.onSurfaceVariant.copy(alpha = 0.55f),
+                                                            color = colors.onSurfaceVariant.copy(alpha = 0.60f),
                                                             textAlign = TextAlign.End,
-                                                            modifier = Modifier.width(30.dp).padding(end = 6.dp)
+                                                            modifier = Modifier.width(34.dp).padding(end = 6.dp)
                                                         )
                                                         Text(
                                                             line.sign,

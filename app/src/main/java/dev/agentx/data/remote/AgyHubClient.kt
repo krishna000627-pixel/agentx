@@ -224,9 +224,10 @@ class AgyHubClient {
         rawMedia: List<exa.language_server_pb.Media> = emptyList(),
         cloud: Boolean = false,
         leadingItems: List<exa.language_server_pb.TextOrScopeItem> = emptyList(),
-        planMode: Boolean = false
+        planMode: Boolean = false,
+        sandboxLocked: Boolean = false
     ): Result<Unit> =
-        chatService.sendUserPrompt(cascadeId, text, modelEnum, thinkingBudget, autoExecutionPolicy, media, hubUrl, deliveryStrategy, clientMessageId, rawMedia, cloud, leadingItems, planMode)
+        chatService.sendUserPrompt(cascadeId, text, modelEnum, thinkingBudget, autoExecutionPolicy, media, hubUrl, deliveryStrategy, clientMessageId, rawMedia, cloud, leadingItems, planMode, sandboxLocked)
 
     suspend fun deleteAgentMessage(cascadeId: String, messageId: String): Result<Unit> =
         chatService.deleteAgentMessage(cascadeId, messageId)

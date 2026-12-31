@@ -19,7 +19,7 @@ data class GlassSurfacesConfig(
 /**
  * Per-surface frosted glass toggles (Settings → Appearance → Glass & motion).
  * Lets users turn real-blur glass ON/OFF independently for Live Plan, CI Tracker,
- * Changes/Diff sheet, Chat title chips, and Edited/Created file badges.
+ * Changes/Diff sheet, Chat title chips, and expanded tool output boxes (Thought untouched).
  */
 object GlassSurfacesSetting {
     private const val PREFS = "agentx_glass_surfaces"

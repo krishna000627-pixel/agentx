@@ -426,28 +426,68 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     fun startNewChat(agent: AgentKind, useSharedDraft: Boolean = false) =
         attachNewChat(agent, useSharedDraft, null)
 
-    /** Opens the existing "UI Sandbox" conversation, or starts a fresh AI-powered one. */
+    /** Opens the single isolated "UI Playground" conversation (never duplicates; auto-deletes after 3 days). */
     fun openUiSandboxChat() {
+        pruneExpiredSandboxChat()
+        val cur = currentConversation.value
+        if (cur != null && dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(cur.id, cur.title)) {
+            if (!dev.agentx.data.preferences.UiSandboxSetting.isExpired(cur.createdAt)) {
+                dev.agentx.data.preferences.UiSandboxSetting.recordSandboxChat(cur.id, cur.createdAt)
+                dev.agentx.data.agent.ChatAutoTitle.lockManualTitle(cur.id)
+                return
+            }
+        }
+        val savedId = dev.agentx.data.preferences.UiSandboxSetting.sandboxChatId.value
         val existing = allConversations.value.firstOrNull {
-            !it.archived && it.title.equals("UI Sandbox", ignoreCase = true)
+            !it.archived && (
+                (!savedId.isNullOrBlank() && it.id == savedId) ||
+                    dev.agentx.data.preferences.UiSandboxSetting.isSandboxTitle(it.title)
+                )
         }
         if (existing != null) {
+            dev.agentx.data.preferences.UiSandboxSetting.recordSandboxChat(existing.id, existing.createdAt)
             dev.agentx.data.agent.ChatAutoTitle.lockManualTitle(existing.id)
+            if (existing.title != dev.agentx.data.preferences.UiSandboxSetting.SANDBOX_TITLE) {
+                renameConversation(existing.id, dev.agentx.data.preferences.UiSandboxSetting.SANDBOX_TITLE)
+            }
             selectConversation(existing.id, existing.agent)
             return
         }
         val agent = newChatAgent.value.takeIf { it in enabledAgents.value }
             ?: if (AgentKind.AGY in enabledAgents.value) AgentKind.AGY
             else enabledAgents.value.firstOrNull() ?: AgentKind.AGY
+        val now = System.currentTimeMillis()
         val draftId = UUID.randomUUID().toString()
+        dev.agentx.data.preferences.UiSandboxSetting.recordSandboxChat(draftId, now)
         dev.agentx.data.agent.ChatAutoTitle.lockManualTitle(draftId)
         val draft = Conversation(
             id = draftId,
-            title = "UI Sandbox",
+            title = dev.agentx.data.preferences.UiSandboxSetting.SANDBOX_TITLE,
             sessionId = UUID.randomUUID().toString(),
+            createdAt = now,
+            updatedAt = now,
             agent = agent
         )
         attachNewChat(agent, useSharedDraft = false, draft = draft)
+    }
+
+    /** Automatically deletes any UI Playground chat older than 3 days. */
+    fun pruneExpiredSandboxChat() {
+        val savedId = dev.agentx.data.preferences.UiSandboxSetting.sandboxChatId.value
+        val matches = allConversations.value.filter {
+            (!savedId.isNullOrBlank() && it.id == savedId) ||
+                dev.agentx.data.preferences.UiSandboxSetting.isSandboxTitle(it.title)
+        }
+        var deletedAny = false
+        for (conv in matches) {
+            if (dev.agentx.data.preferences.UiSandboxSetting.isExpired(conv.createdAt)) {
+                deleteConversation(conv.id)
+                if (conv.id == savedId) deletedAny = true
+            }
+        }
+        if (deletedAny || (matches.isEmpty() && savedId != null && dev.agentx.data.preferences.UiSandboxSetting.isExpired())) {
+            dev.agentx.data.preferences.UiSandboxSetting.clearSandboxChat()
+        }
     }
 
     private fun attachNewChat(agent: AgentKind, useSharedDraft: Boolean, draft: Conversation?) {

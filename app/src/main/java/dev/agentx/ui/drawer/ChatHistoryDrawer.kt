@@ -665,7 +665,7 @@ internal fun ChatHistoryDrawer(
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                                 Text(
-                                    "UI Sandbox",
+                                    dev.agentx.data.preferences.UiSandboxSetting.SANDBOX_TITLE,
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Medium,
                                     color = MaterialTheme.colorScheme.onSurface,

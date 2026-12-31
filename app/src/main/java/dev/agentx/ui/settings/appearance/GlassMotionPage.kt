@@ -143,7 +143,7 @@ internal fun GlassMotionPage() {
                 }
                 SettingsRule()
                 SearchableSetting(SettingsSection.GLASS_MOTION, L.settings.glass.surfacesEdits,
-                    keywords = "edited created file badge glass") {
+                    keywords = "tool output command read edit created box glass") {
                     SettingsSwitch(L.settings.glass.surfacesEdits, surfaces.editBadges, {
                         dev.agentx.data.preferences.GlassSurfacesSetting.update(surfaces.copy(editBadges = it))
                     })

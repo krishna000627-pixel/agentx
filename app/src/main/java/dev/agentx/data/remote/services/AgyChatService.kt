@@ -166,7 +166,9 @@ class AgyChatService {
         // comes first, before any text (plain "/compact" text is just a prompt)
         leadingItems: List<TextOrScopeItem> = emptyList(),
         // Native Antigravity Plan mode (read-only conversational planner + plan_execute)
-        planMode: Boolean = false
+        planMode: Boolean = false,
+        // Isolated UI Playground chat: disables ALL read/write/command/MCP tool calling at core level
+        sandboxLocked: Boolean = false
     ): Result<Unit> = withContext(Dispatchers.IO) {
         providerError(cloud)?.let { return@withContext Result.failure(it) }
         val resolvedModelStr = resolveModelEnum(modelEnum)
@@ -205,15 +207,19 @@ class AgyChatService {
             cascade_config = CascadeConfig(
                 planner_config = CascadePlannerConfig(
                     conversational = CascadeConversationalPlannerConfig(
-                        planner_mode = if (planMode) ConversationalPlannerMode.CONVERSATIONAL_PLANNER_MODE_READ_ONLY
+                        planner_mode = if (planMode || sandboxLocked) ConversationalPlannerMode.CONVERSATIONAL_PLANNER_MODE_READ_ONLY
                         else ConversationalPlannerMode.CONVERSATIONAL_PLANNER_MODE_DEFAULT
                     ),
                     tool_config = CascadeToolConfig(
-                        code = if (planMode) CodeToolConfig(force_disable = true, apply_edits = false) else null,
-                        write_to_file = if (planMode) WriteToFileToolConfig(force_disable = true) else null,
+                        code = if (planMode || sandboxLocked) CodeToolConfig(force_disable = true, apply_edits = false) else null,
+                        write_to_file = if (planMode || sandboxLocked) WriteToFileToolConfig(force_disable = true) else null,
+                        disable_simple_research_tools = sandboxLocked,
+                        force_disable_tool_calling = sandboxLocked,
                         run_command = RunCommandToolConfig(
                             auto_command_config = AutoCommandConfig(
-                                auto_execution_policy = autoPolicyVal
+                                auto_execution_policy = if (sandboxLocked) {
+                                    CascadeCommandsAutoExecution.CASCADE_COMMANDS_AUTO_EXECUTION_OFF
+                                } else autoPolicyVal
                             )
                         ),
                         notify_user = NotifyUserConfig()
@@ -223,7 +229,7 @@ class AgyChatService {
                     use_ai_credits = false,
                     supports_latex_rendering = true
                 ),
-                executor_config = CascadeExecutorConfig(use_core_direct = true, research_only = planMode),
+                executor_config = CascadeExecutorConfig(use_core_direct = true, research_only = planMode || sandboxLocked),
                 conversation_history_config = ConversationHistoryConfig()
             ),
             custom_agent_spec = CustomAgentSpec(
