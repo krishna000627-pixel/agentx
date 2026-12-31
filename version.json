@@ -45,11 +45,11 @@
   ],
   "is_critical": false,
   "beta": {
-    "version_code": 224,
-    "version_name": "3.0.0-beta.53",
+    "version_code": 225,
+    "version_name": "3.0.0-beta.54",
     "changelog": [
-      "Added on-screen toast notices when toggling Plan Mode ON ('Plan Mode ON · Read-only') and back to Write Mode ('Write Mode ON · Edits & commands re-enabled')",
-      "Added a one-shot hidden AI note when switching from Plan Mode back to Write Mode so the AI knows write, edit, create, delete, and command tools are turned back on"
+      "Fixed nested \\ce{...} / \\pu{...} inside reaction arrow labels (e.g. ->[anhyd. \\ce{AlCl3}], ->[conc. \\ce{H2SO4}]) in ChemNotation.kt so display chemical equations render natively instead of falling back to raw clipped text",
+      "Fixed tall/squished benzene and toluene rings on SmilesDrawer molecules by clearing SmilesDrawer's inline style.width/style.height, enforcing preserveAspectRatio=\"xMidYMid meet\", and applying matching attributes and CSS sizes"
     ]
   },
   "alpha": {

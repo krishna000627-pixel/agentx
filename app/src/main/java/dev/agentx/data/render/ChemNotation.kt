@@ -298,6 +298,14 @@ object ChemNotation {
                     afterAtom = false
                     i = close + 1
                 }
+                c == '\\' && (s.startsWith("\\ce{", i) || s.startsWith("\\pu{", i)) && matchingBrace(s, i + 3) > 0 -> {
+                    flush()
+                    val close = matchingBrace(s, i + 3)
+                    val inner = s.substring(i + 4, close)
+                    out.append(if (s.startsWith("\\ce{", i)) ce(inner) else pu(inner))
+                    afterAtom = true
+                    i = close + 1
+                }
                 c == '\\' -> {
                     flush()
                     var j = i + 1

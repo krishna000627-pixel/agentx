@@ -563,6 +563,9 @@ figcaption{font-size:11.5px;color:$muted;margin-top:2px;line-height:1.2}
   try{
    var bg=svg.querySelector('rect');
    if(bg){var fill=(bg.getAttribute('fill')||'').toLowerCase();if(fill==='transparent'||fill==='#141414'||fill==='#ffffff'||fill==='#fff'||fill==='none')bg.remove();}
+   // SmilesDrawer writes inline style.width/style.height which overrides SVG attributes and squishes rings.
+   svg.style.width='';svg.style.height='';
+   svg.setAttribute('preserveAspectRatio','xMidYMid meet');
    var bb=svg.getBBox();
    if(bb&&bb.width>0&&bb.height>0){
     var pad=6;
@@ -572,8 +575,11 @@ figcaption{font-size:11.5px;color:$muted;margin-top:2px;line-height:1.2}
     var targetH=Math.round(targetW*(vh/vw));
     var capH=FULL?Math.max(240,window.innerHeight-96):(lines.length>1?130:170);
     if(targetH>capH){targetH=capH;targetW=Math.round(targetH*(vw/vh));}
-    svg.setAttribute('width',Math.max(48,Math.round(targetW)));
-    svg.setAttribute('height',Math.max(36,Math.round(targetH)));
+    var fw=Math.max(48,Math.round(targetW)),fh=Math.max(36,Math.round(targetH));
+    svg.setAttribute('width',fw);
+    svg.setAttribute('height',fh);
+    svg.style.width=fw+'px';
+    svg.style.height=fh+'px';
    }
   }catch(e){}
  }
