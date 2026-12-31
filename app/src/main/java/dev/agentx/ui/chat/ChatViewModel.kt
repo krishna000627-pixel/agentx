@@ -426,6 +426,30 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     fun startNewChat(agent: AgentKind, useSharedDraft: Boolean = false) =
         attachNewChat(agent, useSharedDraft, null)
 
+    /** Opens the existing "UI Sandbox" conversation, or starts a fresh AI-powered one. */
+    fun openUiSandboxChat() {
+        val existing = allConversations.value.firstOrNull {
+            !it.archived && it.title.equals("UI Sandbox", ignoreCase = true)
+        }
+        if (existing != null) {
+            dev.agentx.data.agent.ChatAutoTitle.lockManualTitle(existing.id)
+            selectConversation(existing.id, existing.agent)
+            return
+        }
+        val agent = newChatAgent.value.takeIf { it in enabledAgents.value }
+            ?: if (AgentKind.AGY in enabledAgents.value) AgentKind.AGY
+            else enabledAgents.value.firstOrNull() ?: AgentKind.AGY
+        val draftId = UUID.randomUUID().toString()
+        dev.agentx.data.agent.ChatAutoTitle.lockManualTitle(draftId)
+        val draft = Conversation(
+            id = draftId,
+            title = "UI Sandbox",
+            sessionId = UUID.randomUUID().toString(),
+            agent = agent
+        )
+        attachNewChat(agent, useSharedDraft = false, draft = draft)
+    }
+
     private fun attachNewChat(agent: AgentKind, useSharedDraft: Boolean, draft: Conversation?) {
         _dmHandoff.value = null
         flushMemoryWait()

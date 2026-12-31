@@ -132,10 +132,16 @@ internal fun ChatSettingsContent(
                 APPEARANCE -> AppearancePage(nav::open)
                 CHAT_WALLPAPER -> ChatWallpaperPage()
                 GLASS_MOTION -> GlassMotionPage()
-                UI_SANDBOX -> UiSandboxSettingsPage(onOpenSandbox = {
-                    dev.agentx.data.preferences.UiSandboxSetting.requestOpen()
-                    nav.done()
-                })
+                UI_SANDBOX -> UiSandboxSettingsPage(
+                    onOpenSandbox = {
+                        dev.agentx.data.preferences.UiSandboxSetting.requestOpen()
+                        nav.done()
+                    },
+                    onOpenOfflinePreview = {
+                        dev.agentx.data.preferences.UiSandboxSetting.requestPreview()
+                        nav.done()
+                    }
+                )
                 CUSTOM_FONTS -> CustomFontsPage(vm.authPreferences, chatFontScale, nav.caller(visit.id) in setOf(TERMINAL, TERMINAL_TEXT))
                 TEXT_SIZE -> TextSizePage(
                     vm.chatFontScale.collectAsState(initial = chatFontScale).value, vm::setChatFontScale, nav.caller(visit.id) == CHAT_NAVIGATION

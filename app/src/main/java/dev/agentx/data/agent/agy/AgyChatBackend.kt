@@ -2441,8 +2441,9 @@ class AgyChatBackend(
 
         var updatedConv = conv
         val isFirstUserMsg = conv.id !in knownDaemonCascadeIds && _messages.value.none { it.role == MessageRole.USER }
+        val isSandboxChat = updatedConv.title.equals("UI Sandbox", ignoreCase = true)
         val isGenericTitle = updatedConv.title == "New Chat" || updatedConv.title == "Antigravity Chat" || updatedConv.title.isBlank()
-        if (isGenericTitle || isFirstUserMsg) {
+        if (!isSandboxChat && (isGenericTitle || isFirstUserMsg)) {
             val firstLine = dev.agentx.data.remote.PromptExpansion.collapse(finalPrompt).trim().lines().firstOrNull { it.isNotBlank() } ?: L.agent.agyChatBackend.chat
             val cleanTitle = firstLine.take(40) + if (firstLine.length > 40) "..." else ""
             updatedConv = updatedConv.copy(title = cleanTitle)
@@ -3061,6 +3062,16 @@ class AgyChatBackend(
         val basePromptBody = leading?.second ?: userPrompt
         val userTurns = currentHistory.count { it.role == MessageRole.USER }
         val hiddenNotes = if (basePromptBody.isNotBlank()) buildList {
+            if (conv.title.equals("UI Sandbox", ignoreCase = true)) {
+                add(
+                    "This is the dedicated UI Sandbox chat. Help the user test and preview AgentX UI interactively: " +
+                        "avoid editing real files or triggering real GitHub/CI actions unless explicitly asked. " +
+                        "When asked to test/simulate states, emit custom ```agentx-mock-ci JSON " +
+                        "({\"runId\":42000,\"repo\":\"demo/app\",\"branch\":\"main\",\"status\":\"failed\",\"workflow\":\"Demo CI\",\"failureLog\":\"error line\",\"steps\":[{\"name\":\"Build\",\"status\":\"completed\",\"conclusion\":\"failure\"}]}), " +
+                        "```agentx-mock-diff JSON ({\"files\":[{\"path\":\"/demo/Main.kt\",\"created\":false,\"added\":12,\"removed\":3,\"diff\":\"@@ -10,3 +10,4 @@\\n-old\\n+new\"}]}), " +
+                        "```plan checklists, or ```agentx-title blocks on demand."
+                )
+            }
             activePlanReminderNote(currentHistory)?.let { add(it) }
             dev.agentx.data.agent.ChatAutoTitle.titleReminderIfDue(conv.id, conv.title, userTurns)?.let { add(it) }
         } else emptyList()

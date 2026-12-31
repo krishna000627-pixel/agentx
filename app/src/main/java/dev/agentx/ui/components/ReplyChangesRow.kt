@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -50,6 +51,7 @@ internal data class ChangedFileItem(
     val diffText: String
 ) {
     val fileName: String get() = path.trimEnd('/').substringAfterLast('/').ifBlank { path }
+    val isAbsolutePath: Boolean get() = path.startsWith("/")
 }
 
 internal data class ReplyChangesSummary(
@@ -74,38 +76,133 @@ internal object ReplyChangesSheetController {
     }
 }
 
-private val diffCountLineRe = Regex("""\+(\d+)\s*/?\s*[-−](\d+)""")
-private val filePathInCmdRe = Regex("""(?:Path|path|file|File)['"]?\s*[:=]\s*['"]?([^\s'",}]+)""")
+private val diffCountLineRe = Regex("""(?<!\S)\+(\d+)\s*(?:/|,|\s+)\s*[-−](\d+)(?!\S)""")
+private val filePathInCmdRe = Regex("""(?:Path|path|TargetFile|targetFile|file|File)['"]?\s*[:=]\s*['"]?(/[^\s'",}]+)""")
+private val hunkHeaderRe = Regex("""^@@\s*-(\d+)(?:,\d+)?\s*\+(\d+)(?:,\d+)?\s*@@""")
+
+private val exactEditToolNames = setOf(
+    "edit_file",
+    "write_file",
+    "create_file",
+    "replace_file",
+    "write_to_file",
+    "replace_file_content",
+    "multi_replace_file_content",
+    "str_replace_editor",
+    "patch_file"
+)
+
+private fun normalizeFilePath(raw: String?): String? {
+    val cleaned = raw?.trim()
+        ?.removePrefix("file://")
+        ?.trim('"', '\'')
+        ?.takeIf { it.isNotBlank() }
+        ?: return null
+    return cleaned
+}
+
+private fun shortenPath(path: String, maxLen: Int = 48): String {
+    if (path.length <= maxLen) return path
+    val tail = path.substringAfterLast('/')
+    val parent = path.substringBeforeLast('/', "")
+    if (parent.isBlank()) return "…" + path.takeLast(maxLen - 1)
+    val budget = (maxLen - tail.length - 5).coerceAtLeast(8)
+    val head = parent.take(budget / 2 + 6)
+    val endParent = parent.takeLast((budget - head.length).coerceAtLeast(4))
+    return if (head.length + endParent.length + 1 >= parent.length) path else "$head…/$endParent/$tail"
+}
+
+private enum class DiffLineKind { HUNK, ADD, REMOVE, CONTEXT }
+
+private data class ParsedDiffLine(
+    val kind: DiffLineKind,
+    val lineNumber: String,
+    val sign: String,
+    val text: String
+)
+
+private fun parseUnifiedDiff(diffText: String): List<ParsedDiffLine> {
+    val out = ArrayList<ParsedDiffLine>()
+    var oldLine = 1
+    var newLine = 1
+    var sawHunk = false
+    for (raw in diffText.lines().take(120)) {
+        if (raw.startsWith("+++") || raw.startsWith("---") || raw.startsWith("diff --git") || raw.startsWith("index ")) continue
+        val hunk = hunkHeaderRe.find(raw)
+        if (hunk != null) {
+            sawHunk = true
+            oldLine = hunk.groupValues[1].toIntOrNull() ?: 1
+            newLine = hunk.groupValues[2].toIntOrNull() ?: 1
+            out.add(ParsedDiffLine(DiffLineKind.HUNK, "", "", raw))
+            continue
+        }
+        when {
+            raw.startsWith("+") -> {
+                val num = if (sawHunk) newLine.toString() else ""
+                newLine++
+                out.add(ParsedDiffLine(DiffLineKind.ADD, num, "+", raw.drop(1)))
+            }
+            raw.startsWith("-") -> {
+                val num = if (sawHunk) oldLine.toString() else ""
+                oldLine++
+                out.add(ParsedDiffLine(DiffLineKind.REMOVE, num, "-", raw.drop(1)))
+            }
+            else -> {
+                val num = if (sawHunk) newLine.toString() else ""
+                oldLine++
+                newLine++
+                out.add(ParsedDiffLine(DiffLineKind.CONTEXT, num, "", raw.removePrefix(" ")))
+            }
+        }
+    }
+    return out
+}
 
 internal fun extractReplyChanges(message: ChatMessage): ReplyChangesSummary? {
     val byPath = LinkedHashMap<String, ChangedFileItem>()
     for (tc in message.toolCalls) {
         val lowName = tc.name.lowercase()
         val isEdit = tc.toolType == ToolType.EDIT_FILE ||
-            lowName.contains("edit_file") || lowName.contains("write_file") ||
-            lowName.contains("create_file") || lowName.contains("replace_file")
+            lowName in exactEditToolNames ||
+            lowName.endsWith("_edit_file") ||
+            lowName.endsWith("_write_file")
         if (!isEdit) continue
         if (tc.status.equals("RUNNING", true) || tc.status.equals("FAILED", true) || tc.status.equals("TERMINATED", true)) continue
-        val path = filePathInCmdRe.find(tc.command)?.groupValues?.getOrNull(1)
-            ?: tc.command.trim().lineSequence().firstOrNull { it.contains('/') || it.contains('.') }
-                ?.trim()?.take(120)
-            ?: tc.name
-        val out = tc.output
+
+        val path = normalizeFilePath(tc.filePath)
+            ?: normalizeFilePath(filePathInCmdRe.find(tc.command)?.groupValues?.getOrNull(1))
+            ?: normalizeFilePath(tc.command.trim().lineSequence().firstOrNull { it.startsWith("/") })
+            ?: continue
+
+        val out = tc.output.trim()
+        val looksLikeDiff = out.contains("@@") ||
+            out.lines().any { l ->
+                (l.startsWith("+") && !l.startsWith("+++")) ||
+                    (l.startsWith("-") && !l.startsWith("---"))
+            }
+
         var added = 0
         var removed = 0
         val countMatch = diffCountLineRe.find(out)
         if (countMatch != null) {
             added = countMatch.groupValues[1].toIntOrNull() ?: 0
             removed = countMatch.groupValues[2].toIntOrNull() ?: 0
-        } else {
+        } else if (looksLikeDiff) {
             for (line in out.lines()) {
                 if (line.startsWith("+") && !line.startsWith("+++")) added++
                 else if (line.startsWith("-") && !line.startsWith("---")) removed++
             }
         }
+
+        val diffSnippet = if (looksLikeDiff) out.take(4000) else ""
         val prev = byPath[path]
-        val combinedDiff = listOfNotNull(prev?.diffText?.takeIf { it.isNotBlank() }, out.trim().take(3500).takeIf { it.isNotBlank() })
-            .joinToString("\n")
+        val combinedDiff = when {
+            prev == null -> diffSnippet
+            diffSnippet.isBlank() -> prev.diffText
+            prev.diffText.isBlank() -> diffSnippet
+            prev.diffText.contains(diffSnippet) -> prev.diffText
+            else -> (prev.diffText + "\n" + diffSnippet).take(5000)
+        }
         byPath[path] = ChangedFileItem(
             path = path,
             created = tc.createdFile || prev?.created == true || lowName.contains("create") || out.contains("Created file", true),
@@ -161,7 +258,7 @@ internal fun ReplyChangesPill(
     }
 }
 
-/** In-window real-blur frosted glass Changes diff sheet (inside ChatScreen's LocalChatPage!). */
+/** In-window real-blur frosted glass Review Changes diff sheet (inside ChatScreen's LocalChatPage!). */
 @Composable
 internal fun BoxScope.ReplyChangesGlassSheet(
     summary: ReplyChangesSummary?,
@@ -221,8 +318,8 @@ internal fun BoxScope.ReplyChangesGlassSheet(
                     indication = null,
                     onClick = {}
                 )
-                .padding(horizontal = 18.dp)
-                .padding(top = 10.dp, bottom = 16.dp)
+                .padding(horizontal = 16.dp)
+                .padding(top = 10.dp, bottom = 14.dp)
         ) {
             Box(
                 Modifier.align(Alignment.CenterHorizontally)
@@ -231,131 +328,260 @@ internal fun BoxScope.ReplyChangesGlassSheet(
                     .background(colors.onSurfaceVariant.copy(alpha = 0.4f))
             )
             Spacer(Modifier.height(12.dp))
+            Text(
+                "Review Changes",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = colors.onSurface
+            )
+            Spacer(Modifier.height(10.dp))
+
+            // Top summary bar matching Review Changes design
+            val summaryShape = RoundedCornerShape(12.dp)
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(summaryShape)
+                    .background(colors.surfaceContainerLow.copy(alpha = 0.65f), summaryShape)
+                    .border(BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.30f)), summaryShape)
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column(Modifier.weight(1f)) {
-                    Text("Changes", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = colors.onSurface)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "${current.files.size} ${if (current.files.size == 1) "file" else "files"} changed",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.onSurface
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (current.totalAdded > 0) {
                         Text(
-                            "${current.files.size} ${if (current.files.size == 1) "file" else "files"}",
-                            fontSize = 12.sp,
-                            color = colors.onSurfaceVariant
+                            "+${current.totalAdded}",
+                            fontSize = 12.5.sp,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.SemiBold,
+                            color = QuotaGreen
                         )
-                        if (current.totalAdded > 0) {
-                            Text("+${current.totalAdded}", fontSize = 11.5.sp, fontFamily = FontFamily.Monospace, color = QuotaGreen)
-                        }
-                        if (current.totalRemoved > 0) {
-                            Text("−${current.totalRemoved}", fontSize = 11.5.sp, fontFamily = FontFamily.Monospace, color = AppColors.danger)
-                        }
+                    }
+                    if (current.totalRemoved > 0) {
+                        Text(
+                            "−${current.totalRemoved}",
+                            fontSize = 12.5.sp,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.SemiBold,
+                            color = AppColors.danger
+                        )
+                    }
+                    if (current.totalAdded == 0 && current.totalRemoved == 0) {
+                        Text("0", fontSize = 12.sp, fontFamily = FontFamily.Monospace, color = colors.onSurfaceVariant)
                     }
                 }
             }
             Spacer(Modifier.height(10.dp))
-            HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.35f))
-            Spacer(Modifier.height(12.dp))
 
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 440.dp)
+                    .heightIn(max = 460.dp)
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 current.files.forEach { file ->
                     val open = expandedPaths[file.path] ?: (current.files.size == 1)
+                    val cardShape = RoundedCornerShape(14.dp)
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(colors.surfaceContainerLow.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
-                            .border(BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.3f)), RoundedCornerShape(12.dp))
+                            .clip(cardShape)
+                            .background(colors.surfaceContainerLow.copy(alpha = 0.58f), cardShape)
+                            .border(BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.32f)), cardShape)
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable { expandedPaths[file.path] = !open }
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                .padding(horizontal = 13.dp, vertical = 11.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(
-                                file.fileName,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = colors.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false)
-                            )
-                            if (file.created) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        file.fileName,
+                                        fontSize = 13.5.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = colors.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false)
+                                    )
+                                    val badgeText = if (file.created) "NEW" else "MODIFIED"
+                                    val badgeColor = if (file.created) QuotaGreen else colors.onSurfaceVariant
+                                    val badgeBg = if (file.created) QuotaGreen.copy(alpha = 0.16f)
+                                    else colors.onSurfaceVariant.copy(alpha = 0.14f)
+                                    Text(
+                                        badgeText,
+                                        fontSize = 9.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        letterSpacing = 0.5.sp,
+                                        color = badgeColor,
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(5.dp))
+                                            .background(badgeBg)
+                                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
                                 Text(
-                                    "new",
-                                    fontSize = 9.5.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = QuotaGreen,
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(4.dp))
-                                        .background(QuotaGreen.copy(alpha = 0.14f))
-                                        .padding(horizontal = 5.dp, vertical = 1.dp)
+                                    shortenPath(file.path),
+                                    fontSize = 11.sp,
+                                    fontFamily = FontFamily.Monospace,
+                                    color = colors.onSurfaceVariant.copy(alpha = 0.85f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
-                            Spacer(Modifier.weight(1f))
-                            if (file.added > 0) {
-                                Text("+${file.added}", fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = QuotaGreen)
-                            }
-                            if (file.removed > 0) {
-                                Text("−${file.removed}", fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = AppColors.danger)
-                            }
-                            Icon(
-                                if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                                tint = colors.onSurfaceVariant
-                            )
-                        }
-                        if (open) {
-                            Column(
-                                Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 10.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
                             ) {
-                                if (file.diffText.isNotBlank()) {
-                                    Column(
-                                        Modifier.fillMaxWidth()
-                                            .clip(RoundedCornerShape(8.dp))
-                                            .background(Color.Black.copy(alpha = 0.25f))
-                                            .horizontalScroll(rememberScrollState())
-                                            .padding(8.dp)
-                                    ) {
-                                        file.diffText.lines().take(60).forEach { line ->
-                                            val col = when {
-                                                line.startsWith("+") && !line.startsWith("+++") -> QuotaGreen
-                                                line.startsWith("-") && !line.startsWith("---") -> AppColors.danger
-                                                line.startsWith("@@") -> colors.primary
-                                                else -> colors.onSurfaceVariant
+                                if (file.added > 0) {
+                                    Text(
+                                        "+${file.added}",
+                                        fontSize = 11.5.sp,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = QuotaGreen
+                                    )
+                                }
+                                if (file.removed > 0) {
+                                    Text(
+                                        "−${file.removed}",
+                                        fontSize = 11.5.sp,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = AppColors.danger
+                                    )
+                                }
+                                Icon(
+                                    if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                    tint = colors.onSurfaceVariant
+                                )
+                            }
+                        }
+
+                        if (open) {
+                            val parsedLines = remember(file.diffText) {
+                                if (file.diffText.isNotBlank()) parseUnifiedDiff(file.diffText) else emptyList()
+                            }
+                            if (parsedLines.isNotEmpty()) {
+                                HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.25f))
+                                Box(
+                                    Modifier.fillMaxWidth()
+                                        .background(Color.Black.copy(alpha = 0.28f))
+                                        .horizontalScroll(rememberScrollState())
+                                ) {
+                                    Column(Modifier.widthIn(min = 320.dp)) {
+                                        parsedLines.forEach { line ->
+                                            when (line.kind) {
+                                                DiffLineKind.HUNK -> {
+                                                    Text(
+                                                        line.text,
+                                                        fontSize = 10.5.sp,
+                                                        lineHeight = 16.sp,
+                                                        fontFamily = FontFamily.Monospace,
+                                                        color = colors.primary.copy(alpha = 0.85f),
+                                                        modifier = Modifier
+                                                            .fillMaxWidth()
+                                                            .background(colors.primary.copy(alpha = 0.11f))
+                                                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                                                    )
+                                                }
+                                                else -> {
+                                                    val rowBg = when (line.kind) {
+                                                        DiffLineKind.ADD -> QuotaGreen.copy(alpha = 0.16f)
+                                                        DiffLineKind.REMOVE -> AppColors.danger.copy(alpha = 0.16f)
+                                                        else -> Color.Transparent
+                                                    }
+                                                    val signColor = when (line.kind) {
+                                                        DiffLineKind.ADD -> QuotaGreen
+                                                        DiffLineKind.REMOVE -> AppColors.danger
+                                                        else -> colors.onSurfaceVariant.copy(alpha = 0.55f)
+                                                    }
+                                                    val textColor = when (line.kind) {
+                                                        DiffLineKind.ADD -> colors.onSurface
+                                                        DiffLineKind.REMOVE -> colors.onSurface.copy(alpha = 0.92f)
+                                                        else -> colors.onSurface.copy(alpha = 0.80f)
+                                                    }
+                                                    Row(
+                                                        modifier = Modifier
+                                                            .fillMaxWidth()
+                                                            .background(rowBg)
+                                                            .padding(horizontal = 8.dp, vertical = 1.5.dp),
+                                                        verticalAlignment = Alignment.Top
+                                                    ) {
+                                                        Text(
+                                                            line.lineNumber,
+                                                            fontSize = 10.5.sp,
+                                                            lineHeight = 15.5.sp,
+                                                            fontFamily = FontFamily.Monospace,
+                                                            color = colors.onSurfaceVariant.copy(alpha = 0.55f),
+                                                            textAlign = TextAlign.End,
+                                                            modifier = Modifier.width(30.dp).padding(end = 6.dp)
+                                                        )
+                                                        Text(
+                                                            line.sign,
+                                                            fontSize = 10.5.sp,
+                                                            lineHeight = 15.5.sp,
+                                                            fontFamily = FontFamily.Monospace,
+                                                            fontWeight = FontWeight.Bold,
+                                                            color = signColor,
+                                                            modifier = Modifier.width(12.dp)
+                                                        )
+                                                        Text(
+                                                            line.text,
+                                                            fontSize = 10.5.sp,
+                                                            lineHeight = 15.5.sp,
+                                                            fontFamily = FontFamily.Monospace,
+                                                            color = textColor,
+                                                            modifier = Modifier.padding(end = 12.dp)
+                                                        )
+                                                    }
+                                                }
                                             }
-                                            Text(
-                                                line,
-                                                fontSize = 10.5.sp,
-                                                lineHeight = 14.sp,
-                                                fontFamily = FontFamily.Monospace,
-                                                color = col
-                                            )
                                         }
                                     }
                                 }
-                                if (file.path.startsWith("/") || file.path.contains(".")) {
+                            } else {
+                                Text(
+                                    "No inline diff recorded for this edit.",
+                                    fontSize = 11.sp,
+                                    color = colors.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp)
+                                )
+                            }
+                            if (file.isAbsolutePath) {
+                                Row(
+                                    Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 8.dp),
+                                    horizontalArrangement = Arrangement.Start
+                                ) {
                                     Text(
                                         "Open file",
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Medium,
+                                        fontSize = 11.5.sp,
+                                        fontWeight = FontWeight.SemiBold,
                                         color = colors.primary,
-                                        modifier = Modifier.clickable {
-                                            onDismiss()
-                                            onOpenFile(file.path)
-                                        }.padding(top = 2.dp)
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(6.dp))
+                                            .clickable {
+                                                onDismiss()
+                                                onOpenFile(file.path)
+                                            }
+                                            .padding(horizontal = 4.dp, vertical = 2.dp)
                                     )
                                 }
                             }
@@ -363,7 +589,7 @@ internal fun BoxScope.ReplyChangesGlassSheet(
                     }
                 }
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 4.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 4.dp),
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(onClick = onDismiss) {

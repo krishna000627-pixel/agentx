@@ -21,7 +21,10 @@ import dev.agentx.ui.settings.search.SearchableSetting
  * Dedicated Settings page for AgentX's UI Sandbox (Settings → Appearance → UI Sandbox).
  */
 @Composable
-internal fun UiSandboxSettingsPage(onOpenSandbox: () -> Unit) {
+internal fun UiSandboxSettingsPage(
+    onOpenSandbox: () -> Unit,
+    onOpenOfflinePreview: () -> Unit
+) {
     val cfg by UiSandboxSetting.config.collectAsState()
     SettingsForm {
         part("sandbox_toggles", "switch", "settings.uiSandbox.drawerRow", "settings.uiSandbox.aiMocks") {
@@ -55,13 +58,13 @@ internal fun UiSandboxSettingsPage(onOpenSandbox: () -> Unit) {
                 }
             }
         }
-        part("sandbox_open", "action", "settings.uiSandbox.openNow") {
+        part("sandbox_open", "action", "settings.uiSandbox.openNow", "settings.uiSandbox.offlinePreview") {
             SettingsCardRow {
                 SearchableSetting(
                     SettingsSection.UI_SANDBOX,
                     L.settings.uiSandbox.openNow,
                     hint = L.settings.uiSandbox.openNowHint,
-                    keywords = "open test preview ci failure log"
+                    keywords = "open chat sandbox ai test preview ci failure log"
                 ) {
                     Column(
                         Modifier.fillMaxWidth()
@@ -81,6 +84,31 @@ internal fun UiSandboxSettingsPage(onOpenSandbox: () -> Unit) {
                         )
                     }
                 }
+                SettingsRule()
+                SearchableSetting(
+                    SettingsSection.UI_SANDBOX,
+                    L.settings.uiSandbox.offlinePreview,
+                    hint = L.settings.uiSandbox.offlinePreviewHint,
+                    keywords = "offline sheet mock ci plan preview"
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth()
+                            .clickable(onClick = onOpenOfflinePreview)
+                            .padding(horizontal = 16.dp, vertical = 14.dp)
+                    ) {
+                        Text(
+                            L.settings.uiSandbox.offlinePreview,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            L.settings.uiSandbox.offlinePreviewHint,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
             }
         }
         part("sandbox_help", "note") {
@@ -90,12 +118,12 @@ internal fun UiSandboxSettingsPage(onOpenSandbox: () -> Unit) {
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
-                        "Try asking the AI in any chat when mock blocks are ON:",
+                        "Try asking the AI inside UI Sandbox chat (or any chat):",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        "• \"Make a failed CI run #42000 with a Gradle error\"\n• \"Show a mock 3-file diff for testing\"\n• \"Open UI Sandbox\" (or tap agentx://sandbox)",
+                        "• \"Make a failed CI run #42000 with a Gradle error\"\n• \"Show a mock 3-file diff for testing\"\n• \"Create a 4-step demo plan\"\n• Or tap agentx://sandbox anytime",
                         fontSize = 11.5.sp,
                         fontFamily = FontFamily.Monospace,
                         color = MaterialTheme.colorScheme.onSurfaceVariant

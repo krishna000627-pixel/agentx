@@ -27,6 +27,9 @@ object UiSandboxSetting {
     private val _openRequested = MutableStateFlow(false)
     val openRequested: StateFlow<Boolean> = _openRequested.asStateFlow()
 
+    private val _previewRequested = MutableStateFlow(false)
+    val previewRequested: StateFlow<Boolean> = _previewRequested.asStateFlow()
+
     fun init(context: Context) {
         if (sp != null) return
         val p = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -45,6 +48,7 @@ object UiSandboxSetting {
             ?.apply()
     }
 
+    /** Opens the real AI-powered "UI Sandbox" conversation. */
     fun requestOpen() {
         _openRequested.value = true
     }
@@ -52,6 +56,17 @@ object UiSandboxSetting {
     fun consumeOpenRequest(): Boolean {
         if (!_openRequested.value) return false
         _openRequested.value = false
+        return true
+    }
+
+    /** Opens the instant offline mock preview sheet. */
+    fun requestPreview() {
+        _previewRequested.value = true
+    }
+
+    fun consumePreviewRequest(): Boolean {
+        if (!_previewRequested.value) return false
+        _previewRequested.value = false
         return true
     }
 }

@@ -1837,8 +1837,11 @@ fun ChatScreen(
                         if (drawerState.revealed) drawerState.close()
                     }
                     dev.agentx.ui.navigation.AppIntentRouter.Target.Sandbox -> {
-                        showUiSandbox = true
-                        if (drawerState.revealed) drawerState.close()
+                        navigation.rememberMainChat()
+                        drawerState.closeForChat()
+                        dev.agentx.ui.teams.TeamsNav.closeMainChat()
+                        conversationBackStack.clear()
+                        viewModel.openUiSandboxChat()
                     }
                     null -> AppToastHelper.showToast("Unknown app page", ChatToastType.ERROR)
                 }
@@ -2644,6 +2647,16 @@ fun ChatScreen(
     val sandboxOpenRequested by dev.agentx.data.preferences.UiSandboxSetting.openRequested.collectAsState()
     LaunchedEffect(sandboxOpenRequested) {
         if (sandboxOpenRequested && dev.agentx.data.preferences.UiSandboxSetting.consumeOpenRequest()) {
+            navigation.rememberMainChat()
+            drawerState.closeForChat()
+            dev.agentx.ui.teams.TeamsNav.closeMainChat()
+            conversationBackStack.clear()
+            viewModel.openUiSandboxChat()
+        }
+    }
+    val sandboxPreviewRequested by dev.agentx.data.preferences.UiSandboxSetting.previewRequested.collectAsState()
+    LaunchedEffect(sandboxPreviewRequested) {
+        if (sandboxPreviewRequested && dev.agentx.data.preferences.UiSandboxSetting.consumePreviewRequest()) {
             showUiSandbox = true
         }
     }
