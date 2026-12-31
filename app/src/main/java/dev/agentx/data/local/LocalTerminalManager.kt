@@ -290,6 +290,9 @@ class LocalPtySession(
                 if (envMap["LS_COLORS"].isNullOrEmpty()) envMap["LS_COLORS"] = TERMINAL_LS_COLORS
                 envMap["TERMUX_VERSION"] = "0.118.0"
                 envMap["TERMUX_MAIN_PACKAGE_NAME"] = context.packageName
+                envMap["TERMUX_APP__PACKAGE_NAME"] = context.packageName
+                envMap["TERMUX__PREFIX"] = paths.getValue("PREFIX")
+                envMap["TERMUX__HOME"] = paths.getValue("HOME")
                 envMap["TERMUX_APK_RELEASE"] = "GITHUB"
                 envMap["TERMUX_APP_PID"] = "${android.os.Process.myPid()}"
                 envMap["TERMUX__USER_ID"] = "0"

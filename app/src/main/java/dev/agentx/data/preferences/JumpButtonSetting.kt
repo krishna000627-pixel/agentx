@@ -23,12 +23,14 @@ data class JumpButtonConfig(
     val idleOpacity: Float = 0.65f,
     val idleDelayMs: Long = 0L,
     val bottomOffsetDp: Int = 8,
-    val sideOffsetDp: Int = 12
+    val sideOffsetDp: Int = 12,
+    val combinedDock: Boolean = true,
+    val autoCollapseIdle: Boolean = true
 )
 
 /**
- * Appearance and placement of the floating jump-to-bottom button in chat (Settings → Appearance).
- * Read straight by `ChatJumpButton` so changing it never recomposes the rest of `ChatScreen`.
+ * Appearance and placement of the floating chat controls (jump button, live plan pill, CI timer, task ball).
+ * Read straight by `ChatJumpButton` and `ChatScreen` so changing it never recomposes unrelated UI.
  */
 object JumpButtonSetting {
     private const val KEY_POSITION = "jump_btn_position"
@@ -38,6 +40,8 @@ object JumpButtonSetting {
     private const val KEY_IDLE_DELAY_MS = "jump_btn_idle_delay_ms"
     private const val KEY_BOTTOM_OFFSET_DP = "jump_btn_bottom_offset_dp"
     private const val KEY_SIDE_OFFSET_DP = "jump_btn_side_offset_dp"
+    private const val KEY_COMBINED_DOCK = "floating_controls_combined_dock"
+    private const val KEY_AUTO_COLLAPSE_IDLE = "floating_controls_auto_collapse_idle"
 
     private var sp: SharedPreferences? = null
     private val _config = MutableStateFlow(JumpButtonConfig())
@@ -62,7 +66,9 @@ object JumpButtonSetting {
                 idleOpacity = p.getFloat(KEY_IDLE_OPACITY, defaults.idleOpacity),
                 idleDelayMs = p.getLong(KEY_IDLE_DELAY_MS, defaults.idleDelayMs),
                 bottomOffsetDp = p.getInt(KEY_BOTTOM_OFFSET_DP, defaults.bottomOffsetDp),
-                sideOffsetDp = p.getInt(KEY_SIDE_OFFSET_DP, defaults.sideOffsetDp)
+                sideOffsetDp = p.getInt(KEY_SIDE_OFFSET_DP, defaults.sideOffsetDp),
+                combinedDock = p.getBoolean(KEY_COMBINED_DOCK, defaults.combinedDock),
+                autoCollapseIdle = p.getBoolean(KEY_AUTO_COLLAPSE_IDLE, defaults.autoCollapseIdle)
             )
         )
     }
@@ -79,6 +85,8 @@ object JumpButtonSetting {
             ?.putLong(KEY_IDLE_DELAY_MS, clean.idleDelayMs)
             ?.putInt(KEY_BOTTOM_OFFSET_DP, clean.bottomOffsetDp)
             ?.putInt(KEY_SIDE_OFFSET_DP, clean.sideOffsetDp)
+            ?.putBoolean(KEY_COMBINED_DOCK, clean.combinedDock)
+            ?.putBoolean(KEY_AUTO_COLLAPSE_IDLE, clean.autoCollapseIdle)
             ?.apply()
     }
 

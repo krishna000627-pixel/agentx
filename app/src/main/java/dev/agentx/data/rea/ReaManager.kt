@@ -1063,7 +1063,12 @@ object ReaManager {
         val command = "echo \$\$ > '${pidFile.absolutePath}'; exec bash '${script.absolutePath}' $step < /dev/null"
         val result = LocalEnvironmentManager.executeCommand(
             command, appContext, timeoutSeconds = timeoutSeconds,
-            customEnv = mapOf("DEBIAN_FRONTEND" to "noninteractive"),
+            customEnv = mapOf(
+                "DEBIAN_FRONTEND" to "noninteractive",
+                "TERMUX_APP__PACKAGE_NAME" to appContext.packageName,
+                "TERMUX__PREFIX" to prefix.absolutePath,
+                "TERMUX__HOME" to home.absolutePath
+            ),
             onOutputLine = { line -> if (line.isNotBlank()) appendLog(line.trimEnd()) }
         )
         if (result.exitCode != 0) {

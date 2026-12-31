@@ -34,6 +34,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
@@ -3622,8 +3623,10 @@ fun ChatScreen(
                 runningCmds.any { it.conversationId == convKey && it.state != dev.agentx.data.agent.CommandState.UNCONFIRMED } ||
                     allBgTasks.any { it.isSchedule && (it.chatId == convKey || it.chatId.isBlank()) }
             }
+            val useCombinedDock = jumpCfg.combinedDock
+            val showTaskBall = hasTaskBall && !isReadOnlyChat && !drawerState.revealed
             val jumpExtraBottom = if (
-                hasTaskBall && !isReadOnlyChat && !drawerState.revealed &&
+                showTaskBall && !useCombinedDock &&
                 jumpCfg.preset != dev.agentx.data.preferences.FloatingControlsPreset.LEFT_DOCK
             ) 56 else 0
             val stoppedChatIds by viewModel.stoppedChatIds.collectAsState()
@@ -3657,7 +3660,8 @@ fun ChatScreen(
                 commands = { config ->
                     val plan = activePlan
                     val showPlan = showPlanPillOuter && plan != null
-                    if (showPlan || showMiniCiPill) {
+                    val showTaskInDock = useCombinedDock && windowVisible && showTaskBall
+                    if (showPlan || showMiniCiPill || showTaskInDock) {
                         val planSide = when (config.preset) {
                             dev.agentx.data.preferences.FloatingControlsPreset.RIGHT_FOCUS ->
                                 dev.agentx.data.preferences.JumpButtonPosition.RIGHT
@@ -3683,39 +3687,105 @@ fun ChatScreen(
                                     }
                                 )
                             }
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                if (!isLeft && showMiniCiPill && pinnedRunning != null && pinnedRunningState != null) {
-                                    dev.agentx.ui.components.PushActionsMiniPill(
-                                        state = pinnedRunningState,
-                                        key = "mini_${pinnedRunning.key}",
-                                        compact = showPlan,
-                                        onClick = { dev.agentx.data.github.GitHubActionsPushWatcher.openSheet(pinnedRunning) }
-                                    )
+                            if (useCombinedDock) {
+                                val dockShape = RoundedCornerShape(999.dp)
+                                val dockSurfaces by dev.agentx.data.preferences.GlassSurfacesSetting.config.collectAsState()
+                                val dockDividerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)
+                                Row(
+                                    modifier = Modifier
+                                        .shadow(2.dp, dockShape)
+                                        .then(
+                                            if (dockSurfaces.plan || dockSurfaces.ci) {
+                                                Modifier.chatGlass(dockShape, ChatSurface.FLOATING, opacity = 0.92f)
+                                            } else {
+                                                Modifier.clip(dockShape)
+                                                    .background(MaterialTheme.colorScheme.surfaceContainerHigh, dockShape)
+                                            }
+                                        )
+                                        .border(
+                                            androidx.compose.foundation.BorderStroke(
+                                                0.5.dp,
+                                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                                            ),
+                                            dockShape
+                                        )
+                                        .padding(horizontal = 4.dp, vertical = 1.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    var needDivider = false
+                                    if (showPlan && plan != null) {
+                                        dev.agentx.ui.components.LivePlanPill(
+                                            plan = plan,
+                                            expanded = planCardExpanded,
+                                            isAgentRunning = isRunningOrStreaming,
+                                            isErrored = planErrored,
+                                            collapsedIdle = config.autoCollapseIdle,
+                                            embedded = true,
+                                            onClick = { planCardExpanded = !planCardExpanded }
+                                        )
+                                        needDivider = true
+                                    }
+                                    if (showMiniCiPill && pinnedRunning != null && pinnedRunningState != null) {
+                                        if (needDivider) {
+                                            Box(Modifier.width(1.dp).height(14.dp).background(dockDividerColor))
+                                        }
+                                        dev.agentx.ui.components.PushActionsMiniPill(
+                                            state = pinnedRunningState,
+                                            key = "mini_${pinnedRunning.key}",
+                                            compact = true,
+                                            embedded = true,
+                                            onClick = { dev.agentx.data.github.GitHubActionsPushWatcher.openSheet(pinnedRunning) }
+                                        )
+                                        needDivider = true
+                                    }
+                                    if (showTaskInDock) {
+                                        if (needDivider) {
+                                            Box(Modifier.width(1.dp).height(14.dp).background(dockDividerColor))
+                                        }
+                                        RunningCommandButton(
+                                            viewModel, convKey, config,
+                                            planPillVisible = false,
+                                            embedded = true,
+                                            onOpenTerminal = onNavigateToTerminal
+                                        )
+                                    }
                                 }
-                                if (showPlan && plan != null) {
-                                    dev.agentx.ui.components.LivePlanPill(
-                                        plan = plan,
-                                        expanded = planCardExpanded,
-                                        isAgentRunning = isRunningOrStreaming,
-                                        isErrored = planErrored,
-                                        onClick = { planCardExpanded = !planCardExpanded }
-                                    )
-                                }
-                                if (isLeft && showMiniCiPill && pinnedRunning != null && pinnedRunningState != null) {
-                                    dev.agentx.ui.components.PushActionsMiniPill(
-                                        state = pinnedRunningState,
-                                        key = "mini_${pinnedRunning.key}",
-                                        compact = showPlan,
-                                        onClick = { dev.agentx.data.github.GitHubActionsPushWatcher.openSheet(pinnedRunning) }
-                                    )
+                            } else {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    if (!isLeft && showMiniCiPill && pinnedRunning != null && pinnedRunningState != null) {
+                                        dev.agentx.ui.components.PushActionsMiniPill(
+                                            state = pinnedRunningState,
+                                            key = "mini_${pinnedRunning.key}",
+                                            compact = showPlan,
+                                            onClick = { dev.agentx.data.github.GitHubActionsPushWatcher.openSheet(pinnedRunning) }
+                                        )
+                                    }
+                                    if (showPlan && plan != null) {
+                                        dev.agentx.ui.components.LivePlanPill(
+                                            plan = plan,
+                                            expanded = planCardExpanded,
+                                            isAgentRunning = isRunningOrStreaming,
+                                            isErrored = planErrored,
+                                            collapsedIdle = config.autoCollapseIdle,
+                                            onClick = { planCardExpanded = !planCardExpanded }
+                                        )
+                                    }
+                                    if (isLeft && showMiniCiPill && pinnedRunning != null && pinnedRunningState != null) {
+                                        dev.agentx.ui.components.PushActionsMiniPill(
+                                            state = pinnedRunningState,
+                                            key = "mini_${pinnedRunning.key}",
+                                            compact = showPlan,
+                                            onClick = { dev.agentx.data.github.GitHubActionsPushWatcher.openSheet(pinnedRunning) }
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
-                    if (windowVisible && !isReadOnlyChat && !drawerState.revealed) {
+                    if (!useCombinedDock && windowVisible && !isReadOnlyChat && !drawerState.revealed) {
                         RunningCommandButton(
                             viewModel, convKey, config,
                             planPillVisible = showPlanPillOuter || showMiniCiPill,

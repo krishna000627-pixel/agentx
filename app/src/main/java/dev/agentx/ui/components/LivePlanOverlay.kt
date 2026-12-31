@@ -1,6 +1,7 @@
 package dev.agentx.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -294,12 +295,18 @@ internal fun LivePlanPill(
     onClick: () -> Unit,
     isAgentRunning: Boolean = true,
     isErrored: Boolean = false,
+    collapsedIdle: Boolean = false,
+    embedded: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val isIdleUnfinished = !isAgentRunning && !plan.allDone && !plan.awaitingApproval
     val isStopped = isIdleUnfinished && (isErrored || plan.failedCount > 0)
     val isPaused = isIdleUnfinished && !isStopped
+    val isIdleState = isIdleUnfinished || (plan.allDone && !plan.awaitingApproval)
+    val isCollapsed = collapsedIdle && isIdleState && !expanded
     val pillLabel = when {
+        isCollapsed && plan.totalCount > 0 -> "${plan.doneCount}/${plan.totalCount}"
+        isCollapsed -> "Plan"
         plan.awaitingApproval && plan.totalCount == 0 -> "Plan ready"
         plan.allDone -> "${plan.doneCount}/${plan.totalCount} done"
         isStopped && plan.totalCount > 0 -> "${plan.doneCount}/${plan.totalCount} · Stopped"
@@ -312,9 +319,15 @@ internal fun LivePlanPill(
     val pillShape = RoundedCornerShape(999.dp)
 
     val surfaces by dev.agentx.data.preferences.GlassSurfacesSetting.config.collectAsState()
-    Box(
-        modifier = modifier
-            .widthIn(max = 195.dp)
+    val containerMod = if (embedded) {
+        Modifier
+            .widthIn(max = if (isCollapsed) 84.dp else 168.dp)
+            .clip(pillShape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = if (isCollapsed) 6.dp else 8.dp, vertical = 6.dp)
+    } else {
+        Modifier
+            .widthIn(max = if (isCollapsed) 96.dp else 195.dp)
             .shadow(2.dp, pillShape)
             .then(
                 if (surfaces.plan) Modifier.chatGlass(pillShape, ChatSurface.FLOATING, opacity = 0.92f)
@@ -332,11 +345,12 @@ internal fun LivePlanPill(
                 ) else Modifier
             )
             .clickable(onClick = onClick)
-            .padding(horizontal = 11.dp, vertical = 7.dp)
-    ) {
+            .padding(horizontal = if (isCollapsed) 9.dp else 11.dp, vertical = 7.dp)
+    }
+    Box(modifier = modifier.animateContentSize().then(containerMod)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(7.dp)
+            horizontalArrangement = Arrangement.spacedBy(if (isCollapsed) 5.dp else 7.dp)
         ) {
             when {
                 plan.allDone -> Icon(
@@ -376,12 +390,14 @@ internal fun LivePlanPill(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false)
             )
-            Icon(
-                if (expanded) Icons.Outlined.ExpandMore else Icons.Outlined.ExpandLess,
-                contentDescription = null,
-                modifier = Modifier.size(14.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            if (!isCollapsed) {
+                Icon(
+                    if (expanded) Icons.Outlined.ExpandMore else Icons.Outlined.ExpandLess,
+                    contentDescription = null,
+                    modifier = Modifier.size(14.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }

@@ -111,6 +111,7 @@ internal fun PushActionsMiniPill(
     key: String,
     compact: Boolean,
     onClick: () -> Unit,
+    embedded: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     var nowMs by remember(key) { mutableLongStateOf(System.currentTimeMillis()) }
@@ -152,15 +153,24 @@ internal fun PushActionsMiniPill(
         Modifier.clip(pillShape).background(colors.surfaceContainerHigh, pillShape)
     }
 
-    Row(
-        modifier = modifier
+    val outerMod = if (embedded) {
+        modifier
+            .clip(pillShape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 6.dp, vertical = 6.dp)
+    } else {
+        modifier
             .shadow(2.dp, pillShape)
             .then(bgMod)
             .border(BorderStroke(1.dp, accent.copy(alpha = 0.38f)), pillShape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .padding(horizontal = 10.dp, vertical = 6.dp)
+    }
+
+    Row(
+        modifier = outerMod,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(5.dp)
     ) {
         CircularProgressIndicator(
             modifier = Modifier.size(12.dp),

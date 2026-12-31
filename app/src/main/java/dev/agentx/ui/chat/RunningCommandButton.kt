@@ -8,6 +8,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
@@ -57,6 +59,7 @@ internal fun RunningCommandButton(
     chat: String,
     config: JumpButtonConfig,
     planPillVisible: Boolean = false,
+    embedded: Boolean = false,
     onOpenTerminal: () -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -85,13 +88,15 @@ internal fun RunningCommandButton(
     val scope = rememberCoroutineScope()
     var pending by remember(chat) { mutableStateOf<RunningCommand?>(null) }
     var failed by remember(chat) { mutableStateOf<RunningCommand?>(null) }
-    val side = when (config.preset) {
-        dev.agentx.data.preferences.FloatingControlsPreset.BALANCED -> JumpButtonPosition.RIGHT
-        dev.agentx.data.preferences.FloatingControlsPreset.LEFT_DOCK -> JumpButtonPosition.LEFT
-        dev.agentx.data.preferences.FloatingControlsPreset.RIGHT_FOCUS -> JumpButtonPosition.LEFT
+    val side = when {
+        embedded && config.preset == dev.agentx.data.preferences.FloatingControlsPreset.RIGHT_FOCUS -> JumpButtonPosition.RIGHT
+        embedded -> JumpButtonPosition.LEFT
+        config.preset == dev.agentx.data.preferences.FloatingControlsPreset.BALANCED -> JumpButtonPosition.RIGHT
+        config.preset == dev.agentx.data.preferences.FloatingControlsPreset.LEFT_DOCK -> JumpButtonPosition.LEFT
+        else -> JumpButtonPosition.LEFT
     }
     val right = side == JumpButtonPosition.RIGHT
-    val stackAbovePlan = config.preset == dev.agentx.data.preferences.FloatingControlsPreset.LEFT_DOCK && planPillVisible
+    val stackAbovePlan = !embedded && config.preset == dev.agentx.data.preferences.FloatingControlsPreset.LEFT_DOCK && planPillVisible
 
     val soonestRemainingMs = remember(schedules, now) {
         schedules.mapNotNull { t ->
@@ -110,7 +115,53 @@ internal fun RunningCommandButton(
     }
     val showDualTimer = rows.isNotEmpty() && soonestRemainingMs != null
 
-    Box(
+    if (embedded) {
+        Row(
+            Modifier
+                .clip(RoundedCornerShape(999.dp))
+                .chatAnchor(anchor, 18.dp)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    role = Role.Button,
+                    onClick = { open = !open }
+                )
+                .semantics {
+                    contentDescription = headerLabel
+                    liveRegion = LiveRegionMode.Polite
+                }
+                .padding(horizontal = 6.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Icon(
+                if (rows.isNotEmpty()) Icons.Outlined.Terminal else Icons.Outlined.Schedule,
+                contentDescription = null,
+                modifier = Modifier.size(13.dp),
+                tint = if (rows.isEmpty() && soonestRemainingMs != null) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                badgeText,
+                fontSize = 11.5.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = if (rows.isEmpty() && soonestRemainingMs != null) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                softWrap = false
+            )
+            if (showDualTimer) {
+                Text(
+                    formatCompactCountdown(soonestRemainingMs!!),
+                    fontSize = 10.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+        }
+    } else Box(
         Modifier.widthIn(max = 820.dp)
             .padding(bottom = if (stackAbovePlan) 42.dp else 0.dp)
             .jumpPlacement(config.copy(position = side, sideOffsetDp = 10))

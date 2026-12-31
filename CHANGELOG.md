@@ -2,8 +2,9 @@
 
 Concise summary of the current AgentX release per channel. Full history stays on [GitHub Releases](https://github.com/krishna000627-pixel/agentx/releases).
 
-## 3.0.0-beta.55 (beta) · 2026-12-31
+## 3.0.0-beta.56 (beta) · 2026-12-31
 
-1. Always send explicit custom_agent_spec and permission_config on local startCascade calls (including Default/Write mode) so new and restarted cascades explicitly start with clear deny rules and the user's auto-execution policy
-2. Fixed 'Send now' on queued messages to also force CASCADE_COMMANDS_AUTO_EXECUTION_OFF while Plan Mode is ON
-3. Persisted Plan -> Write re-sync tracking across restarts, kept the one-shot 'WRITE MODE RE-ENABLED' hidden AI note until a prompt actually succeeds, and added a one-time toast warning if the server restarts in Write Mode after Plan Mode was used in that chat
+1. Added Combined status dock (ON by default) in Settings → Chat & navigation → Floating chat controls to merge the Live Plan pill, CI timer, and running command/timer counter into one slim frosted pill opposite the solo jump button (turn OFF for the 4 separate pills)
+2. Added Auto-collapse idle pills (ON by default) so paused, stopped, or finished plan labels shrink to a compact badge until active again or tapped — works both inside the combined dock and standalone
+3. Renamed JumpButtonPage.kt to FloatingChatControlsPage.kt and updated the live preview to reflect Combined status dock, Auto-collapse idle pills, and all 3 layout presets
+4. Fixed REA setup and proot-distro failing with '/data/data/ai.antigem/... permission denied' by exporting TERMUX_APP__PACKAGE_NAME, TERMUX__PREFIX, and TERMUX__HOME in LocalEnvironmentManager, LocalTerminalManager, and ReaManager

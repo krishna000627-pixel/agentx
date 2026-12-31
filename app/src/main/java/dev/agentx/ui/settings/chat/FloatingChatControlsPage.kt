@@ -37,7 +37,17 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Terminal
+import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import dev.agentx.theme.AppColors
 import top.yukonga.miuix.kmp.icon.symbol.ArrowDown
 import kotlin.math.roundToInt
 
@@ -48,7 +58,7 @@ private fun formatJumpDelay(delayMs: Long): String = when {
 }
 
 @Composable
-internal fun JumpButtonPage(onDismiss: () -> Unit) {
+internal fun FloatingChatControlsPage(onDismiss: () -> Unit) {
     val config by JumpButtonSetting.config.collectAsState()
     dev.agentx.ui.settings.search.searchDependency(
         config.position == JumpButtonPosition.CENTER,
@@ -112,6 +122,35 @@ internal fun JumpButtonPage(onDismiss: () -> Unit) {
         }
     }
     val controls: @Composable () -> Unit = {
+        SettingsCardRow {
+            SearchableSetting(
+                SettingsSection.CHAT_JUMP,
+                L.settings.dialog.combinedStatusDock,
+                hint = L.settings.dialog.combinedStatusDockHint,
+                keywords = "dock merge combine pills plan timer ci task"
+            ) {
+                SettingsSwitch(
+                    L.settings.dialog.combinedStatusDock,
+                    config.combinedDock,
+                    onChange = { JumpButtonSetting.update(config.copy(combinedDock = it)) },
+                    hint = L.settings.dialog.combinedStatusDockHint
+                )
+            }
+            SettingsRule()
+            SearchableSetting(
+                SettingsSection.CHAT_JUMP,
+                L.settings.dialog.autoCollapseIdlePills,
+                hint = L.settings.dialog.autoCollapseIdlePillsHint,
+                keywords = "collapse compact shrink idle paused plan badge"
+            ) {
+                SettingsSwitch(
+                    L.settings.dialog.autoCollapseIdlePills,
+                    config.autoCollapseIdle,
+                    onChange = { JumpButtonSetting.update(config.copy(autoCollapseIdle = it)) },
+                    hint = L.settings.dialog.autoCollapseIdlePillsHint
+                )
+            }
+        }
         SettingsCardRow {
             SearchableSetting(SettingsSection.CHAT_JUMP, L.settings.dialog.jumpButtonPosition) {
                 Column {
@@ -245,6 +284,8 @@ internal fun jumpDescription(config: JumpButtonConfig): String {
         JumpButtonPosition.CENTER -> L.settings.dialog.jumpButtonCenter
     }
     return listOfNotNull(L.chat.screen.jumpToBottom, position,
+        if (config.combinedDock) L.settings.dialog.combinedStatusDock else null,
+        if (config.autoCollapseIdle) L.settings.dialog.autoCollapseIdlePills else null,
         if (config.position == JumpButtonPosition.CENTER) null else L.settings.shell.distance(config.sideOffsetDp),
         L.settings.dialog.jumpButtonBottomGap + " " + L.settings.shell.distance(config.bottomOffsetDp),
         L.settings.dialog.jumpButtonBackgroundOpacity + " " + L.settings.shell.percent((config.defaultOpacity * 100).roundToInt())
@@ -258,22 +299,100 @@ internal fun JumpDiagram(
 ) {
     val c = MaterialTheme.colorScheme
     val description = jumpDescription(config)
+    val jumpConfig = when (config.preset) {
+        FloatingControlsPreset.BALANCED,
+        FloatingControlsPreset.LEFT_DOCK -> config.copy(position = JumpButtonPosition.RIGHT)
+        FloatingControlsPreset.RIGHT_FOCUS -> config.copy(position = JumpButtonPosition.LEFT)
+    }
+    val statusSide = when (config.preset) {
+        FloatingControlsPreset.RIGHT_FOCUS -> JumpButtonPosition.RIGHT
+        else -> JumpButtonPosition.LEFT
+    }
+    val statusRight = statusSide == JumpButtonPosition.RIGHT
     var visible by remember { mutableStateOf(false) }
     val track = if (live) Modifier.onGloballyPositioned { visible = !it.boundsInWindow().isEmpty } else Modifier
     val page = if (live && visible && LocalSettingsReady.current && LocalUiSurfaceConfig.current.live)
         rememberPane(c.surface) else null
+    val planText = if (config.autoCollapseIdle) "3/4" else "3/4 · Paused"
+    val previewHeight = if (config.combinedDock) 94.dp else 118.dp
     Column(Modifier.fillMaxWidth().then(track).clip(RoundedCornerShape(14.dp)).background(c.surface)
         .clearAndSetSemantics { contentDescription = description }) {
-        Box(Modifier.fillMaxWidth().height(94.dp)) {
-            // Only the silhouettes are sampled. The arrow must never sample itself or the Settings page.
+        Box(Modifier.fillMaxWidth().height(previewHeight)) {
+            // Only the silhouettes are sampled. Controls must never sample themselves or the Settings page.
             ChatSilhouettes(Modifier.matchParentSize().capturePage(page))
             CompositionLocalProvider(LocalChatPage provides page) {
-                Box(Modifier.align(Alignment.BottomStart).jumpPlacement(config)
-                    .padding(bottom = config.bottomOffsetDp.dp).size(40.dp).alpha(opacity)
-                    .chatGlass(CircleShape, ChatSurface.FLOATING, config.defaultOpacity),
-                    contentAlignment = Alignment.Center) {
-                    Icon(rememberSymbolPainter(MiuixIcons.Symbol.ArrowDown), null, Modifier.size(18.dp),
-                        tint = c.onSurface.copy(alpha = .85f))
+                val bottomPad = config.bottomOffsetDp.coerceAtMost(24).dp
+                if (config.combinedDock) {
+                    // Option A (+ C): one slim combined status pill opposite the solo jump arrow.
+                    Row(
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .jumpPlacement(config.copy(position = statusSide, sideOffsetDp = 12))
+                            .padding(bottom = bottomPad)
+                            .shadow(1.dp, RoundedCornerShape(999.dp))
+                            .chatGlass(RoundedCornerShape(999.dp), ChatSurface.FLOATING, 0.92f)
+                            .border(BorderStroke(0.5.dp, c.outlineVariant.copy(alpha = 0.4f)), RoundedCornerShape(999.dp))
+                            .padding(horizontal = 9.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(7.dp)
+                    ) {
+                        PreviewPlanSegment(planText)
+                        Box(Modifier.width(1.dp).height(13.dp).background(c.onSurface.copy(alpha = 0.14f)))
+                        PreviewCiSegment()
+                        Box(Modifier.width(1.dp).height(13.dp).background(c.onSurface.copy(alpha = 0.14f)))
+                        PreviewTaskSegment()
+                    }
+                    Box(
+                        Modifier.align(Alignment.BottomStart).jumpPlacement(jumpConfig)
+                            .padding(bottom = bottomPad).size(36.dp).alpha(opacity)
+                            .chatGlass(CircleShape, ChatSurface.FLOATING, config.defaultOpacity),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(rememberSymbolPainter(MiuixIcons.Symbol.ArrowDown), null, Modifier.size(16.dp),
+                            tint = c.onSurface.copy(alpha = .85f))
+                    }
+                } else {
+                    // Classic fallback: 4 separate floating pills laid out per Balanced / Left Dock / Right Focus.
+                    val taskSide = when (config.preset) {
+                        FloatingControlsPreset.BALANCED -> JumpButtonPosition.RIGHT
+                        FloatingControlsPreset.LEFT_DOCK -> JumpButtonPosition.LEFT
+                        FloatingControlsPreset.RIGHT_FOCUS -> JumpButtonPosition.LEFT
+                    }
+                    val stackTaskAbovePlan = config.preset == FloatingControlsPreset.LEFT_DOCK
+                    val jumpExtraBottom = if (config.preset != FloatingControlsPreset.LEFT_DOCK) 42.dp else 0.dp
+                    Row(
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .jumpPlacement(config.copy(position = statusSide, sideOffsetDp = 12))
+                            .padding(bottom = bottomPad),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        if (statusRight) PreviewSeparateCiPill()
+                        PreviewSeparatePlanPill(planText)
+                        if (!statusRight) PreviewSeparateCiPill()
+                    }
+                    Box(
+                        Modifier
+                            .align(Alignment.BottomStart)
+                            .jumpPlacement(config.copy(position = taskSide, sideOffsetDp = 10))
+                            .padding(bottom = bottomPad + if (stackTaskAbovePlan) 36.dp else 0.dp)
+                            .size(32.dp)
+                            .shadow(1.dp, CircleShape)
+                            .chatGlass(CircleShape, ChatSurface.FLOATING),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("1", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = c.onSurface)
+                    }
+                    Box(
+                        Modifier.align(Alignment.BottomStart).jumpPlacement(jumpConfig)
+                            .padding(bottom = bottomPad + jumpExtraBottom).size(34.dp).alpha(opacity)
+                            .chatGlass(CircleShape, ChatSurface.FLOATING, config.defaultOpacity),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(rememberSymbolPainter(MiuixIcons.Symbol.ArrowDown), null, Modifier.size(16.dp),
+                            tint = c.onSurface.copy(alpha = .85f))
+                    }
                 }
             }
             overlay()
@@ -282,6 +401,65 @@ internal fun JumpDiagram(
             Spacer(Modifier.fillMaxWidth().padding(horizontal = 10.dp).padding(bottom = 8.dp).height(18.dp)
                 .composerPanel(voice = false, cancelling = false))
         }
+    }
+}
+
+@Composable
+private fun PreviewPlanSegment(label: String) {
+    val c = MaterialTheme.colorScheme
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        Box(Modifier.size(12.dp).background(AppColors.warning, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.Pause, null, Modifier.size(8.dp), tint = Color.Black)
+        }
+        Text(label, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, color = c.onSurface,
+            maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun PreviewCiSegment() {
+    val c = MaterialTheme.colorScheme
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Box(Modifier.size(8.dp).border(BorderStroke(1.5.dp, AppColors.warning), CircleShape))
+        Text("00:41", fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Monospace,
+            color = c.onSurface, maxLines = 1)
+    }
+}
+
+@Composable
+private fun PreviewTaskSegment() {
+    val c = MaterialTheme.colorScheme
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        Icon(Icons.Outlined.Terminal, null, Modifier.size(12.dp), tint = c.onSurfaceVariant)
+        Text("1", fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold, color = c.onSurface, maxLines = 1)
+    }
+}
+
+@Composable
+private fun PreviewSeparatePlanPill(label: String) {
+    val c = MaterialTheme.colorScheme
+    Box(
+        Modifier
+            .shadow(1.dp, RoundedCornerShape(999.dp))
+            .chatGlass(RoundedCornerShape(999.dp), ChatSurface.FLOATING, 0.92f)
+            .border(BorderStroke(1.dp, AppColors.warning.copy(alpha = 0.6f)), RoundedCornerShape(999.dp))
+            .padding(horizontal = 8.dp, vertical = 5.dp)
+    ) {
+        PreviewPlanSegment(label)
+    }
+}
+
+@Composable
+private fun PreviewSeparateCiPill() {
+    val c = MaterialTheme.colorScheme
+    Box(
+        Modifier
+            .shadow(1.dp, RoundedCornerShape(999.dp))
+            .chatGlass(RoundedCornerShape(999.dp), ChatSurface.FLOATING, 0.92f)
+            .border(BorderStroke(1.dp, AppColors.warning.copy(alpha = 0.4f)), RoundedCornerShape(999.dp))
+            .padding(horizontal = 7.dp, vertical = 5.dp)
+    ) {
+        PreviewCiSegment()
     }
 }
 

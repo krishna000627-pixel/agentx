@@ -150,7 +150,7 @@ internal fun ChatSettingsContent(
                     AppFontScale.restart(context)
                 }
                 READ_ALOUD -> dev.agentx.ui.settings.speech.ReadAloudSettings()
-                CHAT_JUMP -> JumpButtonPage { nav.back() }
+                CHAT_JUMP -> FloatingChatControlsPage { nav.back() }
                 MESSAGE_DETAILS -> MessageDetailsPage(vm.showMessageStats.homeValue(), vm::setShowMessageStats, chatFontScale)
                 AGENT_STEPS -> AgentStepsPage(vm.groupAgentSteps.homeValue(), vm::setGroupAgentSteps,
                     vm.groupStepsMin.homeValue(), vm::setGroupStepsMin, chatFontScale)
