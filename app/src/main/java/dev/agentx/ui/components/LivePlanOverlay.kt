@@ -118,8 +118,9 @@ internal fun extractLivePlan(
                     name.endsWith(".update_plan", ignoreCase = true) ||
                     name.equals("mcp__agentx_plan__update_plan", ignoreCase = true) ||
                     name.equals("agentx_plan_update_plan", ignoreCase = true) -> {
-                    // AgentX's own plan tool (bridge planmcp): {title, steps:[{title,status}]} like update_steps.
-                    val steps = parseUpdateStepsJson(tc.command) ?: parseUpdateStepsJson(tc.output)
+                    // AgentX's own plan tool (bridge planmcp): full JSON input, else the checklist the
+                    // transcript appended (☑/◐/☐ lines per step, parsed like todowrite's output).
+                    val steps = parseUpdateStepsJson(tc.command) ?: parseUpdateStepsJson(tc.output) ?: parseTodoWrite(tc.output)
                     if (!steps.isNullOrEmpty()) {
                         toolPlanSteps = steps
                         toolPlanSource = "AgentX"

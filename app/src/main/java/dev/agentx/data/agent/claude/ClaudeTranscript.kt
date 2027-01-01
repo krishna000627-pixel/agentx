@@ -1077,6 +1077,7 @@ class ClaudeTranscript {
         val shownOutput = when {
             output.isNotBlank() -> output
             name == "TodoWrite" -> todoChecklist(obj)
+            name == "mcp__agentx_plan__update_plan" -> planChecklist(obj)
             name == "ExitPlanMode" -> (obj["plan"] as? JsonPrimitive)?.contentOrNull.orEmpty()
             else -> progress.orEmpty()
         }.let { out -> backgroundResult?.let { r -> listOf(out, L.agent.claudeTranscript.backgroundResultHeader + "\n" + r).filter { it.isNotBlank() }.joinToString("\n\n") } ?: out }
@@ -1242,6 +1243,17 @@ class ClaudeTranscript {
                 "$mark ${(t["content"] as? JsonPrimitive)?.contentOrNull.orEmpty()}"
             }
 
+        /** The same checklist lines as [todoChecklist], from AgentX's plan tool steps input. */
+        fun planChecklist(input: JsonObject): String =
+            (input["steps"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.joinToString("\n") { t ->
+                val mark = when ((t["status"] as? JsonPrimitive)?.contentOrNull?.lowercase()) {
+                    "done", "completed", "complete" -> "☑"
+                    "in_progress", "in progress", "active", "running" -> "◐"
+                    else -> "☐"
+                }
+                "$mark ${(t["title"] as? JsonPrimitive)?.contentOrNull.orEmpty()}"
+            }
+
         fun questionnaireFrom(input: JsonObject): ChoiceQuestionnaire {
             val questions = (input["questions"] as? JsonArray).orEmpty().mapIndexedNotNull { i, el ->
                 val q = el as? JsonObject ?: return@mapIndexedNotNull null
@@ -1379,6 +1391,9 @@ class ClaudeTranscript {
                     }
                 }
                 "TodoWrite" -> tool.input?.let { return todoChecklist(it) }
+                // AgentX's plan tool: show the checklist from its steps input, like TodoWrite above —
+                // the live plan pill reads it back from the tool output.
+                "mcp__agentx_plan__update_plan" -> tool.input?.let { return planChecklist(it) }
                 "Agent", "Task" -> return agentResultText(text, obj)
                 "WebSearch" -> return webSearchText(text)
             }

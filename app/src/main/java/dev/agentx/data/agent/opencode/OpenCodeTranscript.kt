@@ -1089,6 +1089,15 @@ class OpenCodeTranscript(var sessionId: String = "") {
             if (body.isNotEmpty()) { if (isNotEmpty()) append("\n\n"); append(body) }
             p.toolError?.takeIf { it.isNotBlank() && !body.contains(it) }?.let { if (isNotEmpty()) append("\n"); append(it) }
             if (isEmpty() && p.toolName.equals("todowrite", true)) append(todoChecklist(p.toolInput))
+            // AgentX's plan tool: its ack text has no steps, so the checklist is appended here — the live
+            // plan pill reads it back from the tool output (the same trick todowrite relies on above).
+            if (isUpdatePlanTool(p.toolName)) {
+                val checklist = planChecklist(p.toolInput)
+                if (checklist.isNotBlank()) {
+                    if (isNotEmpty()) append("\n")
+                    append(checklist)
+                }
+            }
             // a background subagent's result, when it came
             meta?.childSession?.takeIf { p.toolName.lowercase() in SUBAGENT_TOOLS }?.let { subagentResults[it] }?.let { r ->
                 if (isNotEmpty()) append("\n\n")
@@ -1422,6 +1431,8 @@ class OpenCodeTranscript(var sessionId: String = "") {
                     val todos = input.a("todos").orEmpty().mapNotNull { it.obj() }
                     L.agent.openCodeTranscript.todoListValueTodoscountDone(todos.count { it.str("status") == "completed" }, todos.size)
                 }
+                "update_plan", "agentx_plan_update_plan", "agentx_plan.update_plan" ->
+                    s("title").ifBlank { name }
                 "skill" -> s("name", "id")
                 SYSTEM_TOOL -> s("description")
                 else -> input.entries.firstOrNull { it.value is JsonPrimitive }?.let { (it.value as JsonPrimitive).contentOrNull?.take(80) }.orEmpty()
@@ -1436,6 +1447,23 @@ class OpenCodeTranscript(var sessionId: String = "") {
                     else -> "☐"
                 }
                 "$mark ${t.str("content").orEmpty()}"
+            }
+
+        /** AgentX's plan tool (bridge planmcp), under any of the names the CLIs give it. */
+        fun isUpdatePlanTool(name: String): Boolean {
+            val n = name.lowercase()
+            return n == "update_plan" || n.endsWith("_update_plan") || n.endsWith(".update_plan")
+        }
+
+        /** The same checklist lines as [todoChecklist], from a plan tool's steps input. */
+        fun planChecklist(input: JsonObject): String =
+            input.a("steps").orEmpty().mapNotNull { it.obj() }.joinToString("\n") { t ->
+                val mark = when (t.str("status")?.lowercase()) {
+                    "done", "completed", "complete" -> "☑"
+                    "in_progress", "in progress", "active", "running" -> "◐"
+                    else -> "☐"
+                }
+                "$mark ${t.str("title").orEmpty()}"
             }
     }
 }
