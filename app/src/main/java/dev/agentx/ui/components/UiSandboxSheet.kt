@@ -192,29 +192,46 @@ internal fun BoxScope.UiSandboxGlassSheet(
 
                 HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.25f))
 
-                // 3) Bucket List Preview (tap opens the real native AgentX interactive sheet offline)
-                Text("Bucket List Preview", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
+                // 3) Bucket List & Ideas Previews (tap opens the real native AgentX interactive sheet offline)
+                Text("Bucket List & Ideas Preview", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
                 BucketListBox(
-                    rawJson = """{"title":"Bucket List","groups":[{"name":"Core","items":[{"id":"auto_plan","title":"Per-chat Plan Mode","note":"Keep Plan Mode separate for each chat","selected":true},{"id":"ci_pill","title":"Reliable CI runner pill","note":"Track active CI runs per chat","selected":true}]},{"name":"Project","items":[{"id":"ideas","title":"Ideas Bucket List starter","note":"Brainstorm features before starting a new project","selected":true},{"id":"oauth","title":"MCP OAuth sign-in","note":"Complete or disconnect OAuth MCPs in Settings","selected":false}]}]}""",
+                    rawJson = """{"title":"Bucket List","groups":[{"name":"Core","items":[{"id":"auto_plan","title":"Per-chat Plan Mode","note":"Keep Plan Mode separate for each chat","selected":true},{"id":"ci_pill","title":"Reliable CI runner pill","note":"Track active CI runs per chat","selected":true}]},{"name":"Polish","items":[{"id":"oauth","title":"MCP OAuth sign-in","note":"Complete or disconnect OAuth MCPs in Settings","selected":false}]}]}""",
+                    kind = dev.agentx.data.agent.PlanBucketKind.BUCKET,
+                    isMock = true,
+                    ignoreMockToggle = true
+                )
+                BucketListBox(
+                    rawJson = """{"title":"Ideas","groups":[{"name":"MVP Ideas","items":[{"id":"idea_1","title":"Dark glass theme preset","note":"Match card contrast cleanly","selected":true},{"id":"idea_2","title":"Offline notes sync","note":"Keep quick notes available without internet","selected":true}]}]}""",
+                    kind = dev.agentx.data.agent.PlanBucketKind.IDEAS,
                     isMock = true,
                     ignoreMockToggle = true
                 )
 
-                // 4) New Feature Mock Previews (/plan proposal & /btw side question)
+                // 4) New Feature Mock Previews (Fake Termux circle, Enter Plan Mode & /btw side question)
                 var showMockSideQuestion by remember { mutableStateOf(false) }
-                Text("Enter Plan Mode & /btw Preview", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
-                EnterPlanModeCard(raw = "reason: Preview of the card shown when the AI suggests switching into read-only Plan Mode.")
+                val fakeCmd by dev.agentx.data.agent.PlanBucketStore.mockCmdCircle.collectAsState()
+                Text("Command Circle, Enter Plan Mode & /btw", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.onSurface)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = fakeCmd != null,
+                        onClick = {
+                            dev.agentx.data.agent.PlanBucketStore.setMockCmdCircle(
+                                if (fakeCmd == null) "npm run dev (mock)" else null
+                            )
+                        },
+                        label = { Text(if (fakeCmd == null) "Fake cmd circle" else "Stop cmd circle", fontSize = 11.5.sp) }
+                    )
                     AssistChip(
                         onClick = { showMockSideQuestion = true },
                         label = { Text("Preview /btw sheet", fontSize = 11.5.sp) }
                     )
                 }
+                EnterPlanModeCard(raw = "reason: Preview of the card shown when the AI suggests switching into read-only Plan Mode.")
                 if (showMockSideQuestion) {
                     SideQuestionSheet(
                         state = SideQuestionState(
                             question = "What changed in the latest AgentX beta?",
-                            answer = "Preview: /btw answers quick read-only questions in this sheet without interrupting your main run or filling the chat's memory.",
+                            answer = "**Preview:** `/btw` answers quick read-only questions with **Markdown formatting** and zero `<!-- tool_call -->` markers.",
                             isLoading = false
                         ),
                         onDismiss = { showMockSideQuestion = false }

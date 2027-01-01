@@ -23,6 +23,8 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -51,17 +53,20 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.agentx.data.agent.PlanBucket
+import dev.agentx.data.agent.PlanBucketKind
 import dev.agentx.data.agent.PlanBucketParser
 import dev.agentx.data.agent.PlanBucketStore
 import dev.agentx.domain.model.AgentKind
 import dev.agentx.theme.AppColors
 
-/** Host actions supplied by ChatScreen so markdown blocks can open the real Bucket List and toggle Plan Mode. */
+/** Host actions supplied by ChatScreen so markdown blocks can open the unified Bucket List / Ideas sheet. */
 data class PlanBucketHost(
     val agent: AgentKind = AgentKind.AGY,
     val chatId: String? = null,
     val planModeActive: Boolean = false,
     val userMessageTexts: List<String> = emptyList(),
+    /** Raw code hash of the latest ```agentx-bucket block so older inline boxes stay hidden. */
+    val latestBucketCodeHash: Int? = null,
     val onEnterPlanMode: () -> Unit = {},
     val onStartBuilding: (String) -> Unit = {}
 )
@@ -69,13 +74,15 @@ data class PlanBucketHost(
 val LocalPlanBucketHost = staticCompositionLocalOf { PlanBucketHost() }
 
 /**
- * Compact normal box shown inside chat for ```agentx-bucket (and ```agentx-mock-bucket).
- * Displays ONLY the title "Bucket List" — tapping it opens the full interactive AgentX sheet.
+ * Compact normal box shown inside chat for ```agentx-bucket / ```agentx-ideas (and mock variants).
+ * Displays ONLY the title ("Bucket List" or "Ideas") — tapping opens the unified native AgentX sheet.
+ * For real ```agentx-bucket blocks, only the latest box in the chat is shown.
  */
 @Composable
 fun BucketListBox(
     rawJson: String,
     modifier: Modifier = Modifier,
+    kind: PlanBucketKind = PlanBucketKind.BUCKET,
     isMock: Boolean = false,
     ignoreMockToggle: Boolean = false
 ) {
@@ -84,53 +91,46 @@ fun BucketListBox(
         if (!sandboxConfig.aiMockBlocks) return
     }
     val host = LocalPlanBucketHost.current
-    val bucket = remember(rawJson) { PlanBucketParser.parseBucket(rawJson) } ?: return
-    val key = remember(host.agent, host.chatId, isMock) {
-        if (isMock) "mock:${rawJson.hashCode()}" else PlanBucketStore.chatKey(host.agent, host.chatId)
+    val bucket = remember(rawJson, kind) { PlanBucketParser.parseBucket(rawJson, kind) } ?: return
+    val key = remember(host.agent, host.chatId, isMock, bucket.kind) {
+        when {
+            isMock -> "mock:${bucket.kind.name}:${rawJson.hashCode()}"
+            bucket.kind == PlanBucketKind.IDEAS -> "ideas:${PlanBucketStore.chatKey(host.agent, host.chatId)}"
+            else -> PlanBucketStore.chatKey(host.agent, host.chatId)
+        }
     }
 
     LaunchedEffect(key, rawJson, bucket, isMock) {
         if (!isMock) PlanBucketStore.saveBucket(key, rawJson, bucket)
     }
 
+    // Hide older inline Bucket List boxes when a newer one exists in the same chat.
+    val isLatestRealBucket = isMock || bucket.kind != PlanBucketKind.BUCKET ||
+        host.latestBucketCodeHash == null || host.latestBucketCodeHash == rawJson.hashCode()
+    if (!isLatestRealBucket) return
+
+    var mockSheetOpen by remember { mutableStateOf(false) }
     val checkedMap by PlanBucketStore.checkedByKey.collectAsState()
     val builtIdsMap by PlanBucketStore.builtIdsByKey.collectAsState()
     val checkedIds = checkedMap[key] ?: remember(key, bucket) {
         PlanBucketStore.checkedIdsFor(key, bucket)
     }
-    val autoBuiltIds = remember(bucket, host.userMessageTexts, isMock) {
-        if (isMock) emptySet()
-        else PlanBucketStore.detectBuiltItemIdsFromMessages(bucket, host.userMessageTexts)
-    }
-    val builtIds = remember(key, builtIdsMap, autoBuiltIds, isMock) {
-        if (isMock) builtIdsMap[key].orEmpty()
-        else (builtIdsMap[key] ?: PlanBucketStore.builtIdsFor(key)) + autoBuiltIds
-    }
-    LaunchedEffect(key, autoBuiltIds, isMock) {
-        if (!isMock && autoBuiltIds.isNotEmpty()) {
-            val saved = PlanBucketStore.builtIdsFor(key)
-            if (!saved.containsAll(autoBuiltIds)) {
-                PlanBucketStore.markBuilt(key, (saved + autoBuiltIds).size, saved + autoBuiltIds)
-            }
-        }
-    }
-
-    var sheetOpen by remember { mutableStateOf(false) }
-
-    LaunchedEffect(key, isMock) {
-        if (isMock) return@LaunchedEffect
-        PlanBucketStore.openRequests.collect { requestedKey ->
-            if (requestedKey == key) sheetOpen = true
-        }
-    }
+    val builtIds = builtIdsMap[key] ?: remember(key) { PlanBucketStore.builtIdsFor(key) }
 
     val shape = RoundedCornerShape(14.dp)
+    val isIdeas = bucket.kind == PlanBucketKind.IDEAS
+    val titleText = if (isIdeas) "Ideas" else "Bucket List"
+    val accent = if (isIdeas) AppColors.warning else MaterialTheme.colorScheme.primary
+
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
             .clip(shape)
-            .clickable { sheetOpen = true },
+            .clickable {
+                if (isMock || isIdeas) mockSheetOpen = true
+                else PlanBucketStore.requestOpen(key)
+            },
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.88f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
@@ -142,14 +142,14 @@ fun BucketListBox(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                imageVector = Icons.Outlined.Checklist,
+                imageVector = if (isIdeas) Icons.Outlined.Lightbulb else Icons.Outlined.Checklist,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = accent,
                 modifier = Modifier.size(20.dp)
             )
             Spacer(Modifier.width(10.dp))
             Text(
-                text = "Bucket List",
+                text = titleText,
                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
@@ -158,14 +158,14 @@ fun BucketListBox(
             )
             Icon(
                 imageVector = Icons.Outlined.ChevronRight,
-                contentDescription = "Open Bucket List",
+                contentDescription = "Open $titleText",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp)
             )
         }
     }
 
-    if (sheetOpen) {
+    if (mockSheetOpen) {
         PlanBucketSheet(
             bucket = bucket,
             checkedIds = checkedIds,
@@ -174,10 +174,11 @@ fun BucketListBox(
             isMock = isMock,
             onToggleItem = { id -> PlanBucketStore.toggleItem(key, bucket, id) },
             onToggleGroup = { groupName -> PlanBucketStore.toggleGroup(key, bucket, groupName) },
+            onToggleAll = { PlanBucketStore.toggleAll(key, bucket) },
             onStartBuilding = {
                 val chosen = PlanBucketStore.checkedIdsFor(key, bucket)
                 if (chosen.isEmpty()) return@PlanBucketSheet
-                sheetOpen = false
+                mockSheetOpen = false
                 if (isMock) {
                     PlanBucketStore.markBuilt(key, chosen.size, chosen)
                     AppToastHelper.showToast(
@@ -189,12 +190,12 @@ fun BucketListBox(
                     host.onStartBuilding(PlanBucketParser.buildStartPrompt(bucket, chosen))
                 }
             },
-            onDismiss = { sheetOpen = false }
+            onDismiss = { mockSheetOpen = false }
         )
     }
 }
 
-/** Native AgentX-styled interactive checklist sheet opened when tapping the compact Bucket List box. */
+/** Native AgentX-styled interactive Bucket List / Ideas sheet. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlanBucketSheet(
@@ -205,6 +206,7 @@ fun PlanBucketSheet(
     isMock: Boolean = false,
     onToggleItem: (String) -> Unit,
     onToggleGroup: (String) -> Unit,
+    onToggleAll: () -> Unit = {},
     onStartBuilding: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -212,7 +214,11 @@ fun PlanBucketSheet(
     val groups = remember(bucket) { bucket.grouped }
     val selectedCount = bucket.items.count { it.id in checkedIds }
     val totalCount = bucket.items.size
-    val accent = MaterialTheme.colorScheme.primary
+    val pendingPool = bucket.items.filter { it.id !in builtIds }
+    val allPendingSelected = pendingPool.isNotEmpty() && pendingPool.all { it.id in checkedIds }
+    val isIdeas = bucket.kind == PlanBucketKind.IDEAS
+    val accent = if (isIdeas) AppColors.warning else MaterialTheme.colorScheme.primary
+    val titleText = if (isIdeas) "Ideas" else "Bucket List"
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -225,44 +231,55 @@ fun PlanBucketSheet(
                 .fillMaxWidth()
                 .navigationBarsPadding()
         ) {
+            // Clean, balanced header: Title + status badge + master Select all / Clear toggle
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 4.dp),
+                    .padding(horizontal = 20.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Bucket List",
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = "Select what to build before turning Write Mode on",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Icon(
+                    imageVector = if (isIdeas) Icons.Outlined.Lightbulb else Icons.Outlined.Checklist,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.size(20.dp)
+                )
+                Text(
+                    text = titleText,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
                 if (planModeActive || isMock) {
                     Surface(
                         shape = RoundedCornerShape(999.dp),
-                        color = AppColors.warning.copy(alpha = 0.16f),
-                        border = BorderStroke(1.dp, AppColors.warning.copy(alpha = 0.35f))
+                        color = AppColors.warning.copy(alpha = 0.14f),
+                        border = BorderStroke(1.dp, AppColors.warning.copy(alpha = 0.3f))
                     ) {
                         Text(
                             text = if (isMock) "Preview" else "Plan Mode",
-                            fontSize = 11.sp,
+                            fontSize = 10.5.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = AppColors.warning,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                         )
                     }
                 }
+                Spacer(Modifier.weight(1f))
+                Text(
+                    text = if (allPendingSelected) "Clear all" else "Select all",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = accent,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable { onToggleAll() }
+                        .padding(horizontal = 6.dp, vertical = 4.dp)
+                )
             }
 
-            Spacer(Modifier.height(10.dp))
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+            Spacer(Modifier.height(6.dp))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
 
             Column(
                 modifier = Modifier
@@ -426,7 +443,7 @@ fun PlanBucketSheet(
                     )
                 ) {
                     Text(
-                        text = "Start building ($selectedCount)",
+                        text = if (isIdeas) "Use selected ($selectedCount)" else "Start building ($selectedCount)",
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -437,7 +454,6 @@ fun PlanBucketSheet(
 
 /**
  * Compact card rendered in place of ```agentx-enter-plan blocks.
- * Lets the AI suggest switching into read-only Plan Mode without silently locking the user.
  */
 @Composable
 fun EnterPlanModeCard(
@@ -502,6 +518,49 @@ fun EnterPlanModeCard(
                     }
                 }
             }
+        }
+    }
+}
+
+/** UI Playground block that toggles a fake running Termux command/timer circle in the dock (no real command run). */
+@Composable
+fun MockCmdBlockView(
+    raw: String,
+    modifier: Modifier = Modifier
+) {
+    val sandboxConfig by dev.agentx.data.preferences.UiSandboxSetting.config.collectAsState()
+    if (!sandboxConfig.aiMockBlocks) return
+    val label = raw.trim().ifBlank { "npm run dev (mock)" }
+    val active by PlanBucketStore.mockCmdCircle.collectAsState()
+    val running = active == label
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .clickable { PlanBucketStore.setMockCmdCircle(if (running) null else label) },
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.88f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Outlined.Terminal, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = if (running) "Stop fake command circle" else "Show fake command circle",
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = if (running) "ON" else "OFF",
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (running) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

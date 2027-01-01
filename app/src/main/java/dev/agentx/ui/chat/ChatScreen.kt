@@ -3296,7 +3296,7 @@ fun ChatScreen(
                                                         viewModel.agyBackend.setPlanMode(true)
                                                     }
                                                     viewModel.sendMessage(
-                                                        "/plan Brainstorm ideas for starting this project and organize them into a selectable Bucket List (MVP core, nice-to-have features, and tech/design choices) so I can pick what to build."
+                                                        "/plan Brainstorm ideas for starting this project and organize them into a selectable Ideas list using an ```agentx-ideas JSON block (MVP core, nice-to-have features, and tech/design choices) so I can pick what to build."
                                                     )
                                                 },
                                                 label = { Text("Brainstorm ideas", fontSize = 12.5.sp) }
@@ -3657,6 +3657,9 @@ fun ChatScreen(
             val stoppedChatIds by viewModel.stoppedChatIds.collectAsState()
             val visibleInlineCiKeys by dev.agentx.ui.components.VisibleInlineCiTracker.keys.collectAsState()
             val imeVisible = WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+            val hideFloatingPills = imeVisible || attachments.isNotEmpty()
+            val mockCmdLabel by dev.agentx.data.agent.PlanBucketStore.mockCmdCircle.collectAsState()
+            val showMockCmdCircle = !mockCmdLabel.isNullOrBlank() && !hideFloatingPills && windowVisible && !drawerState.revealed && !ciSheetOpen
             val allActiveCis by dev.agentx.data.github.GitHubActionsPushWatcher.activeRunningTargets.collectAsState()
             val recentFinishedCis by dev.agentx.data.github.GitHubActionsPushWatcher.recentFinishedTargets.collectAsState()
             val chatMsgIds = remember(rowMessages) { rowMessages.map { it.id }.toSet() }
@@ -3672,12 +3675,13 @@ fun ChatScreen(
                     dev.agentx.data.github.GitHubActionsPushWatcher.stateFlow(pinnedRunning.key)
                 }.collectAsState().value
             } else null
-            val showPlanPillOuter = activePlan != null && windowVisible && !drawerState.revealed && !ciSheetOpen &&
+            val showPlanPillOuter = activePlan != null && !hideFloatingPills && windowVisible && !drawerState.revealed && !ciSheetOpen &&
                 (!activePlan.allDone || activePlan.awaitingApproval || planCardExpanded)
             val showMiniCiPill = pinnedRunning != null &&
                 pinnedRunningState != null &&
                 (pinnedRunningState.isActive || pinnedRunning.key in recentFinishedCis) &&
                 pinnedRunning.key !in visibleInlineCiKeys &&
+                !hideFloatingPills &&
                 !planCardExpanded &&
                 !ciSheetOpen &&
                 windowVisible &&
@@ -3694,7 +3698,7 @@ fun ChatScreen(
                 commands = { config ->
                     val plan = activePlan
                     val showPlan = showPlanPillOuter && plan != null
-                    val showTaskInDock = useCombinedDock && windowVisible && showTaskBall
+                    val showTaskInDock = useCombinedDock && !hideFloatingPills && windowVisible && showTaskBall
                     val dockAgyPlanOn by viewModel.agyBackend.planMode.collectAsState()
                     val dockOpenCodeAgent by viewModel.openCodeBackend.agent.collectAsState()
                     val dockBucketMap by dev.agentx.data.agent.PlanBucketStore.bucketsByKey.collectAsState()
@@ -3709,8 +3713,8 @@ fun ChatScreen(
                     val activeBucket = dockBucketMap[activeBucketKey] ?: dev.agentx.data.agent.PlanBucketStore.bucketFor(activeBucketKey)
                     val activeBucketBuilt = dockBuiltIdsMap[activeBucketKey] ?: dev.agentx.data.agent.PlanBucketStore.builtIdsFor(activeBucketKey)
                     val hasPendingBucketItems = activeBucket != null && activeBucket.items.any { it.id !in activeBucketBuilt }
-                    val showBucketChip = activePlanModeOn && hasPendingBucketItems && windowVisible && !drawerState.revealed && !ciSheetOpen
-                    if (showPlan || showMiniCiPill || showTaskInDock || showBucketChip) {
+                    val showBucketChip = activePlanModeOn && hasPendingBucketItems && !hideFloatingPills && windowVisible && !drawerState.revealed && !ciSheetOpen
+                    if (showPlan || showMiniCiPill || showTaskInDock || showBucketChip || showMockCmdCircle) {
                         val planSide = when (config.preset) {
                             dev.agentx.data.preferences.FloatingControlsPreset.RIGHT_FOCUS ->
                                 dev.agentx.data.preferences.JumpButtonPosition.RIGHT
@@ -3803,6 +3807,28 @@ fun ChatScreen(
                                         )
                                         needDivider = true
                                     }
+                                    if (showMockCmdCircle) {
+                                        if (needDivider) {
+                                            Box(Modifier.width(1.dp).height(14.dp).background(dockDividerColor))
+                                        }
+                                        Text(
+                                            text = "● 1",
+                                            fontSize = 11.5.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = dev.agentx.theme.AppColors.warning,
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(999.dp))
+                                                .clickable {
+                                                    dev.agentx.data.agent.PlanBucketStore.setMockCmdCircle(null)
+                                                    dev.agentx.ui.components.AppToastHelper.showToast(
+                                                        "Stopped mock command: ${mockCmdLabel.orEmpty()}",
+                                                        dev.agentx.ui.components.ChatToastType.INFO
+                                                    )
+                                                }
+                                                .padding(horizontal = 8.dp, vertical = 6.dp)
+                                        )
+                                        needDivider = true
+                                    }
                                     if (showTaskInDock) {
                                         if (needDivider) {
                                             Box(Modifier.width(1.dp).height(14.dp).background(dockDividerColor))
@@ -3868,7 +3894,7 @@ fun ChatScreen(
                             }
                         }
                     }
-                    if (!useCombinedDock && windowVisible && !isReadOnlyChat && !drawerState.revealed) {
+                    if (!useCombinedDock && !hideFloatingPills && windowVisible && !isReadOnlyChat && !drawerState.revealed) {
                         RunningCommandButton(
                             viewModel, convKey, config,
                             planPillVisible = showPlanPillOuter || showMiniCiPill,
@@ -3913,12 +3939,35 @@ fun ChatScreen(
     val userMessageTexts = remember(rowMessages) {
         rowMessages.filter { it.role == dev.agentx.domain.model.MessageRole.USER }.map { it.content }
     }
-    val planBucketHost = remember(activePlanAgent, currentConv?.id, activePlanModeOn, userMessageTexts) {
+    val latestBucketCodeHash = remember(feedItems) {
+        var latest: Int? = null
+        for (item in feedItems) {
+            if (item is ChatFeedItem.AssistantBlock) {
+                val b = item.block
+                if (b is dev.agentx.ui.components.MarkdownBlock.Code && b.language.trim().equals("agentx-bucket", ignoreCase = true)) {
+                    latest = b.code.hashCode()
+                }
+            }
+        }
+        latest
+    }
+    val globalBucketKey = dev.agentx.data.agent.PlanBucketStore.chatKey(activePlanAgent, currentConv?.id)
+    val globalBucketsMap by dev.agentx.data.agent.PlanBucketStore.bucketsByKey.collectAsState()
+    val globalCheckedMap by dev.agentx.data.agent.PlanBucketStore.checkedByKey.collectAsState()
+    val globalBuiltIdsMap by dev.agentx.data.agent.PlanBucketStore.builtIdsByKey.collectAsState()
+    var globalBucketSheetOpen by remember(globalBucketKey) { mutableStateOf(false) }
+    LaunchedEffect(globalBucketKey) {
+        dev.agentx.data.agent.PlanBucketStore.openRequests.collect { requested ->
+            if (requested == globalBucketKey) globalBucketSheetOpen = true
+        }
+    }
+    val planBucketHost = remember(activePlanAgent, currentConv?.id, activePlanModeOn, userMessageTexts, latestBucketCodeHash) {
         dev.agentx.ui.components.PlanBucketHost(
             agent = activePlanAgent,
             chatId = currentConv?.id,
             planModeActive = activePlanModeOn,
             userMessageTexts = userMessageTexts,
+            latestBucketCodeHash = latestBucketCodeHash,
             onEnterPlanMode = {
                 when (activePlanAgent) {
                     dev.agentx.domain.model.AgentKind.OPENCODE -> viewModel.openCodeBackend.selectAgent("plan")
@@ -3948,6 +3997,45 @@ fun ChatScreen(
                 state = sideState,
                 onDismiss = { viewModel.agyBackend.dismissSideQuestion() }
             )
+        }
+        if (globalBucketSheetOpen) {
+            val activeBucket = globalBucketsMap[globalBucketKey] ?: dev.agentx.data.agent.PlanBucketStore.bucketFor(globalBucketKey)
+            if (activeBucket != null) {
+                val autoBuilt = remember(activeBucket, userMessageTexts) {
+                    dev.agentx.data.agent.PlanBucketStore.detectBuiltItemIdsFromMessages(activeBucket, userMessageTexts)
+                }
+                LaunchedEffect(globalBucketKey, autoBuilt) {
+                    if (autoBuilt.isNotEmpty()) {
+                        val saved = dev.agentx.data.agent.PlanBucketStore.builtIdsFor(globalBucketKey)
+                        if (!saved.containsAll(autoBuilt)) {
+                            dev.agentx.data.agent.PlanBucketStore.markBuilt(globalBucketKey, (saved + autoBuilt).size, saved + autoBuilt)
+                        }
+                    }
+                }
+                val checkedIds = globalCheckedMap[globalBucketKey]
+                    ?: dev.agentx.data.agent.PlanBucketStore.checkedIdsFor(globalBucketKey, activeBucket)
+                val builtIds = (globalBuiltIdsMap[globalBucketKey] ?: dev.agentx.data.agent.PlanBucketStore.builtIdsFor(globalBucketKey)) + autoBuilt
+                dev.agentx.ui.components.PlanBucketSheet(
+                    bucket = activeBucket,
+                    checkedIds = checkedIds,
+                    builtIds = builtIds,
+                    planModeActive = activePlanModeOn,
+                    onToggleItem = { id -> dev.agentx.data.agent.PlanBucketStore.toggleItem(globalBucketKey, activeBucket, id) },
+                    onToggleGroup = { g -> dev.agentx.data.agent.PlanBucketStore.toggleGroup(globalBucketKey, activeBucket, g) },
+                    onToggleAll = { dev.agentx.data.agent.PlanBucketStore.toggleAll(globalBucketKey, activeBucket) },
+                    onStartBuilding = {
+                        val chosen = dev.agentx.data.agent.PlanBucketStore.checkedIdsFor(globalBucketKey, activeBucket)
+                        if (chosen.isNotEmpty()) {
+                            globalBucketSheetOpen = false
+                            dev.agentx.data.agent.PlanBucketStore.markBuilt(globalBucketKey, chosen.size, chosen)
+                            planBucketHost.onStartBuilding(dev.agentx.data.agent.PlanBucketParser.buildStartPrompt(activeBucket, chosen))
+                        }
+                    },
+                    onDismiss = { globalBucketSheetOpen = false }
+                )
+            } else {
+                globalBucketSheetOpen = false
+            }
         }
         EtaSurface(LocalChatScheme.current) {
             val settingsSlide = LocalDrawerSlide.current.takeIf { navigation.pane == dev.agentx.AppViewMode.CHAT }

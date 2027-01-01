@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -44,9 +45,17 @@ data class SideQuestionState(
     val sideCascadeId: String = ""
 )
 
+private val htmlCommentRe = Regex("(?s)<!--.*?-->")
+
+/** Strips internal `<!-- tool_call:N -->` placeholders and extra blank lines from `/btw` replies. */
+internal fun cleanSideQuestionAnswer(raw: String): String =
+    htmlCommentRe.replace(raw, "")
+        .replace(Regex("\n{3,}"), "\n\n")
+        .trim()
+
 /**
  * Lightweight AgentX bottom sheet for `/btw` read-only side questions.
- * Keeps the main chat running and never adds the tangent to main history.
+ * Strips internal tool-call comments and renders clean Markdown.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,6 +64,8 @@ fun SideQuestionSheet(
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val cleanedAnswer = remember(state.answer) { cleanSideQuestionAnswer(state.answer) }
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -140,11 +151,10 @@ fun SideQuestionSheet(
                             color = MaterialTheme.colorScheme.error
                         )
                     }
-                    state.answer.isNotBlank() -> {
-                        Text(
-                            text = state.answer,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface
+                    cleanedAnswer.isNotBlank() -> {
+                        MarkdownContent(
+                            content = cleanedAnswer,
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
                     state.isLoading -> {

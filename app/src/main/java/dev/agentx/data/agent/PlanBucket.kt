@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONArray
 import org.json.JSONObject
 
+enum class PlanBucketKind { BUCKET, IDEAS }
+
 @Immutable
 data class PlanBucketItem(
     val id: String,
@@ -25,33 +27,39 @@ data class PlanBucketItem(
 @Immutable
 data class PlanBucket(
     val title: String = "Bucket List",
-    val items: List<PlanBucketItem> = emptyList()
+    val items: List<PlanBucketItem> = emptyList(),
+    val kind: PlanBucketKind = PlanBucketKind.BUCKET
 ) {
     val grouped: List<Pair<String, List<PlanBucketItem>>>
         get() = items.groupBy { it.group.ifBlank { "Features" } }.entries.map { it.key to it.value }
 }
 
 /**
- * Shared Plan Mode Bucket List store & parser used by both Antigravity and OpenCode.
- * Keeps per-chat checked selections and the latest saved bucket so tapping "Bucket List"
- * always reopens the user's exact picks (even across restarts).
+ * Shared Plan Mode Bucket List & Ideas store/parser used by both Antigravity and OpenCode.
+ * - Unifies items across replies into one Bucket List per chat (preserving existing picks & Sent items).
+ * - Initializes brand-new item IDs from their `defaultSelected` flag (never wiping them to 0 selected).
+ * - Keeps Ideas (brainstorming) separate from concrete Bucket List build checklists.
  */
 object PlanBucketStore {
     private const val PREFS = "agentx_plan_bucket"
     private const val KEY_CHECKED_PREFIX = "checked:"
+    private const val KEY_KNOWN_PREFIX = "known_ids:"
     private const val KEY_BUCKET_PREFIX = "bucket:"
     private const val KEY_BUILT_PREFIX = "built:"
     private const val KEY_BUILT_IDS_PREFIX = "built_ids:"
 
     const val PLAN_BUCKET_NOTE =
-        "Plan Mode Bucket List: After inspecting what is needed, emit a single ```agentx-bucket JSON block listing all features/tasks grouped clearly so the user can check or uncheck what to build:\n" +
+        "Plan Mode Bucket List: After inspecting what is needed, emit a single ```agentx-bucket JSON block listing all concrete tasks/fixes grouped clearly so the user can check or uncheck what to build:\n" +
             "{\"title\":\"Bucket List\",\"groups\":[{\"name\":\"Core\",\"items\":[{\"id\":\"short_id\",\"title\":\"Short title\",\"note\":\"Plain English summary\",\"selected\":true}]}]}\n" +
+            "For brainstorming / new-project idea lists (before committing to concrete tasks), use ```agentx-ideas with the same JSON shape instead so Ideas stays distinct from Bucket List.\n" +
             "Wait for the user to pick from the Bucket List and exit Plan Mode before making any edits."
 
     private var sp: SharedPreferences? = null
 
     private val _checkedByKey = MutableStateFlow<Map<String, Set<String>>>(emptyMap())
     val checkedByKey: StateFlow<Map<String, Set<String>>> = _checkedByKey.asStateFlow()
+
+    private val _knownIdsByKey = MutableStateFlow<Map<String, Set<String>>>(emptyMap())
 
     private val _bucketsByKey = MutableStateFlow<Map<String, PlanBucket>>(emptyMap())
     val bucketsByKey: StateFlow<Map<String, PlanBucket>> = _bucketsByKey.asStateFlow()
@@ -65,6 +73,14 @@ object PlanBucketStore {
     private val _openRequests = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val openRequests: SharedFlow<String> = _openRequests.asSharedFlow()
 
+    /** Fake running Termux command/timer circle preview inside UI Playground (zero real commands). */
+    private val _mockCmdCircle = MutableStateFlow<String?>(null)
+    val mockCmdCircle: StateFlow<String?> = _mockCmdCircle.asStateFlow()
+
+    fun setMockCmdCircle(label: String?) {
+        _mockCmdCircle.value = label?.trim()?.takeIf { it.isNotEmpty() }
+    }
+
     fun init(context: Context) {
         if (sp != null) return
         sp = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -77,39 +93,78 @@ object PlanBucketStore {
         _openRequests.tryEmit(key)
     }
 
-    fun saveBucket(key: String, rawJson: String, bucket: PlanBucket) {
-        if (bucket.items.isEmpty()) return
-        val existing = _bucketsByKey.value[key]
-        if (existing == bucket) return
-        _bucketsByKey.value = _bucketsByKey.value + (key to bucket)
-        sp?.edit()?.putString(KEY_BUCKET_PREFIX + key, rawJson)?.apply()
-        // Initialize defaults only if user hasn't picked for this chat yet
-        if (key !in _checkedByKey.value) {
-            val saved = sp?.getStringSet(KEY_CHECKED_PREFIX + key, null)
-            val initial = saved?.toSet()
-                ?: bucket.items.filter { it.defaultSelected }.map { it.id }.toSet()
-            _checkedByKey.value = _checkedByKey.value + (key to initial)
+    private fun knownIdsFor(key: String): Set<String> {
+        _knownIdsByKey.value[key]?.let { return it }
+        val saved = sp?.getStringSet(KEY_KNOWN_PREFIX + key, emptySet()).orEmpty().toSet()
+        _knownIdsByKey.value = _knownIdsByKey.value + (key to saved)
+        return saved
+    }
+
+    /** Merges [incoming] into the chat's single unified Bucket List, preserving user checks for known IDs. */
+    fun saveBucket(key: String, rawJson: String, incoming: PlanBucket) {
+        if (incoming.items.isEmpty()) return
+        val existing = _bucketsByKey.value[key] ?: loadBucketFromPrefs(key)
+        val mergedItems = if (existing != null && existing.kind == incoming.kind) {
+            val map = LinkedHashMap<String, PlanBucketItem>()
+            existing.items.forEach { map[it.id] = it }
+            incoming.items.forEach { map[it.id] = it }
+            map.values.toList()
+        } else {
+            incoming.items
         }
+        val unified = incoming.copy(items = mergedItems)
+        if (existing != unified) {
+            _bucketsByKey.value = _bucketsByKey.value + (key to unified)
+            sp?.edit()?.putString(KEY_BUCKET_PREFIX + key, encodeBucket(unified))?.apply()
+        }
+
+        // Apply defaultSelected to any brand-new IDs never seen before (fixes 0-of-N bug!).
+        val known = knownIdsFor(key)
+        val currentChecked = _checkedByKey.value[key]
+            ?: sp?.getStringSet(KEY_CHECKED_PREFIX + key, null)?.toSet()
+            ?: emptySet()
+        val built = builtIdsFor(key)
+        val newItems = incoming.items.filter { it.id !in known }
+        if (newItems.isNotEmpty() || key !in _checkedByKey.value) {
+            val newDefaults = newItems.filter { it.defaultSelected && it.id !in built }.map { it.id }.toSet()
+            val validIds = unified.items.map { it.id }.toSet()
+            val nextChecked = (currentChecked.intersect(validIds) + newDefaults)
+            val nextKnown = known + unified.items.map { it.id }
+            _knownIdsByKey.value = _knownIdsByKey.value + (key to nextKnown)
+            _checkedByKey.value = _checkedByKey.value + (key to nextChecked)
+            sp?.edit()
+                ?.putStringSet(KEY_KNOWN_PREFIX + key, HashSet(nextKnown))
+                ?.putStringSet(KEY_CHECKED_PREFIX + key, HashSet(nextChecked))
+                ?.apply()
+        }
+    }
+
+    private fun loadBucketFromPrefs(key: String): PlanBucket? {
+        val raw = sp?.getString(KEY_BUCKET_PREFIX + key, null)?.takeIf { it.isNotBlank() } ?: return null
+        return PlanBucketParser.parseBucket(raw)
     }
 
     fun bucketFor(key: String): PlanBucket? {
         _bucketsByKey.value[key]?.let { return it }
-        val raw = sp?.getString(KEY_BUCKET_PREFIX + key, null)?.takeIf { it.isNotBlank() } ?: return null
-        val parsed = PlanBucketParser.parseBucket(raw) ?: return null
+        val parsed = loadBucketFromPrefs(key) ?: return null
         _bucketsByKey.value = _bucketsByKey.value + (key to parsed)
         return parsed
     }
 
     fun checkedIdsFor(key: String, bucket: PlanBucket): Set<String> {
         val current = _checkedByKey.value[key]
-        if (current != null) return current
-        val saved = sp?.getStringSet(KEY_CHECKED_PREFIX + key, null)
+        val known = knownIdsFor(key)
         val validIds = bucket.items.map { it.id }.toSet()
-        val resolved = if (saved != null) {
-            saved.intersect(validIds)
-        } else {
-            bucket.items.filter { it.defaultSelected }.map { it.id }.toSet()
-        }
+        if (current != null && validIds.all { it in known }) return current.intersect(validIds)
+        val saved = current ?: sp?.getStringSet(KEY_CHECKED_PREFIX + key, null)?.toSet() ?: emptySet()
+        val built = builtIdsFor(key)
+        val unseenDefaults = bucket.items
+            .filter { it.id !in known && it.defaultSelected && it.id !in built }
+            .map { it.id }
+            .toSet()
+        val resolved = saved.intersect(validIds) + unseenDefaults
+        val nextKnown = known + validIds
+        _knownIdsByKey.value = _knownIdsByKey.value + (key to nextKnown)
         _checkedByKey.value = _checkedByKey.value + (key to resolved)
         return resolved
     }
@@ -133,13 +188,27 @@ object PlanBucketStore {
         setChecked(key, next)
     }
 
+    fun toggleAll(key: String, bucket: PlanBucket) {
+        val current = checkedIdsFor(key, bucket)
+        val built = builtIdsFor(key)
+        val pendingIds = bucket.items.filter { it.id !in built }.map { it.id }.toSet()
+        val pool = pendingIds.ifEmpty { bucket.items.map { it.id }.toSet() }
+        val allChecked = pool.isNotEmpty() && pool.all { it in current }
+        val next = if (allChecked) current - pool else current + pool
+        setChecked(key, next)
+    }
+
     fun markBuilt(key: String, count: Int, itemIds: Set<String> = emptySet()) {
         _builtByKey.value = _builtByKey.value + (key to count)
-        val merged = (builtIdsFor(key) + itemIds)
+        val merged = builtIdsFor(key) + itemIds
         _builtIdsByKey.value = _builtIdsByKey.value + (key to merged)
+        // Automatically uncheck newly built items so the user can focus on remaining items
+        val remaining = (_checkedByKey.value[key].orEmpty()) - itemIds
+        _checkedByKey.value = _checkedByKey.value + (key to remaining)
         sp?.edit()
             ?.putInt(KEY_BUILT_PREFIX + key, count)
             ?.putStringSet(KEY_BUILT_IDS_PREFIX + key, HashSet(merged))
+            ?.putStringSet(KEY_CHECKED_PREFIX + key, HashSet(remaining))
             ?.apply()
     }
 
@@ -149,6 +218,9 @@ object PlanBucketStore {
         _builtIdsByKey.value = _builtIdsByKey.value + (key to saved)
         return saved
     }
+
+    fun builtCount(key: String): Int =
+        _builtByKey.value[key] ?: (sp?.getInt(KEY_BUILT_PREFIX + key, 0) ?: 0)
 
     /** Auto-detects items from any "Start building only the selected items..." user message in the chat. */
     fun detectBuiltItemIdsFromMessages(bucket: PlanBucket, userMessageTexts: List<String>): Set<String> {
@@ -171,20 +243,44 @@ object PlanBucketStore {
         return bucket.items.filter { it.title.trim().lowercase() in sentTitles }.map { it.id }.toSet()
     }
 
-    fun builtCount(key: String): Int =
-        _builtByKey.value[key] ?: (sp?.getInt(KEY_BUILT_PREFIX + key, 0) ?: 0)
+    private fun encodeBucket(bucket: PlanBucket): String {
+        val groupsArr = JSONArray()
+        bucket.grouped.forEach { (gName, gItems) ->
+            val itemsArr = JSONArray()
+            gItems.forEach { it ->
+                itemsArr.put(
+                    JSONObject()
+                        .put("id", it.id)
+                        .put("title", it.title)
+                        .put("note", it.note)
+                        .put("selected", it.defaultSelected)
+                )
+            }
+            groupsArr.put(JSONObject().put("name", gName).put("items", itemsArr))
+        }
+        return JSONObject()
+            .put("title", bucket.title)
+            .put("kind", bucket.kind.name)
+            .put("groups", groupsArr)
+            .toString()
+    }
 }
 
 object PlanBucketParser {
-    private val FENCE_BUCKET = Regex("(?s)```agentx-(?:mock-)?bucket\\s*(.*?)```")
+    private val FENCE_BUCKET = Regex("(?s)```agentx-(?:mock-)?(?:bucket|ideas)\\s*(.*?)```")
     private val PLAN_CHECK_ITEM = Regex("^\\s*[-*]\\s*\\[([ xX/])\\]\\s*(.+)$")
 
-    fun parseBucket(raw: String): PlanBucket? {
+    fun parseBucket(raw: String, kindFallback: PlanBucketKind = PlanBucketKind.BUCKET): PlanBucket? {
         val trimmed = raw.trim()
         if (trimmed.isEmpty()) return null
         return runCatching {
             val obj = JSONObject(trimmed)
-            val title = obj.optString("title").trim().ifBlank { "Bucket List" }
+            val kindStr = obj.optString("kind").trim()
+            val kind = runCatching {
+                if (kindStr.isNotEmpty()) PlanBucketKind.valueOf(kindStr.uppercase()) else kindFallback
+            }.getOrDefault(kindFallback)
+            val defaultTitle = if (kind == PlanBucketKind.IDEAS) "Ideas" else "Bucket List"
+            val title = obj.optString("title").trim().ifBlank { defaultTitle }
             val items = mutableListOf<PlanBucketItem>()
             var idx = 0
 
@@ -227,11 +323,11 @@ object PlanBucketParser {
                 }
             }
 
-            if (items.isEmpty()) null else PlanBucket(title = title, items = items)
-        }.getOrNull() ?: parsePlainLines(trimmed)
+            if (items.isEmpty()) null else PlanBucket(title = title, items = items, kind = kind)
+        }.getOrNull() ?: parsePlainLines(trimmed, kindFallback)
     }
 
-    private fun parsePlainLines(text: String): PlanBucket? {
+    private fun parsePlainLines(text: String, kind: PlanBucketKind): PlanBucket? {
         val items = mutableListOf<PlanBucketItem>()
         var group = "Features"
         text.lines().forEachIndexed { idx, line ->
@@ -255,10 +351,10 @@ object PlanBucketParser {
                 }
             }
         }
-        return if (items.isEmpty()) null else PlanBucket(title = "Bucket List", items = items)
+        val title = if (kind == PlanBucketKind.IDEAS) "Ideas" else "Bucket List"
+        return if (items.isEmpty()) null else PlanBucket(title = title, items = items, kind = kind)
     }
 
-    /** Extracts a ```agentx-bucket block from a full assistant message, if present. */
     fun extractRawJsonFromText(messageText: String): String? =
         FENCE_BUCKET.find(messageText)?.groupValues?.getOrNull(1)?.trim()?.takeIf { it.isNotEmpty() }
 
@@ -283,8 +379,13 @@ object PlanBucketParser {
     fun buildStartPrompt(bucket: PlanBucket, selectedIds: Set<String>): String {
         val selected = bucket.items.filter { it.id in selectedIds }
         val skipped = bucket.items.filter { it.id !in selectedIds }
+        val header = if (bucket.kind == PlanBucketKind.IDEAS) {
+            "Move forward with only these selected Ideas (draft a plan first or start building as requested):"
+        } else {
+            "Start building only the selected items from the Bucket List:"
+        }
         return buildString {
-            append("Start building only the selected items from the Bucket List:\n")
+            append(header).append("\n")
             selected.forEach { item ->
                 append("- ")
                 append(item.title)

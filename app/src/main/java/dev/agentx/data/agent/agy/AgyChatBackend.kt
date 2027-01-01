@@ -1677,6 +1677,24 @@ class AgyChatBackend(
         _queueTurn.value = null
     }
 
+    private fun masterProjectsPath(): String {
+        val dir = java.io.File(dev.agentx.data.local.LocalEnvironmentManager.getHomeDir(application), "projects")
+        if (!dir.exists()) runCatching { dir.mkdirs() }
+        return dir.absolutePath
+    }
+
+    private fun isMasterFolder(workspaceUri: String): Boolean {
+        if (workspaceUri.isBlank()) return true
+        val p = dev.agentx.data.remote.HostFileUri.toPath(workspaceUri).trimEnd('/')
+        val master = masterProjectsPath().trimEnd('/')
+        return p == master || p == master.substringBeforeLast('/')
+    }
+
+    private fun defaultWorkspacePath(): String {
+        val active = dev.agentx.data.daemon.IdeDaemonManager.activeProject.value?.path.orEmpty().trimEnd('/')
+        return if (active.isBlank() || active.endsWith("/projects/agentx")) masterProjectsPath() else active
+    }
+
     override fun startNewChat(draft: Conversation?) {
         attachGen++
         leaveStream()
@@ -1698,7 +1716,7 @@ class AgyChatBackend(
         } else {
             (_enabledModels.value.firstOrNull()?.id ?: "")
         }
-        val defaultProjPath = dev.agentx.data.daemon.IdeDaemonManager.activeProject.value?.path ?: ""
+        val defaultProjPath = defaultWorkspacePath()
         val defaultWorkspaceUri = dev.agentx.data.remote.HostFileUri.of(defaultProjPath)
         // a cloud project picked in the project chooser: the chat runs in Google's cloud (Remote Agents)
         val cloudProject = AgyCloud.selectedProjectId.value?.takeIf { AgyCloud.enabled.value && !AgyProvider.enabled() }
@@ -2426,6 +2444,7 @@ class AgyChatBackend(
             sideCascadeId = sideId
         )
         sideQuestionJob = backendScope.launch(Dispatchers.IO) {
+            dev.agentx.data.attention.AttentionHub.suppress(sideId)
             try {
                 val modelEnum = dev.agentx.data.remote.AgyHubClient.resolveModelEnum(modelOfChat(conv.id))
                 val workspace = if (!conv.isCloud) conv.workspaceUri else ""
@@ -2445,9 +2464,33 @@ class AgyChatBackend(
                     )
                     return@launch
                 }
+                val mainRunning = _isStreaming.value || trajectoryEngine.isRunning
+                val recentContext = _messages.value
+                    .filter { it.conversationId == conv.id && (it.role == MessageRole.USER || it.role == MessageRole.ASSISTANT) }
+                    .takeLast(6)
+                    .joinToString("\n") { m ->
+                        val who = if (m.role == MessageRole.USER) "User" else "Assistant"
+                        val body = dev.agentx.data.remote.PromptExpansion.collapse(m.content)
+                            .replace(Regex("(?s)<!--.*?-->"), "")
+                            .trim()
+                            .let { if (it.length > 500) it.take(500) + "..." else it }
+                        "$who: $body"
+                    }
+                val btwPrompt = buildString {
+                    append("Quick read-only side question (/btw). Answer concisely in plain Markdown without modifying files or emitting <!-- tool_call --> tags.\n")
+                    append("Main chat title: ${conv.title}\n")
+                    append("Main chat status: ${if (mainRunning) "CURRENTLY RUNNING a reply/tool" else "Idle"}\n")
+                    if (recentContext.isNotBlank()) {
+                        append("\nRecent main chat context:\n")
+                        append(recentContext)
+                        append("\n")
+                    }
+                    append("\nUser's /btw question:\n")
+                    append(question)
+                }
                 val sendRes = dev.agentx.data.remote.services.AgyChatService.instance.sendUserPrompt(
                     cascadeId = sideId,
-                    text = "Quick read-only side question (/btw). Answer concisely without changing files:\n$question",
+                    text = btwPrompt,
                     modelEnum = modelEnum,
                     autoExecutionPolicy = "CASCADE_COMMANDS_AUTO_EXECUTION_OFF",
                     deliveryStrategy = exa.language_server_pb.MessageDeliveryStrategy.MESSAGE_DELIVERY_STRATEGY_NEXT_INVOCATION,
@@ -2468,7 +2511,8 @@ class AgyChatBackend(
                     sideEngine.ingestAgentStateUpdate(update, initialPage = false)
                     val latestReply = sideEngine.toChatMessages(sideId)
                         .lastOrNull { it.role == MessageRole.ASSISTANT }?.content.orEmpty()
-                    val done = update.fully_idle && !sideEngine.isRunning && latestReply.isNotBlank()
+                    val statusIdle = update.status == exa.language_server_pb.CascadeRunStatus.CASCADE_RUN_STATUS_IDLE
+                    val done = (update.fully_idle || statusIdle) && !sideEngine.isRunning && latestReply.isNotBlank()
                     _sideQuestion.value = _sideQuestion.value?.copy(
                         answer = latestReply,
                         isLoading = !done
@@ -2495,6 +2539,7 @@ class AgyChatBackend(
             backendScope.launch(Dispatchers.IO) {
                 dev.agentx.data.remote.services.AgyChatService.instance.cancelCascadeInvocation(id)
                 dev.agentx.data.remote.services.AgyConversationService.instance.deleteCascadeTrajectory(id)
+                dev.agentx.data.attention.AttentionHub.unsuppress(id)
             }
         }
     }
@@ -3359,6 +3404,8 @@ class AgyChatBackend(
                         "({\"runId\":42000,\"repo\":\"demo/app\",\"branch\":\"main\",\"status\":\"failed\",\"workflow\":\"Demo CI\",\"failureLog\":\"error line\",\"steps\":[{\"name\":\"Build\",\"status\":\"completed\",\"conclusion\":\"failure\"}]}), " +
                         "```agentx-mock-diff JSON ({\"files\":[{\"path\":\"/demo/Main.kt\",\"created\":false,\"added\":12,\"removed\":3,\"diff\":\"@@ -10,3 +10,4 @@\\n-old\\n+new\"}]}), " +
                         "```agentx-mock-bucket JSON ({\"title\":\"Bucket List\",\"groups\":[{\"name\":\"Core\",\"items\":[{\"id\":\"a\",\"title\":\"Feature\",\"note\":\"Summary\",\"selected\":true}]}]}), " +
+                        "```agentx-mock-ideas JSON (same shape for brainstorming Ideas), " +
+                        "```agentx-mock-cmd (short fake command label to toggle the floating Termux command circle), " +
                         "```agentx-enter-plan (reason: Short plain-English reason), and " +
                         "```plan checklists on demand. Never emit ```agentx-title blocks or try to rename this chat."
                 )
@@ -3381,6 +3428,12 @@ class AgyChatBackend(
                 )
             }
             activePlanReminderNote(currentHistory)?.let { add(it) }
+            if (!isSandboxTurn && !conv.isCloud && userTurns <= 1 && isMasterFolder(conv.workspaceUri)) {
+                add(
+                    "Master folder active (${masterProjectsPath()}): You can access any file or project here. " +
+                        "On this first reply, briefly ask whether the user wants to create a new project folder (or pick an existing folder) and treat that folder as the primary workspace."
+                )
+            }
             dev.agentx.data.agent.ChatAutoTitle.titleReminderIfDue(conv.id, conv.title, userTurns)?.let { add(it) }
         } else emptyList()
         val promptBody = if (hiddenNotes.isNotEmpty()) {

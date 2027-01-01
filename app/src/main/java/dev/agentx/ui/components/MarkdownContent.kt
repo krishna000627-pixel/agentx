@@ -204,9 +204,15 @@ fun MarkdownBlockView(
                 lang.equals("agentx-title", ignoreCase = true) ->
                     ChatTitleChipView(raw = block.code, modifier = modifier)
                 lang.equals("agentx-bucket", ignoreCase = true) ->
-                    BucketListBox(rawJson = block.code, modifier = modifier, isMock = false)
+                    BucketListBox(rawJson = block.code, modifier = modifier, kind = dev.agentx.data.agent.PlanBucketKind.BUCKET, isMock = false)
                 lang.equals("agentx-mock-bucket", ignoreCase = true) ->
-                    BucketListBox(rawJson = block.code, modifier = modifier, isMock = true)
+                    BucketListBox(rawJson = block.code, modifier = modifier, kind = dev.agentx.data.agent.PlanBucketKind.BUCKET, isMock = true)
+                lang.equals("agentx-ideas", ignoreCase = true) ->
+                    BucketListBox(rawJson = block.code, modifier = modifier, kind = dev.agentx.data.agent.PlanBucketKind.IDEAS, isMock = false)
+                lang.equals("agentx-mock-ideas", ignoreCase = true) ->
+                    BucketListBox(rawJson = block.code, modifier = modifier, kind = dev.agentx.data.agent.PlanBucketKind.IDEAS, isMock = true)
+                lang.equals("agentx-mock-cmd", ignoreCase = true) ->
+                    MockCmdBlockView(raw = block.code, modifier = modifier)
                 lang.equals("agentx-enter-plan", ignoreCase = true) ->
                     EnterPlanModeCard(raw = block.code, modifier = modifier)
                 lang.equals("agentx-mock-ci", ignoreCase = true) ->

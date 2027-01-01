@@ -1943,7 +1943,12 @@ class OpenCodeChatBackend(
     }
 
     private fun defaultWorkspaceUri(): String {
-        val path = dev.agentx.data.daemon.IdeDaemonManager.activeProject.value?.path.orEmpty()
+        val active = dev.agentx.data.daemon.IdeDaemonManager.activeProject.value?.path.orEmpty().trimEnd('/')
+        val path = if (active.isBlank() || active.endsWith("/projects/agentx")) {
+            val master = java.io.File(dev.agentx.data.local.LocalEnvironmentManager.getHomeDir(application), "projects")
+            if (!master.exists()) runCatching { master.mkdirs() }
+            master.absolutePath
+        } else active
         return if (path.isBlank()) "" else if (path.startsWith("file://")) path else "file://$path"
     }
 

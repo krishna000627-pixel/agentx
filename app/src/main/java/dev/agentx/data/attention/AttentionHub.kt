@@ -181,7 +181,19 @@ object AttentionHub {
     private var agySeq = 0L
 
     /** One chat of Antigravity's summaries stream (an IO thread). Idle chats nobody waits on cost one map read. */
+    private val suppressedIds = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+    /** Marks an ephemeral cascade (such as `/btw` side questions) so it never triggers top completion banners. */
+    fun suppress(id: String) {
+        if (id.isNotBlank()) suppressedIds.add(id)
+    }
+
+    fun unsuppress(id: String) {
+        suppressedIds.remove(id)
+    }
+
     fun onAgySummary(id: String, s: CascadeTrajectorySummary) {
+        if (id in suppressedIds) return
         val running = s.status == CascadeRunStatus.CASCADE_RUN_STATUS_RUNNING || s.not_fully_idle
         val waitingSteps = s.waiting_steps
         if (!running && waitingSteps.isEmpty() && _chats.value[id] == null) return

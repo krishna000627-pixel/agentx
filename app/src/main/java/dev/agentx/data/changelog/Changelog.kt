@@ -42,8 +42,11 @@ class ChangelogVersion(
 )
 
 object Changelog {
+    /** v3.0.0-beta.10 is the first AgentX release (beta.9 and earlier were upstream). */
+    const val FIRST_AGENTX_VERSION_CODE = 181
+
     /** Newest first. Built on first use (a few dozen entries, so it's cheap). */
-    val versions: List<ChangelogVersion> by lazy { build(GeneratedChangelog.entries) }
+    val versions: List<ChangelogVersion> by lazy { build(GeneratedChangelog.entries.filter { it.versionCode >= FIRST_AGENTX_VERSION_CODE }) }
 
     /** The date of the first release ("Sep 30, 2026"), for the end of the timeline. */
     val firstDateLabel: String? get() = versions.lastOrNull { it.dateLabel != null }?.dateLabel
@@ -51,17 +54,22 @@ object Changelog {
     /** The month of the first release ("Sep 2026"), for the page header. */
     val firstMonthLabel: String? get() = versions.lastOrNull { it.shortMonthLabel != null }?.shortMonthLabel
 
-    /** Compact plain-text feature history for read-only UI Playground (zero-tool sandbox) context. */
-    fun sandboxSummary(maxVersions: Int = 12, maxChars: Int = 3500): String {
-        val sorted = GeneratedChangelog.entries.sortedByDescending { it.versionCode }.take(maxVersions)
+    /** Compact plain-text feature history from beta.10 onward for read-only UI Playground context. */
+    fun sandboxSummary(maxVersions: Int = 60, maxChars: Int = 10_000): String {
+        val sorted = GeneratedChangelog.entries
+            .filter { it.versionCode >= FIRST_AGENTX_VERSION_CODE }
+            .sortedByDescending { it.versionCode }
+            .take(maxVersions)
         if (sorted.isEmpty()) return ""
         val sb = StringBuilder()
         for (entry in sorted) {
-            val header = "v${entry.versionName}${entry.date?.let { " ($it)" }.orEmpty()}:\n"
+            val date = entry.date?.let { " ($it)" }.orEmpty()
+            val header = "v${entry.versionName}$date:\n"
             if (sb.length + header.length > maxChars) break
             sb.append(header)
             for (line in entry.changes) {
-                val bullet = "- $line\n"
+                val compact = line.trim().let { if (it.length > 160) it.take(157) + "..." else it }
+                val bullet = "- $compact\n"
                 if (sb.length + bullet.length > maxChars) return sb.toString().trimEnd()
                 sb.append(bullet)
             }
