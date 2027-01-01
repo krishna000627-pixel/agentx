@@ -92,6 +92,7 @@ internal fun PushActionsRow(
     if (!GitHubActionsPushWatcher.shouldDisplayForMessage(state, target.messageId)) return
 
     DisposableEffect(target.key) {
+        GitHubActionsPushWatcher.markSeen(target.key)
         VisibleInlineCiTracker.add(target.key)
         onDispose { VisibleInlineCiTracker.remove(target.key) }
     }

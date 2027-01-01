@@ -107,6 +107,19 @@ object GitHubActionsPushWatcher {
     val activeSheetTarget: StateFlow<CiTarget?> = _activeSheetTarget.asStateFlow()
     private val _activeRunningTarget = MutableStateFlow<CiTarget?>(null)
     val activeRunningTarget: StateFlow<CiTarget?> = _activeRunningTarget.asStateFlow()
+    private val activeRunningMap = ConcurrentHashMap<String, CiTarget>()
+    private val _activeRunningTargets = MutableStateFlow<List<CiTarget>>(emptyList())
+    /** All currently active CI targets across chats so one run never wipes another chat's pill. */
+    val activeRunningTargets: StateFlow<List<CiTarget>> = _activeRunningTargets.asStateFlow()
+    private val _recentFinishedTargets = MutableStateFlow<Map<String, CiTarget>>(emptyMap())
+    /** Recently finished runs that haven't been seen inline or opened yet (cleared on tap/display). */
+    val recentFinishedTargets: StateFlow<Map<String, CiTarget>> = _recentFinishedTargets.asStateFlow()
+
+    fun markSeen(key: String) {
+        if (key in _recentFinishedTargets.value) {
+            _recentFinishedTargets.value = _recentFinishedTargets.value - key
+        }
+    }
     @Volatile private var prefs: SharedPreferences? = null
 
     fun setSheetOpen(open: Boolean) {
@@ -115,6 +128,7 @@ object GitHubActionsPushWatcher {
     }
 
     fun openSheet(target: CiTarget) {
+        markSeen(target.key)
         _activeSheetTarget.value = target
         _sheetOpen.value = true
     }
@@ -135,9 +149,19 @@ object GitHubActionsPushWatcher {
 
     private fun updateRunningTracker(target: CiTarget, state: PushCiState) {
         if (state.isActive) {
+            activeRunningMap[target.key] = target
+            _activeRunningTargets.value = activeRunningMap.values.toList()
             _activeRunningTarget.value = target
-        } else if (_activeRunningTarget.value?.key == target.key) {
-            _activeRunningTarget.value = null
+            markSeen(target.key)
+        } else {
+            val wasActive = activeRunningMap.remove(target.key) != null
+            _activeRunningTargets.value = activeRunningMap.values.toList()
+            if (_activeRunningTarget.value?.key == target.key) {
+                _activeRunningTarget.value = activeRunningMap.values.lastOrNull()
+            }
+            if (wasActive && (state.phase == Phase.PASSED || state.phase == Phase.FAILED || state.phase == Phase.CANCELLED)) {
+                _recentFinishedTargets.value = _recentFinishedTargets.value + (target.key to target)
+            }
         }
     }
 

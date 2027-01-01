@@ -792,7 +792,8 @@ class OpenCodeChatBackend(
         )
         _selectedModelId.value = draft?.modelId?.takeIf { it.isNotBlank() } ?: prefs.model.value.takeIf { p -> _availableModels.value.any { it.id == p } } ?: _selectedModelId.value
         _variant.value = rememberedVariant(_selectedModelId.value)
-        _agent.value = prefs.agent.value
+        // New chats default back to Build instead of inheriting a previous chat's Plan mode.
+        _agent.value = prefs.agent.value.takeUnless { it == "plan" } ?: "build"
         // The worker resets the transcript later. Never publish the new id with the old messages.
         _messages.value = emptyList()
         store.currentConversation.value = conv.copy(modelId = _selectedModelId.value)
@@ -1175,7 +1176,6 @@ class OpenCodeChatBackend(
             }
             if (slashName != null && slashName.equals("plan", ignoreCase = true) && _agent.value != "plan") {
                 _agent.value = "plan"
-                if (rememberChoices) prefs.setAgent("plan")
                 client.post("/session/${conv.id}/agent", buildJsonObject { put("agent", "plan") })
                 client.api("PATCH", "/session/${conv.id}", buildJsonObject { put("permissions", sessionRules(prefs.permissionMode.value, "plan") ?: JsonArray(emptyList())) })
                 _toasts.tryEmit("Plan Mode ON · Read-only")
@@ -1578,7 +1578,8 @@ class OpenCodeChatBackend(
 
     fun selectAgent(agentId: String) {
         _agent.value = agentId
-        if (rememberChoices) prefs.setAgent(agentId)
+        // Keep plan/build per chat so switching one chat to Plan Mode never makes new chats start in Plan Mode.
+        if (rememberChoices && agentId != "plan") prefs.setAgent(agentId)
         val conv = store.currentConversation.value?.takeIf { it.agent == AgentKind.OPENCODE } ?: return
         if (conv.id !in createdSnapshot()) return
         backendScope.launch {

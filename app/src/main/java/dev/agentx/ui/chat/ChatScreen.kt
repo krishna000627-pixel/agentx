@@ -3275,16 +3275,34 @@ fun ChatScreen(
                                 }
                             } else {
                                 if (minHeight >= 124.dp || !isFreshNewChat) {
-                                    Text(
-                                        text = L.chat.screen.whatAreWeBuilding,
-                                        fontSize = 22.sp,
-                                        lineHeight = 28.sp,
-                                        letterSpacing = (-0.55).sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        textAlign = TextAlign.Center,
-                                        modifier = Modifier.semantics { heading() }
-                                    )
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text(
+                                            text = L.chat.screen.whatAreWeBuilding,
+                                            fontSize = 22.sp,
+                                            lineHeight = 28.sp,
+                                            letterSpacing = (-0.55).sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            textAlign = TextAlign.Center,
+                                            modifier = Modifier.semantics { heading() }
+                                        )
+                                        if (isAgyChat || isOpenCodeChat) {
+                                            Spacer(Modifier.height(14.dp))
+                                            AssistChip(
+                                                onClick = {
+                                                    if (isOpenCodeChat) {
+                                                        viewModel.openCodeBackend.selectAgent("plan")
+                                                    } else {
+                                                        viewModel.agyBackend.setPlanMode(true)
+                                                    }
+                                                    viewModel.sendMessage(
+                                                        "/plan Brainstorm ideas for starting this project and organize them into a selectable Bucket List (MVP core, nice-to-have features, and tech/design choices) so I can pick what to build."
+                                                    )
+                                                },
+                                                label = { Text("Brainstorm ideas", fontSize = 12.5.sp) }
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -3639,7 +3657,16 @@ fun ChatScreen(
             val stoppedChatIds by viewModel.stoppedChatIds.collectAsState()
             val visibleInlineCiKeys by dev.agentx.ui.components.VisibleInlineCiTracker.keys.collectAsState()
             val imeVisible = WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
-            val pinnedRunning = activeRunningCi
+            val allActiveCis by dev.agentx.data.github.GitHubActionsPushWatcher.activeRunningTargets.collectAsState()
+            val recentFinishedCis by dev.agentx.data.github.GitHubActionsPushWatcher.recentFinishedTargets.collectAsState()
+            val chatMsgIds = remember(rowMessages) { rowMessages.map { it.id }.toSet() }
+            val pinnedRunning = remember(allActiveCis, recentFinishedCis, activeRunningCi, chatMsgIds, visibleInlineCiKeys) {
+                allActiveCis.lastOrNull { it.messageId.isBlank() || it.messageId in chatMsgIds }
+                    ?: recentFinishedCis.values.lastOrNull {
+                        it.key !in visibleInlineCiKeys && (it.messageId.isBlank() || it.messageId in chatMsgIds)
+                    }
+                    ?: activeRunningCi
+            }
             val pinnedRunningState = if (pinnedRunning != null) {
                 remember(pinnedRunning.key) {
                     dev.agentx.data.github.GitHubActionsPushWatcher.stateFlow(pinnedRunning.key)
@@ -3648,9 +3675,9 @@ fun ChatScreen(
             val showPlanPillOuter = activePlan != null && windowVisible && !drawerState.revealed && !ciSheetOpen &&
                 (!activePlan.allDone || activePlan.awaitingApproval || planCardExpanded)
             val showMiniCiPill = pinnedRunning != null &&
-                pinnedRunningState?.isActive == true &&
+                pinnedRunningState != null &&
+                (pinnedRunningState.isActive || pinnedRunning.key in recentFinishedCis) &&
                 pinnedRunning.key !in visibleInlineCiKeys &&
-                !imeVisible &&
                 !planCardExpanded &&
                 !ciSheetOpen &&
                 windowVisible &&

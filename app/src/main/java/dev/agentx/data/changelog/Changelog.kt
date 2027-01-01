@@ -51,6 +51,24 @@ object Changelog {
     /** The month of the first release ("Sep 2026"), for the page header. */
     val firstMonthLabel: String? get() = versions.lastOrNull { it.shortMonthLabel != null }?.shortMonthLabel
 
+    /** Compact plain-text feature history for read-only UI Playground (zero-tool sandbox) context. */
+    fun sandboxSummary(maxVersions: Int = 12, maxChars: Int = 3500): String {
+        val sorted = GeneratedChangelog.entries.sortedByDescending { it.versionCode }.take(maxVersions)
+        if (sorted.isEmpty()) return ""
+        val sb = StringBuilder()
+        for (entry in sorted) {
+            val header = "v${entry.versionName}${entry.date?.let { " ($it)" }.orEmpty()}:\n"
+            if (sb.length + header.length > maxChars) break
+            sb.append(header)
+            for (line in entry.changes) {
+                val bullet = "- $line\n"
+                if (sb.length + bullet.length > maxChars) return sb.toString().trimEnd()
+                sb.append(bullet)
+            }
+        }
+        return sb.toString().trimEnd()
+    }
+
     private fun build(entries: List<ChangelogEntry>): List<ChangelogVersion> {
         val iso = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = TimeZone.getDefault() }
         val day = SimpleDateFormat("MMM d, yyyy", Locale.getDefault())

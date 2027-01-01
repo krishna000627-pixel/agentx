@@ -163,7 +163,13 @@ class AgyChatBackend(
     private val modePrefs by lazy {
         application.getSharedPreferences("agentx_agy_mode", android.content.Context.MODE_PRIVATE)
     }
-    private val _planMode = MutableStateFlow(modePrefs.getBoolean("plan_mode", false))
+    /** Per-chat Plan Mode state so toggling Plan Mode in one chat never affects other or new chats. */
+    private val planModeChats: MutableSet<String> by lazy {
+        java.util.concurrent.ConcurrentHashMap.newKeySet<String>().apply {
+            addAll(modePrefs.getStringSet("plan_mode_chats", emptySet()).orEmpty())
+        }
+    }
+    private val _planMode = MutableStateFlow(false)
     val planMode: StateFlow<Boolean> = _planMode.asStateFlow()
     private val _activeHookLabel = MutableStateFlow<String?>(null)
     /** Non-null while an Antigravity hook (pre/post tool, stop, invocation) is actively running. */
@@ -193,8 +199,11 @@ class AgyChatBackend(
         val prev = _planMode.value
         _planMode.value = enabled
         planBlockedSteps.clear()
-        modePrefs.edit().putBoolean("plan_mode", enabled).apply()
         val activeId = _currentConversation.value?.id
+        if (!activeId.isNullOrBlank()) {
+            if (enabled) planModeChats.add(activeId) else planModeChats.remove(activeId)
+            persistModeChatSet("plan_mode_chats", planModeChats)
+        }
         if (prev != enabled) {
             if (enabled) {
                 if (!activeId.isNullOrBlank() && pendingWriteReenabledNotice.remove(activeId)) {
@@ -1709,6 +1718,7 @@ class AgyChatBackend(
         resetEngineNow(newConv.id)
         dev.agentx.ui.components.ToolCallExpansionCache.setChat(newConv.id)
         dev.agentx.ui.components.CodeBlockExpansionCache.setChat(newConv.id)
+        _planMode.value = newConv.id in planModeChats
         _messages.value = emptyList()
         _isLoadingConversation.value = false
         _conversationError.value = null
@@ -1743,6 +1753,7 @@ class AgyChatBackend(
         }
         dev.agentx.ui.components.ToolCallExpansionCache.setChat(id)
         dev.agentx.ui.components.CodeBlockExpansionCache.setChat(id)
+        _planMode.value = id in planModeChats
         currentTrajectoryId = ""
         _isStreaming.value = false
         _bridgeStatusMessage.value = null
@@ -3347,14 +3358,19 @@ class AgyChatBackend(
         val includeWriteReenabledNote = !isSandboxTurn && !_planMode.value && conv.id in pendingWriteReenabledNotice
         val hiddenNotes = if (basePromptBody.isNotBlank()) buildList {
             if (isSandboxTurn) {
+                val history = runCatching { dev.agentx.data.changelog.Changelog.sandboxSummary() }.getOrDefault("")
                 add(
                     "UI Playground (STRICT ZERO TOOLS): All read, write, command, search, web, and MCP tools are strictly disabled by core (auto-deletes after 3 days). " +
                         "Never attempt to call any tool. Help the user test and preview AgentX UI interactively using custom ```agentx-mock-ci JSON " +
                         "({\"runId\":42000,\"repo\":\"demo/app\",\"branch\":\"main\",\"status\":\"failed\",\"workflow\":\"Demo CI\",\"failureLog\":\"error line\",\"steps\":[{\"name\":\"Build\",\"status\":\"completed\",\"conclusion\":\"failure\"}]}), " +
                         "```agentx-mock-diff JSON ({\"files\":[{\"path\":\"/demo/Main.kt\",\"created\":false,\"added\":12,\"removed\":3,\"diff\":\"@@ -10,3 +10,4 @@\\n-old\\n+new\"}]}), " +
                         "```agentx-mock-bucket JSON ({\"title\":\"Bucket List\",\"groups\":[{\"name\":\"Core\",\"items\":[{\"id\":\"a\",\"title\":\"Feature\",\"note\":\"Summary\",\"selected\":true}]}]}), " +
+                        "```agentx-enter-plan (reason: Short plain-English reason), and " +
                         "```plan checklists on demand. Never emit ```agentx-title blocks or try to rename this chat."
                 )
+                if (history.isNotBlank()) {
+                    add("AgentX Feature History (read-only snapshot so you can answer questions about what exists or changed):\n$history")
+                }
             } else if (_planMode.value) {
                 if (pendingWriteReenabledNotice.remove(conv.id)) {
                     persistModeChatSet("pending_write_reenabled_chats", pendingWriteReenabledNotice)
