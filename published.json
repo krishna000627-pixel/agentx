@@ -60,17 +60,18 @@
     }
   },
   "beta": {
-    "version_code": 238,
-    "version_name": "3.0.0-beta.67",
+    "version_code": 239,
+    "version_name": "3.0.0-beta.68",
     "changelog": [
-      "Fixed Gallery 90° photo rotation clipping: measures each photo's real aspect ratio inside BoxWithConstraints and smoothly animates the exact fit scale so tall screenshots and wide landscape photos fit cleanly with zero cropping at 0°/90°/180°/270°",
-      "Fixed SwarKatha Player button contrast: switched the Play/Pause button (and any matching primary controls) from hardcoded white-on-accent to MaterialTheme.colorScheme.primary / onPrimary so the icon is sharp across every theme"
+      "Kept SwarKatha TTS warm and silently preloaded the next chapter when leaving SwarKatha's UI (whenever playback or a sleep timer is active) so background listening stays smooth",
+      "Auto-unloaded SwarKatha when the sleep timer finishes (both countdown and end-of-chapter timers): pauses, saves position, clears preload and chapter caches, releases voice player, wake lock, audio focus, and idle TTS/BGM runtime, and stops the notification service",
+      "Unloaded Gallery completely when switching away so its photo list, viewer, and Coil requests are dropped immediately to free RAM on 4 GB devices"
     ],
-    "published_at": "2027-01-01T15:33:01Z",
+    "published_at": "2027-01-01T17:43:12Z",
     "assets": {
-      "AgentX-v3.0.0-beta.67.apk": {
-        "size": 33349865,
-        "sha256": "00d0b0ba5a127618da2b3b007d5a7a27018128d46e828f5d7d1100eebbef988e"
+      "AgentX-v3.0.0-beta.68.apk": {
+        "size": 33350505,
+        "sha256": "45cc76e5d604ab370346137c5b6dc680bb45d500f099f16f8a61e147fe264c71"
       }
     }
   },
