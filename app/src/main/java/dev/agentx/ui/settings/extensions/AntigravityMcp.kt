@@ -56,7 +56,11 @@ internal fun AntigravityMcp(
     onSaveServer: (McpServerSpec, String?) -> Unit,
     onDeleteServer: (String) -> Unit,
     onOpenRea: () -> Unit = {},
-    onOpenReaGroups: () -> Unit = {}
+    onOpenReaGroups: () -> Unit = {},
+    onStartLive: () -> Unit = {},
+    onStopLive: () -> Unit = {},
+    onCompleteOAuth: (String, String) -> Unit = { _, _ -> },
+    onDisconnectOAuth: (String) -> Unit = {}
 ) {
     var showDialog by remember { mutableStateOf(false) }
     var choosePlugin by rememberSaveable { mutableStateOf(false) }
@@ -74,6 +78,10 @@ internal fun AntigravityMcp(
         // Looking at Settings should never reconnect servers or open an OAuth browser.
         if (!requested && !isLoading && !isRefreshing) onLoad()
         requested = true
+    }
+    androidx.compose.runtime.DisposableEffect(hub, deviceId) {
+        onStartLive()
+        onDispose { onStopLive() }
     }
     AgentColumn {
         AgentCard {
@@ -175,7 +183,9 @@ internal fun AntigravityMcp(
                             serverToEdit = server.spec ?: McpServerSpec(serverName = server.name)
                             showDialog = true
                         },
-                        remove = { serverToDelete = server.name }
+                        remove = { serverToDelete = server.name },
+                        completeOAuth = onCompleteOAuth,
+                        disconnectOAuth = onDisconnectOAuth
                     )
                 }
             }
@@ -284,7 +294,9 @@ internal fun McpNotice(error: String?, status: String?, dismiss: () -> Unit) {
 @Composable
 private fun AntigravityServer(
     server: McpServerState, deviceId: String, loading: Boolean, refreshing: Boolean, selected: Boolean,
-    toggle: (String, Boolean) -> Unit, refresh: (String) -> Unit, edit: () -> Unit, remove: () -> Unit
+    toggle: (String, Boolean) -> Unit, refresh: (String) -> Unit, edit: () -> Unit, remove: () -> Unit,
+    completeOAuth: (String, String) -> Unit = { _, _ -> },
+    disconnectOAuth: (String) -> Unit = {}
 ) {
     val spec = server.spec
     val stale = McpDeviceId.needsUpdate(spec?.serverUrl, spec?.headers.orEmpty(), deviceId)
@@ -325,10 +337,52 @@ private fun AntigravityServer(
                 }
             }
         ) {
+            val isRemote = spec?.serverUrl?.isNotBlank() == true
+            var showOAuthDialog by remember { mutableStateOf(false) }
+            if (isRemote) {
+                TextButton(onClick = { showOAuthDialog = true }, enabled = !loading) { Text("OAuth") }
+            }
             RefreshIconButton(testing, enabled = server.isEnabled && !refreshing && !loading) { refresh(server.name) }
             TextButton(edit, enabled = !loading) { Text(L.common.edit) }
             IconButton(remove, enabled = !loading) {
                 Icon(Icons.Outlined.Delete, L.common.remove, tint = scheme.error)
+            }
+            if (showOAuthDialog) {
+                var code by remember { mutableStateOf("") }
+                AlertDialog(
+                    onDismissRequest = { showOAuthDialog = false },
+                    title = { Text("${L.settings.dialog.mcpOAuth} · ${server.name}") },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(L.settings.dialog.mcpOAuthCodeHint, style = MaterialTheme.typography.bodySmall)
+                            OutlinedTextField(
+                                value = code,
+                                onValueChange = { code = it },
+                                singleLine = true,
+                                label = { Text("Authorization code") },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(
+                            enabled = code.isNotBlank(),
+                            onClick = {
+                                completeOAuth(server.name, code)
+                                showOAuthDialog = false
+                            }
+                        ) { Text("Connect") }
+                    },
+                    dismissButton = {
+                        Row {
+                            TextButton(onClick = {
+                                disconnectOAuth(server.name)
+                                showOAuthDialog = false
+                            }) { Text("Disconnect", color = scheme.error) }
+                            TextButton(onClick = { showOAuthDialog = false }) { Text(L.common.cancel) }
+                        }
+                    }
+                )
             }
         }
         if (stale) McpDeviceIdWarning()

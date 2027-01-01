@@ -45,8 +45,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.Label
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.outlined.AddComment
 import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.filled.Add
@@ -982,6 +984,7 @@ private fun ChatHistoryItemRow(
     }
     var showActions by remember(conv.id) { mutableStateOf(false) }
     var showRename by remember(conv.id) { mutableStateOf(false) }
+    var showEditTags by remember(conv.id) { mutableStateOf(false) }
     val menuAnchor = rememberChatAnchor(conv.id)
     val member = if (nested || isJarvis) null else dev.agentx.data.teams.TeamCore.memberOfListedChat(conv.id)
     val agentLabel = conv.agent.label()
@@ -1050,6 +1053,7 @@ private fun ChatHistoryItemRow(
                 conv = conv, scope = scope, isPinned = isPinned, onTogglePin = onTogglePin,
                 claudeActions = claudeActions, onForkConversation = onForkConversation,
                 onRequestDelete = onRequestDelete, onRename = { showRename = true },
+                onEditTags = { showEditTags = true },
                 onClose = { showActions = false }
             ))
         }
@@ -1057,6 +1061,49 @@ private fun ChatHistoryItemRow(
     if (showRename && claudeActions != null) {
         RenameChatDialog(conv, claudeActions, onDismiss = { showRename = false })
     }
+    if (showEditTags && conv.agent == AgentKind.AGY) {
+        EditTagsDialog(conv, onDismiss = { showEditTags = false })
+    }
+}
+
+@Composable
+private fun EditTagsDialog(conv: Conversation, onDismiss: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    val initial = remember(conv.id) {
+        dev.agentx.data.remote.services.AgyConversationService.instance
+            .cachedAnnotations(conv.id)?.tags.orEmpty().joinToString(", ")
+    }
+    var tagsText by remember(conv.id) { mutableStateOf(initial) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Edit tags", fontWeight = FontWeight.Bold) },
+        text = {
+            OutlinedTextField(
+                value = tagsText,
+                onValueChange = { tagsText = it },
+                singleLine = true,
+                label = { Text("Comma-separated tags") },
+                modifier = Modifier.fillMaxWidth()
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val parsed = tagsText.split(',').map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+                scope.launch(Dispatchers.IO) {
+                    dev.agentx.data.remote.services.AgyConversationService.instance
+                        .setConversationTags(conv.id, parsed)
+                }
+                AppToastHelper.showToast(
+                    if (parsed.isEmpty()) "Tags cleared" else "Saved ${parsed.size} tag(s)",
+                    ChatToastType.SUCCESS
+                )
+                onDismiss()
+            }) { Text(L.common.save) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(L.common.cancel) }
+        }
+    )
 }
 
 /** A chat has a menu (sidebar long press, chat header ⋮) unless it is a read-only chat of another agent than Claude Code. */
@@ -1098,6 +1145,7 @@ internal fun chatActionGroups(
     onForkConversation: (String) -> Unit,
     onRequestDelete: (Conversation) -> Unit,
     onRename: () -> Unit,
+    onEditTags: (() -> Unit)? = null,
     onClose: () -> Unit
 ): List<List<ChatAction>> {
     val copyText = dev.agentx.ui.components.rememberChatCopy()
@@ -1115,9 +1163,29 @@ internal fun chatActionGroups(
     // organize · share and export · more · delete
     val organize = buildList {
         if (onTogglePin != null) add(action(Icons.Outlined.PushPin, if (isPinned) L.drawer.chatHistoryDrawer.unpin else L.drawer.chatHistoryDrawer.pinToTop) {
+            val nextPin = !isPinned
             onTogglePin()
+            if (conv.agent == AgentKind.AGY && !conv.readOnly) {
+                scope.launch(Dispatchers.IO) {
+                    dev.agentx.data.remote.services.AgyConversationService.instance.setConversationPinned(conv.id, nextPin)
+                }
+            }
             AppToastHelper.showToast(if (isPinned) L.drawer.chatHistoryDrawer.chatUnpinned else L.drawer.chatHistoryDrawer.chatPinned, ChatToastType.SUCCESS)
         })
+        if (conv.agent == AgentKind.AGY && !conv.readOnly) {
+            val ann = dev.agentx.data.remote.services.AgyConversationService.instance.cachedAnnotations(conv.id)
+            val isStarred = ann?.starred == true
+            add(action(Icons.Outlined.StarOutline, if (isStarred) "Unstar" else "Star") {
+                val nextStar = !isStarred
+                scope.launch(Dispatchers.IO) {
+                    dev.agentx.data.remote.services.AgyConversationService.instance.setConversationStarred(conv.id, nextStar)
+                }
+                AppToastHelper.showToast(if (nextStar) "Chat starred" else "Star removed", ChatToastType.SUCCESS)
+            })
+            if (onEditTags != null) add(action(Icons.Outlined.Label, "Edit tags") {
+                onEditTags()
+            })
+        }
         if (chatPins != null && conv.id.isNotBlank()) {
             val existing = chatPins.chats[NavigationChat.keyFor(conv.id)]?.takeIf { it.agent == conv.agent }
             val label = if (existing == null) L.settings.bottomNav.pinChat else L.settings.bottomNav.changeIcon

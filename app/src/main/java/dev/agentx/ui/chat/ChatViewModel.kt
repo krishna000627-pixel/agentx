@@ -1581,6 +1581,10 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     val mcpErrorMessage = mcpManager.mcpErrorMessage
     val mcpStatusMessage = mcpManager.mcpStatusMessage
     fun clearMcpStatus() = mcpManager.clearMcpStatus()
+    fun startLiveMcpUpdates() = mcpManager.startLiveMcpUpdates()
+    fun stopLiveMcpUpdates() = mcpManager.stopLiveMcpUpdates()
+    fun completeMcpOAuth(serverName: String, authCode: String) = mcpManager.completeMcpOAuth(serverName, authCode)
+    fun disconnectMcpOAuth(serverName: String, account: String = "") = mcpManager.disconnectMcpOAuth(serverName, account)
     val availableCascadePlugins = mcpManager.availableCascadePlugins
     val isCascadePluginsLoading = mcpManager.isCascadePluginsLoading
     val installingCascadePluginId = mcpManager.installingCascadePluginId

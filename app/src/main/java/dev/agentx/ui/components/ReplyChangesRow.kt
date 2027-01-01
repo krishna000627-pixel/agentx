@@ -376,13 +376,64 @@ internal fun BoxScope.ReplyChangesGlassSheet(
     summary: ReplyChangesSummary?,
     onDismiss: () -> Unit,
     onOpenFile: (String) -> Unit,
-    allMessages: List<ChatMessage> = emptyList()
+    allMessages: List<ChatMessage> = emptyList(),
+    useServerDiffs: Boolean = false
 ) {
     // Re-extract live when tool details finish loading from the backend while the sheet is open.
-    val liveSummary = remember(summary, allMessages) {
+    val stepSummary = remember(summary, allMessages) {
         val msgId = summary?.messageId
         if (msgId == null) summary
         else allMessages.firstOrNull { it.id == msgId }?.let(::extractReplyChanges) ?: summary
+    }
+    // Optional full diffs fetched directly from Antigravity's GetTrajectoryFileDiffs RPC (fallback to step diffs).
+    val convId = remember(summary, allMessages) {
+        val msgId = summary?.messageId
+        allMessages.firstOrNull { it.id == msgId }?.conversationId
+            ?: allMessages.lastOrNull()?.conversationId
+    }
+    var serverFiles by remember(summary?.key, convId) { mutableStateOf<List<ChangedFileItem>?>(null) }
+    LaunchedEffect(summary?.key, convId, useServerDiffs) {
+        serverFiles = null
+        if (!useServerDiffs) return@LaunchedEffect
+        val cid = convId?.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
+        val hostAgent = allMessages.lastOrNull()?.conversationId
+        if (hostAgent != cid && summary?.messageId == null) return@LaunchedEffect
+        val res = runCatching {
+            dev.agentx.data.remote.services.AgyConversationService.instance.getTrajectoryFileDiffs(cid)
+        }.getOrNull()
+        val diffs = res?.getOrNull()?.diffs?.filter { !it.is_noop && it.uri.isNotBlank() }.orEmpty()
+        if (diffs.isNotEmpty()) {
+            val wantedPaths = stepSummary?.files?.map { it.path.trimEnd('/') }?.toSet().orEmpty()
+            val mapped = diffs.mapNotNull { d ->
+                val cleanPath = dev.agentx.data.remote.HostFileUri.toPath(d.uri)
+                if (wantedPaths.isNotEmpty() && wantedPaths.none { cleanPath.endsWith(it) || it.endsWith(cleanPath) }) {
+                    return@mapNotNull null
+                }
+                val origLines = if (d.original_content.isEmpty()) emptyList() else d.original_content.lines()
+                val modLines = if (d.modified_content.isEmpty()) emptyList() else d.modified_content.lines()
+                if (origLines == modLines) return@mapNotNull null
+                val unified = buildSimpleUnifiedDiff(origLines, modLines)
+                ChangedFileItem(
+                    path = cleanPath,
+                    created = d.original_content.isEmpty(),
+                    added = unified.added,
+                    removed = unified.removed,
+                    diffText = unified.text
+                )
+            }
+            if (mapped.isNotEmpty()) serverFiles = mapped
+        }
+    }
+    val liveSummary = remember(stepSummary, serverFiles) {
+        val base = stepSummary ?: return@remember null
+        val remote = serverFiles ?: return@remember base
+        val merged = base.files.map { local ->
+            remote.firstOrNull { it.path == local.path || it.path.endsWith(local.path) || local.path.endsWith(it.path) }
+                ?: local
+        } + remote.filter { r ->
+            base.files.none { r.path == it.path || r.path.endsWith(it.path) || it.path.endsWith(r.path) }
+        }
+        base.copy(files = merged)
     }
     val visible = liveSummary != null
     val kept = remember { mutableStateOf(liveSummary) }
@@ -737,4 +788,30 @@ internal fun BoxScope.ReplyChangesGlassSheet(
             }
         }
     }
+}
+
+private data class SimpleDiffResult(val text: String, val added: Int, val removed: Int)
+
+private fun buildSimpleUnifiedDiff(orig: List<String>, mod: List<String>): SimpleDiffResult {
+    var prefix = 0
+    while (prefix < orig.size && prefix < mod.size && orig[prefix] == mod[prefix]) prefix++
+    var suffix = 0
+    while (suffix < orig.size - prefix && suffix < mod.size - prefix &&
+        orig[orig.size - 1 - suffix] == mod[mod.size - 1 - suffix]
+    ) suffix++
+
+    val oldEnd = orig.size - suffix
+    val newEnd = mod.size - suffix
+    val ctxBefore = (prefix - 2).coerceAtLeast(0)
+    val ctxAfter = (suffix).coerceAtMost(2)
+    val removedCount = (oldEnd - prefix).coerceAtLeast(0)
+    val addedCount = (newEnd - prefix).coerceAtLeast(0)
+
+    val out = StringBuilder()
+    out.append("@@ -${ctxBefore + 1},${removedCount + (prefix - ctxBefore) + ctxAfter} +${ctxBefore + 1},${addedCount + (prefix - ctxBefore) + ctxAfter} @@\n")
+    for (i in ctxBefore until prefix) out.append(' ').append(orig[i]).append('\n')
+    for (i in prefix until oldEnd) out.append('-').append(orig[i]).append('\n')
+    for (i in prefix until newEnd) out.append('+').append(mod[i]).append('\n')
+    for (i in 0 until ctxAfter) out.append(' ').append(orig[oldEnd + i]).append('\n')
+    return SimpleDiffResult(out.toString().trimEnd(), addedCount, removedCount)
 }

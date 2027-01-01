@@ -47,6 +47,8 @@ internal fun AgentDestination(
             AGY_CLI -> AgentColumn {
                 AgentTarget(dev.agentx.i18n.L.common.antigravity)
                 AgyCliCard()
+                AgyRemoteControlCard()
+                AgyCleanHiddenChatsCard()
                 AgyUninstallCard()
             }
             AGY_ACCOUNT, AGY_ACCOUNTS -> AgentColumn {

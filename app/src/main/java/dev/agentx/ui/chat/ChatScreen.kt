@@ -3470,7 +3470,13 @@ fun ChatScreen(
                                             checkpoint = messageCheckpoints[feedItem.message.id],
                                             onRestoreCheckpoint = { msg ->
                                                 messageCheckpoints[msg.id]?.let { restoreSheetFor = msg to it }
-                                            }
+                                            },
+                                            onForkFromHere = if (isAgyChat && !isReadOnlyChat) {
+                                                { msg -> msg.stepIndex?.let { step -> viewModel.agyBackend.forkConversationAtStep(msg.conversationId, step) } }
+                                            } else null,
+                                            onRewindToHere = if (isAgyChat && !isReadOnlyChat && !isRunningOrStreaming) {
+                                                { msg -> msg.stepIndex?.let { step -> viewModel.agyBackend.rewindToStep(step) } }
+                                            } else null
                                         )
                                     }
                                 }
@@ -3662,7 +3668,11 @@ fun ChatScreen(
                     val plan = activePlan
                     val showPlan = showPlanPillOuter && plan != null
                     val showTaskInDock = useCombinedDock && windowVisible && showTaskBall
-                    if (showPlan || showMiniCiPill || showTaskInDock) {
+                    val activeBucketKey = dev.agentx.data.agent.PlanBucketStore.chatKey(activePlanAgent, currentConv?.id)
+                    val showBucketChip = activePlanModeOn && windowVisible && !drawerState.revealed && !ciSheetOpen &&
+                        (bucketMap[activeBucketKey] != null || dev.agentx.data.agent.PlanBucketStore.bucketFor(activeBucketKey) != null)
+                    val showHookChip = isAgyChat && !agyActiveHookLabel.isNullOrBlank() && windowVisible && !drawerState.revealed && !ciSheetOpen
+                    if (showPlan || showMiniCiPill || showTaskInDock || showBucketChip || showHookChip) {
                         val planSide = when (config.preset) {
                             dev.agentx.data.preferences.FloatingControlsPreset.RIGHT_FOCUS ->
                                 dev.agentx.data.preferences.JumpButtonPosition.RIGHT
@@ -3675,6 +3685,21 @@ fun ChatScreen(
                                 .jumpPlacement(config.copy(position = planSide, sideOffsetDp = 12)),
                             horizontalAlignment = if (isLeft) Alignment.Start else Alignment.End
                         ) {
+                            if (showHookChip && !agyActiveHookLabel.isNullOrBlank()) {
+                                Surface(
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.92f),
+                                    modifier = Modifier.padding(bottom = 4.dp)
+                                ) {
+                                    Text(
+                                        text = agyActiveHookLabel.orEmpty(),
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                    )
+                                }
+                            }
                             if (showPlan && plan != null) {
                                 dev.agentx.ui.components.FloatingLivePlanCard(
                                     visible = planCardExpanded,
@@ -3714,7 +3739,23 @@ fun ChatScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     var needDivider = false
+                                    if (showBucketChip) {
+                                        Text(
+                                            text = "Bucket",
+                                            fontSize = 11.5.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(999.dp))
+                                                .clickable { dev.agentx.data.agent.PlanBucketStore.requestOpen(activeBucketKey) }
+                                                .padding(horizontal = 9.dp, vertical = 6.dp)
+                                        )
+                                        needDivider = true
+                                    }
                                     if (showPlan && plan != null) {
+                                        if (needDivider) {
+                                            Box(Modifier.width(1.dp).height(14.dp).background(dockDividerColor))
+                                        }
                                         dev.agentx.ui.components.LivePlanPill(
                                             plan = plan,
                                             expanded = planCardExpanded,
@@ -3764,6 +3805,24 @@ fun ChatScreen(
                                             onClick = { dev.agentx.data.github.GitHubActionsPushWatcher.openSheet(pinnedRunning) }
                                         )
                                     }
+                                    if (showBucketChip) {
+                                        Surface(
+                                            shape = RoundedCornerShape(999.dp),
+                                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            border = androidx.compose.foundation.BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(999.dp))
+                                                .clickable { dev.agentx.data.agent.PlanBucketStore.requestOpen(activeBucketKey) }
+                                        ) {
+                                            Text(
+                                                text = "Bucket",
+                                                fontSize = 11.5.sp,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                            )
+                                        }
+                                    }
                                     if (showPlan && plan != null) {
                                         dev.agentx.ui.components.LivePlanPill(
                                             plan = plan,
@@ -3808,7 +3867,8 @@ fun ChatScreen(
                 summary = activeChangesSummary,
                 onDismiss = { ReplyChangesSheetController.close() },
                 onOpenFile = { path -> fileLinkHandler.onOpenFile(path) },
-                allMessages = rowMessages
+                allMessages = rowMessages,
+                useServerDiffs = isAgyChat
             )
             UiSandboxGlassSheet(
                 visible = showUiSandbox,
@@ -3819,19 +3879,25 @@ fun ChatScreen(
     }
 
     val agyPlanModeActive by viewModel.agyBackend.planMode.collectAsState()
+    val agyActiveHookLabel by viewModel.agyBackend.activeHookLabel.collectAsState()
     val agySideQuestion by viewModel.agyBackend.sideQuestion.collectAsState()
     val openCodeAgentActive by viewModel.openCodeBackend.agent.collectAsState()
+    val bucketMap by dev.agentx.data.agent.PlanBucketStore.bucketsByKey.collectAsState()
     val activePlanAgent = currentConv?.agent ?: newChatAgent
     val activePlanModeOn = when (activePlanAgent) {
         dev.agentx.domain.model.AgentKind.OPENCODE -> openCodeAgentActive == "plan"
         dev.agentx.domain.model.AgentKind.AGY -> agyPlanModeActive
         else -> false
     }
-    val planBucketHost = remember(activePlanAgent, currentConv?.id, activePlanModeOn) {
+    val userMessageTexts = remember(rowMessages) {
+        rowMessages.filter { it.role == dev.agentx.domain.model.MessageRole.USER }.map { it.content }
+    }
+    val planBucketHost = remember(activePlanAgent, currentConv?.id, activePlanModeOn, userMessageTexts) {
         dev.agentx.ui.components.PlanBucketHost(
             agent = activePlanAgent,
             chatId = currentConv?.id,
             planModeActive = activePlanModeOn,
+            userMessageTexts = userMessageTexts,
             onEnterPlanMode = {
                 when (activePlanAgent) {
                     dev.agentx.domain.model.AgentKind.OPENCODE -> viewModel.openCodeBackend.selectAgent("plan")

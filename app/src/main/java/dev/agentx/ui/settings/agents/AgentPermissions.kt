@@ -69,6 +69,34 @@ internal fun AgentPermissions(vm: ChatViewModel, section: SettingsSection, open:
                     { vm.updateGlobalSecurityPreset(it.command, it.files) },
                     { vm.updateGlobalCustomTerminalPolicy(it) }, { vm.updateGlobalCustomFileAccessPolicy(it) },
                     { vm.updateGlobalTerminalSandbox(it) }, { vm.setRequireApprovalForFileEdits(it) })
+                SearchableSetting(
+                    SettingsSection.COMMANDS,
+                    L.settings.dialog.planWriteResync,
+                    hint = L.settings.dialog.planWriteResyncHint,
+                    keywords = "plan write resync reset stuck permission"
+                ) {
+                    SettingsCardRow {
+                        SettingsGroupLabel(L.settings.dialog.planWriteResync)
+                        Text(
+                            L.settings.dialog.planWriteResyncHint,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp)
+                        )
+                        TextButton(
+                            onClick = {
+                                vm.agyBackend.setPlanMode(false)
+                                dev.agentx.ui.components.AppToastHelper.showToast(
+                                    "Write Mode queued for re-sync on your next message",
+                                    dev.agentx.ui.components.ChatToastType.SUCCESS
+                                )
+                            },
+                            modifier = Modifier.padding(horizontal = 8.dp)
+                        ) {
+                            Text(L.settings.dialog.planWriteResyncAction)
+                        }
+                    }
+                }
             }
             SettingsSection.AGY_RULES -> PermissionRules(current,
                 { action, pattern, decision -> vm.addGlobalPermissionGrant(action, pattern, decision) },

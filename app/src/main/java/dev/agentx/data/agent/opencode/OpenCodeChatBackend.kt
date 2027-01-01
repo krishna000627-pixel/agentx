@@ -1146,7 +1146,13 @@ class OpenCodeChatBackend(
             }
             // "/name …" picked from the "/" menu: one of OpenCode's commands runs through its command call (OpenCode
             // stores the command's own prompt as the message, so the typed one is dropped); a skill is attached
-            val typed = dev.agentx.data.remote.PromptExpansion.collapse(text).trim()
+            val rawTyped = dev.agentx.data.remote.PromptExpansion.collapse(text).trim()
+            val typed = if (
+                Regex("^/plan[A-Za-z]", RegexOption.IGNORE_CASE).containsMatchIn(rawTyped) &&
+                Regex("^/([A-Za-z0-9_.:-]+)").find(rawTyped)?.groupValues?.get(1).orEmpty() !in commandNames
+            ) {
+                "/plan " + rawTyped.substring(5)
+            } else rawTyped
             val slashName = Regex("^/([A-Za-z0-9_.:-]+)(\\s|$)").find(typed)?.groupValues?.get(1)
             if (slashName != null && slashName.equals("bucket", ignoreCase = true) && typed.removePrefix("/$slashName").trim().isEmpty()) {
                 val key = dev.agentx.data.agent.PlanBucketStore.chatKey(kind, conv.id)

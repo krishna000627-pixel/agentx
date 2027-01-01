@@ -38,7 +38,11 @@ private fun AntigravityServers(vm: ChatViewModel, nav: SettingsNavigation) {
         onSaveServer = { spec, json -> vm.saveMcpServer(spec, json) },
         onDeleteServer = { vm.deleteMcpServer(it) },
         onOpenRea = { nav.openPrerequisite(SettingsSection.REA) },
-        onOpenReaGroups = { nav.openPrerequisite(SettingsSection.REA_GROUPS) }
+        onOpenReaGroups = { nav.openPrerequisite(SettingsSection.REA_GROUPS) },
+        onStartLive = { vm.startLiveMcpUpdates() },
+        onStopLive = { vm.stopLiveMcpUpdates() },
+        onCompleteOAuth = { name, code -> vm.completeMcpOAuth(name, code) },
+        onDisconnectOAuth = { name -> vm.disconnectMcpOAuth(name) }
     )
 }
 

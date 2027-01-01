@@ -79,6 +79,53 @@ class AgyMcpManager(
         _mcpErrorMessage.value = null
     }
 
+    private var liveMcpJob: kotlinx.coroutines.Job? = null
+
+    /** Streams live MCP server state updates while Settings → Extensions → Antigravity MCP is open. */
+    fun startLiveMcpUpdates() {
+        if (liveMcpJob?.isActive == true) return
+        liveMcpJob = backendScope.launch {
+            runCatching {
+                val target = loadedTarget ?: AgyAccessTarget.capture(prefs)
+                dev.agentx.data.remote.services.AgyMcpService.instance
+                    .subscribeToMcpServerStates(target.hub)
+                    .collect { (liveList, loading) ->
+                        _isMcpLoading.value = loading
+                        val currentSpecs = _mcpServers.value.associate { it.name to it.spec }
+                        val liveByName = liveList.associateBy { it.name }
+                        val names = (currentSpecs.keys + liveByName.keys).distinct()
+                        _mcpServers.value = names.mapNotNull { name ->
+                            val spec = currentSpecs[name] ?: liveByName[name]?.spec ?: return@mapNotNull null
+                            mergedMcpServer(spec, liveByName[name])
+                        }
+                    }
+            }
+        }
+    }
+
+    fun stopLiveMcpUpdates() {
+        liveMcpJob?.cancel()
+        liveMcpJob = null
+    }
+
+    fun completeMcpOAuth(serverName: String, authCode: String) {
+        updateServers(refresh = false, targetServer = serverName) { target ->
+            dev.agentx.data.remote.services.AgyMcpService.instance
+                .completeMcpOAuth(serverName, authCode, target.hub)
+                .getOrThrow()
+            _mcpStatusMessage.value = "OAuth connected for $serverName"
+        }
+    }
+
+    fun disconnectMcpOAuth(serverName: String, account: String = "") {
+        updateServers(refresh = false, targetServer = serverName) { target ->
+            dev.agentx.data.remote.services.AgyMcpService.instance
+                .disconnectMcpOAuth(serverName, account, target.hub)
+                .getOrThrow()
+            _mcpStatusMessage.value = "OAuth disconnected for $serverName"
+        }
+    }
+
     private val _availableCascadePlugins = MutableStateFlow<List<dev.agentx.data.remote.dto.AvailableCascadePluginDto>>(emptyList())
     val availableCascadePlugins: StateFlow<List<dev.agentx.data.remote.dto.AvailableCascadePluginDto>> = _availableCascadePlugins.asStateFlow()
 

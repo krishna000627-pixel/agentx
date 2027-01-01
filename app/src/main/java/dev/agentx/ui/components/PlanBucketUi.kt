@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -60,6 +61,7 @@ data class PlanBucketHost(
     val agent: AgentKind = AgentKind.AGY,
     val chatId: String? = null,
     val planModeActive: Boolean = false,
+    val userMessageTexts: List<String> = emptyList(),
     val onEnterPlanMode: () -> Unit = {},
     val onStartBuilding: (String) -> Unit = {}
 )
@@ -92,8 +94,25 @@ fun BucketListBox(
     }
 
     val checkedMap by PlanBucketStore.checkedByKey.collectAsState()
+    val builtIdsMap by PlanBucketStore.builtIdsByKey.collectAsState()
     val checkedIds = checkedMap[key] ?: remember(key, bucket) {
         PlanBucketStore.checkedIdsFor(key, bucket)
+    }
+    val autoBuiltIds = remember(bucket, host.userMessageTexts, isMock) {
+        if (isMock) emptySet()
+        else PlanBucketStore.detectBuiltItemIdsFromMessages(bucket, host.userMessageTexts)
+    }
+    val builtIds = remember(key, builtIdsMap, autoBuiltIds, isMock) {
+        if (isMock) builtIdsMap[key].orEmpty()
+        else (builtIdsMap[key] ?: PlanBucketStore.builtIdsFor(key)) + autoBuiltIds
+    }
+    LaunchedEffect(key, autoBuiltIds, isMock) {
+        if (!isMock && autoBuiltIds.isNotEmpty()) {
+            val saved = PlanBucketStore.builtIdsFor(key)
+            if (!saved.containsAll(autoBuiltIds)) {
+                PlanBucketStore.markBuilt(key, (saved + autoBuiltIds).size, saved + autoBuiltIds)
+            }
+        }
     }
 
     var sheetOpen by remember { mutableStateOf(false) }
@@ -150,6 +169,7 @@ fun BucketListBox(
         PlanBucketSheet(
             bucket = bucket,
             checkedIds = checkedIds,
+            builtIds = builtIds,
             planModeActive = host.planModeActive || isMock,
             isMock = isMock,
             onToggleItem = { id -> PlanBucketStore.toggleItem(key, bucket, id) },
@@ -159,12 +179,13 @@ fun BucketListBox(
                 if (chosen.isEmpty()) return@PlanBucketSheet
                 sheetOpen = false
                 if (isMock) {
+                    PlanBucketStore.markBuilt(key, chosen.size, chosen)
                     AppToastHelper.showToast(
-                        "Preview: would exit Plan Mode and build ${chosen.size} item(s)",
+                        "Preview: marked ${chosen.size} item(s) as sent",
                         ChatToastType.INFO
                     )
                 } else {
-                    PlanBucketStore.markBuilt(key, chosen.size)
+                    PlanBucketStore.markBuilt(key, chosen.size, chosen)
                     host.onStartBuilding(PlanBucketParser.buildStartPrompt(bucket, chosen))
                 }
             },
@@ -179,6 +200,7 @@ fun BucketListBox(
 fun PlanBucketSheet(
     bucket: PlanBucket,
     checkedIds: Set<String>,
+    builtIds: Set<String> = emptySet(),
     planModeActive: Boolean,
     isMock: Boolean = false,
     onToggleItem: (String) -> Unit,
@@ -288,9 +310,11 @@ fun PlanBucketSheet(
                             Column {
                                 groupItems.forEachIndexed { idx, item ->
                                     val checked = item.id in checkedIds
+                                    val alreadyBuilt = item.id in builtIds
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
+                                            .alpha(if (alreadyBuilt) 0.52f else 1f)
                                             .clickable { onToggleItem(item.id) }
                                             .padding(horizontal = 14.dp, vertical = 11.dp),
                                         verticalAlignment = Alignment.Top
@@ -300,31 +324,62 @@ fun PlanBucketSheet(
                                                 .padding(top = 2.dp)
                                                 .size(20.dp)
                                                 .clip(RoundedCornerShape(6.dp))
-                                                .background(if (checked) accent else MaterialTheme.colorScheme.surfaceContainer)
+                                                .background(
+                                                    when {
+                                                        alreadyBuilt -> MaterialTheme.colorScheme.outlineVariant
+                                                        checked -> accent
+                                                        else -> MaterialTheme.colorScheme.surfaceContainer
+                                                    }
+                                                )
                                                 .border(
                                                     width = 1.5.dp,
-                                                    color = if (checked) accent else MaterialTheme.colorScheme.outline,
+                                                    color = when {
+                                                        alreadyBuilt -> MaterialTheme.colorScheme.outlineVariant
+                                                        checked -> accent
+                                                        else -> MaterialTheme.colorScheme.outline
+                                                    },
                                                     shape = RoundedCornerShape(6.dp)
                                                 ),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            if (checked) {
+                                            if (checked || alreadyBuilt) {
                                                 Icon(
                                                     imageVector = Icons.Outlined.Check,
                                                     contentDescription = null,
-                                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                                    tint = if (alreadyBuilt) MaterialTheme.colorScheme.onSurfaceVariant
+                                                    else MaterialTheme.colorScheme.onPrimary,
                                                     modifier = Modifier.size(14.dp)
                                                 )
                                             }
                                         }
                                         Spacer(Modifier.width(12.dp))
                                         Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = item.title,
-                                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                                color = if (checked) MaterialTheme.colorScheme.onSurface
-                                                else MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                            ) {
+                                                Text(
+                                                    text = item.title,
+                                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                                    color = if (checked && !alreadyBuilt) MaterialTheme.colorScheme.onSurface
+                                                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    modifier = Modifier.weight(1f, fill = false)
+                                                )
+                                                if (alreadyBuilt) {
+                                                    Surface(
+                                                        shape = RoundedCornerShape(999.dp),
+                                                        color = MaterialTheme.colorScheme.surfaceContainerHighest
+                                                    ) {
+                                                        Text(
+                                                            text = "Sent",
+                                                            fontSize = 10.sp,
+                                                            fontWeight = FontWeight.SemiBold,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
+                                                        )
+                                                    }
+                                                }
+                                            }
                                             if (item.note.isNotBlank()) {
                                                 Spacer(Modifier.height(2.dp))
                                                 Text(

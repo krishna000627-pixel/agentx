@@ -27,6 +27,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DataObject
 import androidx.compose.material.icons.outlined.Edit
@@ -413,6 +414,8 @@ fun UserMessageBubble(
     checkpoint: dev.agentx.data.checkpoint.CheckpointSummary? = null,
     /** Opens "go back to before this message" (files and/or chat). */
     onRestoreCheckpoint: ((ChatMessage) -> Unit)? = null,
+    onForkFromHere: ((ChatMessage) -> Unit)? = null,
+    onRewindToHere: ((ChatMessage) -> Unit)? = null,
     modifier: Modifier = Modifier,
     editing: Boolean = false,
     canRetry: Boolean = false
@@ -762,6 +765,26 @@ fun UserMessageBubble(
                         modifier = Modifier.a11yMinTouchTarget(LocalTalkBackOn.current).size(28.dp)
                     ) {
                         Icon(ChatActionIcons.Refresh, L.components.messageBubble.retryPrompt,
+                            Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                if (onForkFromHere != null && message.stepIndex != null) {
+                    Spacer(Modifier.width(2.dp))
+                    IconButton(
+                        onClick = { showUserActions = false; onForkFromHere(message) },
+                        modifier = Modifier.a11yMinTouchTarget(LocalTalkBackOn.current).size(28.dp)
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.CallSplit, "Fork from here",
+                            Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                if (onRewindToHere != null && message.stepIndex != null) {
+                    Spacer(Modifier.width(2.dp))
+                    IconButton(
+                        onClick = { showUserActions = false; onRewindToHere(message) },
+                        modifier = Modifier.a11yMinTouchTarget(LocalTalkBackOn.current).size(28.dp)
+                    ) {
+                        Icon(Icons.Outlined.History, "Rewind to here",
                             Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }

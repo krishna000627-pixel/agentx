@@ -2663,8 +2663,15 @@ class AgyChatBackend(
             }
             return
         }
+        val rawTrimmed = finalPrompt.trimStart()
+        val gluedPlan = !isSandboxEarly && !_planMode.value &&
+            Regex("^/plan[A-Za-z]", RegexOption.IGNORE_CASE).containsMatchIn(rawTrimmed) &&
+            !dev.agentx.data.remote.SlashCommandsCache.isHubCommand(
+                Regex("^/([A-Za-z0-9_.:-]+)").find(rawTrimmed)?.groupValues?.get(1).orEmpty()
+            )
         if (!isSandboxEarly && !_planMode.value &&
-            (Regex("^/plan(?:\\s|$)", RegexOption.IGNORE_CASE).containsMatchIn(finalPrompt) ||
+            (gluedPlan ||
+                Regex("^/plan(?:\\s|$)", RegexOption.IGNORE_CASE).containsMatchIn(rawTrimmed) ||
                 dev.agentx.data.remote.SlashCommandsCache.PLAN in dev.agentx.data.remote.SlashCommandsCache.leadingCommandNames(finalPrompt))
         ) {
             setPlanMode(true)
@@ -3317,15 +3324,24 @@ class AgyChatBackend(
 
         val hubUrl = target.hub
         val userPrompt = promptText ?: currentHistory.lastOrNull { it.role == MessageRole.USER }?.content ?: ""
-        // a leading Antigravity command (`/compact`, `/goal …`) goes as its scope item and the rest as text: the hub runs
+        // a leading Antigravity command (`/compact`, `/goal` …) goes as its scope item and the rest as text: the hub runs
         // a command only that way (as plain text it is just a prompt)
-        val leading = dev.agentx.data.remote.SlashCommandsCache.leadingCommands(userPrompt)
+        val normalizedPrompt = if (
+            Regex("^/plan[A-Za-z]", RegexOption.IGNORE_CASE).containsMatchIn(userPrompt.trimStart()) &&
+            !dev.agentx.data.remote.SlashCommandsCache.isHubCommand(
+                Regex("^/([A-Za-z0-9_.:-]+)").find(userPrompt.trimStart())?.groupValues?.get(1).orEmpty()
+            )
+        ) {
+            val t = userPrompt.trimStart()
+            "/plan " + t.substring(5)
+        } else userPrompt
+        val leading = dev.agentx.data.remote.SlashCommandsCache.leadingCommands(normalizedPrompt)
         val commandItems = leading?.first.orEmpty().map { info ->
             exa.language_server_pb.TextOrScopeItem(
                 item = exa.language_server_pb.ContextScopeItem(slash_command = exa.language_server_pb.SlashCommandScopeItem(info = info))
             )
         }
-        val basePromptBody = leading?.second ?: userPrompt
+        val basePromptBody = leading?.second ?: normalizedPrompt
         val userTurns = currentHistory.count { it.role == MessageRole.USER }
         val isSandboxTurn = dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(conv.id, conv.title)
         val includeWriteReenabledNote = !isSandboxTurn && !_planMode.value && conv.id in pendingWriteReenabledNotice

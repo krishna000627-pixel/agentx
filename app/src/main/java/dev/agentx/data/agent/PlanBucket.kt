@@ -41,6 +41,7 @@ object PlanBucketStore {
     private const val KEY_CHECKED_PREFIX = "checked:"
     private const val KEY_BUCKET_PREFIX = "bucket:"
     private const val KEY_BUILT_PREFIX = "built:"
+    private const val KEY_BUILT_IDS_PREFIX = "built_ids:"
 
     const val PLAN_BUCKET_NOTE =
         "Plan Mode Bucket List: After inspecting what is needed, emit a single ```agentx-bucket JSON block listing all features/tasks grouped clearly so the user can check or uncheck what to build:\n" +
@@ -57,6 +58,9 @@ object PlanBucketStore {
 
     private val _builtByKey = MutableStateFlow<Map<String, Int>>(emptyMap())
     val builtByKey: StateFlow<Map<String, Int>> = _builtByKey.asStateFlow()
+
+    private val _builtIdsByKey = MutableStateFlow<Map<String, Set<String>>>(emptyMap())
+    val builtIdsByKey: StateFlow<Map<String, Set<String>>> = _builtIdsByKey.asStateFlow()
 
     private val _openRequests = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val openRequests: SharedFlow<String> = _openRequests.asSharedFlow()
@@ -129,9 +133,42 @@ object PlanBucketStore {
         setChecked(key, next)
     }
 
-    fun markBuilt(key: String, count: Int) {
+    fun markBuilt(key: String, count: Int, itemIds: Set<String> = emptySet()) {
         _builtByKey.value = _builtByKey.value + (key to count)
-        sp?.edit()?.putInt(KEY_BUILT_PREFIX + key, count)?.apply()
+        val merged = (builtIdsFor(key) + itemIds)
+        _builtIdsByKey.value = _builtIdsByKey.value + (key to merged)
+        sp?.edit()
+            ?.putInt(KEY_BUILT_PREFIX + key, count)
+            ?.putStringSet(KEY_BUILT_IDS_PREFIX + key, HashSet(merged))
+            ?.apply()
+    }
+
+    fun builtIdsFor(key: String): Set<String> {
+        _builtIdsByKey.value[key]?.let { return it }
+        val saved = sp?.getStringSet(KEY_BUILT_IDS_PREFIX + key, emptySet()).orEmpty().toSet()
+        _builtIdsByKey.value = _builtIdsByKey.value + (key to saved)
+        return saved
+    }
+
+    /** Auto-detects items from any "Start building only the selected items..." user message in the chat. */
+    fun detectBuiltItemIdsFromMessages(bucket: PlanBucket, userMessageTexts: List<String>): Set<String> {
+        val header = "Start building only the selected items from the Bucket List:"
+        val sentTitles = mutableSetOf<String>()
+        userMessageTexts.forEach { text ->
+            val idx = text.indexOf(header)
+            if (idx < 0) return@forEach
+            val body = text.substring(idx + header.length)
+            for (line in body.lines()) {
+                val t = line.trim()
+                if (t.startsWith("Skip these unchecked", ignoreCase = true)) break
+                if (t.startsWith("- ")) {
+                    val itemTitle = t.removePrefix("- ").substringBefore(" — ").trim().lowercase()
+                    if (itemTitle.isNotEmpty()) sentTitles += itemTitle
+                }
+            }
+        }
+        if (sentTitles.isEmpty()) return emptySet()
+        return bucket.items.filter { it.title.trim().lowercase() in sentTitles }.map { it.id }.toSet()
     }
 
     fun builtCount(key: String): Int =
