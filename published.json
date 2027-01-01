@@ -60,19 +60,21 @@
     }
   },
   "beta": {
-    "version_code": 231,
-    "version_name": "3.0.0-beta.60",
+    "version_code": 232,
+    "version_name": "3.0.0-beta.61",
     "changelog": [
-      "Registered /btw, /bucket, and /plan in the slash commands menu (SlashCommandsCache) so they always appear in autocomplete with descriptions and argument hints",
-      "Fixed /btw, /bucket, and /plan failing to trigger when AgentX prepends hidden <agentx-expansion> memory/context blocks by stripping them before matching leading slash commands",
-      "Removed the flashing live Hook status pill above the floating dock during sends and replies",
-      "Hid the dock Bucket pill automatically once every item in that chat's Bucket List is already marked Sent"
+      "Unified Bucket List per chat (hiding older inline boxes except the latest), fixed 0-of-N unchecked bug when new items arrive via known_ids, polished the sheet header with a master Select all / Clear all toggle, and mounted PlanBucketSheet at ChatScreen level so the floating Bucket pill always opens",
+      "Hid all floating pills and dock items (Bucket, Plan, CI, Task, fake command circle) whenever a file is attached or the keyboard is open, bringing them back automatically afterward",
+      "Separated Ideas (```agentx-ideas / lightbulb icon / 'Use selected (N)') from Bucket List (concrete /plan build checklist) and updated the 'Brainstorm ideas' starter chip to emit Ideas",
+      "Fixed /btw side questions: passes open-chat context & running status, strips <!-- tool_call:N --> markers and renders full Markdown, stops the progress bar on IDLE as well as fully_idle, and suppresses 'Finished in 2s' notifications via AttentionHub.suppress",
+      "Defaulted new Antigravity and OpenCode chats to the Master folder ($HOME/projects) instead of /projects/agentx, and updated <agentx-expansion> so the first reply asks whether to create or pick a project folder as primary",
+      "Added fake Termux command circle toggle (```agentx-mock-cmd) and Ideas/Bucket/Plan/Enter Plan Mode//btw previews to UI Playground, started Changelog/About history from v3.0.0-beta.10 (code 181), and expanded sandboxSummary() so UI Playground sees all AgentX releases"
     ],
-    "published_at": "2027-01-01T04:23:35Z",
+    "published_at": "2027-01-01T05:30:29Z",
     "assets": {
-      "AgentX-v3.0.0-beta.60.apk": {
-        "size": 32965265,
-        "sha256": "b9c80562df3b5b301f75a10da04c3b03889f00c822c2e9f8c0e442255b71fdc8"
+      "AgentX-v3.0.0-beta.61.apk": {
+        "size": 32964965,
+        "sha256": "f3494fbc801b9e996d69c59f4c4a6c64da444d3fd53e125eb0988db31a381e63"
       }
     }
   },
