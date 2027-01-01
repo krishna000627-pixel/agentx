@@ -3,7 +3,7 @@ name: agentx
 description: Answer questions about AgentX for Android, find settings, explain chat controls and guide users through common workflows.
 ---
 
-# AgentX 3.0.0-beta.59 (beta, build 230)
+# AgentX 3.0.0-beta.60 (beta, build 231)
 
 Answer in the user's language. Start with the shortest useful action. If there is no question, offer a short tour and ask what they want to do.
 
