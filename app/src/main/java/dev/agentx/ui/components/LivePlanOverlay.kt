@@ -104,12 +104,26 @@ internal fun extractLivePlan(
                         awaitingApproval = false
                     }
                 }
-                name.equals("TodoWrite", ignoreCase = true) -> {
+                name.equals("TodoWrite", ignoreCase = true) || name.equals("todowrite", ignoreCase = true) -> {
                     val steps = parseTodoWrite(tc.command) ?: parseTodoWrite(tc.output)
                     if (!steps.isNullOrEmpty()) {
                         toolPlanSteps = steps
                         toolPlanSource = "Claude"
                         toolPlanTitle = "Task List"
+                        toolPlanOrder = seq
+                        awaitingApproval = false
+                    }
+                }
+                name.equals("update_plan", ignoreCase = true) ||
+                    name.endsWith(".update_plan", ignoreCase = true) ||
+                    name.equals("mcp__agentx_plan__update_plan", ignoreCase = true) ||
+                    name.equals("agentx_plan_update_plan", ignoreCase = true) -> {
+                    // AgentX's own plan tool (bridge planmcp): {title, steps:[{title,status}]} like update_steps.
+                    val steps = parseUpdateStepsJson(tc.command) ?: parseUpdateStepsJson(tc.output)
+                    if (!steps.isNullOrEmpty()) {
+                        toolPlanSteps = steps
+                        toolPlanSource = "AgentX"
+                        toolPlanTitle = parseAgentxPlanTitle(tc.command) ?: parseAgentxPlanTitle(tc.output) ?: "Execution Plan"
                         toolPlanOrder = seq
                         awaitingApproval = false
                     }
@@ -203,6 +217,17 @@ private fun parseUpdateStepsJson(raw: String?): List<LivePlanStep>? {
         val obj = JSONObject(raw.substring(start, end + 1))
         val arr = obj.optJSONArray("steps") ?: return@runCatching null
         parseStepArray(arr)
+    }.getOrNull()
+}
+
+/** The title of an AgentX update_plan call, when it sent one. */
+private fun parseAgentxPlanTitle(raw: String?): String? {
+    if (raw.isNullOrBlank()) return null
+    val start = raw.indexOf('{')
+    val end = raw.lastIndexOf('}')
+    if (start < 0 || end <= start) return null
+    return runCatching {
+        JSONObject(raw.substring(start, end + 1)).optString("title").trim().takeIf { it.isNotEmpty() }
     }.getOrNull()
 }
 

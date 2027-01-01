@@ -2,6 +2,7 @@ package dev.agentx.ui.components.pet
 
 import dev.agentx.data.attention.AgentNotifier
 import dev.agentx.data.attention.AttentionHub
+import dev.agentx.data.attention.AttentionPreview
 import dev.agentx.data.homescreen.HomeIcons
 import dev.agentx.i18n.L
 import androidx.compose.foundation.background
@@ -154,9 +155,18 @@ private fun GlanceCard(
                 Spacer(Modifier.height(4.dp))
                 Text(it, color = Muted, fontSize = 12.5.sp, lineHeight = 17.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            else -> (if (c.state == AttentionHub.FAILED) c.error else c.final).takeIf { it.isNotBlank() }?.let {
-                Spacer(Modifier.height(4.dp))
-                Text(it, color = Muted, fontSize = 12.5.sp, lineHeight = 17.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            else -> {
+                val raw = if (c.state == AttentionHub.FAILED) c.error else c.final
+                val display = if (c.state == AttentionHub.FAILED) {
+                    raw
+                } else {
+                    val cleaned = AttentionPreview.cleanFinal(raw)
+                    cleaned.text.ifBlank { AttentionPreview.readyText(cleaned.card).orEmpty() }
+                }
+                display.takeIf { it.isNotBlank() }?.let {
+                    Spacer(Modifier.height(4.dp))
+                    Text(it, color = Muted, fontSize = 12.5.sp, lineHeight = 17.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
         Spacer(Modifier.height(8.dp))

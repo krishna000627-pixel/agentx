@@ -4028,7 +4028,6 @@ fun ChatScreen(
                     onToggleItem = { id -> dev.agentx.data.agent.PlanBucketStore.toggleItem(globalBucketKey, activeBucket, id) },
                     onToggleGroup = { g -> dev.agentx.data.agent.PlanBucketStore.toggleGroup(globalBucketKey, activeBucket, g) },
                     onToggleAll = { dev.agentx.data.agent.PlanBucketStore.toggleAll(globalBucketKey, activeBucket) },
-                    onAddItem = { title, note -> dev.agentx.data.agent.PlanBucketStore.addCustomItem(globalBucketKey, title, note) },
                     onClear = {
                         globalBucketSheetOpen = false
                         dev.agentx.data.agent.PlanBucketStore.clearBucket(globalBucketKey, latestBucketCodeHash)

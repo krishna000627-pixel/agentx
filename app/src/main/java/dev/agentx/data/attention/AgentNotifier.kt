@@ -394,10 +394,15 @@ object AgentNotifier {
     /** A command that deletes, force-pushes and the like (approved only with the phone unlocked). */
     private fun isRisky(item: Item) = item.tool in commandTools && JarvisController.bashRisk(item.text) == JarvisController.Risk.RISKY
 
-    private fun endedText(c: ChatState): String = when {
-        c.state == AttentionHub.FAILED -> listOfNotNull(L.attention.notifier.stoppedWithError, c.error.takeIf { it.isNotBlank() }).joinToString(": ")
-        c.final.isNotBlank() -> c.final
-        else -> duration(c)?.let { L.attention.notifier.finishedInValue(it) } ?: L.attention.notifier.finished
+    private fun endedText(c: ChatState): String {
+        if (c.state == AttentionHub.FAILED) {
+            return listOfNotNull(L.attention.notifier.stoppedWithError, c.error.takeIf { it.isNotBlank() }).joinToString(": ")
+        }
+        // Card blocks are rendered natively in chat; never show their raw fences/JSON in a notification.
+        val cleaned = AttentionPreview.cleanFinal(c.final)
+        cleaned.text.takeIf { it.isNotBlank() }?.let { return it }
+        AttentionPreview.readyText(cleaned.card)?.let { return it }
+        return duration(c)?.let { L.attention.notifier.finishedInValue(it) } ?: L.attention.notifier.finished
     }
 
     private fun duration(c: ChatState): String? {

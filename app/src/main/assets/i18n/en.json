@@ -11950,6 +11950,8 @@
     "attention.notifier.asksValue": "Asks: {value}",
     "attention.notifier.asksAQuestion": "Asks you a question",
     "attention.notifier.planReady": "Plan ready for your review",
+    "attention.notifier.bucketReady": "Bucket List ready for your review",
+    "attention.notifier.ideasReady": "Ideas ready for your review",
     "attention.notifier.moreWaiting": {
       "one": "+{count} more waiting",
       "other": "+{count} more waiting"

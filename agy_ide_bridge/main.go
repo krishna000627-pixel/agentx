@@ -39,6 +39,7 @@ import (
 	"agentx-bridge/pkg/nativehost"
 	"agentx-bridge/pkg/opencode"
 	"agentx-bridge/pkg/phoneenv"
+	"agentx-bridge/pkg/planmcp"
 	"agentx-bridge/pkg/plugins"
 	"agentx-bridge/pkg/relocate"
 	"agentx-bridge/pkg/runlog"
@@ -185,6 +186,9 @@ func earlyMode(args []string) string {
 	if len(args) > 0 && args[0] == "relocate-debs" {
 		return "relocate-debs"
 	}
+	if len(args) > 0 && args[0] == "agentx-plan-mcp" {
+		return "agentx-plan-mcp"
+	}
 	for _, arg := range args {
 		if arg == "--native-host" || strings.HasPrefix(arg, "chrome-extension://") {
 			return "native-host"
@@ -211,6 +215,8 @@ func main() {
 		os.Exit(termuxmirrors.Main(args[1:]))
 	case "relocate-debs":
 		os.Exit(relocate.Main(args[1:], os.Stdin, os.Stdout, os.Stderr))
+	case "agentx-plan-mcp":
+		os.Exit(planmcp.Main(args[1:], os.Stdin, os.Stdout, os.Stderr))
 	case "native-host":
 		os.Exit(nativehost.Run(nativehost.ParseArgs(args)))
 	}

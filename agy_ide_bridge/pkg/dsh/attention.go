@@ -136,7 +136,7 @@ func (m *Manager) attnEventLocked(sid, typ string, data json.RawMessage) {
 				}
 			}
 			if t := strings.TrimSpace(b.String()); t != "" {
-				m.attn.final[sid] = attention.Clip(t)
+				m.attn.final[sid] = attention.ClipFinal(t)
 			}
 		}
 	case "turn/end":

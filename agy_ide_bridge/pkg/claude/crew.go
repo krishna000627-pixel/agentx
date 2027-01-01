@@ -14,6 +14,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"agentx-bridge/pkg/planmcp"
 )
 
 // CrewSpawn sets a Crew bot's chat up. Key identifies the whole setup (the extension hashes it): a different key
@@ -62,8 +64,19 @@ func (m *Manager) crewArgs(sessionID string, c *CrewSpawn) ([]string, error) {
 			args = append(args, "--system-prompt-snapshot", "off")
 		}
 	}
-	if len(c.McpServers) > 0 {
-		data, err := json.Marshal(map[string]interface{}{"mcpServers": c.McpServers})
+	// The AgentX live-plan tool rides in the crew's own MCP config file (one --mcp-config), so a crew
+	// bot updates its plan by tool call too. A crew server of the same name would win (plan.go).
+	servers := make(map[string]json.RawMessage, len(c.McpServers)+1)
+	for name, raw := range c.McpServers {
+		servers[name] = raw
+	}
+	if _, taken := servers[planmcp.ServerName]; !taken {
+		if raw, err := json.Marshal(planmcp.ClaudeEntry()); err == nil {
+			servers[planmcp.ServerName] = raw
+		}
+	}
+	{
+		data, err := json.Marshal(map[string]interface{}{"mcpServers": servers})
 		if err != nil {
 			return nil, err
 		}
@@ -80,9 +93,12 @@ func (m *Manager) crewArgs(sessionID string, c *CrewSpawn) ([]string, error) {
 		// "" = no built-in tools at all (only MCP tools are left)
 		args = append(args, "--tools", strings.Join(*c.Tools, ","))
 	}
-	if len(c.AllowedTools) > 0 {
-		args = append(args, "--allowedTools", strings.Join(c.AllowedTools, ","))
+	allowed := append([]string{}, c.AllowedTools...)
+	if len(allowed) == 0 || !containsTool(allowed, planToolName) {
+		// The plan recorder (plan.go) never needs an approval.
+		allowed = append(allowed, planToolName)
 	}
+	args = append(args, "--allowedTools", strings.Join(allowed, ","))
 	if len(c.DisallowedTools) > 0 {
 		args = append(args, "--disallowedTools", strings.Join(c.DisallowedTools, ","))
 	}
@@ -109,6 +125,7 @@ func (m *Manager) crewArgs(sessionID string, c *CrewSpawn) ([]string, error) {
 func (m *Manager) removeCrewFiles(sessionID string) {
 	if sessionIDRe.MatchString(sessionID) {
 		_ = os.RemoveAll(m.crewDir(sessionID))
+		_ = os.RemoveAll(m.planDir(sessionID))
 	}
 }
 

@@ -213,7 +213,7 @@ func (m *Manager) attnEvent(raw []byte, final map[string]string, exited <-chan s
 		}
 	case "session.text.ended":
 		if t := str(d, "text"); t != "" && sid != "" {
-			final[sid] = attention.Clip(t)
+			final[sid] = attention.ClipFinal(t)
 		}
 	case "permission.asked":
 		it := attention.Item{ID: str(d, "id"), Kind: attention.Approval, Tool: str(d, "action")}
@@ -328,6 +328,16 @@ func openCodeStep(name string, in map[string]interface{}) (kind, text string) {
 			for _, t := range todos {
 				if tm, ok := t.(map[string]interface{}); ok && str(tm, "status") == "in_progress" {
 					return "plan", str(tm, "content")
+				}
+			}
+		}
+		return "", ""
+	case "agentx_plan_update_plan", "update_plan":
+		// AgentX's own plan tool (providers.go): steps carry title/status.
+		if steps, ok := in["steps"].([]interface{}); ok {
+			for _, t := range steps {
+				if tm, ok := t.(map[string]interface{}); ok && str(tm, "status") == "in_progress" {
+					return "plan", str(tm, "title")
 				}
 			}
 		}

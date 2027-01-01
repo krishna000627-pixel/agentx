@@ -98,7 +98,7 @@ func (m *Manager) attnNotificationLocked(method, tid string, params json.RawMess
 				if m.attnFinal == nil {
 					m.attnFinal = map[string]string{}
 				}
-				m.attnFinal[tid] = attention.Clip(str(p.Item, "text"))
+				m.attnFinal[tid] = attention.ClipFinal(str(p.Item, "text"))
 			}
 			return
 		}

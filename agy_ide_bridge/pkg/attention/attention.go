@@ -147,6 +147,83 @@ func key(agent, id string) string { return agent + "\x00" + id }
 
 func now() int64 { return time.Now().UnixMilli() }
 
+// cardLangs are the fenced blocks AgentX renders as its own cards in chat (plan cards, the
+// bucket/ideas sheet, title chips, memory blocks and the mock previews). They are app protocol,
+// not words for the user, so they must never become a notification line.
+var cardLangs = map[string]bool{
+	"plan": true, "agentx-title": true, "agentx-bucket": true, "agentx-mock-bucket": true,
+	"agentx-ideas": true, "agentx-mock-ideas": true, "agentx-mock-cmd": true,
+	"agentx-enter-plan": true, "agentx-mock-ci": true, "agentx-mock-diff": true,
+	"agentx-memory": true, "antigem-memory": true,
+}
+
+// fenceLang reads one line as a fenced-code opener: its language (lower-cased) and the rest of
+// the line after the language. ok is false for a line that is not an opener.
+func fenceLang(line string) (lang, rest string, ok bool) {
+	t := strings.TrimLeft(line, " \t")
+	n := 0
+	for n < len(t) && t[n] == '`' {
+		n++
+	}
+	if n < 3 {
+		return "", "", false
+	}
+	rest = strings.TrimLeft(t[n:], " \t")
+	lang = rest
+	if i := strings.IndexAny(rest, " \t"); i >= 0 {
+		lang, rest = rest[:i], rest[i:]
+	} else {
+		rest = ""
+	}
+	lang = strings.ToLower(strings.Trim(lang, " \t\r`"))
+	return lang, rest, true
+}
+
+// stripCardBlocks removes every card block (see cardLangs) from s and reports the language of
+// the first one removed ("" when there was none). An unclosed card runs to the end of s.
+func stripCardBlocks(s string) (string, string) {
+	s = strings.ReplaceAll(s, "\r\n", "\n")
+	var out []string
+	kind := ""
+	inCard := false
+	for _, line := range strings.Split(s, "\n") {
+		if inCard {
+			if _, _, isFence := fenceLang(line); isFence {
+				inCard = false
+			}
+			continue
+		}
+		if lang, rest, isFence := fenceLang(line); isFence && cardLangs[lang] {
+			if kind == "" {
+				kind = lang
+			}
+			if !strings.Contains(rest, "```") {
+				inCard = true
+			}
+			continue
+		}
+		out = append(out, line)
+	}
+	return strings.Join(out, "\n"), kind
+}
+
+// ClipFinal is Clip for a finished reply: card blocks are taken out first, so the line the app
+// shows is the first line the user can actually read. When the reply was only a card block,
+// nothing readable remains; the clipped fence line is kept as the marker instead, and the app
+// (which words notifications in the user's language) turns it into its own line. The marker is
+// exactly what Clip produced for such a reply before card blocks were stripped, so an older app
+// shows no worse than it did.
+func ClipFinal(s string) string {
+	cleaned, kind := stripCardBlocks(s)
+	if clipped := Clip(cleaned); clipped != "" {
+		return clipped
+	}
+	if kind != "" {
+		return "```" + kind + " …"
+	}
+	return ""
+}
+
 // Clip shortens text for a notification line: one line, at most maxText characters.
 func Clip(s string) string {
 	s = strings.TrimSpace(s)
@@ -338,7 +415,7 @@ func (s *Store) TurnEnded(agent, id, state, final, errText string) {
 	if c == nil || (c.State != Working && len(c.Waiting) == 0) {
 		return
 	}
-	c.State, c.Ended, c.Final, c.Error, c.Step, c.Waiting = state, now(), Clip(final), Clip(errText), nil, nil
+	c.State, c.Ended, c.Final, c.Error, c.Step, c.Waiting = state, now(), ClipFinal(final), Clip(errText), nil, nil
 	s.changedLocked(c)
 }
 

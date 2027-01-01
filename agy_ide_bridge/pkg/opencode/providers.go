@@ -14,6 +14,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"agentx-bridge/pkg/planmcp"
 )
 
 // Custom providers: endpoints the user adds by URL (any OpenAI-compatible API — Ollama, LM Studio, vLLM, LiteLLM,
@@ -298,6 +300,15 @@ func (m *Manager) writeConfig() error {
 	if crew, err := m.loadCrew(); err == nil {
 		mergeCrew(cfg, servers, crew)
 	}
+	// The AgentX live-plan tool (pkg/planmcp): this bridge binary as a local MCP server, so a plan
+	// update is a tool call mid-turn instead of a ```plan text block that ends the reply. The user's
+	// own server of the same name wins; the allow rule (after crew's deny rules) keeps it approval-free.
+	if _, taken := servers[planmcp.ServerName]; !taken {
+		servers[planmcp.ServerName] = planmcp.OpenCodeEntry()
+	}
+	planRules, _ := cfg["permissions"].([]map[string]string)
+	planRules = append(planRules, map[string]string{"action": planmcp.ServerName + "_*", "resource": "*", "effect": "allow"})
+	cfg["permissions"] = planRules
 	if len(servers) > 0 {
 		cfg["mcp"] = map[string]interface{}{"servers": servers}
 	}

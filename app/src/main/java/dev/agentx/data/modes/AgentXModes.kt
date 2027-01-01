@@ -27,7 +27,7 @@ enum class AgentXMode(
         id = "deep_plan",
         label = "Deep Plan",
         summary = "Plan-first guardrail: emit an inline ```plan card before coding",
-        promptRule = "Mode: DEEP PLAN — ALWAYS emit a structured inline ```plan fenced Markdown block (`[ ]` todo, `[/]` active, `[x]` done) before modifying code, and re-emit it updated as steps progress."
+        promptRule = "Mode: DEEP PLAN — ALWAYS create an up-to-date plan before modifying code and re-update it as steps progress: prefer a plan tool (`update_plan`, `TodoWrite`/`todowrite`, `update_steps`) when one is available and keep working after calling it; otherwise emit a structured inline ```plan fenced Markdown block (`[ ]` todo, `[/]` active, `[x]` done) and re-emit it updated."
     ),
     UNKILLABLE(
         id = "unkillable",

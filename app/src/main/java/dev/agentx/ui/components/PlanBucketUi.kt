@@ -19,7 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.ChevronRight
@@ -34,7 +33,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -182,7 +180,6 @@ fun BucketListBox(
             isMock = isMock,
             onToggleItem = { id -> PlanBucketStore.toggleItem(key, bucket, id) },
             onToggleGroup = { groupName -> PlanBucketStore.toggleGroup(key, bucket, groupName) },
-            onAddItem = if (!isIdeas && !isMock) { { title, note -> PlanBucketStore.addCustomItem(key, title, note) } } else null,
             onClear = if (!isIdeas && !isMock) {
                 {
                     mockSheetOpen = false
@@ -222,7 +219,6 @@ fun PlanBucketSheet(
     onToggleItem: (String) -> Unit,
     onToggleGroup: (String) -> Unit,
     onToggleAll: () -> Unit = {},
-    onAddItem: ((String, String) -> Unit)? = null,
     onClear: (() -> Unit)? = null,
     onStartBuilding: () -> Unit,
     onDismiss: () -> Unit
@@ -239,7 +235,6 @@ fun PlanBucketSheet(
     val isIdeas = bucket.kind == PlanBucketKind.IDEAS
     val accent = if (isIdeas) AppColors.warning else MaterialTheme.colorScheme.primary
     val titleText = if (isIdeas) "Ideas" else "Bucket List"
-    var showAddDialog by remember { mutableStateOf(false) }
     var showClearDialog by remember { mutableStateOf(false) }
 
     ModalBottomSheet(
@@ -300,19 +295,6 @@ fun PlanBucketSheet(
                             .padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
-                if (onAddItem != null) {
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(999.dp))
-                            .clickable { showAddDialog = true }
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(3.dp)
-                    ) {
-                        Icon(Icons.Outlined.Add, contentDescription = null, tint = accent, modifier = Modifier.size(16.dp))
-                        Text(text = "Add item", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = accent)
-                    }
-                }
             }
 
             Spacer(Modifier.height(6.dp))
@@ -328,7 +310,7 @@ fun PlanBucketSheet(
             ) {
                 if (visibleItems.isEmpty() && hiddenCompletedCount > 0) {
                     Text(
-                        text = "All $hiddenCompletedCount item(s) are already done and hidden. Tap Add item to add more.",
+                        text = "All $hiddenCompletedCount item(s) are already done and hidden.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp)
@@ -477,44 +459,6 @@ fun PlanBucketSheet(
                 }
             }
         }
-    }
-
-    if (showAddDialog && onAddItem != null) {
-        var newTitle by remember { mutableStateOf("") }
-        var newNote by remember { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { showAddDialog = false },
-            title = { Text("Add to Bucket List", fontWeight = FontWeight.Bold) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = newTitle,
-                        onValueChange = { newTitle = it },
-                        singleLine = true,
-                        label = { Text("Task title") },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = newNote,
-                        onValueChange = { newNote = it },
-                        label = { Text("Short note (optional)") },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    enabled = newTitle.isNotBlank(),
-                    onClick = {
-                        onAddItem(newTitle, newNote)
-                        showAddDialog = false
-                    }
-                ) { Text("Add") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showAddDialog = false }) { Text("Cancel") }
-            }
-        )
     }
 
     if (showClearDialog && onClear != null) {

@@ -459,6 +459,10 @@ func (s *Session) spawnLocked() error {
 			return fmt.Errorf("crew setup: %w", err)
 		}
 		args = append(args, crew...)
+	} else {
+		// Ordinary chats get the AgentX live-plan tool (plan.go); crewArgs folds it into a crew bot's
+		// own MCP config instead, so the two never pass rival --mcp-config flags.
+		args = append(args, s.mgr.planArgs(s.ID)...)
 	}
 
 	transcript := s.mgr.FindTranscript(s.ID)

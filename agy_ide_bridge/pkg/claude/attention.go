@@ -314,6 +314,15 @@ func claudeStep(name string, input json.RawMessage) (kind, text string) {
 			}
 		}
 		return "", ""
+	case planToolName:
+		// AgentX's own plan tool (plan.go): steps carry title/status, same wording as TodoWrite above.
+		steps, _ := in["steps"].([]interface{})
+		for _, t := range steps {
+			if tm, ok := t.(map[string]interface{}); ok && str(tm, "status") == "in_progress" {
+				return "plan", str(tm, "title")
+			}
+		}
+		return "", ""
 	case "AskUserQuestion", "ExitPlanMode", "EnterPlanMode", "BashOutput", "KillShell", "KillBash", "ToolSearch":
 		return "", ""
 	}

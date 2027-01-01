@@ -275,31 +275,6 @@ object PlanBucketStore {
         setChecked(key, next)
     }
 
-    fun addCustomItem(key: String, title: String, note: String = "", group: String = "Added by you") {
-        val cleanTitle = title.trim()
-        if (cleanTitle.isEmpty()) return
-        val existing = _bucketsByKey.value[key] ?: loadBucketFromPrefs(key) ?: PlanBucket(title = "Bucket List", items = emptyList())
-        val id = "custom_${System.currentTimeMillis()}"
-        val item = PlanBucketItem(
-            id = id,
-            title = cleanTitle,
-            note = note.trim(),
-            group = group.ifBlank { "Added by you" },
-            defaultSelected = true
-        )
-        val updated = existing.copy(items = existing.items + item)
-        _bucketsByKey.value = _bucketsByKey.value + (key to updated)
-        val nextChecked = (_checkedByKey.value[key] ?: checkedIdsFor(key, existing)) + id
-        val nextKnown = knownIdsFor(key) + id
-        _knownIdsByKey.value = _knownIdsByKey.value + (key to nextKnown)
-        _checkedByKey.value = _checkedByKey.value + (key to nextChecked)
-        sp?.edit()
-            ?.putString(KEY_BUCKET_PREFIX + key, encodeBucket(updated))
-            ?.putStringSet(KEY_KNOWN_PREFIX + key, HashSet(nextKnown))
-            ?.putStringSet(KEY_CHECKED_PREFIX + key, HashSet(nextChecked))
-            ?.apply()
-    }
-
     fun markBuilt(key: String, count: Int, itemIds: Set<String> = emptySet()) {
         _builtByKey.value = _builtByKey.value + (key to count)
         val merged = builtIdsFor(key) + itemIds
