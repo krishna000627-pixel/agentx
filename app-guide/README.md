@@ -4,7 +4,7 @@ These are the Markdown files bundled with AgentX’s `/agentx` command. Choose t
 
 A stable guide has not been published yet. Check the version before following prerelease instructions.
 
-## Beta · 3.0.0-beta.65 (beta, build 236)
+## Beta · 3.0.0-beta.66 (beta, build 237)
 
 - [Settings and exact menu paths](beta/references/settings.md) — search for a label or keyword and read the heading above it for the full path.
 - [How to use AgentX](beta/references/app.md) — chat controls, agents, shortcuts, slash commands and troubleshooting.
