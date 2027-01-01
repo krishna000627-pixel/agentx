@@ -124,8 +124,12 @@ fun SwarKathaToolHost(
     val volumeScrollEvents = remember { MutableSharedFlow<Int>(extraBufferCapacity = 4) }
 
     LaunchedEffect(isVisible) {
-        if (isVisible) vm.refreshBatteryStatus()
-        else vm.persistPlaybackPositionNow()
+        if (isVisible) {
+            vm.refreshBatteryStatus()
+        } else {
+            vm.persistPlaybackPositionNow()
+            vm.keepWarmAndPreloadNextOnUiExit()
+        }
     }
 
     DivyaAmarTheme(appTheme = state.appTheme) {

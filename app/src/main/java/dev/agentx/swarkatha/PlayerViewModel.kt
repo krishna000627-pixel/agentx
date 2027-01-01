@@ -516,9 +516,9 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
      * Only runs when preloadEnabled is ON, capped at MAX_PRELOAD_CHAPTERS (2) and preloadCacheCapMb,
      * and strictly when the single TTS engine is idle (not currently speaking live!).
      */
-    private fun pumpPreloadQueue() {
+    private fun pumpPreloadQueue(force: Boolean = false) {
         val st = _state.value
-        if (!st.preloadEnabled || !ttsEngine.isEngineReady() || ttsEngine.isBusyWithLiveSpeech() || activeSynthKey != null) return
+        if ((!st.preloadEnabled && !force) || !ttsEngine.isEngineReady() || ttsEngine.isBusyWithLiveSpeech() || activeSynthKey != null) return
         val capBytes = st.preloadCacheCapMb.toLong() * 1024L * 1024L
         if (preloadBytes.get() >= capBytes) {
             _state.update { it.copy(isPreloadingActive = false) }
@@ -614,6 +614,47 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         prefs.preloadEnabled = true
         _state.update { it.copy(preloadEnabled = true, toastMessage = "Preloading up to 2 chapters (single engine, ${it.preloadCacheCapMb} MB cap)") }
         pumpPreloadQueue()
+    }
+
+    /** Keeps TTS warm and preloads the next chapter audio silently whenever the user leaves Swar Katha's UI. */
+    fun keepWarmAndPreloadNextOnUiExit() {
+        val st = _state.value
+        if (st.readerModeEnabled || st.currentChapter == null) return
+        if (!st.isPlaying && st.sleepTimerRemainingMin <= 0 && !st.sleepTimerEndOfChapter) return
+        PlaybackRuntime.ensureTtsEngine(getApplication())
+        val albumId = st.selectedAlbumId
+        if (albumId != null && chaptersCache[albumId].isNullOrEmpty()) {
+            viewModelScope.launch(Dispatchers.IO) {
+                runCatching { repo.loadChapters(albumId) }.getOrNull()?.let { chaptersCache[albumId] = it }
+            }
+        }
+        if (ttsEngine.isEngineReady() && !ttsEngine.isBusyWithLiveSpeech()) {
+            pumpPreloadQueue(force = true)
+        }
+    }
+
+    /** Immediately pauses and unloads TTS, BGM, voice player, preload cache, wake lock, and notification service. */
+    private fun unloadAfterSleepTimer(message: String) {
+        pause()
+        persistPlaybackPositionNow()
+        linePauseJob?.cancel()
+        sleepTimerJob?.cancel()
+        releaseVoicePlayer()
+        clearPreloadCache()
+        chaptersCache.clear()
+        releaseWakeLock()
+        abandonAudioFocus()
+        runCatching { PlaybackRuntime.releaseIfIdle() }
+        PlaybackNotificationService.stop(getApplication())
+        PlaybackNotificationService.trimMemory()
+        _state.update {
+            it.copy(
+                sleepTimerRemainingMin = 0,
+                sleepTimerEndOfChapter = false,
+                isPreloadingActive = false,
+                toastMessage = message
+            )
+        }
     }
 
     fun setPreloadEnabled(enabled: Boolean) {
@@ -1448,14 +1489,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             }
             if (state.isPlaying) speakCurrentLine()
         } else if (stopOnEndOfChapter) {
-            pause()
-            _state.update {
-                it.copy(
-                    sleepTimerEndOfChapter = false,
-                    sleepTimerRemainingMin = 0,
-                    toastMessage = "Sleep timer paused at end of Ep ${chapter.number}"
-                )
-            }
+            unloadAfterSleepTimer("Sleep timer finished — unloaded Ep ${chapter.number}")
         } else if (autoNextChapter) {
             val curChIdx = state.chapters.indexOfFirst { it.id == chapter.id }
             val nextCh = state.chapters.getOrNull(curChIdx + 1)
@@ -1878,10 +1912,9 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                             bgmSfx.configure(_state.value.bgmEnabled, origVol * (s.toFloat() / steps), _state.value.sfxEnabled)
                             delay(1_000L)
                         }
-                        pause()
                         bgmSfx.configure(_state.value.bgmEnabled, origVol, _state.value.sfxEnabled)
+                        unloadAfterSleepTimer("Sleep timer finished — audio unloaded")
                         rem = 0
-                        _state.update { it.copy(sleepTimerRemainingMin = 0) }
                     } else {
                         delay(60_000L)
                         rem--

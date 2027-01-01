@@ -45,11 +45,12 @@
   ],
   "is_critical": false,
   "beta": {
-    "version_code": 238,
-    "version_name": "3.0.0-beta.67",
+    "version_code": 239,
+    "version_name": "3.0.0-beta.68",
     "changelog": [
-      "Fixed Gallery 90° photo rotation clipping: measures each photo's real aspect ratio inside BoxWithConstraints and smoothly animates the exact fit scale so tall screenshots and wide landscape photos fit cleanly with zero cropping at 0°/90°/180°/270°",
-      "Fixed SwarKatha Player button contrast: switched the Play/Pause button (and any matching primary controls) from hardcoded white-on-accent to MaterialTheme.colorScheme.primary / onPrimary so the icon is sharp across every theme"
+      "Kept SwarKatha TTS warm and silently preloaded the next chapter when leaving SwarKatha's UI (whenever playback or a sleep timer is active) so background listening stays smooth",
+      "Auto-unloaded SwarKatha when the sleep timer finishes (both countdown and end-of-chapter timers): pauses, saves position, clears preload and chapter caches, releases voice player, wake lock, audio focus, and idle TTS/BGM runtime, and stops the notification service",
+      "Unloaded Gallery completely when switching away so its photo list, viewer, and Coil requests are dropped immediately to free RAM on 4 GB devices"
     ]
   },
   "alpha": {

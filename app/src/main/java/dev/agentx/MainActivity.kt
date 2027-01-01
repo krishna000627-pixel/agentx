@@ -808,9 +808,7 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
 
-                                // Lightweight native Kotlin Gallery Tool (lazy compose on first open so Pages snapshot stays crisp)
-                                var hasEverOpenedGallery by remember { mutableStateOf(false) }
-                                if (currentViewMode == AppViewMode.GALLERY) hasEverOpenedGallery = true
+                                // Lightweight native Kotlin Gallery Tool (unloads completely when left to free RAM on 4 GB devices)
                                 PaneBox(visibleMode == AppViewMode.GALLERY,
                                     modifier = Modifier
                                         .fillMaxSize()
@@ -818,9 +816,9 @@ class MainActivity : ComponentActivity() {
                                         .pageSnapshotSource(AppViewMode.GALLERY, pageOverviewInUse)
                                         .hiddenWhileOffscreen(visibleMode == AppViewMode.GALLERY)
                                 ) {
-                                    if (hasEverOpenedGallery) {
+                                    if (visibleMode == AppViewMode.GALLERY) {
                                         dev.agentx.ui.gallery.GalleryScreen(
-                                            isVisible = visibleMode == AppViewMode.GALLERY,
+                                            isVisible = true,
                                             onAttachToChat = { uri ->
                                                 chatViewModel.addAttachmentFromUri(uri, this@MainActivity)
                                                 nav.open(AppViewMode.CHAT)
