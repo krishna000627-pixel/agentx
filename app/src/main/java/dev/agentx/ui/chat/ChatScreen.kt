@@ -3668,10 +3668,20 @@ fun ChatScreen(
                     val plan = activePlan
                     val showPlan = showPlanPillOuter && plan != null
                     val showTaskInDock = useCombinedDock && windowVisible && showTaskBall
+                    val dockAgyPlanOn by viewModel.agyBackend.planMode.collectAsState()
+                    val dockOpenCodeAgent by viewModel.openCodeBackend.agent.collectAsState()
+                    val dockHookLabel by viewModel.agyBackend.activeHookLabel.collectAsState()
+                    val dockBucketMap by dev.agentx.data.agent.PlanBucketStore.bucketsByKey.collectAsState()
+                    val activePlanAgent = currentConv?.agent ?: newChatAgent
+                    val activePlanModeOn = when (activePlanAgent) {
+                        dev.agentx.domain.model.AgentKind.OPENCODE -> dockOpenCodeAgent == "plan"
+                        dev.agentx.domain.model.AgentKind.AGY -> dockAgyPlanOn
+                        else -> false
+                    }
                     val activeBucketKey = dev.agentx.data.agent.PlanBucketStore.chatKey(activePlanAgent, currentConv?.id)
                     val showBucketChip = activePlanModeOn && windowVisible && !drawerState.revealed && !ciSheetOpen &&
-                        (bucketMap[activeBucketKey] != null || dev.agentx.data.agent.PlanBucketStore.bucketFor(activeBucketKey) != null)
-                    val showHookChip = isAgyChat && !agyActiveHookLabel.isNullOrBlank() && windowVisible && !drawerState.revealed && !ciSheetOpen
+                        (dockBucketMap[activeBucketKey] != null || dev.agentx.data.agent.PlanBucketStore.bucketFor(activeBucketKey) != null)
+                    val showHookChip = isAgyChat && !dockHookLabel.isNullOrBlank() && windowVisible && !drawerState.revealed && !ciSheetOpen
                     if (showPlan || showMiniCiPill || showTaskInDock || showBucketChip || showHookChip) {
                         val planSide = when (config.preset) {
                             dev.agentx.data.preferences.FloatingControlsPreset.RIGHT_FOCUS ->
@@ -3685,14 +3695,14 @@ fun ChatScreen(
                                 .jumpPlacement(config.copy(position = planSide, sideOffsetDp = 12)),
                             horizontalAlignment = if (isLeft) Alignment.Start else Alignment.End
                         ) {
-                            if (showHookChip && !agyActiveHookLabel.isNullOrBlank()) {
+                            if (showHookChip && !dockHookLabel.isNullOrBlank()) {
                                 Surface(
                                     shape = RoundedCornerShape(999.dp),
                                     color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.92f),
                                     modifier = Modifier.padding(bottom = 4.dp)
                                 ) {
                                     Text(
-                                        text = agyActiveHookLabel.orEmpty(),
+                                        text = dockHookLabel.orEmpty(),
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Medium,
                                         color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -3879,10 +3889,8 @@ fun ChatScreen(
     }
 
     val agyPlanModeActive by viewModel.agyBackend.planMode.collectAsState()
-    val agyActiveHookLabel by viewModel.agyBackend.activeHookLabel.collectAsState()
     val agySideQuestion by viewModel.agyBackend.sideQuestion.collectAsState()
     val openCodeAgentActive by viewModel.openCodeBackend.agent.collectAsState()
-    val bucketMap by dev.agentx.data.agent.PlanBucketStore.bucketsByKey.collectAsState()
     val activePlanAgent = currentConv?.agent ?: newChatAgent
     val activePlanModeOn = when (activePlanAgent) {
         dev.agentx.domain.model.AgentKind.OPENCODE -> openCodeAgentActive == "plan"
