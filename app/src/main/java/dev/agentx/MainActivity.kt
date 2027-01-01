@@ -790,7 +790,9 @@ class MainActivity : ComponentActivity() {
                                     )
                                 }
 
-                                // Persistent Swar Katha Tool (lazy UI mount; audio & notification service keep running in background)
+                                // Persistent Swar Katha Tool (lazy compose on first open so Pages snapshot stays crisp; audio runs in background)
+                                var hasEverOpenedSwarKatha by remember { mutableStateOf(false) }
+                                if (currentViewMode == AppViewMode.SWARKATHA) hasEverOpenedSwarKatha = true
                                 PaneBox(visibleMode == AppViewMode.SWARKATHA,
                                     modifier = Modifier
                                         .fillMaxSize()
@@ -798,15 +800,17 @@ class MainActivity : ComponentActivity() {
                                         .pageSnapshotSource(AppViewMode.SWARKATHA, pageOverviewInUse)
                                         .hiddenWhileOffscreen(visibleMode == AppViewMode.SWARKATHA)
                                 ) {
-                                    if (visibleMode == AppViewMode.SWARKATHA) {
+                                    if (hasEverOpenedSwarKatha) {
                                         dev.agentx.swarkatha.SwarKathaToolHost(
-                                            isVisible = true,
+                                            isVisible = visibleMode == AppViewMode.SWARKATHA,
                                             onClose = { if (history.activeMode == AppViewMode.SWARKATHA) nav.back(visitId) }
                                         )
                                     }
                                 }
 
-                                // Lightweight native Kotlin Gallery Tool (lazy UI mount for low RAM on 4 GB devices)
+                                // Lightweight native Kotlin Gallery Tool (lazy compose on first open so Pages snapshot stays crisp)
+                                var hasEverOpenedGallery by remember { mutableStateOf(false) }
+                                if (currentViewMode == AppViewMode.GALLERY) hasEverOpenedGallery = true
                                 PaneBox(visibleMode == AppViewMode.GALLERY,
                                     modifier = Modifier
                                         .fillMaxSize()
@@ -814,9 +818,9 @@ class MainActivity : ComponentActivity() {
                                         .pageSnapshotSource(AppViewMode.GALLERY, pageOverviewInUse)
                                         .hiddenWhileOffscreen(visibleMode == AppViewMode.GALLERY)
                                 ) {
-                                    if (visibleMode == AppViewMode.GALLERY) {
+                                    if (hasEverOpenedGallery) {
                                         dev.agentx.ui.gallery.GalleryScreen(
-                                            isVisible = true,
+                                            isVisible = visibleMode == AppViewMode.GALLERY,
                                             onAttachToChat = { uri ->
                                                 chatViewModel.addAttachmentFromUri(uri, this@MainActivity)
                                                 nav.open(AppViewMode.CHAT)

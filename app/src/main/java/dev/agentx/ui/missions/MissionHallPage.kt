@@ -336,7 +336,7 @@ fun MissionHallPage(
                                 targetToday = dailyTarget,
                                 readyCount = readyToClaim.size,
                                 onTapReady = {
-                                    readyToClaim.firstOrNull()?.let { openMissionId = it.id } ?: run { selectedTab = 1 }
+                                    readyToClaim.firstOrNull()?.let { openMissionId = it.id } ?: run { selectedTab = 2 }
                                 }
                             )
 
@@ -788,7 +788,7 @@ private fun FloatingTabPill(
     val colors = MaterialTheme.colorScheme
     val dark = isAppInDarkTheme()
     val shape = RoundedCornerShape(999.dp)
-    val tabs = listOf("Daily", if (activeCount > 0) "Active $activeCount" else "Active", if (rewardsCount > 0) "Rewards $rewardsCount" else "Rewards")
+    val tabs = listOf("Daily", "Active", "Rewards")
 
     Surface(
         shape = shape,
@@ -817,7 +817,7 @@ private fun FloatingTabPill(
                         .clip(shape)
                         .background(if (selected) colors.primary.copy(alpha = 0.18f) else Color.Transparent)
                         .clickable { onSelect(idx) }
-                        .padding(horizontal = 16.dp, vertical = 9.dp),
+                        .padding(horizontal = 18.dp, vertical = 9.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(

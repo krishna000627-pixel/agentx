@@ -2,13 +2,14 @@ package dev.agentx.swarkatha.ui.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import dev.agentx.swarkatha.data.AppTheme
+import dev.agentx.ui.settings.components.settingsCardColor
 
 /**
- * Restyles all Swar Katha screens using AgentX's live Material 3 / Eta theme tokens
- * (follows light, dark, pure black, and Monet automatically) while preserving 100% of
- * Swar Katha's exact features, audio engine, voice separation, and backup logic.
+ * Matches Swar Katha to Mission Hall's sleek Dribbble Dark Bento × Liquid Glass styling
+ * using AgentX's live Material 3 / Eta theme roles (light, dark, pure black, and Monet).
  */
 @Composable
 fun DivyaAmarTheme(
@@ -17,20 +18,18 @@ fun DivyaAmarTheme(
 ) {
     val scheme = MaterialTheme.colorScheme
     val dark = scheme.surface.luminance() < 0.5f
+    val cardBase = settingsCardColor()
 
-    // Keep Swar Katha semantic tokens synced to AgentX's active scheme.
     IsDarkAppTheme = dark
-    ObsidianBg = scheme.surface
+    ObsidianBg = Color.Transparent
     DeepSurface = scheme.surface
-    CardSurface = if (dark && scheme.surface == androidx.compose.ui.graphics.Color.Black) {
-        androidx.compose.ui.graphics.Color(0xFF1B1B1B)
-    } else scheme.surfaceContainer
-    CardElevated = scheme.surfaceContainerHigh
-    CardBorder = scheme.outlineVariant.copy(alpha = 0.45f)
-    GlassFill = scheme.surfaceContainerHigh.copy(alpha = if (dark) 0.72f else 0.85f)
-    GlassFillStrong = scheme.surfaceContainer.copy(alpha = if (dark) 0.92f else 0.96f)
-    GlassStroke = scheme.onSurface.copy(alpha = if (dark) 0.16f else 0.10f)
-    PurpleGlowTop = scheme.primary.copy(alpha = if (dark) 0.22f else 0.10f)
+    CardSurface = cardBase.copy(alpha = if (dark) 0.78f else 0.92f)
+    CardElevated = scheme.surfaceContainerHigh.copy(alpha = if (dark) 0.86f else 0.96f)
+    CardBorder = (if (dark) Color.White else Color.Black).copy(alpha = if (dark) 0.18f else 0.08f)
+    GlassFill = cardBase.copy(alpha = if (dark) 0.72f else 0.88f)
+    GlassFillStrong = cardBase.copy(alpha = if (dark) 0.90f else 0.96f)
+    GlassStroke = (if (dark) Color.White else Color.Black).copy(alpha = if (dark) 0.22f else 0.10f)
+    PurpleGlowTop = scheme.primary.copy(alpha = if (dark) 0.18f else 0.09f)
     PurpleGlowMid = scheme.surface
     AccentOrange = scheme.primary
     AccentAmber = scheme.primary
@@ -39,6 +38,5 @@ fun DivyaAmarTheme(
     TextSecondary = scheme.onSurfaceVariant
     TextMuted = scheme.onSurfaceVariant.copy(alpha = 0.72f)
 
-    // Preserve active MaterialTheme & Typography from AgentX directly.
     content()
 }

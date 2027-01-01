@@ -10,6 +10,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,9 +18,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -188,12 +193,39 @@ fun SwarKathaToolHost(
             if (uri != null) vm.restoreBackup(uri)
         }
 
+        val bottomSpace = dev.agentx.ui.components.LocalBottomSpace.current
+        val colors = MaterialTheme.colorScheme
+        val dark = dev.agentx.theme.isAppInDarkTheme()
+        val glowPrimary = colors.primary.copy(alpha = if (dark) 0.16f else 0.09f)
+        val glowSecondary = dev.agentx.theme.AppColors.accentAlt.copy(alpha = if (dark) 0.10f else 0.05f)
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(ObsidianBg)
-                .safeDrawingPadding()
+                .background(colors.surface)
         ) {
+            // Soft ambient radial glow matching Mission Hall's liquid-glass canvas
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(glowPrimary, Color.Transparent),
+                        center = Offset(size.width * 0.22f, size.height * 0.14f),
+                        radius = size.width * 0.9f
+                    )
+                )
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(glowSecondary, Color.Transparent),
+                        center = Offset(size.width * 0.85f, size.height * 0.30f),
+                        radius = size.width * 0.75f
+                    )
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .safeDrawingPadding()
+                    .padding(bottom = bottomSpace)
+            ) {
             AnimatedContent(
                 targetState = currentRoute,
                 transitionSpec = { fadeIn() togetherWith fadeOut() },
@@ -477,6 +509,7 @@ fun SwarKathaToolHost(
                 hostState = snackbarHostState,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp)
             )
+            }
         }
     }
 }

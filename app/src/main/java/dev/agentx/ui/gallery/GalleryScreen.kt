@@ -11,11 +11,17 @@ import android.provider.MediaStore
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,6 +38,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -201,6 +208,7 @@ fun GalleryScreen(
             pageCount = { filtered.size }
         )
         val currentPhoto = filtered.getOrNull(pagerState.currentPage)
+        var showControls by remember { mutableStateOf(true) }
 
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             HorizontalPager(
@@ -216,23 +224,41 @@ fun GalleryScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .pointerInput(photo.id) {
-                            detectTapGestures(onDoubleTap = {
-                                scale = if (scale > 1.2f) 1f else 2.5f
-                                offsetX = 0f
-                                offsetY = 0f
-                            })
-                        }
-                        .pointerInput(photo.id) {
-                            detectTransformGestures { _, pan, zoom, _ ->
-                                val next = (scale * zoom).coerceIn(1f, 5f)
-                                scale = next
-                                if (next > 1.05f) {
-                                    offsetX += pan.x
-                                    offsetY += pan.y
-                                } else {
+                            detectTapGestures(
+                                onTap = { showControls = !showControls },
+                                onDoubleTap = {
+                                    scale = if (scale > 1.2f) 1f else 2.5f
                                     offsetX = 0f
                                     offsetY = 0f
                                 }
+                            )
+                        }
+                        .pointerInput(photo.id) {
+                            // Only consume pinch (2+ fingers) or pan while zoomed in so HorizontalPager swipes smoothly at 1x!
+                            awaitEachGesture {
+                                awaitFirstDown(requireUnconsumed = false)
+                                do {
+                                    val event = awaitPointerEvent()
+                                    val pointerCount = event.changes.count { it.pressed }
+                                    val isZooming = pointerCount >= 2
+                                    val isZoomedIn = scale > 1.02f
+                                    if (isZooming || isZoomedIn) {
+                                        val zoom = event.calculateZoom()
+                                        val pan = event.calculatePan()
+                                        val nextScale = (scale * zoom).coerceIn(1f, 5f)
+                                        if (zoom != 1f || (isZoomedIn && (pan.x != 0f || pan.y != 0f))) {
+                                            scale = nextScale
+                                            if (nextScale > 1.02f) {
+                                                offsetX += pan.x
+                                                offsetY += pan.y
+                                            } else {
+                                                offsetX = 0f
+                                                offsetY = 0f
+                                            }
+                                            event.changes.forEach { it.consume() }
+                                        }
+                                    }
+                                } while (event.changes.any { it.pressed })
                             }
                         },
                     contentAlignment = Alignment.Center
@@ -257,64 +283,77 @@ fun GalleryScreen(
                 }
             }
 
-            // Minimal translucent top bar
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color.Black.copy(alpha = 0.55f))
-                    .padding(horizontal = 8.dp, vertical = 10.dp)
-                    .padding(top = 24.dp),
-                verticalAlignment = Alignment.CenterVertically
+            // Minimal translucent top bar (toggled on tap)
+            AnimatedVisibility(
+                visible = showControls,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier.align(Alignment.TopCenter)
             ) {
-                IconButton(onClick = { viewerIndex = null }) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
-                }
-                Text(
-                    text = currentPhoto?.displayName ?: "",
-                    color = Color.White,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-                currentPhoto?.let { photo ->
-                    IconButton(onClick = {
-                        runCatching {
-                            val intent = Intent(Intent.ACTION_SEND).apply {
-                                type = "image/*"
-                                putExtra(Intent.EXTRA_STREAM, photo.uri)
-                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color.Black.copy(alpha = 0.55f))
+                        .statusBarsPadding()
+                        .padding(horizontal = 8.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = { viewerIndex = null }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
+                    }
+                    Text(
+                        text = currentPhoto?.displayName ?: "",
+                        color = Color.White,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    currentPhoto?.let { photo ->
+                        IconButton(onClick = {
+                            runCatching {
+                                val intent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "image/*"
+                                    putExtra(Intent.EXTRA_STREAM, photo.uri)
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                context.startActivity(Intent.createChooser(intent, "Share photo"))
                             }
-                            context.startActivity(Intent.createChooser(intent, "Share photo"))
+                        }) {
+                            Icon(Icons.Outlined.Share, contentDescription = "Share", tint = Color.White)
                         }
-                    }) {
-                        Icon(Icons.Outlined.Share, contentDescription = "Share", tint = Color.White)
                     }
                 }
             }
 
-            // Bottom Attach to Chat action
-            currentPhoto?.let { photo ->
-                Surface(
-                    shape = RoundedCornerShape(999.dp),
-                    color = colors.primary,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .navigationBarsPadding()
-                        .padding(bottom = 18.dp)
-                        .clickable {
+            // Bottom Attach to Chat action (toggled on tap)
+            AnimatedVisibility(
+                visible = showControls && currentPhoto != null,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(bottom = 18.dp)
+            ) {
+                currentPhoto?.let { photo ->
+                    Surface(
+                        shape = RoundedCornerShape(999.dp),
+                        color = colors.primary,
+                        modifier = Modifier.clickable {
                             viewerIndex = null
                             onAttachToChat(photo.uri)
                         }
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.AutoMirrored.Outlined.Send, null, tint = colors.onPrimary, modifier = Modifier.size(18.dp))
-                        Text("Attach to chat", color = colors.onPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        Row(
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(Icons.AutoMirrored.Outlined.Send, null, tint = colors.onPrimary, modifier = Modifier.size(18.dp))
+                            Text("Attach to chat", color = colors.onPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        }
                     }
                 }
             }
@@ -410,7 +449,7 @@ fun GalleryScreen(
                 } else {
                     LazyVerticalGrid(
                         columns = GridCells.Fixed(3),
-                        contentPadding = PaddingValues(4.dp),
+                        contentPadding = PaddingValues(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 12.dp + dev.agentx.ui.components.LocalBottomSpace.current),
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                         modifier = Modifier.fillMaxSize()
