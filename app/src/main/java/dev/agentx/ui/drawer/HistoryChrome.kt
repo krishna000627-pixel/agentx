@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -138,7 +139,7 @@ internal fun HistoryShortcuts(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    androidx.compose.material.icons.Icons.Outlined.EmojiEvents,
+                    Icons.Outlined.EmojiEvents,
                     contentDescription = null,
                     modifier = Modifier.size(22.dp),
                     tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .88f)
