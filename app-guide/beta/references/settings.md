@@ -1,4 +1,4 @@
-# AgentX 3.0.0-beta.70 (beta, build 241) · Settings
+# AgentX 3.0.0-beta.71 (beta, build 242) · Settings
 English labels follow Settings search. Some controls depend on the device, provider, enabled agents or connection.
 Choose a language or pet before opening its editor.
 
