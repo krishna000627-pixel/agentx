@@ -235,6 +235,9 @@ object PlanBucketStore {
             ?.putStringSet(KEY_BUILT_IDS_PREFIX + key, HashSet(merged))
             ?.putStringSet(KEY_CHECKED_PREFIX + key, HashSet(remaining))
             ?.apply()
+        if (itemIds.isNotEmpty()) {
+            dev.agentx.data.missions.MissionHallStore.onBucketActivity(key, itemIds.size)
+        }
     }
 
     fun builtIdsFor(key: String): Set<String> {

@@ -915,6 +915,15 @@ fun ChatScreen(
     }
     var showAccountsDialog by remember { mutableStateOf(false) }
     var showMissionHall by remember { mutableStateOf(false) }
+    var missionStartPrevChatId by remember { mutableStateOf<String?>(null) }
+    val pendingMissionId by dev.agentx.data.missions.MissionHallStore.pendingLinkMissionId.collectAsState()
+    LaunchedEffect(pendingMissionId, currentConv?.id) {
+        val cid = currentConv?.id
+        if (pendingMissionId != null && !cid.isNullOrBlank() && cid != missionStartPrevChatId) {
+            dev.agentx.data.missions.MissionHallStore.bindPendingChat(cid)
+            missionStartPrevChatId = null
+        }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.authFeedbackMessage.collect { msg ->
@@ -1498,6 +1507,9 @@ fun ChatScreen(
             taskHapticView.performHapticFeedback(code)
         }
         lastPlanDoneForHaptic = done
+        if (activePlan != null && activePlan.allDone && activePlan.totalCount > 0) {
+            dev.agentx.data.missions.MissionHallStore.onPlanFinished(currentConv?.id, activePlan.title)
+        }
     }
     val allConvsCount by viewModel.allConversations.collectAsState()
     LaunchedEffect(allConvsCount.isNotEmpty()) {
@@ -3985,16 +3997,6 @@ fun ChatScreen(
                 onDismiss = { viewModel.agyBackend.dismissSideQuestion() }
             )
         }
-        if (showMissionHall) {
-            dev.agentx.ui.missions.MissionHallSheet(
-                modelId = selectedModelId,
-                onLaunchPrompt = { prompt ->
-                    viewModel.startNewChat(dev.agentx.domain.model.AgentKind.AGY)
-                    viewModel.sendMessage(prompt)
-                },
-                onDismiss = { showMissionHall = false }
-            )
-        }
         if (globalBucketSheetOpen) {
             val activeBucket = globalBucketsMap[globalBucketKey] ?: dev.agentx.data.agent.PlanBucketStore.bucketFor(globalBucketKey)
             if (activeBucket != null) {
@@ -4051,7 +4053,7 @@ fun ChatScreen(
                 agent = currentConv?.agent ?: newChatAgent
             ) {
                 val exposed = !showArtifactsDrawer && !(showLocalTerminalDialog && isInFloatingWindow) &&
-                    !showSettingsDialog && settingsSlide == null
+                    !showSettingsDialog && settingsSlide == null && !showMissionHall
                 HistoryPane(
                     state = drawerState,
                     active = windowVisible && exposed && !showThemePanel,
@@ -4511,6 +4513,34 @@ fun ChatScreen(
     }
 
 
+
+    // Full-screen Mission Hall & Mission Detail pages (replaces old swipe-up bottom sheet)
+    if (windowVisible && showMissionHall) {
+        Surface(
+            modifier = Modifier
+                .fillMaxSize()
+                .zIndex(80000f),
+            color = MaterialTheme.colorScheme.surface
+        ) {
+            dev.agentx.ui.missions.MissionHallPage(
+                modelId = selectedModelId,
+                projectsDir = java.io.File(context.filesDir, "home/projects"),
+                onStartMissionInChat = { _, prompt ->
+                    missionStartPrevChatId = currentConv?.id
+                    viewModel.startNewChat(dev.agentx.domain.model.AgentKind.AGY)
+                    viewModel.sendMessage(prompt)
+                },
+                onOpenLinkedChat = { chatId ->
+                    navigation.selectHistoryChat(chatId)
+                },
+                onUseRewardPrompt = { prompt ->
+                    viewModel.startNewChat(dev.agentx.domain.model.AgentKind.AGY)
+                    viewModel.sendMessage(prompt)
+                },
+                onClose = { showMissionHall = false }
+            )
+        }
+    }
 
     // Fully Working Local Terminal (Termux Shell with close button above)
     if (windowVisible && showLocalTerminalDialog) {
