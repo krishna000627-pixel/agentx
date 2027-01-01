@@ -171,9 +171,6 @@ class AgyChatBackend(
     }
     private val _planMode = MutableStateFlow(false)
     val planMode: StateFlow<Boolean> = _planMode.asStateFlow()
-    private val _activeHookLabel = MutableStateFlow<String?>(null)
-    /** Non-null while an Antigravity hook (pre/post tool, stop, invocation) is actively running. */
-    val activeHookLabel: StateFlow<String?> = _activeHookLabel.asStateFlow()
     private val _sideQuestion = MutableStateFlow<dev.agentx.ui.components.SideQuestionState?>(null)
     /** Active `/btw` read-only side-question sheet state (isolated from the main chat). */
     val sideQuestion: StateFlow<dev.agentx.ui.components.SideQuestionState?> = _sideQuestion.asStateFlow()
@@ -2151,11 +2148,6 @@ class AgyChatBackend(
                     }
                 }
             }
-            val hook = update.active_hook
-            _activeHookLabel.value = hook?.let {
-                val label = it.hook_name.ifBlank { it.hook_type.name.removePrefix("HOOK_TYPE_").lowercase().replace('_', ' ') }
-                "Hook: $label"
-            }
             trajectoryEngine.ingestAgentStateUpdate(update, initialPage = historyChunk)
             if (historyChunk) dev.agentx.ui.chat.ChatPerf.mark("history applied", "", conversationId)
             dev.agentx.ui.chat.ChatPerf.emit { trajectoryEngine.toChatMessages(conversationId) } to messagesVersion.incrementAndGet()
@@ -2649,7 +2641,9 @@ class AgyChatBackend(
             if (currentAtts.any { it.isAudio }) "Voice note" else if (currentAtts.any { it.isImage }) "Image" else "Attachment"
         }
         val isSandboxEarly = dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(conv.id, conv.title)
-        if (!isSandboxEarly && Regex("^/bucket\\s*$", RegexOption.IGNORE_CASE).matches(finalPrompt)) {
+        // Strip prepended <agentx-expansion> memory/context blocks before matching leading slash commands.
+        val cleanCmdPrompt = dev.agentx.data.remote.PromptExpansion.collapse(finalPrompt).trim()
+        if (!isSandboxEarly && Regex("^/bucket\\s*$", RegexOption.IGNORE_CASE).matches(cleanCmdPrompt)) {
             if (delivery == null) _attachments.value = emptyList()
             composerId?.let { store.onSendCancelled(it) }
             delivery?.accepted()
@@ -2661,7 +2655,7 @@ class AgyChatBackend(
             }
             return
         }
-        val btwMatch = Regex("^/btw(?:\\s+(.*))?$", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)).find(finalPrompt)
+        val btwMatch = Regex("^/btw(?:\\s+(.*))?$", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)).find(cleanCmdPrompt)
         if (!isSandboxEarly && btwMatch != null) {
             val question = btwMatch.groupValues.getOrNull(1).orEmpty().trim()
             if (delivery == null) _attachments.value = emptyList()
@@ -2674,7 +2668,7 @@ class AgyChatBackend(
             }
             return
         }
-        val rawTrimmed = finalPrompt.trimStart()
+        val rawTrimmed = cleanCmdPrompt
         val gluedPlan = !isSandboxEarly && !_planMode.value &&
             Regex("^/plan[A-Za-z]", RegexOption.IGNORE_CASE).containsMatchIn(rawTrimmed) &&
             !dev.agentx.data.remote.SlashCommandsCache.isHubCommand(
@@ -2683,7 +2677,7 @@ class AgyChatBackend(
         if (!isSandboxEarly && !_planMode.value &&
             (gluedPlan ||
                 Regex("^/plan(?:\\s|$)", RegexOption.IGNORE_CASE).containsMatchIn(rawTrimmed) ||
-                dev.agentx.data.remote.SlashCommandsCache.PLAN in dev.agentx.data.remote.SlashCommandsCache.leadingCommandNames(finalPrompt))
+                dev.agentx.data.remote.SlashCommandsCache.PLAN in dev.agentx.data.remote.SlashCommandsCache.leadingCommandNames(cleanCmdPrompt))
         ) {
             setPlanMode(true)
         }

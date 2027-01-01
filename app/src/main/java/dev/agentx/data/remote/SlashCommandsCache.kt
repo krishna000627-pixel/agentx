@@ -36,6 +36,8 @@ object SlashCommandsCache {
     const val PLAN = "plan"
     /** `/bucket`: opens the current chat's interactive Bucket List sheet. */
     const val BUCKET = "bucket"
+    /** `/btw`: asks a quick read-only side question without interrupting the main chat. */
+    const val BTW = "btw"
 
     // the hub's commands by lowercase name, as the hub described them (a sent command carries its info back)
     @Volatile
@@ -46,7 +48,12 @@ object SlashCommandsCache {
     private var loaded = false
 
     private val appItems
-        get() = listOf(SlashCommandItem(APP_CONTEXT, "/$APP_CONTEXT", L.remote.slashCommandsCache.contextWindowUsageWhatFills, "app"))
+        get() = listOf(
+            SlashCommandItem(APP_CONTEXT, "/$APP_CONTEXT", L.remote.slashCommandsCache.contextWindowUsageWhatFills, "app"),
+            SlashCommandItem(BTW, "/$BTW", "Ask a quick read-only side question without pausing the main chat", "app", argumentHint = "<question>"),
+            SlashCommandItem(BUCKET, "/$BUCKET", "Open this chat's interactive Bucket List sheet", "app"),
+            SlashCommandItem(PLAN, "/$PLAN", "Switch this chat to read-only Plan Mode with a Bucket List", "app", argumentHint = "[task]")
+        )
 
     private val _commands = MutableStateFlow(appItems)
     /** Antigravity's "/" menu; updated by every read. */
@@ -97,7 +104,9 @@ object SlashCommandsCache {
                         argumentHint = d.arguments.joinToString(" ") { a -> if (a.required) "<${a.name}>" else "[${a.name}]" }
                     )
                 }
-                if (APP_CONTEXT !in byName) items += appItems
+                for (app in appItems) {
+                    if (app.name.lowercase() !in byName) items += app
+                }
                 infos = byName
                 loaded = true
                 loadedFor = request
