@@ -10,6 +10,8 @@ import dev.agentx.ui.components.LocalChatScene
 import dev.agentx.ui.components.LocalNavigationGlass
 import dev.agentx.ui.components.hiddenWhileOffscreen
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,6 +27,8 @@ import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.InputMode
@@ -135,10 +139,29 @@ internal fun HistoryPane(
             } else false
         },
         drawerContent = {
+            val darkDrawer = dev.agentx.theme.isAppInDarkTheme()
+            val glassDrawer = dev.agentx.theme.ModernUi.effects
+            val drawerShape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)
+            val drawerContainer = if (glassDrawer) {
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (darkDrawer) 0.84f else 0.88f)
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant
+            }
+            val drawerRim = if (glassDrawer) {
+                Modifier.border(
+                    width = 0.75.dp,
+                    brush = Brush.verticalGradient(
+                        0f to (if (darkDrawer) Color.White else Color.Black).copy(alpha = if (darkDrawer) 0.24f else 0.10f),
+                        0.5f to (if (darkDrawer) Color.White else Color.Black).copy(alpha = if (darkDrawer) 0.08f else 0.05f),
+                        1f to (if (darkDrawer) Color.White else Color.Black).copy(alpha = if (darkDrawer) 0.14f else 0.08f)
+                    ),
+                    shape = drawerShape
+                )
+            } else Modifier
             ModalDrawerSheet(
-                modifier = Modifier.fillMaxWidth(.82f),
-                drawerShape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp),
-                drawerContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.fillMaxWidth(.82f).then(drawerRim),
+                drawerShape = drawerShape,
+                drawerContainerColor = drawerContainer,
                 drawerContentColor = MaterialTheme.colorScheme.onSurface,
                 drawerTonalElevation = 0.dp,
                 windowInsets = WindowInsets(0, 0, 0, 0)

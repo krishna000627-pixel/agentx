@@ -36,8 +36,10 @@ import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.Shield
@@ -166,6 +168,8 @@ fun FloatingSwitcherWidget(
     onNavigateToPrivateSpace: () -> Unit = {},
     onNavigateToNetwork: () -> Unit = {},
     onNavigateToTeams: () -> Unit = {},
+    onNavigateToSwarKatha: () -> Unit = {},
+    onNavigateToGallery: () -> Unit = {},
     onNavigateBack: () -> Unit = {},
     onPositionSaved: (Float, Float) -> Unit,
     onOrientationChange: (String) -> Unit = {},
@@ -243,6 +247,8 @@ fun FloatingSwitcherWidget(
             "run" -> onNavigateToRun()
             "private" -> onNavigateToPrivateSpace()
             "network" -> onNavigateToNetwork()
+            "swarkatha" -> onNavigateToSwarKatha()
+            "gallery" -> onNavigateToGallery()
         }
     }
     // The gesture handler lives in a long-running pointerInput(Unit); always call the latest callback.
@@ -470,6 +476,8 @@ fun FloatingSwitcherWidget(
                     "run" -> currentViewMode == AppViewMode.RUN
                     "private" -> currentViewMode == AppViewMode.PRIVATE_SPACE
                     "network" -> currentViewMode == AppViewMode.NETWORK
+                    "swarkatha" -> currentViewMode == AppViewMode.SWARKATHA
+                    "gallery" -> currentViewMode == AppViewMode.GALLERY
                     else -> false
                 }
                 val iconVector: ImageVector = when (id) {
@@ -482,6 +490,8 @@ fun FloatingSwitcherWidget(
                     "run" -> Icons.Outlined.PlayCircle
                     "private" -> Icons.Outlined.Shield
                     "network" -> Icons.Outlined.SwapVert
+                    "swarkatha" -> Icons.Outlined.Headphones
+                    "gallery" -> Icons.Outlined.PhotoLibrary
                     else -> Icons.Outlined.ChatBubbleOutline
                 }
                 val contentDesc = when (id) {
@@ -494,6 +504,8 @@ fun FloatingSwitcherWidget(
                     "run" -> L.common.run
                     "private" -> L.privateSpace.title
                     "network" -> L.netcap.ui.title
+                    "swarkatha" -> "SwarKatha"
+                    "gallery" -> "Gallery"
                     else -> itemId
                 }
                 FloatingSwitcherItemButton(

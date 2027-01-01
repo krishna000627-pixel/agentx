@@ -17,7 +17,7 @@ internal data class ChatTarget(val id: String, val agent: AgentKind, val team: S
  * Never parses or persists [AppViewMode.ordinal].
  */
 internal object RouteCodec {
-    val DESKTOP_EXCLUDED_MODES: Set<AppViewMode> = setOf(AppViewMode.BROWSER)
+    val DESKTOP_EXCLUDED_MODES: Set<AppViewMode> = setOf(AppViewMode.BROWSER, AppViewMode.SWARKATHA, AppViewMode.GALLERY)
 
     val DESKTOP_EXCLUDED_SETTINGS_SECTIONS: Set<String> = setOf(
         "BROWSER",

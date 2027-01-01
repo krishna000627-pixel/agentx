@@ -21,4 +21,8 @@ enum class AppViewMode {
     NETWORK,
     /** Tasks: live background tasks, wakeup timers, runs, and terminal sessions */
     TEAMS,
+    /** Built-in Hindi multi-voice offline audiobook player (Android-only; stays alive in background) */
+    SWARKATHA,
+    /** Lightweight low-RAM photo & screenshot browser for reading assignment images (Android-only) */
+    GALLERY,
 }

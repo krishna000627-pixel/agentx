@@ -10,6 +10,15 @@ Open **Settings → Privacy & analytics** on this device. Turn **Share usage sta
 Open the sidebar from chat to see conversation history. The gear opens Settings. Use search there to find a page or jump to a particular control. Search follows the app language. The reference uses English. A result may point to a prerequisite when a feature is off.
 Use the navigation pills, bottom bar or page overview to switch between chat and tools. Back follows the pages you actually visited. In a floating chat, a shortcut opens in that window.
 
+## Mission Hall
+Open the sidebar from chat and tap **Mission Hall** (right after **Accounts**). Browse **Daily**, **Active**, and **Rewards** using the bottom floating pill bar. Tap any mission to open its full-screen detail view separating **Work** from its locked **Reward**, view auto-detected progress (green CI builds, Bucket List batches, finished live plans, or new folders in `$HOME/projects`), and claim rewards or badges. Open the top-bar menu to filter by category, toggle **Show Surprise missions** on or off, or pitch a new surprise idea.
+
+## Swar Katha (offline audiobook player)
+On Android, open **SwarKatha** from the navigation pills, bottom bar, or Page Overview. Import `ch_XXX.json` chapter packs or a Starter Kit ZIP using **Import**. Choose separate Narrator (`N:`), Male (`M:`), and Female (`F:`) voices under Voice Settings and tap **Test 3** to preview. For multiple Hindi voices, install **Hindi (India)** under Android's Text-to-speech settings. Audio keeps playing with the screen off or while you switch to Chat or Gallery, controlled from Android's notification panel and lock screen.
+
+## Gallery
+On Android, open **Gallery** from the navigation pills, bottom bar, or Page Overview to browse device albums and screenshots with low-RAM thumbnails. Tap any photo to swipe or pinch-to-zoom sharp text for reading assignment notes, share it, or tap **Attach to chat** to drop it straight into your active conversation.
+
 ## Try the side handle
 Open Settings → Chat & navigation → Navigation pills → Main pill & icons. Choose Right edge handle, then pick Half-moon or another shape under Handle design.
 With Page icons only or Two pills selected under Tap action & overview, tap Try handle to open the sample. Tap an icon to highlight it without leaving Settings. Tap Collapse Switcher to see the handle again.

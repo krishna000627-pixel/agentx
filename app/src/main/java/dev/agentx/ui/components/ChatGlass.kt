@@ -96,8 +96,20 @@ internal fun Modifier.chatGlass(
         return uiGlassPanel(page, shape, opacity)
     }
     if (!allowLiveBackdrop || LocalChatOverlays.current != null || !ModernUi.effects || !ModernUi.effectsAvailable(LocalView.current)) {
-        val fillAlpha = if (!allowLiveBackdrop) opacity.coerceAtMost(0.76f) else opacity
-        return clip(shape).background(base.copy(alpha = fillAlpha)).border(1.dp, ink.copy(alpha = .13f), shape)
+        val darkFallback = isAppInDarkTheme()
+        val fillAlpha = when {
+            !allowLiveBackdrop -> opacity.coerceAtMost(0.76f)
+            kind == ChatSurface.COMPOSER -> opacity.coerceAtMost(if (darkFallback) 0.88f else 0.92f)
+            kind == ChatSurface.FLOATING -> opacity.coerceAtMost(0.92f)
+            else -> opacity
+        }
+        val edgeColor = if (darkFallback) Color.White else Color.Black
+        val fallbackRim = Brush.verticalGradient(
+            0f to edgeColor.copy(alpha = if (darkFallback) 0.28f else 0.12f),
+            0.45f to edgeColor.copy(alpha = if (darkFallback) 0.10f else 0.08f),
+            1f to edgeColor.copy(alpha = if (darkFallback) 0.18f else 0.14f)
+        )
+        return clip(shape).background(base.copy(alpha = fillAlpha)).border(0.75.dp, fallbackRim, shape)
     }
 
     val dark = isAppInDarkTheme()

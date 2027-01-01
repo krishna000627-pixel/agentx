@@ -54,6 +54,7 @@ import dev.agentx.ui.components.BottomNavigationBar
 import dev.agentx.ui.components.rememberBottomBar
 import dev.agentx.ui.components.overviewPage
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.unit.dp
 import dev.agentx.ui.components.hiddenWhileOffscreen
 import dev.agentx.i18n.L
@@ -261,6 +262,8 @@ class MainActivity : ComponentActivity() {
                     "BROWSER" -> AppViewMode.BROWSER
                     "NOTES" -> AppViewMode.NOTES
                     "FILES" -> AppViewMode.FILES
+                    "SWARKATHA" -> AppViewMode.SWARKATHA
+                    "GALLERY" -> AppViewMode.GALLERY
                     "RUN" -> AppViewMode.RUN
                     "NETWORK" -> if (dev.agentx.data.netcap.NetcapFeature.isActive(this@MainActivity)) AppViewMode.NETWORK else AppViewMode.CHAT
                     else -> AppViewMode.CHAT
@@ -469,7 +472,7 @@ class MainActivity : ComponentActivity() {
                     AppViewMode.NETWORK -> AppColors.background
                     AppViewMode.TEAMS -> if (teamsChat) scheme.material.surface else scheme.material.background
                     AppViewMode.CHAT, AppViewMode.BROWSER, AppViewMode.FILES, AppViewMode.NOTES,
-                    AppViewMode.PRIVATE_SPACE, null -> scheme.material.surface
+                    AppViewMode.PRIVATE_SPACE, AppViewMode.SWARKATHA, AppViewMode.GALLERY, null -> scheme.material.surface
                 }
                 val barBackground = if (bottomNavigation.enabled) pageSurface else AppColors.background
                 val terminal = mode == AppViewMode.TERMINAL
@@ -787,6 +790,42 @@ class MainActivity : ComponentActivity() {
                                     )
                                 }
 
+                                // Persistent Swar Katha Tool (lazy UI mount; audio & notification service keep running in background)
+                                PaneBox(visibleMode == AppViewMode.SWARKATHA,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .paneLayer(nav, AppViewMode.SWARKATHA)
+                                        .pageSnapshotSource(AppViewMode.SWARKATHA, pageOverviewInUse)
+                                        .hiddenWhileOffscreen(visibleMode == AppViewMode.SWARKATHA)
+                                ) {
+                                    if (visibleMode == AppViewMode.SWARKATHA) {
+                                        dev.agentx.swarkatha.SwarKathaToolHost(
+                                            isVisible = true,
+                                            onClose = { if (history.activeMode == AppViewMode.SWARKATHA) nav.back(visitId) }
+                                        )
+                                    }
+                                }
+
+                                // Lightweight native Kotlin Gallery Tool (lazy UI mount for low RAM on 4 GB devices)
+                                PaneBox(visibleMode == AppViewMode.GALLERY,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .paneLayer(nav, AppViewMode.GALLERY)
+                                        .pageSnapshotSource(AppViewMode.GALLERY, pageOverviewInUse)
+                                        .hiddenWhileOffscreen(visibleMode == AppViewMode.GALLERY)
+                                ) {
+                                    if (visibleMode == AppViewMode.GALLERY) {
+                                        dev.agentx.ui.gallery.GalleryScreen(
+                                            isVisible = true,
+                                            onAttachToChat = { uri ->
+                                                chatViewModel.addAttachmentFromUri(uri, this@MainActivity)
+                                                nav.open(AppViewMode.CHAT)
+                                            },
+                                            onClose = { if (history.activeMode == AppViewMode.GALLERY) nav.back(visitId) }
+                                        )
+                                    }
+                                }
+
                                 // Persistent Files Screen (file explorer: folder, history and clipboard survive switching away)
                                 var hasEverOpenedFiles by remember { mutableStateOf(false) }
                                 if (currentViewMode == AppViewMode.FILES) hasEverOpenedFiles = true
@@ -1068,6 +1107,12 @@ class MainActivity : ComponentActivity() {
                                     },
                                     onNavigateToTeams = {
                                         nav.open(AppViewMode.TEAMS)
+                                    },
+                                    onNavigateToSwarKatha = {
+                                        nav.open(AppViewMode.SWARKATHA)
+                                    },
+                                    onNavigateToGallery = {
+                                        nav.open(AppViewMode.GALLERY)
                                     },
                                     onNavigateBack = switcherNavigateBack,
                                     onPositionSaved = { x, y ->

@@ -3756,8 +3756,14 @@ fun ChatScreen(
                                         )
                                         .border(
                                             androidx.compose.foundation.BorderStroke(
-                                                0.5.dp,
-                                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                                                0.75.dp,
+                                                androidx.compose.ui.graphics.Brush.verticalGradient(
+                                                    listOf(
+                                                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.24f),
+                                                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+                                                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f)
+                                                    )
+                                                )
                                             ),
                                             dockShape
                                         )
@@ -4048,7 +4054,7 @@ fun ChatScreen(
                 // The loading placeholder captures the same page as the feed. Keep the glass
                 // source alive while incoming messages are being turned into visible rows.
                 pageVisible = !settingsCoverPage && !showArtifactsDrawer && !editorExpanded &&
-                    !(showLocalTerminalDialog && isInFloatingWindow),
+                    !showMissionHall && !(showLocalTerminalDialog && isInFloatingWindow),
                 conversation = teamPane?.let { "team:$it" } ?: convKey,
                 agent = currentConv?.agent ?: newChatAgent
             ) {

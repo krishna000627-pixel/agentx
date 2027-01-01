@@ -1516,14 +1516,17 @@ class AuthPreferences(private val context: Context) {
         val withNotes = if ("notes" in items || syncPrefs.getBoolean("floating_switcher_items_has_notes", false)) items else items + "notes"
         val withFiles = if ("files" in withNotes || syncPrefs.getBoolean("floating_switcher_items_has_files", false)) withNotes else withNotes + "files"
         val withPrivate = if ("private" in withFiles || syncPrefs.getBoolean("floating_switcher_items_has_private", false)) withFiles else withFiles + "private"
-        return withPrivate.filterNot { it == "teams" || it == "tasks" }
+        val withSwar = if ("swarkatha" in withPrivate || syncPrefs.getBoolean("floating_switcher_items_has_swarkatha", false)) withPrivate else withPrivate + "swarkatha"
+        val withGallery = if ("gallery" in withSwar || syncPrefs.getBoolean("floating_switcher_items_has_gallery", false)) withSwar else withSwar + "gallery"
+        return withGallery.filterNot { it == "teams" || it == "tasks" }
     }
 
     suspend fun saveFloatingSwitcherItems(items: List<String>) {
         val raw = items.joinToString(",")
         syncPrefs.edit().putString("floating_switcher_items", raw)
             .putBoolean("floating_switcher_items_has_notes", true).putBoolean("floating_switcher_items_has_files", true)
-            .putBoolean("floating_switcher_items_has_private", true).putBoolean("floating_switcher_items_has_teams", true).apply()
+            .putBoolean("floating_switcher_items_has_private", true).putBoolean("floating_switcher_items_has_teams", true)
+            .putBoolean("floating_switcher_items_has_swarkatha", true).putBoolean("floating_switcher_items_has_gallery", true).apply()
         context.dataStore.edit { it[FLOATING_SWITCHER_ITEMS] = raw }
     }
 

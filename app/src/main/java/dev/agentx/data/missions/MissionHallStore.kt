@@ -78,6 +78,13 @@ data class HiddenFeatureEntry(
 )
 
 @Immutable
+data class BadgeEntry(
+    val id: String,
+    val title: String,
+    val requirement: String
+)
+
+@Immutable
 data class MissionItem(
     val id: String,
     val title: String,
@@ -125,13 +132,16 @@ data class MissionProgress(
     val activityDates: Set<String> = emptySet(),
     val showSurprise: Boolean = true,
     val unlockedFeatureIds: Set<String> = emptySet(),
-    val disabledFeatureIds: Set<String> = emptySet()
+    val disabledFeatureIds: Set<String> = emptySet(),
+    val unlockedBadgeIds: Set<String> = emptySet(),
+    val bucketItemsShipped: Int = 0
 ) {
     val level: Int get() = (xp / 250) + 1
     val xpInLevel: Int get() = xp % 250
     val xpForNext: Int get() = 250
     fun isFeatureUnlocked(id: String): Boolean = id in unlockedFeatureIds
     fun isFeatureEnabled(id: String): Boolean = id in unlockedFeatureIds && id !in disabledFeatureIds
+    fun isBadgeUnlocked(id: String): Boolean = id in unlockedBadgeIds
 }
 
 object MissionHallStore {
@@ -154,6 +164,21 @@ object MissionHallStore {
             summary = "Generates open-ended wild ideas for any app or AgentX upgrade."
         )
     )
+
+    val badgeRegistry: List<BadgeEntry> = listOf(
+        BadgeEntry("first_mission", "First Mission", "Accept your first mission"),
+        BadgeEntry("first_reward", "First Reward", "Claim your first unlocked reward"),
+        BadgeEntry("first_new_app", "App Starter", "Start a New Apps mission"),
+        BadgeEntry("bucket_10", "10 Shipped", "Send 10 Bucket List items"),
+        BadgeEntry("first_green_ci", "First Green CI", "Pass a GitHub CI build")
+    )
+
+    private fun unlockBadge(id: String) {
+        val cur = _progress.value
+        if (id in cur.unlockedBadgeIds) return
+        _progress.value = cur.copy(unlockedBadgeIds = cur.unlockedBadgeIds + id)
+        persistProgress()
+    }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var sp: SharedPreferences? = null
@@ -486,6 +511,8 @@ Schema:
         }
         if (linkedChatId == null) _pendingLinkMissionId.value = id
         persistMissions()
+        unlockBadge("first_mission")
+        if (found?.category == MissionCategory.NEW_APP) unlockBadge("first_new_app")
         awardXp(10)
         return found
     }
@@ -543,6 +570,7 @@ Schema:
                 unlockedFeatureIds = if (unlockFeature != null) cur.unlockedFeatureIds + unlockFeature!! else cur.unlockedFeatureIds
             )
             persistProgress()
+            unlockBadge("first_reward")
             if (xpGain > 0) awardXp(xpGain)
         }
     }
@@ -551,6 +579,7 @@ Schema:
 
     /** Called by GitHubActionsPushWatcher when an active CI build passes. */
     fun onCiPassed(repoOrKey: String) {
+        unlockBadge("first_green_ci")
         awardXp(25)
         var changed = false
         _missions.value = _missions.value.map {
@@ -588,6 +617,11 @@ Schema:
     /** Called when PlanBucketStore.markBuilt runs for a chat. */
     fun onBucketActivity(chatKey: String, count: Int) {
         if (count <= 0) return
+        val cur = _progress.value
+        val nextCount = cur.bucketItemsShipped + count
+        _progress.value = cur.copy(bucketItemsShipped = nextCount)
+        persistProgress()
+        if (nextCount >= 10) unlockBadge("bucket_10")
         var changed = false
         _missions.value = _missions.value.map {
             val linkedId = it.linkedChatId
@@ -765,6 +799,8 @@ Schema:
             .put("activityDates", JSONArray(p.activityDates.toList()))
             .put("unlockedFeatureIds", JSONArray(p.unlockedFeatureIds.toList()))
             .put("disabledFeatureIds", JSONArray(p.disabledFeatureIds.toList()))
+            .put("unlockedBadgeIds", JSONArray(p.unlockedBadgeIds.toList()))
+            .put("bucketItemsShipped", p.bucketItemsShipped)
         sp?.edit()?.putString(KEY_PROGRESS, obj.toString())?.apply()
     }
 
@@ -784,7 +820,9 @@ Schema:
             activityDates = strSet("activityDates"),
             showSurprise = o.optBoolean("showSurprise", true),
             unlockedFeatureIds = strSet("unlockedFeatureIds"),
-            disabledFeatureIds = strSet("disabledFeatureIds")
+            disabledFeatureIds = strSet("disabledFeatureIds"),
+            unlockedBadgeIds = strSet("unlockedBadgeIds"),
+            bucketItemsShipped = o.optInt("bucketItemsShipped", 0)
         )
     }.getOrDefault(MissionProgress())
 
