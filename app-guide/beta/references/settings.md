@@ -1,4 +1,4 @@
-# AgentX 3.0.0-beta.57 (beta, build 228) · Settings
+# AgentX 3.0.0-beta.58 (beta, build 229) · Settings
 English labels follow Settings search. Some controls depend on the device, provider, enabled agents or connection.
 Choose a language or pet before opening its editor.
 
@@ -94,6 +94,8 @@ Google sign-in, agy version and install, on this device or the server
 - Uninstall Antigravity CLI (search terms: uninstall remove delete free storage)
 - Check for updates
 - Update
+- Clean hidden chats — Deletes old hidden root conversations (such as workflow workers) skipped by the main list. Pinned and starred chats are kept. (search terms: clean hidden workflow conversations prune delete)
+- Remote Control — Manage web and mobile Remote Control for Antigravity CLI on this device. (search terms: remote control companion web mobile start stop)
 
 ## Settings → Agents → Antigravity → Cascade MCP Catalog
 Browse MCP Catalog / Marketplace (1-Click)
@@ -109,6 +111,7 @@ Antigravity chats on a Google cloud machine (Remote Agents)
 Auto-run policy, sandbox mode, and tool approvals
 - Artifact Review Policy — Controls whether the assistant asks you to review and approve documents it creates. (search terms: approve documents plans turbo)
 - Files outside the workspace
+- Plan & Write Mode re-sync — Clears stale Plan Mode lock notices and re-syncs Write Mode on your next message. (search terms: plan write resync reset stuck permission)
 - Review File Edits & Writes — Prompt for confirmation before assistant applies file edits or writes code to disk. (search terms: approve confirm changes)
 - Security Presets — Choose command and file permissions. Global Turbo also offers a separate choice to allow all MCP tools. (search terms: auto run turbo full machine permissions allow all mcp tools)
 - Terminal command execution
