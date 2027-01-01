@@ -2,8 +2,8 @@
 
 Concise summary of the current AgentX release per channel. Full history stays on [GitHub Releases](https://github.com/krishna000627-pixel/agentx/releases).
 
-## 3.0.0-beta.69 (beta) · 2027-01-01
+## 3.0.0-beta.70 (beta) · 2027-01-02
 
-1. Added clear and replace support for Bucket Lists: AI can now emit replace:true for a fresh list or clear:true to wipe finished items, and hidden older boxes no longer re-add cleared items
-2. Added a manual Clear button with confirmation inside the Bucket List sheet to reset a chat's Bucket List anytime
-3. Made /agentx work directly inside UI Playground using the bundled APK guide (zero tools) and automatically fed a compact AgentX app guide overview plus matched excerpts on every UI Playground turn
+1. Fixed chat-finished notifications, banners and the pet glance leaking raw plan or bucket blocks: they now show the reply's first readable line, or Plan ready / Bucket List ready when the reply was only a card
+2. Added an AgentX update_plan tool for Claude Code and OpenCode (like Antigravity's steps tool): the live plan pill updates from tool calls and the reply keeps working after a plan update instead of stopping
+3. Removed the Add item button and dialog from the Bucket List sheet; items already added before stay in your lists
