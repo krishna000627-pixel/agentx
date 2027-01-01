@@ -28,7 +28,9 @@ data class PlanBucketItem(
 data class PlanBucket(
     val title: String = "Bucket List",
     val items: List<PlanBucketItem> = emptyList(),
-    val kind: PlanBucketKind = PlanBucketKind.BUCKET
+    val kind: PlanBucketKind = PlanBucketKind.BUCKET,
+    val clear: Boolean = false,
+    val replace: Boolean = false
 ) {
     val grouped: List<Pair<String, List<PlanBucketItem>>>
         get() = items.groupBy { it.group.ifBlank { "Features" } }.entries.map { it.key to it.value }
@@ -47,10 +49,13 @@ object PlanBucketStore {
     private const val KEY_BUCKET_PREFIX = "bucket:"
     private const val KEY_BUILT_PREFIX = "built:"
     private const val KEY_BUILT_IDS_PREFIX = "built_ids:"
+    private const val KEY_DISMISSED_HASHES_PREFIX = "dismissed_hashes:"
+    private const val KEY_APPLIED_REPLACE_PREFIX = "applied_replace:"
 
     const val PLAN_BUCKET_NOTE =
         "Plan Mode Bucket List: After inspecting what is needed, emit ONLY a single ```agentx-bucket JSON block listing concrete tasks/fixes grouped clearly so the user can check or uncheck what to build:\n" +
-            "{\"title\":\"Bucket List\",\"groups\":[{\"name\":\"Core\",\"items\":[{\"id\":\"short_id\",\"title\":\"Short title\",\"note\":\"Plain English summary\",\"selected\":true}]}]}\n" +
+            "{\"title\":\"Bucket List\",\"replace\":true,\"groups\":[{\"name\":\"Core\",\"items\":[{\"id\":\"short_id\",\"title\":\"Short title\",\"note\":\"Plain English summary\",\"selected\":true}]}]}\n" +
+            "Use \"replace\":true whenever starting a fresh Bucket List for a new topic/request (so old items do not pile up). Emit {\"clear\":true} inside ```agentx-bucket when all previous items are done or the user asks to clear the bucket.\n" +
             "Do NOT emit a duplicate ```plan block and do NOT emit ```agentx-ideas in active project Plan Mode — switch to ```plan only after the user taps Start building and exits Plan Mode.\n" +
             "Wait for the user to pick from the Bucket List and exit Plan Mode before making any edits."
 
@@ -69,6 +74,10 @@ object PlanBucketStore {
 
     private val _builtIdsByKey = MutableStateFlow<Map<String, Set<String>>>(emptyMap())
     val builtIdsByKey: StateFlow<Map<String, Set<String>>> = _builtIdsByKey.asStateFlow()
+
+    private val _dismissedHashesByKey = MutableStateFlow<Map<String, Set<String>>>(emptyMap())
+    val dismissedHashesByKey: StateFlow<Map<String, Set<String>>> = _dismissedHashesByKey.asStateFlow()
+    private val _appliedReplaceHashesByKey = MutableStateFlow<Map<String, Set<String>>>(emptyMap())
 
     private val _openRequests = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val openRequests: SharedFlow<String> = _openRequests.asSharedFlow()
@@ -100,9 +109,77 @@ object PlanBucketStore {
         return saved
     }
 
-    /** Merges [incoming] into the chat's single unified Bucket List, preserving user checks for known IDs. */
+    private fun dismissedHashesFor(key: String): Set<String> {
+        _dismissedHashesByKey.value[key]?.let { return it }
+        val saved = sp?.getStringSet(KEY_DISMISSED_HASHES_PREFIX + key, emptySet()).orEmpty().toSet()
+        _dismissedHashesByKey.value = _dismissedHashesByKey.value + (key to saved)
+        return saved
+    }
+
+    private fun appliedReplaceHashesFor(key: String): Set<String> {
+        _appliedReplaceHashesByKey.value[key]?.let { return it }
+        val saved = sp?.getStringSet(KEY_APPLIED_REPLACE_PREFIX + key, emptySet()).orEmpty().toSet()
+        _appliedReplaceHashesByKey.value = _appliedReplaceHashesByKey.value + (key to saved)
+        return saved
+    }
+
+    /** Clears the chat's Bucket List and optionally records [recordHash] so that block won't re-populate it. */
+    fun clearBucket(key: String, recordHash: Int? = null) {
+        val nextDismissed = if (recordHash != null) {
+            dismissedHashesFor(key) + recordHash.toString()
+        } else {
+            dismissedHashesFor(key)
+        }
+        _bucketsByKey.value = _bucketsByKey.value - key
+        _checkedByKey.value = _checkedByKey.value - key
+        _knownIdsByKey.value = _knownIdsByKey.value - key
+        _builtByKey.value = _builtByKey.value - key
+        _builtIdsByKey.value = _builtIdsByKey.value - key
+        _dismissedHashesByKey.value = _dismissedHashesByKey.value + (key to nextDismissed)
+        sp?.edit()
+            ?.remove(KEY_BUCKET_PREFIX + key)
+            ?.remove(KEY_CHECKED_PREFIX + key)
+            ?.remove(KEY_KNOWN_PREFIX + key)
+            ?.remove(KEY_BUILT_PREFIX + key)
+            ?.remove(KEY_BUILT_IDS_PREFIX + key)
+            ?.putStringSet(KEY_DISMISSED_HASHES_PREFIX + key, HashSet(nextDismissed))
+            ?.apply()
+    }
+
+    /** Merges or replaces [incoming] in the chat's unified Bucket List, honoring clear/replace flags. */
     fun saveBucket(key: String, rawJson: String, incoming: PlanBucket) {
+        val hash = rawJson.hashCode().toString()
+        if (hash in dismissedHashesFor(key)) return
+        if (incoming.clear) {
+            clearBucket(key, rawJson.hashCode())
+            return
+        }
         if (incoming.items.isEmpty()) return
+
+        if (incoming.replace) {
+            val applied = appliedReplaceHashesFor(key)
+            if (hash in applied) return
+            val fresh = incoming.copy(clear = false, replace = false)
+            val nextKnown = fresh.items.map { it.id }.toSet()
+            val nextChecked = fresh.items.filter { it.defaultSelected }.map { it.id }.toSet()
+            val nextApplied = applied + hash
+            _bucketsByKey.value = _bucketsByKey.value + (key to fresh)
+            _knownIdsByKey.value = _knownIdsByKey.value + (key to nextKnown)
+            _checkedByKey.value = _checkedByKey.value + (key to nextChecked)
+            _builtByKey.value = _builtByKey.value - key
+            _builtIdsByKey.value = _builtIdsByKey.value + (key to emptySet())
+            _appliedReplaceHashesByKey.value = _appliedReplaceHashesByKey.value + (key to nextApplied)
+            sp?.edit()
+                ?.putString(KEY_BUCKET_PREFIX + key, encodeBucket(fresh))
+                ?.putStringSet(KEY_KNOWN_PREFIX + key, HashSet(nextKnown))
+                ?.putStringSet(KEY_CHECKED_PREFIX + key, HashSet(nextChecked))
+                ?.remove(KEY_BUILT_PREFIX + key)
+                ?.remove(KEY_BUILT_IDS_PREFIX + key)
+                ?.putStringSet(KEY_APPLIED_REPLACE_PREFIX + key, HashSet(nextApplied))
+                ?.apply()
+            return
+        }
+
         val existing = _bucketsByKey.value[key] ?: loadBucketFromPrefs(key)
         val mergedItems = if (existing != null && existing.kind == incoming.kind) {
             val map = LinkedHashMap<String, PlanBucketItem>()
@@ -112,7 +189,7 @@ object PlanBucketStore {
         } else {
             incoming.items
         }
-        val unified = incoming.copy(items = mergedItems)
+        val unified = incoming.copy(items = mergedItems, clear = false, replace = false)
         if (existing != unified) {
             _bucketsByKey.value = _bucketsByKey.value + (key to unified)
             sp?.edit()?.putString(KEY_BUCKET_PREFIX + key, encodeBucket(unified))?.apply()
@@ -309,6 +386,11 @@ object PlanBucketParser {
             }.getOrDefault(kindFallback)
             val defaultTitle = if (kind == PlanBucketKind.IDEAS) "Ideas" else "Bucket List"
             val title = obj.optString("title").trim().ifBlank { defaultTitle }
+            val clear = obj.optBoolean("clear", false)
+            val replace = obj.optBoolean("replace", false)
+            if (clear) {
+                return@runCatching PlanBucket(title = title, items = emptyList(), kind = kind, clear = true, replace = true)
+            }
             val items = mutableListOf<PlanBucketItem>()
             var idx = 0
 
@@ -351,7 +433,7 @@ object PlanBucketParser {
                 }
             }
 
-            if (items.isEmpty()) null else PlanBucket(title = title, items = items, kind = kind)
+            if (items.isEmpty()) null else PlanBucket(title = title, items = items, kind = kind, clear = false, replace = replace)
         }.getOrNull() ?: parsePlainLines(trimmed, kindFallback)
     }
 

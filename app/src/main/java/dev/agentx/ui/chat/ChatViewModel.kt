@@ -969,11 +969,24 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             (question != null || hiddenPlacement(content) != HiddenPlacement.HOLD) &&
             queueTarget()?.busy == false) reserveSend(destination, content, attachments) else null
         if (question != null && destination != null) {
+            val isSandbox = dev.agentx.data.preferences.UiSandboxSetting.isSandboxChat(
+                currentConversation.value?.id,
+                currentConversation.value?.title
+            )
             val cloud = currentConversation.value?.isCloud == true
             prepareContextSend(destination, content, attachments, delivery, prepare = {
-                AgentXGuide.prepare(getApplication(), question, cloud)
+                if (isSandbox) {
+                    withContext(Dispatchers.IO) { AgentXGuide.local(getApplication(), question, budget = 10_000) }
+                } else {
+                    AgentXGuide.prepare(getApplication(), question, cloud)
+                }
             }) { guide ->
-                val typed = PromptExpansion.withGuide(content, "Active AgentX agent: ${destination.agent.label()}.\n$guide")
+                val prefix = if (isSandbox) {
+                    "Active AgentX agent: ${destination.agent.label()} (UI Playground — zero tools, answer from this bundled APK guide only)."
+                } else {
+                    "Active AgentX agent: ${destination.agent.label()}."
+                }
+                val typed = PromptExpansion.withGuide(content, "$prefix\n$guide")
                 withSendAttachments(attachments, delivery) {
                     sendExpanded(content, typed, attachments, delivery, destination, outgoing)
                 }

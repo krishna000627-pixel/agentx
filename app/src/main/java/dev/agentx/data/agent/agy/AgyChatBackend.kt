@@ -3398,9 +3398,14 @@ class AgyChatBackend(
         val hiddenNotes = if (basePromptBody.isNotBlank()) buildList {
             if (isSandboxTurn) {
                 val history = runCatching { dev.agentx.data.changelog.Changelog.sandboxSummary() }.getOrDefault("")
+                val hasExplicitGuide = basePromptBody.contains("<agentx-expansion command=\"/agentx\">")
+                val appGuide = if (hasExplicitGuide) "" else runCatching {
+                    dev.agentx.data.remote.AgentXGuide.sandboxOverview(application, basePromptBody, budget = 4800)
+                }.getOrDefault("")
                 add(
                     "UI Playground (STRICT ZERO TOOLS): All read, write, command, search, web, and MCP tools are strictly disabled by core (auto-deletes after 3 days). " +
-                        "Never attempt to call any tool. Help the user test and preview AgentX UI interactively using custom ```agentx-mock-ci JSON " +
+                        "Never attempt to call any tool. You DO have built-in knowledge of AgentX from the bundled /agentx guide below (users can also type /agentx <question> here for deeper excerpts). " +
+                        "Help the user test and preview AgentX UI interactively using custom ```agentx-mock-ci JSON " +
                         "({\"runId\":42000,\"repo\":\"demo/app\",\"branch\":\"main\",\"status\":\"failed\",\"workflow\":\"Demo CI\",\"failureLog\":\"error line\",\"steps\":[{\"name\":\"Build\",\"status\":\"completed\",\"conclusion\":\"failure\"}]}), " +
                         "```agentx-mock-diff JSON ({\"files\":[{\"path\":\"/demo/Main.kt\",\"created\":false,\"added\":12,\"removed\":3,\"diff\":\"@@ -10,3 +10,4 @@\\n-old\\n+new\"}]}), " +
                         "```agentx-mock-bucket JSON ({\"title\":\"Bucket List\",\"groups\":[{\"name\":\"Core\",\"items\":[{\"id\":\"a\",\"title\":\"Feature\",\"note\":\"Summary\",\"selected\":true}]}]}), " +
@@ -3409,6 +3414,9 @@ class AgyChatBackend(
                         "```agentx-enter-plan (reason: Short plain-English reason), and " +
                         "```plan checklists on demand. Never emit ```agentx-title blocks or try to rename this chat."
                 )
+                if (appGuide.isNotBlank()) {
+                    add("AgentX App Guide (offline /agentx snapshot — answer app questions accurately from this):\n$appGuide")
+                }
                 if (history.isNotBlank()) {
                     add("AgentX Feature History (read-only snapshot so you can answer questions about what exists or changed):\n$history")
                 }

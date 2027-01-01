@@ -103,14 +103,19 @@ fun BucketListBox(
         }
     }
 
+    // Hide older inline Bucket List boxes BEFORE LaunchedEffect so old replies never re-add items.
+    val isLatestRealBucket = isMock || bucket.kind != PlanBucketKind.BUCKET ||
+        host.latestBucketCodeHash == null || host.latestBucketCodeHash == rawJson.hashCode()
+    if (!isLatestRealBucket) return
+
     LaunchedEffect(key, rawJson, bucket, isMock) {
         if (!isMock) PlanBucketStore.saveBucket(key, rawJson, bucket)
     }
 
-    // Hide older inline Bucket List boxes when a newer one exists in the same chat.
-    val isLatestRealBucket = isMock || bucket.kind != PlanBucketKind.BUCKET ||
-        host.latestBucketCodeHash == null || host.latestBucketCodeHash == rawJson.hashCode()
-    if (!isLatestRealBucket) return
+    // Hide clear-only blocks and any inline box the user manually cleared.
+    val dismissedMap by PlanBucketStore.dismissedHashesByKey.collectAsState()
+    if (bucket.clear) return
+    if (!isMock && rawJson.hashCode().toString() in dismissedMap[key].orEmpty()) return
 
     var mockSheetOpen by remember { mutableStateOf(false) }
     val checkedMap by PlanBucketStore.checkedByKey.collectAsState()
@@ -178,6 +183,12 @@ fun BucketListBox(
             onToggleItem = { id -> PlanBucketStore.toggleItem(key, bucket, id) },
             onToggleGroup = { groupName -> PlanBucketStore.toggleGroup(key, bucket, groupName) },
             onAddItem = if (!isIdeas && !isMock) { { title, note -> PlanBucketStore.addCustomItem(key, title, note) } } else null,
+            onClear = if (!isIdeas && !isMock) {
+                {
+                    mockSheetOpen = false
+                    PlanBucketStore.clearBucket(key, rawJson.hashCode())
+                }
+            } else null,
             onStartBuilding = {
                 val chosen = PlanBucketStore.checkedIdsFor(key, bucket) - builtIds
                 if (chosen.isEmpty()) return@PlanBucketSheet
@@ -212,6 +223,7 @@ fun PlanBucketSheet(
     onToggleGroup: (String) -> Unit,
     onToggleAll: () -> Unit = {},
     onAddItem: ((String, String) -> Unit)? = null,
+    onClear: (() -> Unit)? = null,
     onStartBuilding: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -228,6 +240,7 @@ fun PlanBucketSheet(
     val accent = if (isIdeas) AppColors.warning else MaterialTheme.colorScheme.primary
     val titleText = if (isIdeas) "Ideas" else "Bucket List"
     var showAddDialog by remember { mutableStateOf(false) }
+    var showClearDialog by remember { mutableStateOf(false) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -275,6 +288,18 @@ fun PlanBucketSheet(
                     }
                 }
                 Spacer(Modifier.weight(1f))
+                if (onClear != null && (visibleItems.isNotEmpty() || hiddenCompletedCount > 0)) {
+                    Text(
+                        text = "Clear",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .clickable { showClearDialog = true }
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
                 if (onAddItem != null) {
                     Row(
                         modifier = Modifier
@@ -488,6 +513,27 @@ fun PlanBucketSheet(
             },
             dismissButton = {
                 TextButton(onClick = { showAddDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
+
+    if (showClearDialog && onClear != null) {
+        AlertDialog(
+            onDismissRequest = { showClearDialog = false },
+            title = { Text("Clear $titleText?", fontWeight = FontWeight.Bold) },
+            text = { Text("Remove all items from this chat's $titleText?") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showClearDialog = false
+                        onClear()
+                    }
+                ) {
+                    Text("Clear", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearDialog = false }) { Text("Cancel") }
             }
         )
     }

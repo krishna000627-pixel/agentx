@@ -129,6 +129,43 @@ internal object AgentXGuide {
         UNAVAILABLE
     }
 
+    /**
+     * Compact offline app map + question-matched guide excerpts for UI Playground (zero tools, zero bridge calls).
+     * Reads straight from the APK's bundled `/agentx` guide assets so it always matches the installed build.
+     */
+    fun sandboxOverview(context: Context, question: String, budget: Int = 4800): String = try {
+        val docs = files(context)
+        val appHeadings = docs["references/app.md"].orEmpty()
+            .lineSequence()
+            .filter { it.startsWith("## ") }
+            .map { it.removePrefix("## ").trim() }
+            .filter { it.isNotEmpty() }
+            .toList()
+        val settingsTop = docs["references/settings.md"].orEmpty()
+            .lineSequence()
+            .filter { it.startsWith("## ") }
+            .map { it.removePrefix("## ").substringBefore(" → ").trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+            .toList()
+        val header = buildString {
+            appendLine("Bundled AgentX guide (offline APK snapshot; no file/shell tools needed).")
+            if (appHeadings.isNotEmpty()) {
+                append("Features & workflows: ")
+                appendLine(appHeadings.joinToString(", "))
+            }
+            if (settingsTop.isNotEmpty()) {
+                append("Settings areas: ")
+                appendLine(settingsTop.joinToString(", "))
+            }
+        }
+        val remaining = (budget - header.length).coerceAtLeast(1200)
+        val matched = excerpts(docs, question, remaining)
+        if (header.length + matched.length <= budget + 400) "$header\n$matched" else header + matched.take(remaining)
+    } catch (_: java.io.IOException) {
+        UNAVAILABLE
+    }
+
     private const val UNAVAILABLE = "The AgentX guide is unavailable. Explain what you know and flag any uncertain steps."
     private val words = Regex("""[\p{L}\p{N}]+""")
     private val common = setOf("the", "for", "can", "how", "what", "where", "agentx", "settings", "change",
