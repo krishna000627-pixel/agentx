@@ -218,11 +218,11 @@ fun HomeScreen(
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         if (state.readerModeEnabled) {
-                                            Icon(Icons.Rounded.AutoStories, contentDescription = "Read", tint = Color.White, modifier = Modifier.size(20.dp))
+                                            Icon(Icons.Rounded.AutoStories, contentDescription = "Read", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(20.dp))
                                         } else if (state.isPlaying) {
-                                            PlayingBars(color = Color.White, maxHeight = 14.dp, barWidth = 2.5.dp, isPlaying = true)
+                                            PlayingBars(color = MaterialTheme.colorScheme.onPrimary, maxHeight = 14.dp, barWidth = 2.5.dp, isPlaying = true)
                                         } else {
-                                            Icon(Icons.Rounded.PlayArrow, contentDescription = "Resume", tint = Color.White, modifier = Modifier.size(22.dp))
+                                            Icon(Icons.Rounded.PlayArrow, contentDescription = "Resume", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(22.dp))
                                         }
                                     }
                                 }
@@ -344,7 +344,7 @@ fun HomeScreen(
                             Button(
                                 onClick = onImportNewPack,
                                 shape = RoundedCornerShape(14.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = AccentOrange, contentColor = Color.White)
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)
                             ) {
                                 Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
@@ -735,7 +735,7 @@ fun NovelScreen(
                                     onClick = if (state.readerModeEnabled) onOpenReader else onResumeClick,
                                     shape = CircleShape,
                                     contentPadding = PaddingValues(0.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = AccentOrange, contentColor = Color.White),
+                                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                                     modifier = Modifier.size(48.dp)
                                 ) {
                                     Icon(

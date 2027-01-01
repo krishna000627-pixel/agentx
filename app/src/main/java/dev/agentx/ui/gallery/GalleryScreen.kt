@@ -28,6 +28,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -225,13 +226,22 @@ fun GalleryScreen(
                 var offsetX by remember(photo.id) { mutableFloatStateOf(0f) }
                 var offsetY by remember(photo.id) { mutableFloatStateOf(0f) }
                 val targetRotation = photoRotations[photo.id] ?: 0f
+                val isQuarterTurn = (((targetRotation / 90f).toInt() % 2) + 2) % 2 == 1
+                var imgSize by remember(photo.id) { mutableStateOf<Pair<Float, Float>?>(null) }
+
+                LaunchedEffect(targetRotation) {
+                    scale = 1f
+                    offsetX = 0f
+                    offsetY = 0f
+                }
+
                 val animatedRotation by animateFloatAsState(
                     targetValue = targetRotation,
                     animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow),
                     label = "photo_rotation"
                 )
 
-                Box(
+                BoxWithConstraints(
                     modifier = Modifier
                         .fillMaxSize()
                         .pointerInput(photo.id) {
@@ -274,19 +284,46 @@ fun GalleryScreen(
                         },
                     contentAlignment = Alignment.Center
                 ) {
+                    val viewW = constraints.maxWidth.toFloat().coerceAtLeast(1f)
+                    val viewH = constraints.maxHeight.toFloat().coerceAtLeast(1f)
+                    val targetRotScale = remember(isQuarterTurn, imgSize, viewW, viewH) {
+                        if (!isQuarterTurn) 1f
+                        else {
+                            val (iw, ih) = imgSize ?: (viewW to viewH)
+                            val safeW = iw.coerceAtLeast(1f)
+                            val safeH = ih.coerceAtLeast(1f)
+                            val baseFit = minOf(viewW / safeW, viewH / safeH)
+                            val dispW = safeW * baseFit
+                            val dispH = safeH * baseFit
+                            minOf(viewW / dispH.coerceAtLeast(1f), viewH / dispW.coerceAtLeast(1f)).coerceAtMost(3f)
+                        }
+                    }
+                    val animatedRotScale by animateFloatAsState(
+                        targetValue = targetRotScale,
+                        animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow),
+                        label = "photo_rot_scale"
+                    )
+                    val totalScale = scale * animatedRotScale
+
                     AsyncImage(
                         model = ImageRequest.Builder(context)
                             .data(photo.uri)
                             .size(1600)
                             .crossfade(false)
                             .build(),
+                        onSuccess = { state ->
+                            val d = state.result.drawable
+                            val w = d.intrinsicWidth.toFloat()
+                            val h = d.intrinsicHeight.toFloat()
+                            if (w > 0f && h > 0f) imgSize = w to h
+                        },
                         contentDescription = photo.displayName,
                         contentScale = ContentScale.Fit,
                         modifier = Modifier
                             .fillMaxSize()
                             .graphicsLayer(
-                                scaleX = scale,
-                                scaleY = scale,
+                                scaleX = totalScale,
+                                scaleY = totalScale,
                                 translationX = offsetX,
                                 translationY = offsetY,
                                 rotationZ = animatedRotation

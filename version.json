@@ -45,12 +45,11 @@
   ],
   "is_critical": false,
   "beta": {
-    "version_code": 237,
-    "version_name": "3.0.0-beta.66",
+    "version_code": 238,
+    "version_name": "3.0.0-beta.67",
     "changelog": [
-      "Added a smooth 90° Rotate button in the Gallery photo viewer (next to Share) that animates rotation per photo and works cleanly alongside pinch-to-zoom, pan, swipe, and tap-to-hide controls",
-      "Redesigned SwarKatha Settings hub & all 6 subpages (Voices, Audio, Playback, System, Crash Log, About) to Mission Hall's Dark Bento & Liquid Glass style: 2-column Bento status grid (Mode + Library/Battery), clean 'Synced with AgentX theme' row (removing the duplicate theme swatch picker), 20–22 dp rimmed glass cards, and 40 dp tonal icon badges",
-      "Applied the same liquid-glass finish across every remaining SwarKatha screen and component (Library, Reader Library, Novel Details, Player, Reader, Glossary, About, and CleanSearchField): vertical gradient light rims, 20 dp squircle card corners, calm SemiBold headings, and transparent backdrops so the soft ambient radial glow shines through every page"
+      "Fixed Gallery 90° photo rotation clipping: measures each photo's real aspect ratio inside BoxWithConstraints and smoothly animates the exact fit scale so tall screenshots and wide landscape photos fit cleanly with zero cropping at 0°/90°/180°/270°",
+      "Fixed SwarKatha Player button contrast: switched the Play/Pause button (and any matching primary controls) from hardcoded white-on-accent to MaterialTheme.colorScheme.primary / onPrimary so the icon is sharp across every theme"
     ]
   },
   "alpha": {

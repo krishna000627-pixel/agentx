@@ -672,14 +672,14 @@ fun PlayerScreen(
                             onTogglePlay()
                         },
                     shape = CircleShape,
-                    color = AccentOrange,
+                    color = MaterialTheme.colorScheme.primary,
                     shadowElevation = 10.dp
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                             contentDescription = "Play/Pause",
-                            tint = Color.White,
+                            tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(40.dp)
                         )
                     }
