@@ -60,21 +60,19 @@
     }
   },
   "beta": {
-    "version_code": 229,
-    "version_name": "3.0.0-beta.58",
+    "version_code": 230,
+    "version_name": "3.0.0-beta.59",
     "changelog": [
-      "Connected Review Changes (ReplyChangesGlassSheet) to Antigravity's getTrajectoryFileDiffs() RPC for full server diffs, keeping step-based diffs as fallback",
-      "Added 'Fork from here' and 'Rewind to here' actions to user message bubbles, plus a compact live hook status pill above the dock when activeHookLabel is reported",
-      "Added a compact 'Bucket' pill in the floating dock (both combined dock and standalone) while Plan Mode is ON and a Bucket List exists, auto-greyed-out items already sent to build (labeled 'Sent', detected both when tapped and from prior build messages in chat), and fixed /plan typed without a space (e.g. /planmake ...)",
-      "Connected Settings → Extensions → Antigravity MCP to live subscribeToMcpServerStates streaming and added an OAuth dialog (Connect / Disconnect) on remote servers",
-      "Added Antigravity Pin sync, Star/Unstar, and an Edit tags dialog in the chat drawer menu",
-      "Added Remote Control status/Start/Stop and Clean hidden chats (Preview dry-run + confirmed Clean via v1.6.7 agy conversations clean --hidden) under Settings → Agents → Antigravity → Account & CLI, plus Plan & Write Mode re-sync under Commands & Permissions"
+      "Made Plan Mode per-chat for both Antigravity (persisted plan_mode_chats per chat ID) and OpenCode (plan/build no longer overwrites the global default), so switching one chat to Plan Mode never affects other or new chats",
+      "Fixed the mini CI runner pill by tracking all active CI targets in GitHubActionsPushWatcher (activeRunningTargets + unseen recentFinishedTargets cleared on view/tap) and keeping the mini pill visible even while the keyboard is open",
+      "Added a one-tap 'Brainstorm ideas' chip on empty/new Antigravity and OpenCode chats that enters Plan Mode and requests a selectable Ideas Bucket List before building",
+      "Added live bundled feature history context (Changelog.sandboxSummary) to UI Playground's zero-tool sandbox AI, plus offline previews for Enter Plan Mode cards, /btw side-question sheet, and Bucket List Sent states inside UiSandboxSheet"
     ],
-    "published_at": "2027-01-01T03:44:02Z",
+    "published_at": "2027-01-01T04:04:32Z",
     "assets": {
-      "AgentX-v3.0.0-beta.58.apk": {
-        "size": 32928029,
-        "sha256": "5c028084e190c849c2b4bd864e66b477ecd61ef88d3cb0b01f484305124b87e0"
+      "AgentX-v3.0.0-beta.59.apk": {
+        "size": 32959121,
+        "sha256": "eba34167f2bc66b86c3fc314f80f736f578bc537d87517ecc60b8e2b38f23c4c"
       }
     }
   },
