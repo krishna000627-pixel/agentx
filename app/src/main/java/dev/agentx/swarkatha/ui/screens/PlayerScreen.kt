@@ -203,9 +203,7 @@ fun PlayerScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
-                        Brush.verticalGradient(
-                            colors = listOf(PurpleGlowTop, PurpleGlowMid, ObsidianBg)
-                        )
+                        ObsidianBg
                     )
             )
         }
@@ -400,7 +398,7 @@ fun PlayerScreen(
                             Surface(
                                 shape = RoundedCornerShape(50),
                                 color = CardSurface.copy(alpha = 0.88f),
-                                border = BorderStroke(0.5.dp, GlassStroke),
+                                border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.30f)))),
                                 modifier = Modifier.clickable {
                                     scriptSearchVisible = !scriptSearchVisible
                                     if (!scriptSearchVisible) scriptSearch = ""
@@ -439,7 +437,7 @@ fun PlayerScreen(
                             Surface(
                                 shape = RoundedCornerShape(50),
                                 color = CardSurface.copy(alpha = 0.88f),
-                                border = BorderStroke(0.5.dp, GlassStroke)
+                                border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.30f))))
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
@@ -461,7 +459,7 @@ fun PlayerScreen(
                             Surface(
                                 shape = RoundedCornerShape(50),
                                 color = CardSurface.copy(alpha = 0.88f),
-                                border = BorderStroke(0.5.dp, GlassStroke),
+                                border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.30f)))),
                                 modifier = Modifier.clickable {
                                     state.currentLine?.text?.let {
                                         clipboard.setText(AnnotatedString(it))
@@ -559,7 +557,7 @@ fun PlayerScreen(
                         text = chapter?.title ?: "No Episode",
                         color = TextPrimary,
                         fontSize = 19.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -721,7 +719,7 @@ fun PlayerScreen(
                     .padding(bottom = 18.dp),
                 shape = RoundedCornerShape(50),
                 color = CardSurface.copy(alpha = 0.90f),
-                border = BorderStroke(0.75.dp, GlassStroke)
+                border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f))))
             ) {
                 Row(
                     modifier = Modifier

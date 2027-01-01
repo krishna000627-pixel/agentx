@@ -60,9 +60,7 @@ fun AboutScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(
-                Brush.verticalGradient(
-                    colors = listOf(PurpleGlowMid.copy(alpha = 0.7f), ObsidianBg, ObsidianBg)
-                )
+                ObsidianBg
             )
     ) {
         // Top Bar
@@ -80,7 +78,7 @@ fun AboutScreen(
                 "About SwarKatha",
                 color = TextPrimary,
                 fontSize = 20.sp,
-                fontWeight = FontWeight.ExtraBold
+                fontWeight = FontWeight.SemiBold
             )
         }
 
@@ -133,7 +131,7 @@ fun AboutScreen(
                         text = "SwarKatha",
                         color = TextPrimary,
                         fontSize = 26.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.SemiBold,
                         letterSpacing = (-0.5).sp
                     )
 
@@ -163,7 +161,7 @@ fun AboutScreen(
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 color = CardSurface,
-                border = BorderStroke(0.75.dp, GlassStroke),
+                border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -196,7 +194,7 @@ fun AboutScreen(
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 color = CardSurface,
-                border = BorderStroke(0.75.dp, GlassStroke),
+                border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -277,7 +275,7 @@ fun AboutScreen(
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 color = CardSurface,
-                border = BorderStroke(0.75.dp, GlassStroke),
+                border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -349,7 +347,7 @@ private fun TechChip(label: String, modifier: Modifier = Modifier) {
     Surface(
         shape = RoundedCornerShape(10.dp),
         color = CardElevated,
-        border = BorderStroke(0.5.dp, GlassStroke),
+        border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.30f)))),
         modifier = modifier
     ) {
         Text(

@@ -592,7 +592,7 @@ fun ReaderScreen(
                                 Surface(
                                     shape = RoundedCornerShape(12.dp),
                                     color = surfaceColor,
-                                    border = BorderStroke(0.75.dp, borderColor),
+                                    border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(borderColor.copy(alpha = 0.85f), borderColor.copy(alpha = 0.30f)))),
                                     modifier = Modifier.fillMaxWidth().clickable {
                                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                         onNextChapter()
@@ -684,7 +684,7 @@ fun ReaderScreen(
         ) {
             Surface(
                 color = surfaceColor.copy(alpha = 0.98f),
-                border = BorderStroke(0.5.dp, borderColor),
+                border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(borderColor.copy(alpha = 0.85f), borderColor.copy(alpha = 0.25f)))),
                 shadowElevation = 4.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -757,7 +757,7 @@ fun ReaderScreen(
         ) {
             Surface(
                 color = surfaceColor.copy(alpha = 0.98f),
-                border = BorderStroke(0.5.dp, borderColor),
+                border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(borderColor.copy(alpha = 0.85f), borderColor.copy(alpha = 0.25f)))),
                 shadowElevation = 6.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -999,7 +999,7 @@ fun ReaderScreen(
                         Surface(
                             shape = RoundedCornerShape(10.dp),
                             color = bgColor,
-                            border = BorderStroke(0.75.dp, borderColor),
+                            border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(borderColor.copy(alpha = 0.85f), borderColor.copy(alpha = 0.30f)))),
                             modifier = Modifier.fillMaxWidth().clickable { revealed = true }
                         ) {
                             Text(
@@ -1023,7 +1023,7 @@ fun ReaderScreen(
                         onClick = { selectedTermEntry = null; onOpenGlossary() },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(50),
-                        border = BorderStroke(0.75.dp, borderColor)
+                        border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(borderColor.copy(alpha = 0.85f), borderColor.copy(alpha = 0.30f))))
                     ) { Text("Open Glossary", color = inkColor, fontSize = 12.5.sp) }
                     Surface(
                         shape = RoundedCornerShape(50),

@@ -12,6 +12,9 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -52,6 +55,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.RotateRight
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -209,6 +213,7 @@ fun GalleryScreen(
         )
         val currentPhoto = filtered.getOrNull(pagerState.currentPage)
         var showControls by remember { mutableStateOf(true) }
+        val photoRotations = remember { androidx.compose.runtime.mutableStateMapOf<Long, Float>() }
 
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             HorizontalPager(
@@ -219,6 +224,12 @@ fun GalleryScreen(
                 var scale by remember(photo.id) { mutableFloatStateOf(1f) }
                 var offsetX by remember(photo.id) { mutableFloatStateOf(0f) }
                 var offsetY by remember(photo.id) { mutableFloatStateOf(0f) }
+                val targetRotation = photoRotations[photo.id] ?: 0f
+                val animatedRotation by animateFloatAsState(
+                    targetValue = targetRotation,
+                    animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow),
+                    label = "photo_rotation"
+                )
 
                 Box(
                     modifier = Modifier
@@ -277,7 +288,8 @@ fun GalleryScreen(
                                 scaleX = scale,
                                 scaleY = scale,
                                 translationX = offsetX,
-                                translationY = offsetY
+                                translationY = offsetY,
+                                rotationZ = animatedRotation
                             )
                     )
                 }
@@ -311,6 +323,12 @@ fun GalleryScreen(
                         modifier = Modifier.weight(1f)
                     )
                     currentPhoto?.let { photo ->
+                        IconButton(onClick = {
+                            val cur = photoRotations[photo.id] ?: 0f
+                            photoRotations[photo.id] = cur + 90f
+                        }) {
+                            Icon(Icons.Outlined.RotateRight, contentDescription = "Rotate 90°", tint = Color.White)
+                        }
                         IconButton(onClick = {
                             runCatching {
                                 val intent = Intent(Intent.ACTION_SEND).apply {

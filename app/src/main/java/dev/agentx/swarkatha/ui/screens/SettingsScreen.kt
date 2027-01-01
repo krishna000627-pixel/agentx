@@ -21,6 +21,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -62,9 +63,9 @@ private fun SettingsPageScaffold(
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = TextPrimary)
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(title, color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                Text(title, color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 if (!subtitle.isNullOrBlank()) {
-                    Text(subtitle, color = AccentAmber, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(subtitle, color = AccentAmber, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             trailing()
@@ -100,66 +101,83 @@ fun SettingsHubScreen(
         subtitle = if (state.readerModeEnabled) "Reader Mode active (No TTS)" else state.ttsStatusText,
         onBack = onBack
     ) {
-        Text("APPEARANCE", color = TextMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
+        // Mission Hall-style 2-column Bento overview (theme automatically follows AgentX)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Surface(
+                shape = RoundedCornerShape(22.dp),
+                color = CardSurface,
+                border = BorderStroke(0.75.dp, Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.4f)))),
+                modifier = Modifier.weight(1f)
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("MODE", color = TextMuted, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp)
+                    Text(
+                        if (state.readerModeEnabled) "Reader" else "Audio TTS",
+                        color = TextPrimary,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        if (state.readerModeEnabled) "Quiet reading" else "Speed ${formatSpeedLabel(state.globalSpeed)}",
+                        color = AccentAmber,
+                        fontSize = 11.5.sp
+                    )
+                }
+            }
+            Surface(
+                shape = RoundedCornerShape(22.dp),
+                color = CardSurface,
+                border = BorderStroke(0.75.dp, Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.4f)))),
+                modifier = Modifier.weight(1f)
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("LIBRARY", color = TextMuted, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.7.sp)
+                    Text(
+                        "${state.albums.size} ${if (state.albums.size == 1) "novel" else "novels"}",
+                        color = TextPrimary,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        if (state.isBatteryUnrestricted) "Battery OK" else "Battery limited",
+                        color = if (state.isBatteryUnrestricted) SuccessGreen else MaleColor,
+                        fontSize = 11.5.sp
+                    )
+                }
+            }
+        }
+
+        Text("THEME", color = TextMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
         Surface(
-            shape = RoundedCornerShape(18.dp),
+            shape = RoundedCornerShape(20.dp),
             color = CardSurface,
-            border = BorderStroke(0.75.dp, GlassStroke),
+            border = BorderStroke(0.75.dp, Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.4f)))),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(
+                    modifier = Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).background(AccentOrange.copy(alpha = 0.14f)),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Rounded.Palette, contentDescription = null, tint = AccentAmber, modifier = Modifier.size(19.dp))
-                    Text("App Theme", color = TextPrimary, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    Text(state.appTheme.label, color = AccentAmber, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Icon(Icons.Rounded.Palette, contentDescription = null, tint = AccentAmber, modifier = Modifier.size(20.dp))
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    AppTheme.entries.forEach { t ->
-                        val selected = state.appTheme == t
-                        val bg = Color(t.previewBgHex)
-                        val accent = Color(t.previewAccentHex)
-                        Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = bg,
-                            border = BorderStroke(
-                                width = if (selected) 2.dp else 1.dp,
-                                color = if (selected) accent else GlassStroke
-                            ),
-                            modifier = Modifier.clickable { onAppThemeChange(t) }
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(7.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(12.dp)
-                                        .clip(CircleShape)
-                                        .background(accent)
-                                )
-                                Text(
-                                    text = t.label,
-                                    color = if (t.isDark) Color.White else Color(0xFF1C1C24),
-                                    fontSize = 12.sp,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
-                                )
-                            }
-                        }
-                    }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Synced with AgentX theme", color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Automatically matches light, dark, pure black & Monet", color = TextSecondary, fontSize = 12.sp)
                 }
             }
         }
 
         Text("APP MODE", color = TextMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
         Surface(
-            shape = RoundedCornerShape(18.dp),
+            shape = RoundedCornerShape(20.dp),
             color = CardSurface,
             border = BorderStroke(0.75.dp, if (state.readerModeEnabled) AccentAmber.copy(alpha = 0.55f) else GlassStroke),
             modifier = Modifier.fillMaxWidth()
@@ -196,9 +214,9 @@ fun SettingsHubScreen(
 
         Text("PREFERENCES", color = TextMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
         Surface(
-            shape = RoundedCornerShape(18.dp),
+            shape = RoundedCornerShape(20.dp),
             color = CardSurface,
-            border = BorderStroke(0.75.dp, GlassStroke),
+            border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column {
@@ -240,9 +258,9 @@ fun SettingsHubScreen(
 
         Text("STORAGE & DIAGNOSTICS", color = TextMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
         Surface(
-            shape = RoundedCornerShape(18.dp),
+            shape = RoundedCornerShape(20.dp),
             color = CardSurface,
-            border = BorderStroke(0.75.dp, GlassStroke),
+            border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column {
@@ -268,7 +286,7 @@ fun SettingsHubScreen(
 
         Text("ABOUT", color = TextMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
         Surface(
-            shape = RoundedCornerShape(18.dp),
+            shape = RoundedCornerShape(20.dp),
             color = CardSurface,
             border = BorderStroke(0.75.dp, AccentAmber.copy(alpha = 0.3f)),
             modifier = Modifier
@@ -319,16 +337,16 @@ private fun SettingsHubRow(
     ) {
         Box(
             modifier = Modifier
-                .size(38.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(iconTint.copy(alpha = 0.16f)),
+                .size(40.dp)
+                .clip(RoundedCornerShape(13.dp))
+                .background(iconTint.copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(20.dp))
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, color = TextPrimary, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold)
-            Text(subtitle, color = TextSecondary, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(subtitle, color = TextSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = TextMuted)
     }
@@ -365,7 +383,7 @@ fun SettingsVoicesScreen(
     ) {
         if (state.selectedAlbum != null) {
             Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(20.dp),
                 color = CardSurface,
                 border = BorderStroke(0.75.dp, if (state.useCustomVoiceProfile) AccentAmber.copy(alpha = 0.45f) else GlassStroke),
                 modifier = Modifier.fillMaxWidth()
@@ -439,7 +457,7 @@ private fun VoiceSpeakerCard(
     var expanded by remember { mutableStateOf(false) }
     val selectedLabel = voices.firstOrNull { it.name == config.voiceName }?.displayLabel ?: "Default hi-IN"
 
-    Surface(shape = RoundedCornerShape(18.dp), color = CardSurface, border = BorderStroke(0.75.dp, GlassStroke), modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(20.dp), color = CardSurface, border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -514,7 +532,7 @@ fun SettingsAudioScreen(
             onBack()
         }
     ) {
-        Surface(shape = RoundedCornerShape(18.dp), color = CardSurface, border = BorderStroke(0.75.dp, GlassStroke), modifier = Modifier.fillMaxWidth()) {
+        Surface(shape = RoundedCornerShape(20.dp), color = CardSurface, border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))), modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Rounded.Bedtime, contentDescription = null, tint = AccentAmber, modifier = Modifier.size(18.dp))
@@ -532,7 +550,7 @@ fun SettingsAudioScreen(
             }
         }
 
-        Surface(shape = RoundedCornerShape(18.dp), color = CardSurface, border = BorderStroke(0.75.dp, GlassStroke), modifier = Modifier.fillMaxWidth()) {
+        Surface(shape = RoundedCornerShape(20.dp), color = CardSurface, border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))), modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("BGM Groups (Multi-Track)", style = MaterialTheme.typography.titleMedium)
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -576,7 +594,7 @@ fun SettingsAudioScreen(
             }
         }
 
-        Surface(shape = RoundedCornerShape(18.dp), color = CardSurface, border = BorderStroke(0.75.dp, GlassStroke), modifier = Modifier.fillMaxWidth()) {
+        Surface(shape = RoundedCornerShape(20.dp), color = CardSurface, border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))), modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text("Sound Effects (SFX)", style = MaterialTheme.typography.titleMedium)
@@ -622,7 +640,7 @@ fun SettingsPlaybackScreen(
         onBack = onBack
     ) {
         Text("PLAYBACK", color = TextMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
-        Surface(shape = RoundedCornerShape(18.dp), color = CardSurface, border = BorderStroke(0.75.dp, GlassStroke), modifier = Modifier.fillMaxWidth()) {
+        Surface(shape = RoundedCornerShape(20.dp), color = CardSurface, border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))), modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SettingSwitchRow(
                     title = "Auto-advance next chapter",
@@ -660,7 +678,7 @@ fun SettingsPlaybackScreen(
         }
 
         Text("INTERRUPTIONS", color = TextMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
-        Surface(shape = RoundedCornerShape(18.dp), color = CardSurface, border = BorderStroke(0.75.dp, GlassStroke), modifier = Modifier.fillMaxWidth()) {
+        Surface(shape = RoundedCornerShape(20.dp), color = CardSurface, border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))), modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SettingSwitchRow(
                     title = "Smart Audio Focus",
@@ -679,7 +697,7 @@ fun SettingsPlaybackScreen(
         }
 
         Text("GLOSSARY & READING", color = TextMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
-        Surface(shape = RoundedCornerShape(18.dp), color = CardSurface, border = BorderStroke(0.75.dp, GlassStroke), modifier = Modifier.fillMaxWidth()) {
+        Surface(shape = RoundedCornerShape(20.dp), color = CardSurface, border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))), modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SettingSwitchRow(
                     title = "Spoiler-Safe Glossary",
@@ -727,7 +745,7 @@ fun SettingsSystemScreen(
     ) {
         // Memory & Cache Control Card
         Text("MEMORY & CACHE CONTROL", color = TextMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
-        Surface(shape = RoundedCornerShape(18.dp), color = CardSurface, border = BorderStroke(0.75.dp, GlassStroke), modifier = Modifier.fillMaxWidth()) {
+        Surface(shape = RoundedCornerShape(20.dp), color = CardSurface, border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))), modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SettingSwitchRow(
                     title = "Preload Engine (Single TTS • OFF by default)",
@@ -774,7 +792,7 @@ fun SettingsSystemScreen(
 
         // Reliability Center
         Text("BACKGROUND RELIABILITY", color = TextMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
-        Surface(shape = RoundedCornerShape(18.dp), color = CardSurface, border = BorderStroke(0.75.dp, GlassStroke), modifier = Modifier.fillMaxWidth()) {
+        Surface(shape = RoundedCornerShape(20.dp), color = CardSurface, border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))), modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
@@ -801,7 +819,7 @@ fun SettingsSystemScreen(
 
         // Backup & Restore
         Text("BACKUP & RESTORE", color = TextMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
-        Surface(shape = RoundedCornerShape(18.dp), color = CardSurface, border = BorderStroke(0.75.dp, GlassStroke), modifier = Modifier.fillMaxWidth()) {
+        Surface(shape = RoundedCornerShape(20.dp), color = CardSurface, border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))), modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Saves progress, voice profiles, reader preferences, glossary rules, and imported albums as a .zip file.", fontSize = 12.sp, color = TextSecondary)
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -826,7 +844,7 @@ fun SettingsSystemScreen(
 
         // Always-reachable Glossary entry point (even when hidden per-novel!)
         Surface(
-            shape = RoundedCornerShape(18.dp),
+            shape = RoundedCornerShape(20.dp),
             color = CardSurface,
             border = BorderStroke(0.75.dp, AccentAmber.copy(alpha = 0.3f)),
             modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenGlossaryAlways)
@@ -870,7 +888,7 @@ fun SettingsCrashLogScreen(
         onBack = onBack
     ) {
         if (crashLog.isNullOrBlank()) {
-            Surface(shape = RoundedCornerShape(16.dp), color = CardSurface, modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = RoundedCornerShape(20.dp), color = CardSurface, modifier = Modifier.fillMaxWidth()) {
                 Text("No crash log recorded.", color = TextMuted, modifier = Modifier.padding(20.dp))
             }
         } else {
@@ -901,7 +919,7 @@ fun SettingsCrashLogScreen(
                 }
             }
             Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(20.dp),
                 color = CardSurface,
                 border = BorderStroke(0.75.dp, MoodBattle.copy(alpha = 0.4f)),
                 modifier = Modifier.fillMaxWidth()

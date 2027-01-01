@@ -51,7 +51,10 @@ fun CleanSearchField(
         color = containerColor,
         border = BorderStroke(
             width = if (focused) 1.dp else 0.75.dp,
-            color = if (focused) AccentAmber.copy(alpha = 0.75f) else GlassStroke
+            brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                if (focused) listOf(AccentAmber.copy(alpha = 0.85f), AccentAmber.copy(alpha = 0.45f))
+                else listOf(GlassStroke, GlassStroke.copy(alpha = 0.35f))
+            )
         )
     ) {
         Row(

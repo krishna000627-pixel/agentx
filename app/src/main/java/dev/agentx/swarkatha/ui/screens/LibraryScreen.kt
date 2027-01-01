@@ -100,9 +100,7 @@ fun HomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(
-                Brush.verticalGradient(
-                    colors = listOf(PurpleGlowMid.copy(alpha = 0.85f), ObsidianBg, ObsidianBg)
-                )
+                ObsidianBg
             )
     ) {
         LazyVerticalGrid(
@@ -136,7 +134,7 @@ fun HomeScreen(
                             text = "SwarKatha",
                             color = TextPrimary,
                             fontSize = 26.sp,
-                            fontWeight = FontWeight.ExtraBold,
+                            fontWeight = FontWeight.SemiBold,
                             letterSpacing = (-0.5).sp
                         )
                     }
@@ -174,7 +172,7 @@ fun HomeScreen(
                     Surface(
                         shape = RoundedCornerShape(20.dp),
                         color = CardSurface,
-                        border = BorderStroke(0.75.dp, GlassStroke),
+                        border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))),
                         modifier = Modifier.fillMaxWidth().clickable { onResumePlayer() }
                     ) {
                         Column {
@@ -251,7 +249,7 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("Your Novels", color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("Your Novels", color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                         Text("${state.albums.size}", color = TextMuted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                     if (state.albums.size > 1) {
@@ -327,7 +325,7 @@ fun HomeScreen(
                     Surface(
                         shape = RoundedCornerShape(22.dp),
                         color = CardSurface,
-                        border = BorderStroke(0.75.dp, GlassStroke),
+                        border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -363,7 +361,7 @@ fun HomeScreen(
 
                     Box {
                         Surface(
-                            shape = RoundedCornerShape(18.dp),
+                            shape = RoundedCornerShape(20.dp),
                             color = CardSurface,
                             border = BorderStroke(0.75.dp, if (isActive) AccentAmber.copy(alpha = 0.5f) else GlassStroke),
                             modifier = Modifier
@@ -623,7 +621,7 @@ fun NovelScreen(
                         text = album?.title ?: "Novel",
                         color = TextPrimary,
                         fontSize = 18.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
@@ -688,7 +686,7 @@ fun NovelScreen(
                 Surface(
                     shape = RoundedCornerShape(22.dp),
                     color = CardSurface.copy(alpha = 0.94f),
-                    border = BorderStroke(0.75.dp, GlassStroke),
+                    border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))),
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
                 ) {
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -696,7 +694,7 @@ fun NovelScreen(
                             AlbumCoverImage(
                                 coverPath = album?.coverPath,
                                 contentDescription = album?.title,
-                                modifier = Modifier.size(76.dp).clip(RoundedCornerShape(16.dp)),
+                                modifier = Modifier.size(76.dp).clip(RoundedCornerShape(20.dp)),
                                 maxDimPx = 220
                             )
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -720,7 +718,7 @@ fun NovelScreen(
                                     Surface(
                                         shape = CircleShape,
                                         color = CardElevated,
-                                        border = BorderStroke(0.75.dp, GlassStroke),
+                                        border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))),
                                         modifier = Modifier.size(40.dp).clickable { onOpenReader() }
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
@@ -889,9 +887,9 @@ fun NovelScreen(
             } else if (filteredWithSnippets.isEmpty()) {
                 item {
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(20.dp),
                         color = CardSurface,
-                        border = BorderStroke(0.75.dp, GlassStroke),
+                        border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))),
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
                     ) {
                         Column(
@@ -1064,7 +1062,7 @@ private fun GlassCircleButton(
         modifier = Modifier.size(38.dp).clickable { onClick() },
         shape = CircleShape,
         color = GlassFill,
-        border = BorderStroke(0.75.dp, GlassStroke)
+        border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f))))
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = contentDescription, tint = TextPrimary, modifier = Modifier.size(19.dp))

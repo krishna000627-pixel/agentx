@@ -71,7 +71,7 @@ fun NovelDetailsScreen(
             IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = TextPrimary)
             }
-            Text("Novel Details", color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+            Text("Novel Details", color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             if (album != null) {
                 IconButton(onClick = { showEditDialog = true }) {
                     Icon(Icons.Rounded.Edit, contentDescription = "Edit Info", tint = AccentAmber)
@@ -99,7 +99,7 @@ fun NovelDetailsScreen(
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 color = CardSurface,
-                border = BorderStroke(0.75.dp, GlassStroke),
+                border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -109,11 +109,11 @@ fun NovelDetailsScreen(
                             contentDescription = album.title,
                             modifier = Modifier
                                 .size(92.dp)
-                                .clip(RoundedCornerShape(16.dp)),
+                                .clip(RoundedCornerShape(20.dp)),
                             maxDimPx = 280
                         )
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(album.title, color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(album.title, color = TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             if (album.author.isNotBlank()) {
                                 Text(album.author, color = AccentAmber, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                             }
@@ -167,9 +167,9 @@ fun NovelDetailsScreen(
             // Per-Novel Preferences
             Text("PER-NOVEL PREFERENCES", color = TextMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
             Surface(
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(20.dp),
                 color = CardSurface,
-                border = BorderStroke(0.75.dp, GlassStroke),
+                border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -235,9 +235,9 @@ fun NovelDetailsScreen(
             // Batch Progress Manager
             Text("PROGRESS MANAGER", color = TextMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
             Surface(
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(20.dp),
                 color = CardSurface,
-                border = BorderStroke(0.75.dp, GlassStroke),
+                border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -288,9 +288,9 @@ fun NovelDetailsScreen(
             // Pack Actions
             Text("PACK MANAGEMENT", color = TextMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
             Surface(
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(20.dp),
                 color = CardSurface,
-                border = BorderStroke(0.75.dp, GlassStroke),
+                border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -320,7 +320,7 @@ fun NovelDetailsScreen(
                         onClick = { showConfirmClearNames = true },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, GlassStroke)
+                        border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f))))
                     ) {
                         Icon(Icons.Rounded.Refresh, contentDescription = null, tint = AccentAmber, modifier = Modifier.size(17.dp))
                         Spacer(Modifier.width(6.dp))

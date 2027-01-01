@@ -151,7 +151,7 @@ fun ReaderHomeScreen(
                             Surface(
                                 shape = CircleShape,
                                 color = surfaceColor,
-                                border = BorderStroke(0.75.dp, borderColor),
+                                border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(borderColor.copy(alpha = 0.85f), borderColor.copy(alpha = 0.30f)))),
                                 modifier = Modifier.size(38.dp).clickable { onImportNewPack() }
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
@@ -161,7 +161,7 @@ fun ReaderHomeScreen(
                             Surface(
                                 shape = CircleShape,
                                 color = surfaceColor,
-                                border = BorderStroke(0.75.dp, borderColor),
+                                border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(borderColor.copy(alpha = 0.85f), borderColor.copy(alpha = 0.30f)))),
                                 modifier = Modifier.size(38.dp).clickable { onOpenSettings() }
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
@@ -196,7 +196,7 @@ fun ReaderHomeScreen(
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         color = surfaceColor,
-                        border = BorderStroke(0.75.dp, borderColor),
+                        border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(borderColor.copy(alpha = 0.85f), borderColor.copy(alpha = 0.30f)))),
                         modifier = Modifier.fillMaxWidth().clickable { onContinueReading() }
                     ) {
                         Column {
@@ -208,7 +208,7 @@ fun ReaderHomeScreen(
                                 Surface(
                                     shape = RoundedCornerShape(6.dp),
                                     shadowElevation = 4.dp,
-                                    border = BorderStroke(0.5.dp, borderColor)
+                                    border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(borderColor.copy(alpha = 0.85f), borderColor.copy(alpha = 0.25f))))
                                 ) {
                                     AlbumCoverImage(
                                         coverPath = activeBook.coverPath,
@@ -340,7 +340,7 @@ fun ReaderHomeScreen(
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         color = surfaceColor,
-                        border = BorderStroke(0.75.dp, borderColor),
+                        border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(borderColor.copy(alpha = 0.85f), borderColor.copy(alpha = 0.30f)))),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -391,7 +391,7 @@ fun ReaderHomeScreen(
                                 shape = RoundedCornerShape(8.dp),
                                 shadowElevation = 5.dp,
                                 color = surfaceColor,
-                                border = BorderStroke(0.5.dp, borderColor),
+                                border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(borderColor.copy(alpha = 0.85f), borderColor.copy(alpha = 0.25f)))),
                                 modifier = Modifier.fillMaxWidth().aspectRatio(0.72f)
                             ) {
                                 Box(modifier = Modifier.fillMaxSize()) {
@@ -412,7 +412,7 @@ fun ReaderHomeScreen(
                                         Surface(
                                             shape = RoundedCornerShape(4.dp),
                                             color = bgColor.copy(alpha = 0.88f),
-                                            border = BorderStroke(0.5.dp, borderColor),
+                                            border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(borderColor.copy(alpha = 0.85f), borderColor.copy(alpha = 0.25f)))),
                                             modifier = Modifier
                                                 .align(Alignment.BottomEnd)
                                                 .padding(7.dp)
@@ -661,7 +661,7 @@ fun ReaderNovelScreen(
                         Surface(
                             shape = RoundedCornerShape(8.dp),
                             shadowElevation = 6.dp,
-                            border = BorderStroke(0.5.dp, borderColor)
+                            border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(borderColor.copy(alpha = 0.85f), borderColor.copy(alpha = 0.25f))))
                         ) {
                             AlbumCoverImage(
                                 coverPath = book?.coverPath,

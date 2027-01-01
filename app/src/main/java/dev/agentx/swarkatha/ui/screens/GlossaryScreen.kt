@@ -134,7 +134,7 @@ fun GlossaryScreen(
                     "Glossary",
                     color = TextPrimary,
                     fontSize = 20.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1
                 )
                 Text(
@@ -223,7 +223,7 @@ fun GlossaryScreen(
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = CardSurface,
-                border = BorderStroke(0.75.dp, GlassStroke),
+                border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -361,7 +361,7 @@ fun GlossaryScreen(
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                     }
-                    Text(entry.term, color = TextPrimary, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(entry.term, color = TextPrimary, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
                 }
             },
             text = {
@@ -382,7 +382,7 @@ fun GlossaryScreen(
                             Surface(
                                 shape = RoundedCornerShape(10.dp),
                                 color = CardElevated,
-                                border = BorderStroke(0.5.dp, GlassStroke),
+                                border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.30f)))),
                                 modifier = Modifier.fillMaxWidth().clickable { revealed = true }
                             ) {
                                 Row(
@@ -660,7 +660,7 @@ private fun LoreGlossaryPageTab(
         )
 
         if (entries.isEmpty()) {
-            Surface(shape = RoundedCornerShape(18.dp), color = CardSurface, border = BorderStroke(0.75.dp, GlassStroke), modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = RoundedCornerShape(20.dp), color = CardSurface, border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))), modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier.padding(28.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -686,7 +686,7 @@ private fun LoreGlossaryPageTab(
                     item {
                         Surface(
                             modifier = Modifier.fillMaxWidth().clickable { onPinnedOnlyChange(true) },
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(20.dp),
                             color = AccentOrange.copy(alpha = 0.16f),
                             border = BorderStroke(0.75.dp, AccentAmber.copy(alpha = 0.45f))
                         ) {
@@ -729,7 +729,7 @@ private fun LoreGlossaryPageTab(
                                         modifier = Modifier
                                             .weight(1f)
                                             .clickable { onCategoryChange(cat) },
-                                        shape = RoundedCornerShape(16.dp),
+                                        shape = RoundedCornerShape(20.dp),
                                         color = CardSurface,
                                         border = BorderStroke(0.75.dp, if (count > 0) color.copy(alpha = 0.26f) else GlassStroke)
                                     ) {
@@ -761,7 +761,7 @@ private fun LoreGlossaryPageTab(
                 item {
                     Surface(
                         modifier = Modifier.fillMaxWidth().clickable { onBrowseAllChange(true) },
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(20.dp),
                         color = CardElevated,
                         border = BorderStroke(0.75.dp, AccentAmber.copy(alpha = 0.35f))
                     ) {
@@ -789,7 +789,7 @@ private fun LoreGlossaryPageTab(
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = CardSurface,
-                    border = BorderStroke(0.5.dp, GlassStroke),
+                    border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.30f)))),
                     modifier = Modifier.clickable {
                         onCategoryChange(null)
                         onPinnedOnlyChange(false)
@@ -938,7 +938,7 @@ private fun LoreGlossaryPageTab(
                                         Surface(
                                             shape = RoundedCornerShape(8.dp),
                                             color = CardElevated,
-                                            border = BorderStroke(0.5.dp, GlassStroke),
+                                            border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.30f)))),
                                             modifier = Modifier.clickable { revealedIds[entry.id] = true }
                                         ) {
                                             Row(
@@ -999,7 +999,7 @@ private fun TtsRulesPageTab(
         Surface(
             shape = RoundedCornerShape(14.dp),
             color = CardSurface,
-            border = BorderStroke(0.75.dp, GlassStroke),
+            border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))),
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
@@ -1051,7 +1051,7 @@ private fun TtsRulesPageTab(
         }
 
         if (rules.isEmpty()) {
-            Surface(shape = RoundedCornerShape(16.dp), color = CardSurface, border = BorderStroke(0.75.dp, GlassStroke), modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = RoundedCornerShape(20.dp), color = CardSurface, border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))), modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("No TTS rules for this novel yet", color = TextPrimary, fontWeight = FontWeight.Bold)
                     Text("Rules stay strictly scoped per novel so names never leak across books.", color = TextSecondary, fontSize = 12.sp)
@@ -1079,7 +1079,7 @@ private fun TtsRulesPageTab(
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         color = CardSurface,
-                        border = BorderStroke(0.75.dp, GlassStroke),
+                        border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -1154,7 +1154,7 @@ private fun AuditFixPageTab(
         }
 
         state.auditReport?.let { rep ->
-            Surface(shape = RoundedCornerShape(16.dp), color = CardSurface, border = BorderStroke(0.75.dp, GlassStroke), modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = RoundedCornerShape(20.dp), color = CardSurface, border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))), modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("Scanned ${rep.chaptersScanned} chapter(s)", fontWeight = FontWeight.Bold, color = AccentAmber, fontSize = 14.sp)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1179,7 +1179,7 @@ private fun AuditFixPageTab(
                     }
                 }
             }
-        } ?: Surface(shape = RoundedCornerShape(16.dp), color = CardSurface, border = BorderStroke(0.75.dp, GlassStroke), modifier = Modifier.fillMaxWidth()) {
+        } ?: Surface(shape = RoundedCornerShape(20.dp), color = CardSurface, border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))), modifier = Modifier.fillMaxWidth()) {
             Text(
                 "Tap Scan Chapters to check for empty segments, untagged dialogue, missing BGM moods, CJK leftovers, and TTS rule hits.",
                 color = TextSecondary,
@@ -1189,7 +1189,7 @@ private fun AuditFixPageTab(
             )
         }
 
-        Surface(shape = RoundedCornerShape(16.dp), color = CardSurface, border = BorderStroke(0.75.dp, GlassStroke), modifier = Modifier.fillMaxWidth()) {
+        Surface(shape = RoundedCornerShape(20.dp), color = CardSurface, border = BorderStroke(0.75.dp, androidx.compose.ui.graphics.Brush.verticalGradient(listOf(GlassStroke, CardBorder.copy(alpha = 0.35f)))), modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Pack Format Guide", style = MaterialTheme.typography.titleMedium)
                 Text(
@@ -1231,7 +1231,7 @@ private fun AuditPageStatChip(label: String, count: Int, modifier: Modifier = Mo
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(label, color = TextSecondary, fontSize = 11.5.sp)
-            Text("$count", color = color, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+            Text("$count", color = color, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
