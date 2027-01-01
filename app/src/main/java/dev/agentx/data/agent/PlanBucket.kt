@@ -49,9 +49,9 @@ object PlanBucketStore {
     private const val KEY_BUILT_IDS_PREFIX = "built_ids:"
 
     const val PLAN_BUCKET_NOTE =
-        "Plan Mode Bucket List: After inspecting what is needed, emit a single ```agentx-bucket JSON block listing all concrete tasks/fixes grouped clearly so the user can check or uncheck what to build:\n" +
+        "Plan Mode Bucket List: After inspecting what is needed, emit ONLY a single ```agentx-bucket JSON block listing concrete tasks/fixes grouped clearly so the user can check or uncheck what to build:\n" +
             "{\"title\":\"Bucket List\",\"groups\":[{\"name\":\"Core\",\"items\":[{\"id\":\"short_id\",\"title\":\"Short title\",\"note\":\"Plain English summary\",\"selected\":true}]}]}\n" +
-            "For brainstorming / new-project idea lists (before committing to concrete tasks), use ```agentx-ideas with the same JSON shape instead so Ideas stays distinct from Bucket List.\n" +
+            "Do NOT emit a duplicate ```plan block and do NOT emit ```agentx-ideas in active project Plan Mode — switch to ```plan only after the user taps Start building and exits Plan Mode.\n" +
             "Wait for the user to pick from the Bucket List and exit Plan Mode before making any edits."
 
     private var sp: SharedPreferences? = null
@@ -196,6 +196,31 @@ object PlanBucketStore {
         val allChecked = pool.isNotEmpty() && pool.all { it in current }
         val next = if (allChecked) current - pool else current + pool
         setChecked(key, next)
+    }
+
+    fun addCustomItem(key: String, title: String, note: String = "", group: String = "Added by you") {
+        val cleanTitle = title.trim()
+        if (cleanTitle.isEmpty()) return
+        val existing = _bucketsByKey.value[key] ?: loadBucketFromPrefs(key) ?: PlanBucket(title = "Bucket List", items = emptyList())
+        val id = "custom_${System.currentTimeMillis()}"
+        val item = PlanBucketItem(
+            id = id,
+            title = cleanTitle,
+            note = note.trim(),
+            group = group.ifBlank { "Added by you" },
+            defaultSelected = true
+        )
+        val updated = existing.copy(items = existing.items + item)
+        _bucketsByKey.value = _bucketsByKey.value + (key to updated)
+        val nextChecked = (_checkedByKey.value[key] ?: checkedIdsFor(key, existing)) + id
+        val nextKnown = knownIdsFor(key) + id
+        _knownIdsByKey.value = _knownIdsByKey.value + (key to nextKnown)
+        _checkedByKey.value = _checkedByKey.value + (key to nextChecked)
+        sp?.edit()
+            ?.putString(KEY_BUCKET_PREFIX + key, encodeBucket(updated))
+            ?.putStringSet(KEY_KNOWN_PREFIX + key, HashSet(nextKnown))
+            ?.putStringSet(KEY_CHECKED_PREFIX + key, HashSet(nextChecked))
+            ?.apply()
     }
 
     fun markBuilt(key: String, count: Int, itemIds: Set<String> = emptySet()) {

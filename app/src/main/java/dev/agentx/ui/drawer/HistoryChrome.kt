@@ -116,7 +116,11 @@ internal fun HistoryHeader(state: LazyListState, onNewChat: () -> Unit) {
 }
 
 @Composable
-internal fun HistoryShortcuts(onAccounts: (() -> Unit)?, pcButton: (@Composable () -> Unit)?) {
+internal fun HistoryShortcuts(
+    onAccounts: (() -> Unit)?,
+    pcButton: (@Composable () -> Unit)?,
+    onOpenMissionHall: (() -> Unit)? = null
+) {
     val context = LocalContext.current
     Column(Modifier.fillMaxWidth().squircleSurface(color = historyCardColor(), cornerRadius = 16.dp)) {
         HistoryShortcut(MiuixIcons.Symbol.GridView, L.drawer.chatHistoryDrawer.miniApps) {
@@ -125,6 +129,25 @@ internal fun HistoryShortcuts(onAccounts: (() -> Unit)?, pcButton: (@Composable 
         if (onAccounts != null) {
             ShortcutDivider()
             HistoryShortcut(MiuixIcons.Symbol.Contacts, L.agents.accountsUi.accounts, onClick = onAccounts)
+        }
+        if (onOpenMissionHall != null) {
+            ShortcutDivider()
+            Row(
+                Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpenMissionHall)
+                    .heightIn(min = 48.dp).padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    androidx.compose.material.icons.Icons.Outlined.EmojiEvents,
+                    contentDescription = null,
+                    modifier = Modifier.size(22.dp),
+                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = .88f)
+                )
+                Spacer(Modifier.width(13.dp))
+                Text("Mission Hall", Modifier.weight(1f), style = ChatType.history, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Icon(rememberSymbolPainter(MiuixIcons.Symbol.ChevronForward), null, Modifier.size(14.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         if (pcButton != null) {
             ShortcutDivider()

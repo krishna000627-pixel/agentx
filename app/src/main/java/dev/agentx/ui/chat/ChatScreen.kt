@@ -914,6 +914,7 @@ fun ChatScreen(
         }
     }
     var showAccountsDialog by remember { mutableStateOf(false) }
+    var showMissionHall by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         viewModel.authFeedbackMessage.collect { msg ->
@@ -2076,6 +2077,10 @@ fun ChatScreen(
             pcButton = if (pcConnectEnabled) ({ dev.agentx.ui.pc.PcDrawerButton(onClick = { showPcSheet = true }) }) else null,
             agyEnabled =dev.agentx.domain.model.AgentKind.AGY in enabledAgents,
             onOpenAccounts = if (agentEntries.isEmpty()) null else ({ showAccountsDialog = true }),
+            onOpenMissionHall = {
+                drawerState.close()
+                showMissionHall = true
+            },
             claudeActions = chatDrawerActions
         )
     }
@@ -3275,34 +3280,16 @@ fun ChatScreen(
                                 }
                             } else {
                                 if (minHeight >= 124.dp || !isFreshNewChat) {
-                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text(
-                                            text = L.chat.screen.whatAreWeBuilding,
-                                            fontSize = 22.sp,
-                                            lineHeight = 28.sp,
-                                            letterSpacing = (-0.55).sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            textAlign = TextAlign.Center,
-                                            modifier = Modifier.semantics { heading() }
-                                        )
-                                        if (isAgyChat || isOpenCodeChat) {
-                                            Spacer(Modifier.height(14.dp))
-                                            AssistChip(
-                                                onClick = {
-                                                    if (isOpenCodeChat) {
-                                                        viewModel.openCodeBackend.selectAgent("plan")
-                                                    } else {
-                                                        viewModel.agyBackend.setPlanMode(true)
-                                                    }
-                                                    viewModel.sendMessage(
-                                                        "/plan Brainstorm ideas for starting this project and organize them into a selectable Ideas list using an ```agentx-ideas JSON block (MVP core, nice-to-have features, and tech/design choices) so I can pick what to build."
-                                                    )
-                                                },
-                                                label = { Text("Brainstorm ideas", fontSize = 12.5.sp) }
-                                            )
-                                        }
-                                    }
+                                    Text(
+                                        text = L.chat.screen.whatAreWeBuilding,
+                                        fontSize = 22.sp,
+                                        lineHeight = 28.sp,
+                                        letterSpacing = (-0.55).sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.semantics { heading() }
+                                    )
                                 }
                             }
                         }
@@ -3998,6 +3985,16 @@ fun ChatScreen(
                 onDismiss = { viewModel.agyBackend.dismissSideQuestion() }
             )
         }
+        if (showMissionHall) {
+            dev.agentx.ui.missions.MissionHallSheet(
+                modelId = selectedModelId,
+                onLaunchPrompt = { prompt ->
+                    viewModel.startNewChat(dev.agentx.domain.model.AgentKind.AGY)
+                    viewModel.sendMessage(prompt)
+                },
+                onDismiss = { showMissionHall = false }
+            )
+        }
         if (globalBucketSheetOpen) {
             val activeBucket = globalBucketsMap[globalBucketKey] ?: dev.agentx.data.agent.PlanBucketStore.bucketFor(globalBucketKey)
             if (activeBucket != null) {
@@ -4023,11 +4020,13 @@ fun ChatScreen(
                     onToggleItem = { id -> dev.agentx.data.agent.PlanBucketStore.toggleItem(globalBucketKey, activeBucket, id) },
                     onToggleGroup = { g -> dev.agentx.data.agent.PlanBucketStore.toggleGroup(globalBucketKey, activeBucket, g) },
                     onToggleAll = { dev.agentx.data.agent.PlanBucketStore.toggleAll(globalBucketKey, activeBucket) },
+                    onAddItem = { title, note -> dev.agentx.data.agent.PlanBucketStore.addCustomItem(globalBucketKey, title, note) },
                     onStartBuilding = {
-                        val chosen = dev.agentx.data.agent.PlanBucketStore.checkedIdsFor(globalBucketKey, activeBucket)
+                        val chosen = dev.agentx.data.agent.PlanBucketStore.checkedIdsFor(globalBucketKey, activeBucket) - builtIds
                         if (chosen.isNotEmpty()) {
                             globalBucketSheetOpen = false
                             dev.agentx.data.agent.PlanBucketStore.markBuilt(globalBucketKey, chosen.size, chosen)
+                            dev.agentx.data.missions.MissionHallStore.awardXp(chosen.size * 5)
                             planBucketHost.onStartBuilding(dev.agentx.data.agent.PlanBucketParser.buildStartPrompt(activeBucket, chosen))
                         }
                     },

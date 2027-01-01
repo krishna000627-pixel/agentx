@@ -161,6 +161,9 @@ object GitHubActionsPushWatcher {
             }
             if (wasActive && (state.phase == Phase.PASSED || state.phase == Phase.FAILED || state.phase == Phase.CANCELLED)) {
                 _recentFinishedTargets.value = _recentFinishedTargets.value + (target.key to target)
+                if (state.phase == Phase.PASSED) {
+                    dev.agentx.data.missions.MissionHallStore.awardXp(25)
+                }
             }
         }
     }

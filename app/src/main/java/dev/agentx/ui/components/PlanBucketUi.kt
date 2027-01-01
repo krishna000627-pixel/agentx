@@ -19,12 +19,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Terminal
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -32,6 +34,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -174,9 +177,9 @@ fun BucketListBox(
             isMock = isMock,
             onToggleItem = { id -> PlanBucketStore.toggleItem(key, bucket, id) },
             onToggleGroup = { groupName -> PlanBucketStore.toggleGroup(key, bucket, groupName) },
-            onToggleAll = { PlanBucketStore.toggleAll(key, bucket) },
+            onAddItem = if (!isIdeas && !isMock) { { title, note -> PlanBucketStore.addCustomItem(key, title, note) } } else null,
             onStartBuilding = {
-                val chosen = PlanBucketStore.checkedIdsFor(key, bucket)
+                val chosen = PlanBucketStore.checkedIdsFor(key, bucket) - builtIds
                 if (chosen.isEmpty()) return@PlanBucketSheet
                 mockSheetOpen = false
                 if (isMock) {
@@ -187,6 +190,7 @@ fun BucketListBox(
                     )
                 } else {
                     PlanBucketStore.markBuilt(key, chosen.size, chosen)
+                    if (!isIdeas) dev.agentx.data.missions.MissionHallStore.awardXp(chosen.size * 5)
                     host.onStartBuilding(PlanBucketParser.buildStartPrompt(bucket, chosen))
                 }
             },
@@ -207,18 +211,23 @@ fun PlanBucketSheet(
     onToggleItem: (String) -> Unit,
     onToggleGroup: (String) -> Unit,
     onToggleAll: () -> Unit = {},
+    onAddItem: ((String, String) -> Unit)? = null,
     onStartBuilding: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val groups = remember(bucket) { bucket.grouped }
-    val selectedCount = bucket.items.count { it.id in checkedIds }
-    val totalCount = bucket.items.size
-    val pendingPool = bucket.items.filter { it.id !in builtIds }
-    val allPendingSelected = pendingPool.isNotEmpty() && pendingPool.all { it.id in checkedIds }
+    // Auto-hide already completed (Sent) items so only remaining tasks show.
+    val visibleItems = remember(bucket, builtIds) { bucket.items.filter { it.id !in builtIds } }
+    val hiddenCompletedCount = (bucket.items.size - visibleItems.size).coerceAtLeast(0)
+    val groups = remember(visibleItems) {
+        visibleItems.groupBy { it.group.ifBlank { "Features" } }.entries.map { it.key to it.value }
+    }
+    val selectedCount = visibleItems.count { it.id in checkedIds }
+    val totalCount = visibleItems.size
     val isIdeas = bucket.kind == PlanBucketKind.IDEAS
     val accent = if (isIdeas) AppColors.warning else MaterialTheme.colorScheme.primary
     val titleText = if (isIdeas) "Ideas" else "Bucket List"
+    var showAddDialog by remember { mutableStateOf(false) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -266,16 +275,19 @@ fun PlanBucketSheet(
                     }
                 }
                 Spacer(Modifier.weight(1f))
-                Text(
-                    text = if (allPendingSelected) "Clear all" else "Select all",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = accent,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable { onToggleAll() }
-                        .padding(horizontal = 6.dp, vertical = 4.dp)
-                )
+                if (onAddItem != null) {
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .clickable { showAddDialog = true }
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Icon(Icons.Outlined.Add, contentDescription = null, tint = accent, modifier = Modifier.size(16.dp))
+                        Text(text = "Add item", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = accent)
+                    }
+                }
             }
 
             Spacer(Modifier.height(6.dp))
@@ -289,34 +301,24 @@ fun PlanBucketSheet(
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
+                if (visibleItems.isEmpty() && hiddenCompletedCount > 0) {
+                    Text(
+                        text = "All $hiddenCompletedCount item(s) are already done and hidden. Tap Add item to add more.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp)
+                    )
+                }
                 groups.forEach { (groupName, groupItems) ->
-                    val allChecked = groupItems.isNotEmpty() && groupItems.all { it.id in checkedIds }
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 4.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = groupName.uppercase(),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 0.6.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                text = if (allChecked) "Clear" else "Select all",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = accent,
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .clickable { onToggleGroup(groupName) }
-                                    .padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
-                        }
+                        Text(
+                            text = groupName.uppercase(),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.6.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 4.dp)
+                        )
 
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
@@ -429,7 +431,8 @@ fun PlanBucketSheet(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "$selectedCount of $totalCount selected",
+                    text = if (hiddenCompletedCount > 0) "$selectedCount of $totalCount · $hiddenCompletedCount done hidden"
+                    else "$selectedCount of $totalCount selected",
                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -449,6 +452,44 @@ fun PlanBucketSheet(
                 }
             }
         }
+    }
+
+    if (showAddDialog && onAddItem != null) {
+        var newTitle by remember { mutableStateOf("") }
+        var newNote by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { showAddDialog = false },
+            title = { Text("Add to Bucket List", fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = newTitle,
+                        onValueChange = { newTitle = it },
+                        singleLine = true,
+                        label = { Text("Task title") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = newNote,
+                        onValueChange = { newNote = it },
+                        label = { Text("Short note (optional)") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = newTitle.isNotBlank(),
+                    onClick = {
+                        onAddItem(newTitle, newNote)
+                        showAddDialog = false
+                    }
+                ) { Text("Add") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAddDialog = false }) { Text("Cancel") }
+            }
+        )
     }
 }
 

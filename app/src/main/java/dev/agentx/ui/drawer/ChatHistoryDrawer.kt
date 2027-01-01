@@ -146,6 +146,8 @@ internal fun ChatHistoryDrawer(
     loadHistoryMessages: (suspend (Conversation) -> List<dev.agentx.domain.model.ChatMessage>)? = null,
     /** One profile button for all enabled agents. */
     onOpenAccounts: (() -> Unit)? = null,
+    /** Opens the native Mission Hall (3rd option right after Accounts). */
+    onOpenMissionHall: (() -> Unit)? = null,
     /** Antigravity runs: its hub start-up and first sync drive the list's loading states. */
     agyEnabled: Boolean = true,
     claudeActions: ClaudeDrawerActions? = null,
@@ -617,7 +619,7 @@ internal fun ChatHistoryDrawer(
             items(rows, key = { it.key }, contentType = { it.javaClass }) { row ->
                 when (row) {
                     HistoryRow.Controls -> Column(Modifier.fillMaxWidth()) {
-                        HistoryShortcuts(accounts, pcButton)
+                        HistoryShortcuts(accounts, pcButton, onOpenMissionHall = onOpenMissionHall)
                         ChatHistoryFilters(
                             agents = visibleAgents, jarvisEnabled = jarvisEnabled, teamsEnabled = false,
                             teamsHasUnread = teamsHasUnread, folders = folders, filter = filter,
