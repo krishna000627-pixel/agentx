@@ -7,6 +7,54 @@ import org.json.JSONObject
 class PrefsStore(context: Context) {
     private val prefs = context.getSharedPreferences("swarkatha_prefs", Context.MODE_PRIVATE)
 
+    private fun isFloatKey(key: String): Boolean =
+        key in FLOAT_KEYS ||
+            key.startsWith("rate_") ||
+            key.startsWith("pitch_") ||
+            key.startsWith("album_pct_")
+
+    /** Safely reads a Float even if a JSON backup previously stored an Int/Long/Double, and auto-repairs it. */
+    private fun readFloat(key: String, default: Float): Float {
+        val raw = prefs.all[key] ?: return default
+        return when (raw) {
+            is Float -> raw
+            is Number -> raw.toFloat().also { fixed ->
+                prefs.edit().putFloat(key, fixed).apply()
+            }
+            is String -> raw.toFloatOrNull()?.also { fixed ->
+                prefs.edit().putFloat(key, fixed).apply()
+            } ?: default
+            else -> default
+        }
+    }
+
+    /** Safely reads an Int even if a JSON backup previously stored a Float/Long/Double, and auto-repairs it. */
+    private fun readInt(key: String, default: Int): Int {
+        val raw = prefs.all[key] ?: return default
+        return when (raw) {
+            is Int -> raw
+            is Number -> raw.toInt().also { fixed ->
+                prefs.edit().putInt(key, fixed).apply()
+            }
+            is String -> raw.toIntOrNull()?.also { fixed ->
+                prefs.edit().putInt(key, fixed).apply()
+            } ?: default
+            else -> default
+        }
+    }
+
+    private companion object {
+        val FLOAT_KEYS = setOf(
+            "bgm_volume",
+            "global_speed",
+            "script_font_size_sp",
+            "reader_font_size_sp",
+            "reader_line_spacing",
+            "reader_brightness",
+            "reader_extra_dim"
+        )
+    }
+
     var lastAlbumId: String?
         get() = prefs.getString("last_album_id", null)
         set(value) { prefs.edit().putString("last_album_id", value).commit() }
@@ -20,7 +68,7 @@ class PrefsStore(context: Context) {
         set(value) = prefs.edit().putBoolean("bgm_enabled", value).apply()
 
     var bgmVolume: Float
-        get() = prefs.getFloat("bgm_volume", 0.22f)
+        get() = readFloat("bgm_volume", 0.22f)
         set(value) = prefs.edit().putFloat("bgm_volume", value).apply()
 
     var sfxEnabled: Boolean
@@ -28,7 +76,7 @@ class PrefsStore(context: Context) {
         set(value) = prefs.edit().putBoolean("sfx_enabled", value).apply()
 
     var globalSpeed: Float
-        get() = prefs.getFloat("global_speed", 1.0f)
+        get() = readFloat("global_speed", 1.0f)
         set(value) = prefs.edit().putFloat("global_speed", value).apply()
 
     // OFF by default to keep RAM and storage footprint minimal
@@ -37,7 +85,7 @@ class PrefsStore(context: Context) {
         set(value) = prefs.edit().putBoolean("preload_enabled", value).apply()
 
     var preloadCacheCapMb: Int
-        get() = prefs.getInt("preload_cache_cap_mb", 30).coerceIn(10, 100)
+        get() = readInt("preload_cache_cap_mb", 30).coerceIn(10, 100)
         set(value) = prefs.edit().putInt("preload_cache_cap_mb", value.coerceIn(10, 100)).apply()
 
     var wakeLockEnabled: Boolean
@@ -49,7 +97,7 @@ class PrefsStore(context: Context) {
         set(value) = prefs.edit().putBoolean("apply_glossary_live", value).apply()
 
     var linePauseMs: Int
-        get() = prefs.getInt("line_pause_ms", 180).coerceIn(0, 1200)
+        get() = readInt("line_pause_ms", 180).coerceIn(0, 1200)
         set(value) = prefs.edit().putInt("line_pause_ms", value.coerceIn(0, 1200)).apply()
 
     var autoNextChapter: Boolean
@@ -57,7 +105,7 @@ class PrefsStore(context: Context) {
         set(value) = prefs.edit().putBoolean("auto_next_chapter", value).apply()
 
     var scriptFontSizeSp: Float
-        get() = prefs.getFloat("script_font_size_sp", 18f).coerceIn(13f, 26f)
+        get() = readFloat("script_font_size_sp", 18f).coerceIn(13f, 26f)
         set(value) = prefs.edit().putFloat("script_font_size_sp", value.coerceIn(13f, 26f)).apply()
 
     // Whole-app theme preference
@@ -86,19 +134,19 @@ class PrefsStore(context: Context) {
         set(value) = prefs.edit().putString("reader_theme", value.name).apply()
 
     var readerFontSizeSp: Float
-        get() = prefs.getFloat("reader_font_size_sp", 18.5f).coerceIn(13f, 28f)
+        get() = readFloat("reader_font_size_sp", 18.5f).coerceIn(13f, 28f)
         set(value) = prefs.edit().putFloat("reader_font_size_sp", value.coerceIn(13f, 28f)).apply()
 
     var readerLineSpacing: Float
-        get() = prefs.getFloat("reader_line_spacing", 1.62f).coerceIn(1.25f, 2.1f)
+        get() = readFloat("reader_line_spacing", 1.62f).coerceIn(1.25f, 2.1f)
         set(value) = prefs.edit().putFloat("reader_line_spacing", value.coerceIn(1.25f, 2.1f)).apply()
 
     var readerMarginDp: Int
-        get() = prefs.getInt("reader_margin_dp", 22).coerceIn(12, 42)
+        get() = readInt("reader_margin_dp", 22).coerceIn(12, 42)
         set(value) = prefs.edit().putInt("reader_margin_dp", value.coerceIn(12, 42)).apply()
 
     var readerParagraphGapDp: Int
-        get() = prefs.getInt("reader_para_gap_dp", 12).coerceIn(4, 26)
+        get() = readInt("reader_para_gap_dp", 12).coerceIn(4, 26)
         set(value) = prefs.edit().putInt("reader_para_gap_dp", value.coerceIn(4, 26)).apply()
 
     var readerUseSerif: Boolean
@@ -130,7 +178,7 @@ class PrefsStore(context: Context) {
         set(value) = prefs.edit().putBoolean("reader_focus_ruler", value).apply()
 
     var readerBrightness: Float
-        get() = prefs.getFloat("reader_brightness", -1f)
+        get() = readFloat("reader_brightness", -1f)
         set(value) = prefs.edit().putFloat("reader_brightness", value).apply()
 
     var readerKeepScreenOn: Boolean
@@ -138,7 +186,7 @@ class PrefsStore(context: Context) {
         set(value) = prefs.edit().putBoolean("reader_keep_screen_on", value).apply()
 
     var readerExtraDim: Float
-        get() = prefs.getFloat("reader_extra_dim", 0f).coerceIn(0f, 0.7f)
+        get() = readFloat("reader_extra_dim", 0f).coerceIn(0f, 0.7f)
         set(value) = prefs.edit().putFloat("reader_extra_dim", value.coerceIn(0f, 0.7f)).apply()
 
     var chapterSortOrder: ChapterSortOrder
@@ -156,7 +204,7 @@ class PrefsStore(context: Context) {
         set(value) = prefs.edit().putString("home_sort_order", value.name).apply()
 
     var lastGlossaryTab: Int
-        get() = prefs.getInt("last_glossary_tab", 0).coerceIn(0, 2)
+        get() = readInt("last_glossary_tab", 0).coerceIn(0, 2)
         set(value) = prefs.edit().putInt("last_glossary_tab", value.coerceIn(0, 2)).apply()
 
     var lastGlossarySort: GlossarySortOrder
@@ -211,8 +259,8 @@ class PrefsStore(context: Context) {
     fun getAlbumCastConfig(albumId: String, role: SpeakerRole): CastVoiceConfig {
         val fallback = getCastConfig(role)
         val voice = prefs.getString("voice_${albumId}_${role.code}", null) ?: fallback.voiceName
-        val rate = if (prefs.contains("rate_${albumId}_${role.code}")) prefs.getFloat("rate_${albumId}_${role.code}", fallback.rate) else fallback.rate
-        val pitch = if (prefs.contains("pitch_${albumId}_${role.code}")) prefs.getFloat("pitch_${albumId}_${role.code}", fallback.pitch) else fallback.pitch
+        val rate = if (prefs.contains("rate_${albumId}_${role.code}")) readFloat("rate_${albumId}_${role.code}", fallback.rate) else fallback.rate
+        val pitch = if (prefs.contains("pitch_${albumId}_${role.code}")) readFloat("pitch_${albumId}_${role.code}", fallback.pitch) else fallback.pitch
         return CastVoiceConfig(voiceName = voice, rate = rate, pitch = pitch)
     }
 
@@ -225,7 +273,7 @@ class PrefsStore(context: Context) {
     }
 
     fun getAlbumProgressPct(albumId: String): Float =
-        prefs.getFloat("album_pct_$albumId", 0f).coerceIn(0f, 1f)
+        readFloat("album_pct_$albumId", 0f).coerceIn(0f, 1f)
 
     fun setAlbumProgressPct(albumId: String, pct: Float) =
         prefs.edit().putFloat("album_pct_$albumId", pct.coerceIn(0f, 1f)).apply()
@@ -241,7 +289,7 @@ class PrefsStore(context: Context) {
             .commit()
     }
 
-    fun getChapterLine(chapterId: String): Int = prefs.getInt("progress_$chapterId", 0)
+    fun getChapterLine(chapterId: String): Int = readInt("progress_$chapterId", 0)
 
     fun setChapterLine(chapterId: String, lineIndex: Int) {
         prefs.edit().putInt("progress_$chapterId", lineIndex.coerceAtLeast(0)).apply()
@@ -262,8 +310,8 @@ class PrefsStore(context: Context) {
 
     fun getCastConfig(role: SpeakerRole): CastVoiceConfig {
         val voice = prefs.getString("voice_${role.code}", "") ?: ""
-        val rate = prefs.getFloat("rate_${role.code}", role.defaultRate)
-        val pitch = prefs.getFloat("pitch_${role.code}", role.defaultPitch)
+        val rate = readFloat("rate_${role.code}", role.defaultRate)
+        val pitch = readFloat("pitch_${role.code}", role.defaultPitch)
         return CastVoiceConfig(voiceName = voice, rate = rate, pitch = pitch)
     }
 
@@ -317,12 +365,14 @@ class PrefsStore(context: Context) {
             if (k == "bookmarks_json" || k.startsWith("stats_")) continue
             when (val v = obj.opt(k)) {
                 is Boolean -> editor.putBoolean(k, v)
-                is Int -> editor.putInt(k, v)
-                is Long -> editor.putInt(k, v.toInt())
-                is Double -> editor.putFloat(k, v.toFloat())
+                is Number -> if (isFloatKey(k) || v is Double || v is Float) {
+                    editor.putFloat(k, v.toFloat())
+                } else {
+                    editor.putInt(k, v.toInt())
+                }
                 is String -> editor.putString(k, v)
             }
         }
-        editor.apply()
+        editor.commit()
     }
 }
